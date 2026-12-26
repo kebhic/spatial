@@ -1,0 +1,416 @@
+---
+title: "Le maximum de vraisemblance"
+subtitle: "Estimer un modèle spatial, chapitre 2"
+description: "Trouver le sommet, mesurer sa largeur, savoir quelles wilayas le déplacent, et quand se méfier du logiciel."
+author: "Hicham Kebieche"
+date: 2026-12-27
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO4-02-vraisemblance.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez calculer et dessiner la vraisemblance d'un SAR, donner une marge d'erreur, trouver les territoires qui décident du résultat, et lire une sortie de logiciel sans la croire aveuglément.
+
+**Il faut savoir** ce qu'est l'écho et l'équation corrigée ([chapitre 1](01-moindres-carres.qmd)). La fonction logarithme et la dérivée suffisent pour le reste.
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO4-02-vraisemblance.pdf) et [le diaporama](../../telechargements/ECO4-02-diaporama.pdf).
+:::
+:::
+
+## L'intuition : le suspect le moins surprenant
+
+Une vitre est cassée. Il y a un ballon par terre. Trois suspects : un footballeur, un musicien, un chat. **Chez qui la scène est-elle la moins surprenante ?** Chez le footballeur. On le choisit. Ce n'est pas une preuve, c'est le meilleur pari.
+
+Le **maximum de vraisemblance** fait la même chose. Les suspects sont les valeurs de $\rho$. La scène est votre carte. Pour chaque $\rho$, on demande : si c'était la vraie valeur, cette carte serait-elle surprenante ? On garde le $\rho$ qui surprend le moins.
+
+Deux questions suivent. **Le deuxième suspect est-il presque aussi bon ?** C'est la marge d'erreur. **Un seul indice décide-t-il de tout ?** C'est la question des wilayas influentes.
+
+## Les définitions
+
+Le modèle est le SAR du chapitre 1 : $y = \rho Wy + X\beta + \varepsilon$. On suppose ici les chocs indépendants et **normaux**, de variance $\sigma^2$. La matrice $X$ a $k$ colonnes, constante comprise. On note encore $M = I_n - X(X'X)^{-1}X'$, et $A = W(I_n - \rho W)^{-1}$, dont la diagonale contient les échos.
+
+::: {#def-vraisemblance}
+## Vraisemblance
+
+La **vraisemblance** (*likelihood*) d'une valeur des paramètres est la densité de probabilité des données observées, si cette valeur était la vraie. Son logarithme, la **log-vraisemblance**, est
+$$
+\ell(\rho, \beta, \sigma^2) = \ln\det(I_n - \rho W) - \frac n2\ln(2\pi\sigma^2) - \frac{\lVert y - \rho Wy - X\beta\rVert^2}{2\sigma^2} .
+$$
+:::
+
+La formule est démontrée dans le [chapitre 4 d'ECO1](../ECO1/04-simultaneite.qmd). La vraisemblance n'est **pas** la probabilité que $\rho$ soit vrai. C'est la probabilité des données, vue comme une fonction de $\rho$.
+
+::: {#def-profil}
+## Vraisemblance profilée
+
+La **vraisemblance profilée** (*profile likelihood*) de $\rho$ est la plus grande valeur de $\ell$ que l'on puisse obtenir avec ce $\rho$, en choisissant au mieux $\beta$ et $\sigma^2$.
+:::
+
+::: {#def-score}
+## Score et information
+
+Le **score** est la pente de la log-vraisemblance. Il est nul au sommet. L'**information** mesure la courbure du sommet, en moyenne. Un sommet pointu donne beaucoup d'information, donc une petite marge d'erreur.
+:::
+
+```{=latex}
+\needspace{22\baselineskip}
+```
+
+## Deux communes, à la main
+
+Deux communes voisines ont les résultats $y = (2, 1)'$. Il n'y a ni variable ni constante. Chacune est la seule voisine de l'autre. Les données sont **inventées**.
+
+**Étape 1 : le déterminant.** $\det\begin{pmatrix} 1 & -\rho \\ -\rho & 1 \end{pmatrix} = 1 - \rho^2$.
+
+**Étape 2 : les chocs.** Ils valent $2 - \rho$ et $1 - 2\rho$. La somme de leurs carrés est
+$$
+S(\rho) = (2 - \rho)^2 + (1 - 2\rho)^2 = 5 - 8\rho + 5\rho^2 .
+$$
+
+**Étape 3 : le profil.** Avec $n = 2$, la log-vraisemblance profilée est $\ln(1 - \rho^2) - \ln S(\rho)$, à une constante près.
+
+| $\rho$ | $\ln\det$ | $S(\rho)$ | Log-vraisemblance |
+|--:|--:|--:|--:|
+| 0 | 0,00 | 5,00 | −1,61 |
+| 0,25 | −0,06 | 3,31 | −1,26 |
+| **0,50** | −0,29 | 2,25 | **−1,10** |
+| 0,75 | −0,83 | 1,81 | −1,42 |
+
+: Deux forces opposées. Données inventées {#tbl-deux}
+
+**Étape 4 : le sommet exact.** On dérive, on simplifie, et il reste $2\rho^2 - 5\rho + 2 = 0$. Les solutions sont $0{,}5$ et $2$. Seule la première est entre −1 et 1 : $\hat\rho = 0{,}5$.
+
+**Et les moindres carrés ?** Ils minimisent $S$ seul : $\rho = 8/10 = 0{,}8$. C'est exactement le couple du chapitre 4 d'ECO1 : quand la vérité est 0,5, les moindres carrés tendent vers 0,8. **La vraisemblance fait le chemin à l'envers.**
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Deux communes. La courbe verte est la somme des deux autres. Données inventées.](../../images/eco4-forces.svg){#fig-forces fig-alt="La courbe du déterminant descend, celle de l’ajustement monte jusqu’à 0,8. Leur somme a un sommet à 0,5."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Deux communes. La courbe verte est la somme des deux autres. Données inventées.](../../images/eco4-forces.pdf){#fig-forces width=78%}
+:::
+
+La courbe orange pousse vers un bon ajustement, donc vers un grand $\rho$. La courbe bleue, celle du déterminant, retient. **Le sommet est un compromis.**
+
+## Ce qui est toujours vrai
+
+::: {#prp-profil}
+## Un problème à une seule inconnue
+
+Notons $S(\rho) = \lVert M(y - \rho Wy)\rVert^2$. Pour chaque $\rho$, les meilleures valeurs sont
+$$
+\hat\beta(\rho) = (X'X)^{-1}X'(y - \rho Wy), \qquad \hat\sigma^2(\rho) = \frac{S(\rho)}n ,
+$$
+et la log-vraisemblance profilée vaut, à une constante près,
+$$
+\ell_p(\rho) = \ln\det(I_n - \rho W) - \frac n2\ln S(\rho) .
+$$
+:::
+
+::: {.proof}
+À $\rho$ donné, seul le dernier terme de $\ell$ contient $\beta$. On le rend le plus petit possible par les moindres carrés de $y - \rho Wy$ sur $X$ : le minimum est $S(\rho)$. Il reste $-\frac n2\ln\sigma^2 - S(\rho)/(2\sigma^2)$, dont la dérivée par rapport à $\sigma^2$ s'annule en $S(\rho)/n$. On remplace.
+:::
+
+**On n'a donc pas à chercher dans un espace à $k + 2$ dimensions.** On dessine une seule courbe, et l'on regarde son sommet.
+
+::: {#prp-existence}
+## Le sommet existe
+
+Supposons $W$ issue d'une carte de voisinage réciproque, normalisée par ligne, et notons $\omega_{\min} < 0$ sa plus petite valeur propre. Si $S(\rho)$ ne s'annule pas, alors $\ell_p$ a au moins un maximum entre $1/\omega_{\min}$ et 1.
+:::
+
+::: {.proof}
+On a $\ln\det(I_n - \rho W) = \sum_i\ln(1 - \rho\omega_i)$, et la plus grande valeur propre est 1. Quand $\rho$ s'approche de 1 ou de $1/\omega_{\min}$, l'un des termes tend vers $-\infty$. Le terme $-\frac n2\ln S(\rho)$ reste borné, car $S$ est continue et ne s'annule pas. Une fonction continue qui plonge aux deux bouts a un maximum entre les deux.
+:::
+
+Le SMA n'avait pas cette chance : sa vraisemblance pouvait exploser ([ECO3, chapitre 5](../ECO3/05-sma.qmd)).
+
+**Y a-t-il un seul sommet ?** La proposition ne le dit pas. Sur nos 80 000 cartes simulées de 48 wilayas, nous n'en avons jamais vu deux. Mais dessiner la courbe ne coûte rien.
+
+::: {#prp-information}
+## La marge d'erreur
+
+Pour une grande carte, la variance de $\hat\rho$ est proche de $1/(I_S + I_C)$, avec
+$$
+I_S = \frac{\lVert M A X\beta\rVert^2}{\sigma^2} , \qquad I_C = \operatorname{tr}(A^2) + \operatorname{tr}(A'A) - \frac{2\,\operatorname{tr}(A)^2}{n} .
+$$
+:::
+
+::: {.proof}
+On admet que la variance est l'inverse de la matrice d'information [@lee2004]. Posons $\eta = X\beta$. Avec $\varepsilon = y - \rho Wy - \eta$ et $Wy = A(\eta + \varepsilon)$, on calcule les moyennes des dérivées secondes, changées de signe :
+
+- pour $\rho$ deux fois : $\operatorname{tr}(A^2) + \operatorname{tr}(A'A) + \lVert A\eta\rVert^2/\sigma^2$ ;
+- pour $\rho$ et $\beta$ : $X'A\eta/\sigma^2$ ; pour $\beta$ deux fois : $X'X/\sigma^2$ ;
+- pour $\rho$ et $\sigma^2$ : $\operatorname{tr}(A)/\sigma^2$ ; pour $\sigma^2$ deux fois : $n/(2\sigma^4)$ ;
+- pour $\beta$ et $\sigma^2$ : 0.
+
+L'élément de l'inverse qui correspond à $\rho$ est l'inverse de ce qui reste après avoir éliminé $\beta$ et $\sigma^2$. Éliminer $\beta$ retire $\eta'A'X(X'X)^{-1}X'A\eta/\sigma^2$ : il reste $\lVert MA\eta\rVert^2/\sigma^2$. Éliminer $\sigma^2$ retire $(\operatorname{tr}(A)/\sigma^2)^2 \times 2\sigma^4/n$.
+:::
+
+La formule a deux parties. $I_S$ est le **signal** du chapitre 1 : ce que les variables font bouger chez les voisins. $I_C$ vient de la **carte** seule. Même sans aucune variable, la forme de la dépendance informe sur $\rho$.
+
+::: {#prp-ajuste}
+## Une équation juste même sur une petite carte
+
+Pour toute taille de carte, à la vraie valeur de $\rho$,
+$$
+\operatorname{E}\left[(Wy)'M(y - \rho Wy) - \frac{S(\rho)}{n - k}\operatorname{tr}(MA)\right] = 0 .
+$$
+:::
+
+::: {.proof}
+À la vraie valeur, $M(y - \rho Wy) = M\varepsilon$. Le premier terme a pour moyenne $\sigma^2\operatorname{tr}(MA)$ (chapitre 1). Et $\operatorname{E}[S(\rho)] = \operatorname{E}(\varepsilon'M\varepsilon) = \sigma^2\operatorname{tr}(M) = \sigma^2(n - k)$.
+:::
+
+La vraisemblance utilise $n$ au lieu de $n - k$, et $\operatorname{tr}(A)$ au lieu de $\operatorname{tr}(MA)$. Son équation n'est donc pas tout à fait centrée. Sur une grande carte, on ne voit pas la différence. Avec 48 wilayas, on la voit.
+
+```{=latex}
+\needspace{22\baselineskip}
+```
+
+## Application : qui décide de l'influence ?
+
+### Trois sommets, trois largeurs
+
+Reprenons les trois études du chapitre 1, expliquées par l'urbanisation et l'analphabétisme de 2008.
+
+| | Densité de PME | Emploi industriel | Crédits d'eau |
+|:--------|--:|--:|--:|
+| Sommet, $\hat\rho$ | 0,25 | **0,52** | 0,41 |
+| Écart-type | 0,17 | 0,14 | 0,17 |
+| Intervalle symétrique, $\hat\rho \pm 1{,}96$ écart-type | −0,09 à 0,59 | 0,26 à 0,79 | 0,08 à 0,74 |
+| Intervalle lu sur le profil | −0,13 à 0,60 | **0,23 à 0,77** | 0,05 à 0,72 |
+| $LR$ pour $\rho = 0$ (seuil 3,84) | 1,67 | **10,89** | 5,00 |
+| Information du signal, $I_S$ | 6,7 | 11,6 | 1,1 |
+| Information de la carte, $I_C$ | 26,4 | 43,2 | 33,8 |
+| Équation ajustée | 0,32 | 0,58 | 0,48 |
+
+: Trois estimations par la vraisemblance. 48 wilayas {#tbl-trois2}
+
+**Comment lire un intervalle sur le profil ?** On descend de 1,92 sous le sommet, et l'on garde tous les $\rho$ dont la vraisemblance est plus haute. Le nombre 1,92 est la moitié de 3,84, le seuil du khi-deux.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Emploi industriel, 48 wilayas. L'intervalle contient les valeurs de ρ situées à moins de 1,92 du sommet.](../../images/eco4-profil.svg){#fig-profil fig-alt="Une courbe en cloche culmine à 0,52. Une ligne horizontale 1,92 plus bas la coupe à 0,23 et à 0,77."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Emploi industriel, 48 wilayas. L'intervalle contient les valeurs de ρ situées à moins de 1,92 du sommet.](../../images/eco4-profil.pdf){#fig-profil width=80%}
+:::
+
+Cet intervalle n'est pas symétrique : il va plus loin vers le bas. **La vraie courbe tombe plus vite du côté de 1**, à cause du déterminant. L'intervalle symétrique l'ignore.
+
+**Presque toute l'information vient de la carte**, surtout pour l'eau. Les deux variables expliquent mal les crédits. C'est la forme de la dépendance qui parle. Or une variable oubliée peut avoir la même forme.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+### Quelles wilayas tirent sur le résultat ?
+
+Le score est une **somme sur les wilayas**. La contribution de la wilaya $i$ est
+$$
+c_i = \frac{(M\,Wy)_i\,\bigl(M(y - \hat\rho Wy)\bigr)_i}{\hat\sigma^2} - A_{ii} .
+$$
+Au sommet, la somme des $c_i$ est nulle. Si $c_i > 0$, la wilaya et ses voisines se ressemblent plus que ne le dit l'écho : elle tire $\hat\rho$ vers le haut. Si $c_i < 0$, elle le tire vers le bas.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Contribution de chaque wilaya au sommet de la vraisemblance. En orange : elle tire l'influence vers le haut. En bleu : vers le bas.](../../images/eco4-contributions.svg){#fig-contributions fig-alt="Deux cartes. Pour l’industrie, Béchar et Adrar tirent vers le haut, Alger vers le bas. Pour l’eau, Illizi, Adrar et Tamanrasset tirent vers le haut."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Contribution de chaque wilaya au sommet de la vraisemblance. En orange : elle tire l'influence vers le haut. En bleu : vers le bas.](../../images/eco4-contributions.pdf){#fig-contributions width=100%}
+:::
+
+**Pour l'eau, trois wilayas du Grand Sud décident presque tout** : Illizi, Adrar et Tamanrasset. Retirons leurs trois termes de l'équation. L'influence passe de 0,41 à **0,18**.
+
+Que s'est-il passé ? Ces wilayas se touchent, car Tamanrasset est entre les deux autres. Elles sont immenses et peu peuplées. Elles reçoivent beaucoup par habitant. Le modèle y voit une influence. Le [chapitre 10 d'ECO3](../ECO3/10-theorie.qmd) a montré que la population l'explique mieux. **La carte des contributions donnait un indice avant même de connaître la bonne variable.**
+
+Pour l'industrie, Béchar tire vers le haut et Alger vers le bas. Sans le terme de Béchar, on trouve 0,47. Sans celui d'Alger, 0,58. L'influence change, mais elle reste nette.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez une étude et déplacez $\rho$. La carte montre qui veut un $\rho$ plus grand, et qui en veut un plus petit. Au sommet, ils s'équilibrent.
+
+```{=html}
+<section class="atelier" aria-label="Vraisemblance d’un SAR sur 48 wilayas">
+<div class="at-reg">
+<div><label for="vr-s">Étude</label><select id="vr-s"><option value="industrie">Emploi industriel, 2014</option><option value="PME">Densité de PME, 2022</option><option value="eau">Crédits d’eau, 2006 à 2017</option></select></div>
+<div><label for="vr-r">Valeur essayée ρ : <output id="vr-ro" for="vr-r">0,00</output></label><input type="range" id="vr-r" min="-0.6" max="0.95" step="0.01" value="0"></div>
+<div><label for="vr-w">Wilaya</label><select id="vr-w"></select></div>
+</div>
+<div class="at-boutons"><button type="button" id="vr-go">Aller au sommet</button></div>
+<svg id="vr-h" viewBox="0 0 520 210" role="img" aria-label="Log-vraisemblance profilée selon ρ."></svg>
+<svg id="vr-svg" role="img" aria-label="Carte des 48 wilayas : contribution de chacune au score."></svg>
+<ul class="no-leg"><li><i style="background:#0B6170"></i>−1 et moins</li><li><i style="background:#8FC3CC"></i>−1 à −0,3</li><li><i style="background:#F7F9F7"></i>−0,3 à 0,3</li><li><i style="background:#F3B08A"></i>0,3 à 1</li><li><i style="background:#C9500F"></i>1 et plus</li></ul>
+<p class="at-dit" id="vr-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco4-02.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Le piège : croire la marge affichée
+
+### Avec 48 wilayas, 95 % ne veut pas dire 95 %
+
+Prenons les pentes et la variance de l'étude sur l'industrie. Fabriquons 20 000 cartes pour chaque valeur de $\rho$.
+
+| Vraie valeur | Vraisemblance | Équation ajustée | Intervalle symétrique | Intervalle du profil |
+|--:|--:|--:|--:|--:|
+| 0,0 | −0,07 | −0,01 | 91,6 % | 93,6 % |
+| 0,3 | 0,22 | 0,28 | 91,5 % | 92,8 % |
+| 0,5 | 0,42 | 0,47 | 91,7 % | 92,7 % |
+| 0,8 | 0,73 | 0,77 | 90,9 % | 90,8 % |
+
+: Moyenne des estimations, et part des intervalles à 95 % qui contiennent la vérité. Données simulées {#tbl-couverture}
+
+Trois leçons.
+
+1. **La vraisemblance sous-estime $\rho$**, d'environ 0,07 ou 0,08. Les moindres carrés exagéraient. Elle fait un peu l'inverse.
+2. **L'équation ajustée enlève la plus grande partie de ce biais**, sans élargir la dispersion.
+3. **Les intervalles à 95 % n'en contiennent que 91 à 94 %.** Celui du profil est souvent un peu meilleur. L'équation ajustée ne guérit pas ce défaut : avec elle, on trouve 88 à 92 %.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Biais moyen de deux estimateurs. 48 wilayas, données simulées.](../../images/eco4-petites.svg){#fig-petites fig-alt="Pour quatre valeurs de ρ, le biais de la vraisemblance est entre −0,07 et −0,08. Celui de l’équation ajustée est entre −0,01 et −0,03."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Biais moyen de deux estimateurs. 48 wilayas, données simulées.](../../images/eco4-petites.pdf){#fig-petites width=74%}
+:::
+
+Et sur de plus grandes cartes ? Avec $\rho = 0{,}5$, sur des damiers :
+
+| Territoires | Vraisemblance | Équation ajustée | Intervalle symétrique | Intervalle du profil |
+|--:|--:|--:|--:|--:|
+| 49 | 0,47 | 0,49 | 93,4 % | 94,5 % |
+| 144 | 0,49 | 0,49 | 94,5 % | 94,6 % |
+| 400 | 0,50 | 0,50 | 94,7 % | 94,6 % |
+
+: La vraie valeur est 0,5. Données simulées {#tbl-damiers2}
+
+**Avec 400 territoires, le problème a disparu.** C'est la grande différence avec les moindres carrés : ici, les données guérissent.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+### Lire une sortie de logiciel
+
+Voici ce qu'affiche `spatialreg::lagsarlm` pour l'emploi industriel.
+
+| Ligne | Valeur | Ce que cela veut dire |
+|:-----|--:|:--------------|
+| *Rho* | 0,524 | Le sommet |
+| *Asymptotic standard error* | 0,135 | L'écart-type, par la formule de l'information |
+| *LR test value* | 10,89 | Deux fois la hauteur gagnée par rapport à $\rho = 0$ |
+| *Wald statistic* | 15,06 | Le carré de $\hat\rho$ divisé par son écart-type |
+| *ML residual variance* | 0,207 | $S/n$, et non $S/(n - k)$ : un peu trop petite |
+| *Log likelihood* | −32,0 | La hauteur du sommet, constante comprise |
+| *LM test for residual autocorrelation* | 1,24 | Reste-t-il une dépendance dans les erreurs ? |
+
+: Une sortie de R, ligne par ligne {#tbl-sortie}
+
+$LR$ et Wald testent la même chose. Ils donnent 10,89 et 15,06. Avec beaucoup de territoires, ils seraient proches. Un grand écart est un rappel : **votre carte est petite**.
+
+**Quatre réflexes** devant un résultat :
+
+- **Dessiner la courbe.** Un seul sommet ? Est-il loin des bords ?
+- **Regarder les bords.** Un $\hat\rho$ de 0,98 signale souvent une variable oubliée, pas une influence énorme.
+- **Dessiner la carte des contributions.** Trois wilayas ne doivent pas décider pour 48.
+- **Comparer les vraisemblances de deux logiciels avec prudence.** Certains oublient la constante. Seules les différences comptent, sur les mêmes données.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les deux communes, les trois études, les contributions, puis les simulations.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco4-02-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco4-02-r.qmd >}}
+
+:::
+
+En R, le sommet, l'écart-type et le $LR$ viennent de `lagsarlm`. Le profil et l'équation ajustée sont calculés à la main : la courbe tient en une ligne. Les contributions et les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** La vraisemblance choisit le $\rho$ qui rend la carte la moins surprenante. La largeur du sommet dit combien d'autres valeurs surprennent à peine plus.
+
+**Sens économique.** Pour l'industrie, l'influence est nette, mais elle va de « modeste » (0,23) à « forte » (0,77). L'effet total est multiplié par $1/(1 - \rho)$ : entre 1,3 et 4,4. **Une politique ne peut pas s'appuyer sur le seul chiffre 0,52.**
+
+**Ce que l'on ne peut pas conclure.** La vraisemblance compare des $\rho$, à l'intérieur du SAR. Elle ne dit pas que le SAR est vrai. Pour l'eau, elle donne une influence nette, qui disparaît quand on ajoute la population.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- Les chocs sont supposés normaux, de même variance, et indépendants. Le chapitre 4 montre ce qui reste sans la normalité, et le chapitre 7 ce qui change si les variances diffèrent.
+- Retirer le terme d'une wilaya n'est pas retirer la wilaya : elle reste la voisine des autres. C'est un diagnostic, pas une nouvelle estimation.
+- Les simulations supposent que le modèle est vrai. Les vrais intervalles sont sans doute encore moins sûrs.
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet.
+
+## Exercices
+
+{{< include exercices/_02.qmd >}}
+
+## Pour aller plus loin
+
+@fisher1922 a donné à la vraisemblance sa place centrale en statistique. @ord1975 l'a rendue calculable pour les modèles spatiaux. @lee2004 a étudié ses propriétés sur de grandes cartes. Pour les petites cartes, @bao2007 étudient le biais de l'estimateur, @yu2015 proposent une version ajustée, et @hillier2018 étudient sa loi exacte.
+
+Nous avons calculé le déterminant avec les valeurs propres. Avec 48 wilayas, c'est instantané. Avec un million de parcelles, c'est impossible. Comment faire ? C'est le sujet du chapitre 3.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. On choisit le $\rho$ qui rend la carte **la moins surprenante**.
+2. Le problème se réduit à **une seule courbe**. On la dessine toujours.
+3. Le déterminant retient, l'ajustement pousse. Le sommet est un compromis.
+4. La largeur du sommet donne la marge. On la lit sur le **profil** : elle n'est pas symétrique.
+5. Avec 48 wilayas, la vraisemblance sous-estime un peu $\rho$, et ses intervalles sont **trop courts**.
+6. La carte des **contributions** montre qui décide. C'est parfois l'indice d'une variable oubliée.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
