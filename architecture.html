@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Hicham Kebieche">
+<meta name="description" content="Ce que la bibliothèque contiendra, dans quel ordre, avec quelles règles et sur quelle infrastructure.">
+
+<title>Architecture de SPATIAL – SPATIAL</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./images/symbole.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-1545843945699ccc577926c259db3942.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-586b502943f346d5b42b933ce0f3d056.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-1545843945699ccc577926c259db3942.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-1e9647d38535e53c2e09fe2abbedacaa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-9a4209b93660b8e4954c2a6558c02dfa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-1e9647d38535e53c2e09fe2abbedacaa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="theme/site.css">
+</head>
+
+<body class="floating nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./images/symbole.svg" alt="Accueil de SPATIAL" class="navbar-logo light-content">
+    <img src="./images/symbole.svg" alt="Accueil de SPATIAL" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">SPATIAL</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./catalogue.html"> 
+<span class="menu-text">Bibliothèques</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./econometrie-spatiale.html"> 
+<span class="menu-text">Économétrie spatiale</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./donnees.html"> 
+<span class="menu-text">Données</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./bibliographie.html"> 
+<span class="menu-text">Bibliographie</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./architecture.html" aria-current="page"> 
+<span class="menu-text">Architecture</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul>
+  <li><a href="#sec-choix" id="toc-sec-choix" class="nav-link active" data-scroll-target="#sec-choix"><span class="header-section-number">1</span> Les choix à valider</a></li>
+  <li><a href="#sec-ajustements" id="toc-sec-ajustements" class="nav-link" data-scroll-target="#sec-ajustements"><span class="header-section-number">2</span> Ce que le cahier des charges demande d’ajuster</a></li>
+  <li><a href="#architecture-scientifique" id="toc-architecture-scientifique" class="nav-link" data-scroll-target="#architecture-scientifique"><span class="header-section-number">3</span> Architecture scientifique</a>
+  <ul class="collapse">
+  <li><a href="#les-bibliothèques" id="toc-les-bibliothèques" class="nav-link" data-scroll-target="#les-bibliothèques"><span class="header-section-number">3.1</span> Les bibliothèques</a></li>
+  <li><a href="#lordre-de-production" id="toc-lordre-de-production" class="nav-link" data-scroll-target="#lordre-de-production"><span class="header-section-number">3.2</span> L’ordre de production</a></li>
+  <li><a href="#le-pilier-douze-volumes-déconométrie-spatiale" id="toc-le-pilier-douze-volumes-déconométrie-spatiale" class="nav-link" data-scroll-target="#le-pilier-douze-volumes-déconométrie-spatiale"><span class="header-section-number">3.3</span> Le pilier : douze volumes d’économétrie spatiale</a></li>
+  <li><a href="#les-niveaux" id="toc-les-niveaux" class="nav-link" data-scroll-target="#les-niveaux"><span class="header-section-number">3.4</span> Les niveaux</a></li>
+  </ul></li>
+  <li><a href="#la-place-de-spatial-parmi-les-autres-bibliothèques" id="toc-la-place-de-spatial-parmi-les-autres-bibliothèques" class="nav-link" data-scroll-target="#la-place-de-spatial-parmi-les-autres-bibliothèques"><span class="header-section-number">4</span> La place de SPATIAL parmi les autres bibliothèques</a></li>
+  <li><a href="#sec-chapitre" id="toc-sec-chapitre" class="nav-link" data-scroll-target="#sec-chapitre"><span class="header-section-number">5</span> Un chapitre type</a></li>
+  <li><a href="#données" id="toc-données" class="nav-link" data-scroll-target="#données"><span class="header-section-number">6</span> Données</a>
+  <ul class="collapse">
+  <li><a href="#sec-algerie" id="toc-sec-algerie" class="nav-link" data-scroll-target="#sec-algerie"><span class="header-section-number">6.1</span> L’Algérie : trois découpages</a></li>
+  <li><a href="#ce-que-les-études-prévues-demandent" id="toc-ce-que-les-études-prévues-demandent" class="nav-link" data-scroll-target="#ce-que-les-études-prévues-demandent"><span class="header-section-number">6.2</span> Ce que les études prévues demandent</a></li>
+  <li><a href="#règles" id="toc-règles" class="nav-link" data-scroll-target="#règles"><span class="header-section-number">6.3</span> Règles</a></li>
+  </ul></li>
+  <li><a href="#architecture-technique" id="toc-architecture-technique" class="nav-link" data-scroll-target="#architecture-technique"><span class="header-section-number">7</span> Architecture technique</a>
+  <ul class="collapse">
+  <li><a href="#principe" id="toc-principe" class="nav-link" data-scroll-target="#principe"><span class="header-section-number">7.1</span> Principe</a></li>
+  <li><a href="#choix-techniques" id="toc-choix-techniques" class="nav-link" data-scroll-target="#choix-techniques"><span class="header-section-number">7.2</span> Choix techniques</a></li>
+  <li><a href="#stockage" id="toc-stockage" class="nav-link" data-scroll-target="#stockage"><span class="header-section-number">7.3</span> Stockage</a></li>
+  <li><a href="#déploiement" id="toc-déploiement" class="nav-link" data-scroll-target="#déploiement"><span class="header-section-number">7.4</span> Déploiement</a></li>
+  </ul></li>
+  <li><a href="#identité-et-navigation" id="toc-identité-et-navigation" class="nav-link" data-scroll-target="#identité-et-navigation"><span class="header-section-number">8</span> Identité et navigation</a></li>
+  <li><a href="#qualité" id="toc-qualité" class="nav-link" data-scroll-target="#qualité"><span class="header-section-number">9</span> Qualité</a></li>
+  <li><a href="#feuille-de-route" id="toc-feuille-de-route" class="nav-link" data-scroll-target="#feuille-de-route"><span class="header-section-number">10</span> Feuille de route</a></li>
+  <li><a href="#ce-qui-existe-au-26-décembre-2026" id="toc-ce-qui-existe-au-26-décembre-2026" class="nav-link" data-scroll-target="#ce-qui-existe-au-26-décembre-2026"><span class="header-section-number">11</span> Ce qui existe au 26 décembre 2026</a></li>
+  <li><a href="#annexe-les-volumes-et-leurs-chapitres" id="toc-annexe-les-volumes-et-leurs-chapitres" class="nav-link" data-scroll-target="#annexe-les-volumes-et-leurs-chapitres">Annexe : les volumes et leurs chapitres</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Autres formats</h2><ul><li><a href="SPATIAL-architecture.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Architecture de SPATIAL</h1>
+<p class="subtitle lead">Phase 1 : conception scientifique et technique</p>
+</div>
+
+<div>
+  <div class="description">
+    Ce que la bibliothèque contiendra, dans quel ordre, avec quelles règles et sur quelle infrastructure.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Auteur</div>
+    <div class="quarto-title-meta-contents">
+             <p>Hicham Kebieche </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Date</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">26 décembre 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>SPATIAL réunit 12 bibliothèques, 38 volumes et 286 chapitres, tous planifiés à ce jour. Un tiers des chapitres porte sur l’économétrie spatiale. Ce dossier fixe le plan, l’ordre et les règles. Il est écrit pour être discuté : la première section rassemble les choix à valider.</p>
+<section id="sec-choix" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="sec-choix"><span class="header-section-number">1</span> Les choix à valider</h2>
+<ol type="1">
+<li><strong>SPATIAL devient la seule maison du spatial.</strong> Deux volumes sont déjà prévus ailleurs, sans être écrits : « Statistique spatiale » dans la bibliothèque de statistique et « Économétrie spatiale et des réseaux » (H-SPA) dans celle d’économétrie. Ils deviendraient de simples renvois vers SPATIAL.</li>
+<li><strong>Les bases générales ne sont pas réécrites.</strong> Algèbre, analyse, probabilités, statistique et régression existent déjà, en volumes complets, dans les bibliothèques sœurs. SPATIAL y renvoie et n’écrit que le passage au cas spatial : trois volumes de mathématiques, un d’inférence.</li>
+<li><strong>Le volume pilote est « Matrices de pondération spatiale » (ECO2).</strong> Tout le reste en dépend, et il ne demande qu’Algèbre I. Son chapitre 2, « Construire W à la main », servirait de modèle aux 285 autres.</li>
+<li><strong>Trois découpages de l’Algérie, et non un seul.</strong> Les données porteront toujours leur découpage : 48, 58 ou 69 wilayas (<a href="#sec-algerie" class="quarto-xref">Section&nbsp;6.1</a>).</li>
+<li><strong>Huit modèles au lieu de dix.</strong> Deux paires de la liste initiale désignent le même modèle (<a href="#sec-ajustements" class="quarto-xref">Section&nbsp;2</a>).</li>
+<li><strong>Une identité de carte topographique.</strong> Mer, terre et végétation, avec l’orange réservé à l’origine d’un choc. Le bleu nuit reste la couleur du texte ; il ne domine pas, car c’est déjà la marque de la bibliothèque d’économétrie.</li>
+</ol>
+</section>
+<section id="sec-ajustements" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="sec-ajustements"><span class="header-section-number">2</span> Ce que le cahier des charges demande d’ajuster</h2>
+<p>Six points du cahier des charges ne peuvent pas être appliqués à la lettre.</p>
+<p><strong>Les wilayas.</strong> Le cahier parle de 58 wilayas. La loi n° 26-06 du 4 avril 2026 en compte <a href="https://www.algerie360.com/direction-education-nouvelles-wilayas-algerie/">69, pour 1 541 communes</a>. Les recensements disponibles à ce niveau suivent encore le découpage en 48.</p>
+<p><strong>Les noms de modèles.</strong> SAR et <em>Spatial Lag Model</em> sont la même équation dès qu’elle contient des variables explicatives. <em>Spatial Cross-Regressive Model</em> et SLX aussi. Restent huit modèles spatiaux distincts : SLX, SAR, SEM, SMA, SDM, SDEM, SAC et GNS. Chacun a son chapitre dans ECO3.</p>
+<p><strong>Le rayon spectral.</strong> La stabilité ne se résume pas à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>ρ</mi><mo stretchy="false" form="prefix">|</mo><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|\rho| &lt; 1</annotation></semantics></math>. Pour une contiguïté symétrique normalisée par ligne, l’intervalle est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mi>ω</mi><mi mathvariant="normal">min</mi></msub><mo>&lt;</mo><mi>ρ</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1/\omega_{\min} &lt; \rho &lt; 1</annotation></semantics></math>, où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ω</mi><mi mathvariant="normal">min</mi></msub><annotation encoding="application/x-tex">\omega_{\min}</annotation></semantics></math> est la plus petite valeur propre de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> <span class="citation" data-cites="ord1975">(<a href="#ref-ord1975" role="doc-biblioref">Ord, 1975</a>)</span>. Sur les 48 wilayas, il va de −1,760 à 1. MAT1 démontre les deux conditions et leur différence.</p>
+<p><strong>Le modèle général.</strong> Le GNS sert de carte de la famille, pas de point de départ. Ses effets endogènes et exogènes se distinguent mal en pratique <span class="citation" data-cites="elhorst2010">(<a href="#ref-elhorst2010" role="doc-biblioref">Elhorst, 2010</a>)</span>, et l’identification causale demande autre chose qu’une matrice <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> <span class="citation" data-cites="gibbons2012">(<a href="#ref-gibbons2012" role="doc-biblioref">Gibbons et Overman, 2012</a>)</span>. Un volume entier, ECO10, traite de cette question.</p>
+<p><strong>Les logiciels R.</strong> <code>rgdal</code>, <code>rgeos</code> et <code>maptools</code> ont été <a href="https://r-spatial.org/book/sp-raster.html">retirés du CRAN en octobre 2023</a>. Les cours reposent donc sur <code>sf</code>, <code>terra</code> et <code>stars</code>. <code>sp</code> n’est enseigné que pour lire d’anciens codes.</p>
+<p><strong>GADM.</strong> Sa licence <a href="https://gadm.org/license.html">interdit la redistribution sans autorisation</a>. Le dépôt utilise geoBoundaries <span class="citation" data-cites="runfola2020">(<a href="#ref-runfola2020" role="doc-biblioref">Runfola et al., 2020</a>)</span>, dont le fichier algérien est sous licence ODbL.</p>
+</section>
+<section id="architecture-scientifique" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="architecture-scientifique"><span class="header-section-number">3</span> Architecture scientifique</h2>
+<section id="les-bibliothèques" class="level3" data-number="3.1">
+<h3 data-number="3.1" class="anchored" data-anchor-id="les-bibliothèques"><span class="header-section-number">3.1</span> Les bibliothèques</h3>
+<div id="tbl-biblio" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-biblio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Les douze bibliothèques
+</figcaption>
+<div aria-describedby="tbl-biblio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">N°</th>
+<th style="text-align: left;">Bibliothèque</th>
+<th style="text-align: right;">Volumes</th>
+<th style="text-align: right;">Chapitres</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">01</td>
+<td style="text-align: left;">Fondements de l’espace et théories économiques</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">28</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">02</td>
+<td style="text-align: left;">Mathématiques pour les sciences spatiales</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">21</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">03</td>
+<td style="text-align: left;">Probabilités, statistique et inférence</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">04</td>
+<td style="text-align: left;">Statistique spatiale et géostatistique</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">23</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">05</td>
+<td style="text-align: left;"><strong>Économétrie spatiale</strong></td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">96</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">06</td>
+<td style="text-align: left;">Systèmes d’information géographique</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">07</td>
+<td style="text-align: left;">Géographie économique et analyse territoriale</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">08</td>
+<td style="text-align: left;">Économie urbaine et économie rurale</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">09</td>
+<td style="text-align: left;">Télédétection et observation de la Terre</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">Science des données, apprentissage et IA spatiale</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">11</td>
+<td style="text-align: left;">Analyse spatio-temporelle, flux et réseaux</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">12</td>
+<td style="text-align: left;">Laboratoire R, Python et SQL</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">27</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Total</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">286</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Le laboratoire de langages forme une douzième bibliothèque. Ainsi, les volumes de théorie ne s’arrêtent pas pour expliquer l’installation d’un logiciel, et R, Python et SQL gardent leur propre progression.</p>
+</section>
+<section id="lordre-de-production" class="level3" data-number="3.2">
+<h3 data-number="3.2" class="anchored" data-anchor-id="lordre-de-production"><span class="header-section-number">3.2</span> L’ordre de production</h3>
+<p>Un volume n’est jamais écrit avant ses prérequis ; le registre refuse la construction du site dans le cas contraire. La <a href="#fig-ordre" class="quarto-xref">Figure&nbsp;1</a> montre les cinq vagues.</p>
+<div class="figure-carte">
+<div id="fig-ordre" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Cinq colonnes de volumes, de la vague 1 à la vague 5, reliés par leurs prérequis.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ordre-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/ordre.svg" class="img-fluid figure-img" alt="Cinq colonnes de volumes, de la vague 1 à la vague 5, reliés par leurs prérequis.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ordre-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Ordre de production. En orange, l’économétrie spatiale et ses enchaînements ; en gris, les autres prérequis.
+</figcaption>
+</figure>
+</div>
+</div>
+<div id="tbl-vagues" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-vagues-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Les vagues de production
+</figcaption>
+<div aria-describedby="tbl-vagues-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 85%">
+<col style="width: 7%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Vague</th>
+<th style="text-align: left;">Volumes, dans l’ordre du registre</th>
+<th style="text-align: right;">Chapitres</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">FON1, MAT1, STA1, ECO1, ECO2, SIG1, LAB1, LAB2</td>
+<td style="text-align: right;">66</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">FON2, PRB1, ECO3, ECO4, ECO5, ECO6, GEO1</td>
+<td style="text-align: right;">56</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">FON3, MAT2, STA2, ECO7, ECO8, ECO10, SIG2, GEO2, URB1, FLU1, LAB3</td>
+<td style="text-align: right;">82</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">FON4, MAT3, STA3, ECO9, ECO11, SIG3, URB2, TEL1, APP1</td>
+<td style="text-align: right;">62</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">ECO12, APP2, FLU2</td>
+<td style="text-align: right;">20</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>La vague 1 mène un étudiant de licence jusqu’à sa première étude : une carte, une matrice, un indice de Moran, une régression dont il sait dire ce qu’elle oublie. La vague 2 est le cœur du master. Les vagues 3 à 5 ouvrent la recherche.</p>
+</section>
+<section id="le-pilier-douze-volumes-déconométrie-spatiale" class="level3" data-number="3.3">
+<h3 data-number="3.3" class="anchored" data-anchor-id="le-pilier-douze-volumes-déconométrie-spatiale"><span class="header-section-number">3.3</span> Le pilier : douze volumes d’économétrie spatiale</h3>
+<ul>
+<li><strong>Entrer</strong> : ECO2 (matrices <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>), ECO1 (fondements).</li>
+<li><strong>Modéliser</strong> : ECO3 (coupe transversale), ECO4 (estimation), ECO5 (tests), ECO6 (effets).</li>
+<li><strong>Étendre</strong> : ECO7 (panels), ECO8 (hétérogénéité), ECO9 (choix discrets), ECO11 (bayésien).</li>
+<li><strong>Chercher</strong> : ECO10 (causalité), ECO12 (réseaux, grande dimension, nouveaux estimateurs).</li>
+</ul>
+<p>ECO2 précède ECO1, malgré les numéros : on définit le voisinage avant de parler de dépendance. Les méthodes récentes d’ECO12 et d’APP2 y porteront la mention « établi », « discuté » ou « émergent ».</p>
+</section>
+<section id="les-niveaux" class="level3" data-number="3.4">
+<h3 data-number="3.4" class="anchored" data-anchor-id="les-niveaux"><span class="header-section-number">3.4</span> Les niveaux</h3>
+<div id="tbl-niveaux" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-niveaux-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Ce que chaque niveau permet
+</figcaption>
+<div aria-describedby="tbl-niveaux-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 46%">
+<col style="width: 38%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Niveau</th>
+<th style="text-align: left;">À la fin, l’étudiant sait…</th>
+<th style="text-align: left;">Preuve demandée</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Licence</td>
+<td style="text-align: left;">lire et produire une carte, construire <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>, calculer un indice de Moran</td>
+<td style="text-align: left;">une carte commentée et un calcul à la main</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Master</td>
+<td style="text-align: left;">choisir, estimer, tester et interpréter un modèle spatial</td>
+<td style="text-align: left;">une étude complète et reproductible</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Doctorat</td>
+<td style="text-align: left;">identifier un effet, traiter panels et réseaux</td>
+<td style="text-align: left;">la réplication d’un article, puis une extension</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Postdoctorat</td>
+<td style="text-align: left;">concevoir un estimateur et le diffuser</td>
+<td style="text-align: left;">une simulation de Monte-Carlo et un package</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Ce sont des niveaux de travail. SPATIAL ne délivre ni diplôme ni certificat.</p>
+</section>
+</section>
+<section id="la-place-de-spatial-parmi-les-autres-bibliothèques" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="la-place-de-spatial-parmi-les-autres-bibliothèques"><span class="header-section-number">4</span> La place de SPATIAL parmi les autres bibliothèques</h2>
+<div id="tbl-partage" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-partage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Partage entre les bibliothèques
+</figcaption>
+<div aria-describedby="tbl-partage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 29%">
+<col style="width: 35%">
+<col style="width: 35%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Domaine</th>
+<th style="text-align: left;">Où il est traité</th>
+<th style="text-align: left;">Ce que SPATIAL ajoute</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Algèbre, analyse</td>
+<td style="text-align: left;">Mathématiques</td>
+<td style="text-align: left;">matrices de voisinage, spectre, champs aléatoires</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Optimisation</td>
+<td style="text-align: left;">OPTIM</td>
+<td style="text-align: left;">maximisation d’une vraisemblance spatiale</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Probabilités, statistique</td>
+<td style="text-align: left;">Statistique et probabilités</td>
+<td style="text-align: left;">dépendance, deux asymptotiques</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Régression, instruments, panels</td>
+<td style="text-align: left;">Econometrics</td>
+<td style="text-align: left;">tout ce qui contient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Entrées-sorties nationales</td>
+<td style="text-align: left;">manuels d’analyse entrées-sorties</td>
+<td style="text-align: left;">entrées-sorties régionales</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Les renvois pointent vers une page existante, relevée le 26 décembre 2026. Un volume seulement prévu ailleurs ne peut pas servir de prérequis.</p>
+</section>
+<section id="sec-chapitre" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="sec-chapitre"><span class="header-section-number">5</span> Un chapitre type</h2>
+<p>Chaque chapitre suit dix étapes, toujours dans cet ordre.</p>
+<ol type="1">
+<li><strong>Intuition</strong> : une situation économique, sans symbole.</li>
+<li><strong>Définition</strong> : les objets, et tous leurs éléments.</li>
+<li><strong>Formalisation</strong> : équations et matrices écrites en entier.</li>
+<li><strong>Démonstration</strong> : les résultats essentiels.</li>
+<li><strong>Exemple à la main</strong> : trois à cinq territoires, chaque calcul visible.</li>
+<li><strong>Application économique</strong> : données réelles, ou données simulées annoncées comme telles.</li>
+<li><strong>Programmation</strong> : R et Python, après le calcul à la main, jamais avant.</li>
+<li><strong>Interprétation</strong> : le sens statistique, puis le sens économique, puis les limites.</li>
+<li><strong>Exercices</strong> : fondamentaux, intermédiaires, recherche, avec corrigés détaillés.</li>
+<li><strong>Pour aller plus loin</strong> : les articles, et ce qui reste ouvert.</li>
+</ol>
+<p>Un chapitre de modèle (ECO3) ajoute quatre rubriques : identification, stabilité, méthodes d’estimation possibles, effets directs et indirects.</p>
+<div id="tbl-fichiers" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fichiers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: Les fichiers d’un volume, sur l’exemple d’ECO2
+</figcaption>
+<div aria-describedby="tbl-fichiers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 43%">
+<col style="width: 56%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Fichier d’un volume</th>
+<th style="text-align: left;">Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>volumes/ECO2/02-construire-w.qmd</code></td>
+<td style="text-align: left;">texte du chapitre</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>volumes/ECO2/diaporamas/02.qmd</code></td>
+<td style="text-align: left;">présentation Beamer</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>volumes/ECO2/code/02.R</code>, <code>02.py</code></td>
+<td style="text-align: left;">codes autonomes, chemins relatifs</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>volumes/ECO2/animation/02.py</code></td>
+<td style="text-align: left;">scène Manim</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>volumes/ECO2/exercices/02.qmd</code></td>
+<td style="text-align: left;">énoncés et corrigés</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>telechargements/ECO2.pdf</code></td>
+<td style="text-align: left;">manuel compilé</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Une animation n’est produite que si le mouvement explique quelque chose : la construction de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>, la propagation d’un choc, le krigeage. La carte de l’accueil est la première.</p>
+</section>
+<section id="données" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="données"><span class="header-section-number">6</span> Données</h2>
+<section id="sec-algerie" class="level3" data-number="6.1">
+<h3 data-number="6.1" class="anchored" data-anchor-id="sec-algerie"><span class="header-section-number">6.1</span> L’Algérie : trois découpages</h3>
+<div id="tbl-decoupages" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-decoupages-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6: Les découpages de l’Algérie
+</figcaption>
+<div aria-describedby="tbl-decoupages-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 40%">
+<col style="width: 40%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Découpage</th>
+<th style="text-align: left;">Période</th>
+<th style="text-align: left;">Au dépôt</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">48 wilayas</td>
+<td style="text-align: left;">1984 à 2019</td>
+<td style="text-align: left;">limites, contiguïté, trois indicateurs de 2008</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">58 wilayas</td>
+<td style="text-align: left;">2019 à 2026</td>
+<td style="text-align: left;">noms et wilayas d’origine</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">69 wilayas</td>
+<td style="text-align: left;">depuis avril 2026</td>
+<td style="text-align: left;">noms et wilayas d’origine, à confirmer au Journal officiel</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Pour comparer deux dates, on agrège toujours vers le découpage le plus ancien. Désagréger demanderait d’inventer des valeurs. Le passage exact se fera par les communes ; leur liste officielle est la première donnée à obtenir.</p>
+</section>
+<section id="ce-que-les-études-prévues-demandent" class="level3" data-number="6.2">
+<h3 data-number="6.2" class="anchored" data-anchor-id="ce-que-les-études-prévues-demandent"><span class="header-section-number">6.2</span> Ce que les études prévues demandent</h3>
+<p>État au 26 décembre 2026. « À instruire » signifie que l’existence d’une série par wilaya n’a pas encore été vérifiée.</p>
+<div id="tbl-etudes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-etudes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;7: Faisabilité des études empiriques
+</figcaption>
+<div aria-describedby="tbl-etudes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 38%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Étude</th>
+<th style="text-align: left;">Donnée décisive</th>
+<th style="text-align: left;">État</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Disparités, inégalités territoriales</td>
+<td style="text-align: left;">RGPH 2008 par wilaya</td>
+<td style="text-align: left;">réalisable en partie</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Urbanisation et éducation</td>
+<td style="text-align: left;">RGPH 2008</td>
+<td style="text-align: left;">réalisable</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Routes et développement</td>
+<td style="text-align: left;">réseau OpenStreetMap</td>
+<td style="text-align: left;">routes accessibles, activité à approcher</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Développement des wilayas, convergence</td>
+<td style="text-align: left;">PIB par wilaya</td>
+<td style="text-align: left;">aucune série officielle connue ; lumières nocturnes à la place</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Chômage</td>
+<td style="text-align: left;">enquêtes emploi de l’ONS</td>
+<td style="text-align: left;">niveau wilaya à instruire</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Productivité agricole</td>
+<td style="text-align: left;">statistiques agricoles par wilaya</td>
+<td style="text-align: left;">à instruire</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pollution et santé</td>
+<td style="text-align: left;">satellite, puis santé par wilaya</td>
+<td style="text-align: left;">air accessible, santé à instruire</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Prix immobiliers</td>
+<td style="text-align: left;">transactions localisées</td>
+<td style="text-align: left;">aucune source ouverte connue</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Investissements publics</td>
+<td style="text-align: left;">budgets par wilaya</td>
+<td style="text-align: left;">à instruire</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pauvreté</td>
+<td style="text-align: left;">enquêtes de consommation des ménages</td>
+<td style="text-align: left;">niveau wilaya à instruire</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Les résultats par wilaya du RGPH 2022 n’ont pas été trouvés lors de cette recherche. S’ils sont accessibles, ils passent en tête de liste.</p>
+</section>
+<section id="règles" class="level3" data-number="6.3">
+<h3 data-number="6.3" class="anchored" data-anchor-id="règles"><span class="header-section-number">6.3</span> Règles</h3>
+<ul>
+<li>Chaque fichier a sa fiche : source, dates, unité, variables, unités de mesure, coordonnées, format, licence, limites.</li>
+<li>Une donnée simulée porte ce mot dans son nom de fichier et dans la légende de chaque figure.</li>
+<li>Une valeur manquante reste manquante.</li>
+<li>Une statistique calculée est refaite dans un second langage avant d’être publiée.</li>
+</ul>
+</section>
+</section>
+<section id="architecture-technique" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="architecture-technique"><span class="header-section-number">7</span> Architecture technique</h2>
+<section id="principe" class="level3" data-number="7.1">
+<h3 data-number="7.1" class="anchored" data-anchor-id="principe"><span class="header-section-number">7.1</span> Principe</h3>
+<p>Tout part d’un registre de fichiers texte. Changer l’état d’un volume dans <code>registre/volumes.toml</code> met à jour le catalogue, les parcours, l’accueil et ce dossier. Quarto construit le site ; le résultat est fait de pages statiques, sans serveur ni compte.</p>
+<div id="tbl-depot" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-depot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;8: Organisation du dépôt
+</figcaption>
+<div aria-describedby="tbl-depot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Dossier</th>
+<th style="text-align: left;">Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>registre/</code></td>
+<td style="text-align: left;">bibliothèques, volumes, niveaux, renvois</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>outils/</code></td>
+<td style="text-align: left;">contrôle, génération, figures, publication</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>volumes/</code></td>
+<td style="text-align: left;">un dossier par volume, créé quand le volume commence</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>donnees/</code></td>
+<td style="text-align: left;">fichiers, scripts de préparation, licences</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>etudes/</code></td>
+<td style="text-align: left;">études reproductibles du laboratoire de recherche</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>bibliographie/</code></td>
+<td style="text-align: left;"><code>references.bib</code>, notices contrôlées</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>theme/</code>, <code>js/</code>, <code>images/</code></td>
+<td style="text-align: left;">identité du site</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>telechargements/</code></td>
+<td style="text-align: left;">PDF publiés</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>L’arborescence proposée dans le cahier des charges créait d’avance une cinquantaine de dossiers vides. Ici, un dossier apparaît avec son contenu.</p>
+</section>
+<section id="choix-techniques" class="level3" data-number="7.2">
+<h3 data-number="7.2" class="anchored" data-anchor-id="choix-techniques"><span class="header-section-number">7.2</span> Choix techniques</h3>
+<div id="tbl-technique" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-technique-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9: Choix techniques
+</figcaption>
+<div aria-describedby="tbl-technique-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 31%">
+<col style="width: 43%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Besoin</th>
+<th style="text-align: left;">Choix</th>
+<th style="text-align: left;">Raison</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Site et manuels</td>
+<td style="text-align: left;">Quarto, LuaLaTeX</td>
+<td style="text-align: left;">une source pour le web et le PDF, la chaîne des autres bibliothèques</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Équations</td>
+<td style="text-align: left;">MathML natif</td>
+<td style="text-align: left;">aucune bibliothèque à charger, lisible par un lecteur d’écran</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Interactivité</td>
+<td style="text-align: left;">JavaScript simple</td>
+<td style="text-align: left;">pas de framework à maintenir</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Recherche</td>
+<td style="text-align: left;">celle de Quarto</td>
+<td style="text-align: left;">fonctionne sans serveur</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Contrôles</td>
+<td style="text-align: left;">Python, sans module</td>
+<td style="text-align: left;">s’exécute sur un poste modeste</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>React, TypeScript et <code>package.json</code> sont écartés : rien, dans les pages prévues, ne les justifie.</p>
+</section>
+<section id="stockage" class="level3" data-number="7.3">
+<h3 data-number="7.3" class="anchored" data-anchor-id="stockage"><span class="header-section-number">7.3</span> Stockage</h3>
+<p>GitHub Pages limite un site publié à <a href="https://docs.github.com/pages/getting-started-with-github-pages/github-pages-limits">1 Go</a> et conseille <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits">100 Go de trafic par mois</a>. SPATIAL se fixe un plafond de 600 Mo.</p>
+<ul>
+<li><strong>Dans le dépôt</strong> : textes, codes, PDF, données de moins de 10 Mo.</li>
+<li><strong>Dans un second dépôt</strong>, <code>spatial_animations</code> : vidéos des animations, comme pour le site M2 FCI.</li>
+<li><strong>Sur YouTube</strong> : cours filmés.</li>
+<li><strong>Sur Zenodo, avec DOI</strong> : jeux de données volumineux et études publiées.</li>
+<li><strong>Nulle part</strong> : images satellitaires brutes ; un script les télécharge.</li>
+</ul>
+</section>
+<section id="déploiement" class="level3" data-number="7.4">
+<h3 data-number="7.4" class="anchored" data-anchor-id="déploiement"><span class="header-section-number">7.4</span> Déploiement</h3>
+<p>La branche <code>main</code> porte les sources, la branche <code>gh-pages</code> le site construit, comme pour OPTIM. La commande <code>python outils/publier.py</code> contrôle, construit, puis publie. Une construction par GitHub Actions reste possible plus tard, mais elle n’apporte rien tant qu’une seule personne publie.</p>
+</section>
+</section>
+<section id="identité-et-navigation" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="identité-et-navigation"><span class="header-section-number">8</span> Identité et navigation</h2>
+<p>La page d’accueil est une carte. Le lecteur choisit une wilaya, règle <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math> et voit le choc gagner les voisins : c’est l’idée centrale de la bibliothèque, calculée exactement.</p>
+<ul>
+<li><strong>Couleurs</strong> : mer, terre et cinq verts pour les valeurs. L’orange ne désigne que l’origine d’un choc ou l’élément étudié.</li>
+<li><strong>Caractères</strong> : Alegreya Sans pour le texte ; Alegreya italique pour les noms d’eau, selon l’usage des cartographes ; STIX Two pour les équations.</li>
+<li><strong>Symbole</strong> : quatre territoires qui se touchent, dont un orange.</li>
+<li><strong>Modes clair et sombre</strong>, tous deux contrôlés (<a href="#tbl-contrastes" class="quarto-xref">Table&nbsp;10</a>).</li>
+</ul>
+<div id="tbl-contrastes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-contrastes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10: Contrastes mesurés à chaque construction
+</figcaption>
+<div aria-describedby="tbl-contrastes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Usage</th>
+<th style="text-align: left;">Couleurs, mode clair</th>
+<th style="text-align: right;">Clair</th>
+<th style="text-align: right;">Sombre</th>
+<th style="text-align: right;">Seuil</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Texte</td>
+<td style="text-align: left;"><code>#14283A</code> sur <code>#F7F9F7</code></td>
+<td style="text-align: right;">14,2</td>
+<td style="text-align: right;">13,7</td>
+<td style="text-align: right;">4,5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Texte secondaire</td>
+<td style="text-align: left;"><code>#47596A</code> sur <code>#F7F9F7</code></td>
+<td style="text-align: right;">6,8</td>
+<td style="text-align: right;">8,7</td>
+<td style="text-align: right;">4,5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Texte sur bandeau</td>
+<td style="text-align: left;"><code>#14283A</code> sur <code>#E9F0EE</code></td>
+<td style="text-align: right;">13,0</td>
+<td style="text-align: right;">11,7</td>
+<td style="text-align: right;">4,5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Liens</td>
+<td style="text-align: left;"><code>#0B6170</code> sur <code>#F7F9F7</code></td>
+<td style="text-align: right;">6,7</td>
+<td style="text-align: right;">9,7</td>
+<td style="text-align: right;">4,5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Nom de la mer</td>
+<td style="text-align: left;"><code>#0B6170</code> sur <code>#CFE5E9</code></td>
+<td style="text-align: right;">5,4</td>
+<td style="text-align: right;">7,7</td>
+<td style="text-align: right;">4,5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Titre sur la carte</td>
+<td style="text-align: left;"><code>#14283A</code> sur <code>#EEF1EC</code></td>
+<td style="text-align: right;">13,2</td>
+<td style="text-align: right;">11,6</td>
+<td style="text-align: right;">4,5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Titre sur la mer</td>
+<td style="text-align: left;"><code>#14283A</code> sur <code>#CFE5E9</code></td>
+<td style="text-align: right;">11,5</td>
+<td style="text-align: right;">10,8</td>
+<td style="text-align: right;">4,5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Origine du choc</td>
+<td style="text-align: left;"><code>#C9500F</code> sur <code>#F7F9F7</code></td>
+<td style="text-align: right;">4,3</td>
+<td style="text-align: right;">6,9</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Contour des commandes</td>
+<td style="text-align: left;"><code>#6B7F87</code> sur <code>#F7F9F7</code></td>
+<td style="text-align: right;">4,0</td>
+<td style="text-align: right;">5,6</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Le menu compte six entrées, contre dix dans le cahier des charges. Les entrées manquantes (SIG, laboratoire, recherche, glossaire) s’ajouteront avec leur contenu : un menu qui mène à des pages vides trompe le lecteur.</p>
+</section>
+<section id="qualité" class="level2" data-number="9">
+<h2 data-number="9" class="anchored" data-anchor-id="qualité"><span class="header-section-number">9</span> Qualité</h2>
+<div id="tbl-qualite" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-qualite-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;11: Les contrôles
+</figcaption>
+<div aria-describedby="tbl-qualite-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 41%">
+<col style="width: 29%">
+<col style="width: 29%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Contrôle</th>
+<th style="text-align: left;">Par qui</th>
+<th style="text-align: left;">Quand</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Registre : états, prérequis, absence de cycle</td>
+<td style="text-align: left;">automatique</td>
+<td style="text-align: left;">à chaque construction</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Contrastes des couleurs</td>
+<td style="text-align: left;">automatique</td>
+<td style="text-align: left;">à chaque construction</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Liens et fichiers téléchargeables</td>
+<td style="text-align: left;">automatique</td>
+<td style="text-align: left;">avant publication</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Calculs refaits en R et en Python</td>
+<td style="text-align: left;">automatique</td>
+<td style="text-align: left;">à chaque étude ou chapitre</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Références : titre, auteurs, année, DOI</td>
+<td style="text-align: left;">Crossref, puis relecture</td>
+<td style="text-align: left;">à l’ajout</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Démonstrations, interprétations</td>
+<td style="text-align: left;">relecture humaine</td>
+<td style="text-align: left;">avant l’état « disponible »</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Le dernier contrôle ne peut pas être automatisé. Un volume ne passe à « disponible » qu’après relecture par l’auteur.</p>
+</section>
+<section id="feuille-de-route" class="level2" data-number="10">
+<h2 data-number="10" class="anchored" data-anchor-id="feuille-de-route"><span class="header-section-number">10</span> Feuille de route</h2>
+<div id="tbl-phases" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-phases-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;12: Les phases
+</figcaption>
+<div aria-describedby="tbl-phases-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 38%">
+<col style="width: 44%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Phase</th>
+<th style="text-align: left;">Contenu</th>
+<th style="text-align: left;">Terminée quand</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1. Conception</td>
+<td style="text-align: left;">ce dossier, le registre, la carte d’accueil, les premières données</td>
+<td style="text-align: left;">les choix de la <a href="#sec-choix" class="quarto-xref">Section&nbsp;1</a> sont validés</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2. Site</td>
+<td style="text-align: left;">fiches de volume, glossaire bilingue, laboratoire, fil d’Ariane</td>
+<td style="text-align: left;">un lecteur trouve toute ressource en trois clics</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3. Fondamentaux</td>
+<td style="text-align: left;">vague 1, en commençant par le chapitre pilote d’ECO2</td>
+<td style="text-align: left;">huit volumes relus</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4. Économétrie spatiale</td>
+<td style="text-align: left;">vague 2, puis ECO7, ECO8 et ECO10</td>
+<td style="text-align: left;">chaque chapitre passe tous les contrôles</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5. Laboratoire</td>
+<td style="text-align: left;">études sur données réelles, table des communes</td>
+<td style="text-align: left;">trois études reproductibles</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">6. Recherche</td>
+<td style="text-align: left;">vagues 4 et 5</td>
+<td style="text-align: left;">une réplication d’article publiée</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">7. Contrôle</td>
+<td style="text-align: left;">révision d’ensemble, guide de maintenance</td>
+<td style="text-align: left;">aucun lien mort, aucun calcul non refait</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Le chapitre pilote peut passer avant le reste de la phase 2 : il fixe la forme de tous les autres.</p>
+</section>
+<section id="ce-qui-existe-au-26-décembre-2026" class="level2" data-number="11">
+<h2 data-number="11" class="anchored" data-anchor-id="ce-qui-existe-au-26-décembre-2026"><span class="header-section-number">11</span> Ce qui existe au 26 décembre 2026</h2>
+<ul>
+<li>le registre complet et son contrôle ;</li>
+<li>le site : accueil interactif, catalogue, parcours, économétrie spatiale, données, bibliographie et ce dossier ;</li>
+<li>les données des 48 wilayas et leur table de contiguïté ;</li>
+<li>l’étude 00, dont Python et R donnent les mêmes résultats à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>15</mn></mrow></msup></mrow><annotation encoding="application/x-tex">4 \times 10^{-15}</annotation></semantics></math> près ;</li>
+<li>46 références contrôlées par leur DOI.</li>
+</ul>
+<p>Aucun manuel, diaporama, vidéo ni glossaire n’existe encore.</p>
+</section>
+<section id="annexe-les-volumes-et-leurs-chapitres" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="annexe-les-volumes-et-leurs-chapitres">Annexe : les volumes et leurs chapitres</h2>
+<section id="fondements-de-lespace-et-théories-économiques" class="level3 unnumbered unlisted">
+<h3 class="unnumbered unlisted anchored" data-anchor-id="fondements-de-lespace-et-théories-économiques">01 Fondements de l’espace et théories économiques</h3>
+<p><strong>FON1. Penser l’espace en économie</strong> (L1, L2 ; après rien). Distance, voisinage et échelle · Points, lignes, surfaces, grilles : ce qu’on observe · Le découpage change la réponse : le problème de l’unité modifiable · L’erreur écologique · Première nature et seconde nature · La première loi de Tobler · Petite histoire de la pensée spatiale, de von Thünen à aujourd’hui.</p>
+<p><strong>FON2. Théories de la localisation</strong> (L3 ; après FON1). von Thünen : les cercles de cultures · Weber : le lieu de coût minimal · Hotelling : la concurrence sur une ligne · Christaller : les lieux centraux · Lösch : les aires de marché · La rente foncière · Isard : la synthèse et la science régionale.</p>
+<p><strong>FON3. Économie régionale</strong> (M1 ; après FON2). Base économique et multiplicateur régional · Croissance régionale et convergence · Disparités régionales : mesure et évolution · Agglomération et externalités · Transports, accessibilité et infrastructures · Échanges entre territoires · Politiques territoriales et évaluation.</p>
+<p><strong>FON4. Nouvelle économie géographique</strong> (M2, D ; après FON3). Concurrence monopolistique et coûts de transport · Le modèle centre-périphérie · Points de rupture et de maintien · Liens verticaux entre entreprises · Villes et systèmes de villes · Modèles spatiaux quantitatifs · Ce que disent les données.</p>
+</section>
+<section id="mathématiques-pour-les-sciences-spatiales" class="level3 unnumbered unlisted">
+<h3 class="unnumbered unlisted anchored" data-anchor-id="mathématiques-pour-les-sciences-spatiales">02 Mathématiques pour les sciences spatiales</h3>
+<p><strong>MAT1. Matrices pour l’espace</strong> (L3, M1 ; après ALG1, ALG2). Une carte est une matrice · Le décalage spatial comme application linéaire · Projection et moindres carrés · Valeurs propres d’une matrice de voisinage · Normes, rayon spectral et intervalle de stabilité · La série <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>+</mo><mi>ρ</mi><mi>W</mi><mo>+</mo><msup><mi>ρ</mi><mn>2</mn></msup><msup><mi>W</mi><mn>2</mn></msup><mo>+</mo><mi>⋯</mi></mrow><annotation encoding="application/x-tex">I+\rho W+\rho^2W^2+\cdots</annotation></semantics></math> · Le déterminant de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>−</mo><mi>ρ</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">I-\rho W</annotation></semantics></math> · Formes quadratiques et indice de Moran.</p>
+<p><strong>MAT2. Graphes et matrices creuses</strong> (M1, M2 ; après MAT1). Graphes, chemins et connexité · Le laplacien d’un graphe · Perron et Frobenius · Stocker une matrice creuse · Factoriser une matrice creuse · Approcher un grand déterminant · Optimiser numériquement une vraisemblance.</p>
+<p><strong>MAT3. Champs aléatoires</strong> (M2, D ; après MAT1, PRO2). Processus et champs · Stationnarité, isotropie, anisotropie · Champs gaussiens · Champs de Markov sur un graphe · Équations aux dérivées partielles stochastiques · Systèmes dynamiques dans l’espace.</p>
+</section>
+<section id="probabilités-statistique-et-inférence" class="level3 unnumbered unlisted">
+<h3 class="unnumbered unlisted anchored" data-anchor-id="probabilités-statistique-et-inférence">03 Probabilités, statistique et inférence</h3>
+<p><strong>PRB1. De l’échantillon indépendant à l’échantillon spatial</strong> (M1, M2 ; après MAT1, INF1, SMA). Ce que coûte la dépendance : la taille effective · Vecteurs gaussiens corrélés · La vraisemblance d’observations dépendantes · Agrandir la carte ou la densifier : deux asymptotiques · Théorème limite pour les formes linéaires et quadratiques · Permutations et bootstrap dans l’espace · Premier regard bayésien.</p>
+</section>
+<section id="statistique-spatiale-et-géostatistique" class="level3 unnumbered unlisted">
+<h3 class="unnumbered unlisted anchored" data-anchor-id="statistique-spatiale-et-géostatistique">04 Statistique spatiale et géostatistique</h3>
+<p><strong>STA1. Autocorrélation spatiale</strong> (L3, M1 ; après ECO2, INF1). Trois types de données spatiales · L’indice global de Moran · Moments, loi et test de permutation · Le rapport de Geary · Les statistiques de Getis et Ord · Indices locaux et cartes de grappes · Tests multiples et prudence · Corrélogrammes spatiaux.</p>
+<p><strong>STA2. Géostatistique</strong> (M2 ; après PRB1). Stationnarité intrinsèque · Le variogramme expérimental · Modèles de variogramme · Krigeage simple et ordinaire · Krigeage universel · Cokrigeage · Processus gaussiens · Validation croisée spatiale.</p>
+<p><strong>STA3. Processus ponctuels</strong> (M2, D ; après PRB1). Le processus de Poisson · Estimer une intensité · Les fonctions K et L de Ripley · Effets de bord · Processus de Cox · Processus de Gibbs · Modéliser des événements localisés.</p>
+</section>
+<section id="économétrie-spatiale" class="level3 unnumbered unlisted">
+<h3 class="unnumbered unlisted anchored" data-anchor-id="économétrie-spatiale">05 Économétrie spatiale</h3>
+<p><strong>ECO1. Fondements de l’économétrie spatiale</strong> (L3, M1 ; après FON1, ECO2, STA1, DREG). Quand les moindres carrés oublient la carte · Dépendance et hétérogénéité spatiales · Trois canaux d’interaction : y, X, erreurs · Simultanéité : mon voisin dépend aussi de moi · Ce que la dépendance fait aux moindres carrés · Identifier un effet de voisinage · Corrélation spatiale n’est pas causalité · Conduire une première étude.</p>
+<p><strong>ECO2. Matrices de pondération spatiale</strong> (L3, M1 ; après ALG1). Qui est voisin de qui ? Tour, reine et ordres supérieurs · Construire W à la main, de 3 × 3 à 5 × 5 · Distances, seuils et distance inverse · Les k plus proches voisins · Réseaux, routes et flux · Normaliser : par ligne, par le rayon spectral · Unités isolées, asymétrie, connexité · Choisir W et mesurer la sensibilité au choix.</p>
+<p><strong>ECO3. Modèles spatiaux en coupe transversale</strong> (M1, M2 ; après ECO1, MAT1). La famille des modèles et ses emboîtements · SLX : les voisins par leurs caractéristiques · SAR : les voisins par leur résultat · SEM : les voisins par les erreurs · SMA : la moyenne mobile spatiale · SDM : le modèle de Durbin spatial · SDEM : Durbin et erreurs · SAC : décalage et erreurs ensemble · GNS : tout à la fois, et pourquoi c’est fragile · Choisir un modèle par la théorie.</p>
+<p><strong>ECO4. Estimer un modèle spatial</strong> (M2 ; après ECO3, PRB1, DEND). Biais et non-convergence des moindres carrés · Le maximum de vraisemblance · Calculer le log-déterminant · La quasi-vraisemblance · Variables instrumentales et doubles moindres carrés spatiaux · Les moments généralisés · Hétéroscédasticité et erreurs robustes à l’espace · Propriétés asymptotiques · Simulations de Monte-Carlo : comparer les estimateurs.</p>
+<p><strong>ECO5. Tests, diagnostics et choix de modèle</strong> (M2 ; après ECO4). Moran sur les résidus · Les tests du multiplicateur de Lagrange · Leurs versions robustes · Wald, rapport de vraisemblance et facteurs communs · Du particulier au général, ou l’inverse ? · Hétéroscédasticité et multicolinéarité · AIC, BIC et comparaison · Robustesse à W et validation spatiale.</p>
+<p><strong>ECO6. Effets directs, indirects et totaux</strong> (M1, M2 ; après ECO3). Pourquoi <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> n’est plus l’effet marginal · La matrice <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo>−</mo><mi>ρ</mi><mi>W</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">(I-\rho W)^{-1}</annotation></semantics></math> · Rétroaction : l’effet revient chez soi · Résumer n² effets · Inférence sur les effets · Effets de débordement locaux et globaux · Court terme et long terme · Lire et présenter des effets sur une carte.</p>
+<p><strong>ECO7. Panels spatiaux</strong> (M2, D ; après ECO5, ECO6, ESTA). Des coupes répétées au panel spatial · Effets fixes · Effets aléatoires · Le biais de paramètres incidents · Durbin spatial en panel · Panels dynamiques · Facteurs communs et dépendance transversale · Stabilité dans l’espace et le temps · Effets de court et de long terme.</p>
+<p><strong>ECO8. Hétérogénéité spatiale</strong> (M2, D ; après ECO5). Régimes spatiaux · Test de Chow spatial · Modèles à seuil · Régression géographiquement pondérée · Bandes passantes et échelles multiples · Régression quantile spatiale · Distinguer dépendance et hétérogénéité.</p>
+<p><strong>ECO9. Choix discrets et comptages dans l’espace</strong> (D ; après ECO5). Variables latentes et dépendance · Probit spatial · Logit spatial · Comptages · Estimation par simulation · Effets marginaux dans un modèle non linéaire.</p>
+<p><strong>ECO10. Inférence causale spatiale</strong> (D, PD ; après ECO7). Interférence : quand le traitement déborde · Le problème de réflexion · Différences de différences spatiales · Discontinuité géographique · Instruments spatiaux · Anneaux et groupes de contrôle contaminés · Bruit spatial et résultats trompeurs · Exposition au traitement et effets agrégés.</p>
+<p><strong>ECO11. Économétrie spatiale bayésienne</strong> (D ; après ECO4, MAT3). Lois a priori pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> · Échantillonner : Metropolis et Gibbs · Hétéroscédasticité bayésienne · Comparer et moyenner des modèles · Incertitude sur W · Modèles hiérarchiques · Approximations rapides.</p>
+<p><strong>ECO12. Réseaux, grande dimension et frontière</strong> (D, PD ; après ECO10, MAT2). Effets de pairs et réseaux · W endogène · Estimer W · Grands systèmes et calcul creux · Pénalisation et sélection de variables · Économétrie et apprentissage : modèles hybrides · Écrire un nouvel estimateur · Écrire un package.</p>
+</section>
+<section id="systèmes-dinformation-géographique" class="level3 unnumbered unlisted">
+<h3 class="unnumbered unlisted anchored" data-anchor-id="systèmes-dinformation-géographique">06 Systèmes d’information géographique</h3>
+<p><strong>SIG1. Cartographie et données géographiques</strong> (L2, L3 ; après FON1). Coordonnées et projections · Vecteur et raster · Formats : GeoPackage, GeoJSON, Shapefile, GeoTIFF · Premier projet QGIS · Cartes choroplèthes et discrétisation · Couleurs, légende, honnêteté d’une carte · Jointure entre un tableau et une carte.</p>
+<p><strong>SIG2. Analyse spatiale et géotraitement</strong> (M1 ; après SIG1). Tampons, intersections, unions · Jointures spatiales · Distances et temps de parcours · Analyse raster · Géocodage · GRASS GIS · Automatiser une chaîne de traitement.</p>
+<p><strong>SIG3. PostGIS et cartographie web</strong> (M1, M2 ; après SIG2, LAB3). Géométries dans PostgreSQL · Requêtes spatiales · Index et performance · Services de cartes et GeoServer · Leaflet et cartes interactives · OpenStreetMap : apport et limites.</p>
+</section>
+<section id="géographie-économique-et-analyse-territoriale" class="level3 unnumbered unlisted">
+<h3 class="unnumbered unlisted anchored" data-anchor-id="géographie-économique-et-analyse-territoriale">07 Géographie économique et analyse territoriale</h3>
+<p><strong>GEO1. Mesurer la concentration et la spécialisation</strong> (L3, M1 ; après FON1, DES2). Quotient de localisation · Indices de Gini et de Herfindahl · L’indice d’Ellison et Glaeser · Entropie et inégalités territoriales · Mesures fondées sur les distances · Grappes d’activités · Métropolisation.</p>
+<p><strong>GEO2. Analyse territoriale appliquée</strong> (M1, M2 ; après GEO1). Analyse structurelle-résiduelle · Entrées-sorties régionales · Multiplicateurs interrégionaux · Complexité économique · Systèmes productifs locaux · Convergence entre territoires · Diagnostic d’un territoire.</p>
+</section>
+<section id="économie-urbaine-et-économie-rurale" class="level3 unnumbered unlisted">
+<h3 class="unnumbered unlisted anchored" data-anchor-id="économie-urbaine-et-économie-rurale">08 Économie urbaine et économie rurale</h3>
+<p><strong>URB1. Économie urbaine</strong> (M1, M2 ; après FON2). La ville monocentrique d’Alonso · Rente, densité et étalement · Prix immobiliers et modèle hédonique · Économies d’agglomération · Mobilité et transport urbain · Accessibilité · Pollution et externalités.</p>
+<p><strong>URB2. Économie rurale</strong> (M1, M2 ; après FON2). Exploitations et structures foncières · Productivité agricole et espace · Accès aux marchés · Infrastructures rurales · Pauvreté rurale · Eau et climat · Développement rural.</p>
+</section>
+<section id="télédétection-et-observation-de-la-terre" class="level3 unnumbered unlisted">
+<h3 class="unnumbered unlisted anchored" data-anchor-id="télédétection-et-observation-de-la-terre">09 Télédétection et observation de la Terre</h3>
+<p><strong>TEL1. Télédétection pour l’économiste</strong> (M1, M2 ; après SIG2). Ce que mesure un capteur · Landsat, Sentinel, MODIS · Résolutions spatiale et temporelle · Indices de végétation · Classer une image · Changement d’occupation des sols · Lumières nocturnes et activité économique · Travailler avec Google Earth Engine.</p>
+</section>
+<section id="science-des-données-apprentissage-et-ia-spatiale" class="level3 unnumbered unlisted">
+<h3 class="unnumbered unlisted anchored" data-anchor-id="science-des-données-apprentissage-et-ia-spatiale">10 Science des données, apprentissage et IA spatiale</h3>
+<p><strong>APP1. Apprentissage statistique spatial</strong> (M2 ; après STA1, ECO1). Prédire, expliquer, identifier : trois buts · La validation croisée qui trompe · Validation croisée spatiale · Variables spatiales · Classification et régionalisation · Forêts aléatoires · Gradient boosting · Expliquer un modèle dans l’espace.</p>
+<p><strong>APP2. Apprentissage profond et graphes</strong> (D ; après APP1, MAT2). Convolution sur une image · Convolution sur un graphe · W et réseaux de graphes : la parenté · Modèles spatio-temporels · Incertitude des prédictions · Méthodes émergentes : ce qui est établi, ce qui ne l’est pas.</p>
+</section>
+<section id="analyse-spatio-temporelle-flux-et-réseaux" class="level3 unnumbered unlisted">
+<h3 class="unnumbered unlisted anchored" data-anchor-id="analyse-spatio-temporelle-flux-et-réseaux">11 Analyse spatio-temporelle, flux et réseaux</h3>
+<p><strong>FLU1. Flux, gravité et interactions spatiales</strong> (M1, M2 ; après ECO1). Matrices origine-destination · Le modèle de gravité · Gravité structurelle · Zéros et pseudo-maximum de vraisemblance · Dépendance spatiale entre flux · Réseaux de transport · Centralité et accessibilité · Migrations.</p>
+<p><strong>FLU2. Modèles spatio-temporels</strong> (D ; après ECO7, STA2). Covariances dans l’espace et le temps · Séparabilité · Modèles autorégressifs spatio-temporels · Réseaux dynamiques · Diffusion d’un choc · Prévision.</p>
+</section>
+<section id="laboratoire-r-python-et-sql" class="level3 unnumbered unlisted">
+<h3 class="unnumbered unlisted anchored" data-anchor-id="laboratoire-r-python-et-sql">12 Laboratoire R, Python et SQL</h3>
+<p><strong>LAB1. R spatial</strong> (L3, M1, M2 ; après SIG1). sf : lire, écrire, transformer · Cartes avec ggplot2 et tmap · spdep : voisinages et poids · spdep : Moran et indices locaux · spatialreg : estimer et interpréter · splm : panels · gstat : variogramme et krigeage · terra et stars : rasters · GWmodel, osmdata, exactextractr · sp : lire un ancien code.</p>
+<p><strong>LAB2. Python spatial</strong> (L3, M1, M2 ; après SIG1). NumPy : W sans bibliothèque · GeoPandas et Shapely · libpysal : voisinages et poids · esda : Moran et indices locaux · spreg : estimer · Rasterio et PyProj · OSMnx et NetworkX · spglm et spint · scikit-learn et XGBoost dans l’espace · PyTorch Geometric.</p>
+<p><strong>LAB3. SQL et bases géographiques</strong> (M1 ; après SIG1). Interroger une table · Joindre et agréger · Installer PostGIS · Points, polygones et systèmes de coordonnées · Distances et tampons · Jointures spatiales · Index et grandes tables.</p>
+</section>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-elhorst2010" class="csl-entry" role="listitem">
+Elhorst, J. P. (2010). <span>Applied Spatial Econometrics: Raising the Bar</span>. <em>Spatial Economic Analysis</em>, <em>5</em>(1), 9‑28. <a href="https://doi.org/10.1080/17421770903541772">https://doi.org/10.1080/17421770903541772</a>
+</div>
+<div id="ref-gibbons2012" class="csl-entry" role="listitem">
+Gibbons, S., et Overman, H. G. (2012). <span>Mostly pointless spatial econometrics?</span> <em>Journal of Regional Science</em>, <em>52</em>(2), 172‑191. <a href="https://doi.org/10.1111/j.1467-9787.2012.00760.x">https://doi.org/10.1111/j.1467-9787.2012.00760.x</a>
+</div>
+<div id="ref-ord1975" class="csl-entry" role="listitem">
+Ord, K. (1975). <span>Estimation Methods for Models of Spatial Interaction</span>. <em>Journal of the American Statistical Association</em>, <em>70</em>(349), 120‑126. <a href="https://doi.org/10.1080/01621459.1975.10480272">https://doi.org/10.1080/01621459.1975.10480272</a>
+</div>
+<div id="ref-runfola2020" class="csl-entry" role="listitem">
+Runfola, D., Anderson, A., Baier, H., Crittenden, M., Dowker, E., Fuhrig, S., Goodman, S., Grimsley, G., Layko, R., Melville, G., Mulder, M., Oberman, R., Panganiban, J., Peck, A., Seitz, L., Shea, S., Slevin, H., Youngerman, R., et Hobbs, L. (2020). <span>geoBoundaries: A global database of political administrative boundaries</span>. <em>PLOS ONE</em>, <em>15</em>(4), e0231866. <a href="https://doi.org/10.1371/journal.pone.0231866">https://doi.org/10.1371/journal.pone.0231866</a>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/spatial\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Textes et figures CC BY-NC-SA 4.0. Programmes MIT. Limites territoriales ODbL.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
