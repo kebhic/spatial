@@ -1,0 +1,379 @@
+---
+title: "Ce que la dépendance fait aux moindres carrés"
+subtitle: "Fondements de l'économétrie spatiale, chapitre 5"
+description: "Selon le canal que l'on oublie, la pente est fausse ou seulement trop sûre d'elle."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO1-05-effets-dependance.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez dire ce qui devient faux dans une régression ordinaire quand on oublie un des trois canaux, calculer le biais, et choisir un remède sans lui faire une confiance aveugle.
+
+**Il faut savoir** distinguer les trois canaux ([chapitre 3](03-trois-canaux.qmd)) et lire un écart-type ([chapitre 1](01-moindres-carres.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO1-05-effets-dependance.pdf) et [le diaporama](../../telechargements/ECO1-05-diaporama.pdf).
+:::
+:::
+
+## L'intuition : la balance et le cahier
+
+Vous pesez des sacs de blé. Deux choses peuvent mal aller.
+
+**La balance est déréglée.** Elle ajoute toujours deux kilos. Pesez cent fois : la moyenne reste fausse. C'est un **biais**.
+
+**Le cahier est mal tenu.** La balance est juste, mais vous avez recopié dix fois la même pesée. La moyenne est correcte, mais vous croyez avoir beaucoup plus d'informations que vous n'en avez. C'est une **fausse précision**.
+
+La dépendance spatiale peut faire l'un ou l'autre. **Tout dépend du canal que l'on oublie.** Le chapitre 1 a montré le cahier mal tenu. Le chapitre 4 a montré l'erreur que l'on fait en ajoutant $Wy$ sans précaution. Ici, nous oublions les voisins, et nous regardons ce qui se passe.
+
+Notre terrain est nouveau : **la croissance du nombre de PME** dans les 48 wilayas, de 2003 à 2022, tirée de l'[Atlas des PME](../../atlas-pme.qmd).
+
+## Les définitions
+
+On étudie $n$ territoires, avec une variable $x$ et un résultat $y$. La matrice $W$ est normalisée par ligne, sans territoire isolé. On note $\tilde x = x - \bar x\mathbf 1$ les écarts de $x$ à sa moyenne, et $\varepsilon$ des chocs indépendants, de moyenne nulle et de variance $\sigma^2$. La variable $x$ et la matrice $W$ sont fixes.
+
+La pente des moindres carrés ordinaires (MCO), quand on oublie les voisins, est $\hat b = \tilde x'y/\tilde x'\tilde x$.
+
+::: {#def-qualites}
+## Biais, précision, honnêteté
+
+- Un estimateur est **biaisé** (*biased*) si sa moyenne n'est pas la vraie valeur.
+- Il est **peu précis** (*inefficient*) si un autre estimateur sans biais varie moins que lui.
+- Un écart-type est **trompeur** s'il annonce une dispersion différente de la dispersion réelle.
+:::
+
+::: {#def-regroupement}
+## Coefficient de regroupement
+
+Pour une variable $x$ et un entier $k \geq 1$, on note
+$$
+a_k = \frac{\tilde x' W^k x}{\tilde x'\tilde x} .
+$$
+C'est la pente de la régression de $W^k x$ sur $x$. En particulier, $a_1$ est l'**indice de Moran** de $x$.
+:::
+
+Si $a_1 > 0$, les voisins d'un territoire où $x$ est fort ont eux aussi un $x$ plutôt fort. **Ce nombre va décider de tout.**
+
+## Six villes autour d'un lac, à la main
+
+Six villes **inventées**, A à F, entourent un lac. Chacune a deux voisines. Le résultat suit exactement le canal X, sans aucune erreur :
+$$
+y = 10 + 2x + 3\,Wx .
+$$
+L'effet propre de $x$ est 2. On range les mêmes valeurs de $x$ de deux façons.
+
+**Premier rangement : les villes semblables sont regroupées.**
+
+| Ville | A | B | C | D | E | F |
+|:--|--:|--:|--:|--:|--:|--:|
+| $x$ | 1 | 1 | 1 | −1 | −1 | −1 |
+| $Wx$ | 0 | 1 | 0 | 0 | −1 | 0 |
+| $y$ | 12 | 15 | 12 | 8 | 5 | 8 |
+
+: Villes regroupées. Données inventées {#tbl-regroupees}
+
+La moyenne de $x$ est nulle. La pente ordinaire est
+$$
+\hat b = \frac{12 + 15 + 12 - 8 - 5 - 8}{6} = \frac{18}{6} = 3 .
+$$
+
+**Second rangement : elles sont alternées.** On a $x = (1 ;\; -1 ;\; 1 ;\; -1 ;\; 1 ;\; -1)$. Chaque ville est entourée de contraires, donc $Wx = -x$ et $y = 10 + 2x - 3x = 10 - x$. La pente ordinaire est $-1$.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Le même modèle, les mêmes valeurs de x, deux rangements. Données inventées.](../../images/eco1-lac.svg){#fig-lac fig-alt="Deux lacs entourés de six villes. À gauche, les trois villes foncées se suivent et la pente trouvée est 3. À droite, elles alternent et la pente trouvée est moins 1."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Le même modèle, les mêmes valeurs de x, deux rangements. Données inventées.](../../images/eco1-lac.pdf){#fig-lac width=92%}
+:::
+
+**Une vraie valeur de 2, et on trouve 3 ou −1.** Il n'y a pourtant aucune erreur dans les données. Seule la géographie a changé.
+
+D'où vient l'écart ? Avec les villes regroupées, $a_1 = 2/6 = 1/3$ : la pente trouvée est $2 + 3 \times \tfrac13 = 3$. Avec les villes alternées, $a_1 = -1$ : la pente est $2 + 3 \times (-1) = -1$.
+
+## Ce qui est toujours vrai
+
+::: {#prp-oubli-x}
+## Oublier le canal X
+
+Si $y = \alpha\mathbf 1 + \beta x + \theta Wx + \varepsilon$ et si l'on oublie $Wx$, alors
+$$
+\operatorname{E}(\hat b) = \beta + \theta\, a_1 .
+$$
+:::
+
+::: {.proof}
+$\tilde x'\mathbf 1 = 0$ et $\tilde x'x = \tilde x'\tilde x$. Donc $\operatorname{E}(\tilde x'y) = \beta\,\tilde x'\tilde x + \theta\,\tilde x'Wx$. On divise par $\tilde x'\tilde x$.
+:::
+
+C'est le biais classique de la **variable omise**. Il disparaît si $\theta = 0$, ou si $x$ n'est **pas regroupée** ($a_1 = 0$).
+
+::: {#prp-oubli-y}
+## Oublier le canal y
+
+Si $y = \rho Wy + \alpha\mathbf 1 + \beta x + \varepsilon$ avec $|\rho| < 1$, et si l'on oublie $Wy$, alors
+$$
+\operatorname{E}(\hat b) = \beta\,\bigl(1 + \rho\, a_1 + \rho^2 a_2 + \rho^3 a_3 + \cdots\bigr) .
+$$
+:::
+
+::: {.proof}
+La forme réduite donne $\operatorname{E}(y) = \frac{\alpha}{1-\rho}\mathbf 1 + \beta\,(x + \rho Wx + \rho^2W^2x + \cdots)$. On multiplie par $\tilde x'$ et l'on divise par $\tilde x'\tilde x$.
+:::
+
+La pente ordinaire ramasse alors une partie des vagues du chapitre 3. Elle n'est ni l'effet de départ $\beta$, ni l'effet total $\beta/(1-\rho)$.
+
+::: {#prp-oubli-e}
+## Oublier le canal erreurs
+
+Si $y = \alpha\mathbf 1 + \beta x + u$ avec $\operatorname{E}(u) = 0$ et $\operatorname{Var}(u) = \Omega$, alors $\operatorname{E}(\hat b) = \beta$ et
+$$
+\operatorname{Var}(\hat b) = \frac{\tilde x'\Omega\,\tilde x}{(\tilde x'\tilde x)^2} .
+$$
+:::
+
+::: {.proof}
+$\hat b = \beta + \tilde x'u/\tilde x'\tilde x$, et $\tilde x'\tilde x$ est un nombre fixe.
+:::
+
+La balance est juste. Mais le logiciel affiche $s^2/\tilde x'\tilde x$, où $s^2$ est la variance estimée des résidus. Si $x$ et $u$ sont tous deux regroupés, les produits $\tilde x_i\tilde x_j\Omega_{ij}$ s'ajoutent entre voisins, et ce nombre est trop petit.
+
+::: {#prp-aitken}
+## On peut faire mieux
+
+Si $\Omega$ est connue et inversible, l'estimateur des **moindres carrés généralisés** (*generalized least squares*, GLS)
+$$
+\hat\beta_G = (X'\Omega^{-1}X)^{-1}X'\Omega^{-1}y
+$$
+est le plus précis des estimateurs linéaires sans biais.
+:::
+
+::: {.proof}
+On choisit une matrice $P$ telle que $P'P = \Omega^{-1}$. Le modèle transformé $Py = PX\beta + Pu$ a des erreurs non corrélées et de même variance, car $P\Omega P' = I_n$. Le théorème de Gauss-Markov s'y applique : les moindres carrés y sont les plus précis. On les calcule : $(X'P'PX)^{-1}X'P'Py = \hat\beta_G$.
+:::
+
+C'est le résultat d'@aitken1936. En pratique, $\Omega$ est inconnue. Le modèle à erreurs spatiales l'estime à partir de $W$ et d'une intensité $\lambda$.
+
+| Canal oublié | La pente | L'écart-type | Quand est-ce grave ? |
+|:---|:-----|:-----|:------|
+| X | **Biaisée** | Trompeur aussi | Si $x$ est regroupée |
+| y | **Biaisée** | Trompeur aussi | Si $x$ est regroupée |
+| Erreurs | Juste en moyenne | **Trompeur** | Si $x$ est regroupée |
+
+: Ce que l'on perd en oubliant un canal {#tbl-canaux}
+
+**La dernière colonne est la même partout.** Avant de s'inquiéter, on calcule l'indice de Moran de $x$.
+
+## Application : où les PME poussent-elles vite ?
+
+Entre fin 2003 et fin 2022, le nombre de PME privées est passé de 207 949 à 762 378. Pour chaque wilaya, on calcule la croissance annuelle moyenne, en % : $y = 100\,\ln(\text{PME}_{2022}/\text{PME}_{2003})/19$. Elle va de 3,1 à Naâma à 9,3 à Tipaza.
+
+**La question.** Les wilayas peu dotées rattrapent-elles les autres ? On explique $y$ par la **densité** de 2003, c'est-à-dire le logarithme du nombre de PME pour 1 000 habitants. Une pente négative indique un rattrapage, que l'on appelle **convergence**.
+
+### Première leçon : une variable oubliée
+
+| | Densité de 2003 | Analphabétisme | $R^2$ | Moran des résidus |
+|:-----|---:|---:|--:|--:|
+| Densité seule | −0,95 (0,53) | | 0,06 | 0,31 |
+| Avec l'analphabétisme | −1,71 (0,55) | −0,114 (0,038) | 0,22 | 0,19 |
+
+: Croissance des PME, moindres carrés. Écarts-types entre parenthèses {#tbl-pme}
+
+Avec la densité seule, le rattrapage est incertain ($t = -1{,}8$). Avec le taux d'analphabétisme de 2008, il devient net ($t = -3{,}1$).
+
+La formule de la variable omise l'explique exactement. Les wilayas denses sont moins touchées par l'analphabétisme : un point de densité (en logarithme) va avec 6,73 points d'analphabétisme en moins. Donc
+$$
+-0{,}95 = -1{,}71 + (-0{,}114) \times (-6{,}73) .
+$$
+**À analphabétisme égal**, les wilayas peu dotées croissent plus vite. Mais elles sont souvent plus touchées par l'analphabétisme, ce qui les freine. Les deux forces se cachent l'une l'autre.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Écart entre la croissance observée et la croissance prévue, en points par an. Données : bulletins de la PME (CNAS), ONS (RGPH 2008).](../../images/eco1-pme.svg){#fig-pme fig-alt="Deux cartes de résidus. Une tache orange au centre du pays, autour de Tipaza, Bouira et Béjaïa. Du vert à l’ouest, surtout à Naâma et Saïda. Les taches pâlissent sur la seconde carte sans disparaître."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Écart entre la croissance observée et la croissance prévue, en points par an. Données : bulletins de la PME (CNAS), ONS (RGPH 2008).](../../images/eco1-pme.pdf){#fig-pme width=94%}
+:::
+
+Les résidus restent regroupés : l'indice de Moran vaut 0,19 ($z = 2{,}45$). Le centre du pays pousse plus vite que prévu, l'ouest moins vite.
+
+### Seconde leçon : l'effet de l'analphabétisme faiblit
+
+Le @tbl-canaux dit de regarder le regroupement des variables. L'indice de Moran vaut 0,26 pour l'analphabétisme et 0,19 pour la densité. **Les deux sont regroupées, et les résidus aussi : c'est le cas dangereux.**
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Deux effets sur la croissance des PME, avec leur intervalle à 95 %. Le trait en tirets marque zéro.](../../images/eco1-effets.svg){#fig-effets fig-alt="Trois méthodes. Les effets restent négatifs partout. Avec les erreurs spatiales, l’effet de l’analphabétisme se rapproche de zéro."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Deux effets sur la croissance des PME, avec leur intervalle à 95 %. Le trait en tirets marque zéro.](../../images/eco1-effets.pdf){#fig-effets width=92%}
+:::
+
+| Méthode | Densité de 2003 | $t$ | Analphabétisme | $t$ |
+|:-------|---:|--:|---:|--:|
+| Moindres carrés | −1,71 (0,55) | −3,1 | −0,114 (0,038) | −3,0 |
+| Mêmes pentes, écarts de Conley | −1,71 (0,61) | −2,8 | −0,114 (0,031) | −3,6 |
+| Erreurs spatiales, $\hat\lambda = 0{,}35$ | −1,51 (0,52) | −2,9 | −0,084 (0,037) | −2,3 |
+
+: La même question, trois méthodes {#tbl-methodes}
+
+- **Le rattrapage résiste.** Il change peu.
+- **L'effet de l'analphabétisme perd un quart de sa taille**, et son $t$ passe de −3,0 à −2,3. Il reste sous le seuil de 5 %, avec moins de marge.
+- **La deuxième ligne donne l'impression inverse** : un $t$ encore plus fort. Faut-il la croire ? La section suivante répond.
+
+## Le piège : croire le remède
+
+### D'abord, mesurer le mal
+
+Simulons 20 000 études dans chaque monde, avec une vraie pente $\beta = 1$ et des variables $x$ réelles, centrées et réduites. On compte combien de fois la régression ordinaire rejette la vraie valeur. Ce devrait être 5 fois sur 100.
+
+| Canal oublié | Pente moyenne, urbanisation | Erreurs | Pente moyenne, analphabétisme | Erreurs |
+|:-----|---:|--:|---:|--:|
+| Aucun | 1,00 | 5 % | 1,00 | 5 % |
+| X, $\theta = 1$ | 1,05 | 4 % | **1,26** | **35 %** |
+| y, $\rho = 0{,}5$ | 1,10 | 9 % | **1,24** | **32 %** |
+| Erreurs, $\lambda = 0{,}5$ | 1,00 | 6 % | 1,00 | 10 % |
+| Erreurs, $\lambda = 0{,}8$ | 1,00 | 8 % | 1,00 | 12 % |
+
+: Ce que fait la régression ordinaire. Données simulées {#tbl-mondes5}
+
+L'urbanisation n'est presque pas regroupée ($a_1 = 0{,}05$) : le mal est léger. L'analphabétisme l'est ($a_1 = 0{,}26$) : le mal est sérieux. **Le même oubli n'a pas le même prix selon la variable.**
+
+Et l'ordre de gravité est clair : oublier X ou y fausse la pente ; oublier les erreurs fausse seulement la confiance.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez le canal oublié et la variable. L'ordinateur refait 1 000 études et dessine les pentes trouvées.
+
+```{=html}
+<section class="atelier" aria-label="Pentes trouvées quand un canal est oublié">
+<div class="at-reg">
+<div><label for="ob-can">Canal oublié</label><select id="ob-can"><option value="0">Aucun</option><option value="x">X : θ</option><option value="y">y : ρ</option><option value="e">Erreurs : λ</option></select></div>
+<div><label for="ob-var">Variable x</label><select id="ob-var"><option value="ana">Analphabétisme (regroupée)</option><option value="urb">Urbanisation (non regroupée)</option></select></div>
+<div><label for="ob-int">Intensité : <output id="ob-out" for="ob-int">0,50</output></label><input type="range" id="ob-int" min="0" max="0.9" step="0.1" value="0.5"></div>
+</div>
+<svg id="ob-svg" viewBox="0 0 560 300" role="img" aria-label="Répartition des pentes trouvées dans 1 000 études simulées."></svg>
+<ul class="no-leg"><li><i style="background:var(--c3)"></i>études qui acceptent la vraie valeur</li><li><i style="background:var(--choc)"></i>études qui la rejettent à tort</li></ul>
+<p class="at-dit" id="ob-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco1-05.js" defer></script>
+```
+:::
+
+### Ensuite, tester le remède
+
+Deux remèdes existent pour le canal erreurs.
+
+**Garder la pente, corriger l'écart-type.** @conley1999 propose une formule qui ajoute les produits de résidus entre territoires proches, avec un poids qui baisse avec la distance :
+$$
+\widehat{\operatorname{Var}}(\hat\beta) = (X'X)^{-1}\Bigl(\sum_i\sum_j K_{ij}\, e_i e_j\, x_i x_j'\Bigr)(X'X)^{-1}, \qquad K_{ij} = \max\Bigl(0 ;\; 1 - \frac{d_{ij}}{h}\Bigr) .
+$$
+Ici $x_i$ est la ligne $i$ de $X$ écrite en colonne, $e_i$ le résidu, $d_{ij}$ la distance à vol d'oiseau entre chefs-lieux et $h$ une portée à choisir. Nous avons pris 300 km. Cette formule ne suppose aucune forme pour la dépendance.
+
+**Changer d'estimateur.** Le modèle à erreurs spatiales suppose une forme, et gagne en précision.
+
+| Dépendance | Ordinaire | Conley, 300 km | Erreurs spatiales |
+|:---|--:|--:|--:|
+| $\lambda = 0{,}5$ | 10 % | **14 %** | 8 % |
+| $\lambda = 0{,}8$ | 12 % | **15 %** | 7 % |
+
+: Fréquence des rejets à tort, avec un seuil de 5 %. Données simulées, 48 wilayas {#tbl-remedes}
+
+**Le remède de Conley fait pire que le mal.** Sa formule est juste pour un très grand nombre de territoires. Avec 48, et une portée de 300 km, elle s'appuie sur trop peu d'informations et donne des écarts-types trop petits. Le $t$ de −3,6 du @tbl-methodes ne mérite donc pas confiance.
+
+Le modèle à erreurs spatiales est meilleur, sans être parfait. Il est aussi plus précis : avec $\lambda = 0{,}8$, ses pentes varient de 0,17, contre 0,27 pour les moindres carrés. Mais l'expérience le favorise : la dépendance simulée a exactement la forme qu'il suppose.
+
+**Moralité.** Un écart-type « robuste » ne l'est que sous conditions. On vérifie par simulation, avec sa propre carte et son propre nombre de territoires.
+
+```{=latex}
+\needspace{22\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait le lac, l'application, puis les simulations.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco1-05-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco1-05-r.qmd >}}
+
+:::
+
+En R, `spatialreg::errorsarlm` donne les mêmes pentes et les mêmes écarts-types. Les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Deux questions différentes se posent. La pente est-elle juste ? L'écart-type est-il honnête ? Corriger l'écart-type ne répare jamais une pente biaisée.
+
+**Sens économique.** À analphabétisme égal, une wilaya deux fois moins dense en 2003 a crû d'environ un point de plus par an : $1{,}51 \times \ln 2 = 1{,}05$. Dix points d'analphabétisme en plus vont avec 0,8 point de croissance en moins. Ces nombres décrivent des wilayas, pas l'effet d'une politique d'alphabétisation.
+
+**Ce que l'on ne peut pas conclure.** La tache du centre peut venir d'un effet d'Alger sur ses voisines, d'une autoroute, ou d'entreprises qui déclarent leur siège à côté de la capitale. Les résidus montrent où chercher, pas quoi trouver.
+
+```{=latex}
+\needspace{9\baselineskip}
+```
+
+**Limites.**
+
+- **Un faux rattrapage est possible.** Le nombre de PME de 2003 entre dans $x$ et, avec un signe moins, dans $y$. Une simple erreur de mesure en 2003 suffit à créer une pente négative.
+- L'analphabétisme est mesuré en 2008, au milieu de la période, et la densité utilise la population de 2008.
+- Rien ne dit que le canal oublié soit celui des erreurs. Si c'est X ou y, la pente reste biaisée.
+- Tout dépend de $W$, et de la portée $h$ pour la formule de Conley.
+
+## Exercices
+
+{{< include exercices/_05.qmd >}}
+
+## Pour aller plus loin
+
+@anselin1988 donne l'étude complète de ces conséquences. @aitken1936 a établi les moindres carrés généralisés. @conley1999 a proposé la correction par la distance. Sur la convergence entre territoires voisins, @reymontouri1999 montrent, pour les États américains, que le modèle de convergence ordinaire est mal spécifié quand il ignore la dépendance des erreurs.
+
+Une question reste ouverte : comment choisir la portée $h$ quand il y a peu de territoires ? Aucune règle simple ne marche partout.
+
+```{=latex}
+\needspace{10\baselineskip}
+```
+
+## À retenir
+
+1. Oublier X ou y **fausse la pente**. Oublier les erreurs fausse la **confiance**.
+2. Dans les trois cas, le danger vient du regroupement de $x$, mesuré par son indice de Moran.
+3. Le biais dû à l'oubli de X vaut exactement $\theta a_1$.
+4. Un écart-type robuste ne répare pas une pente biaisée.
+5. Avec peu de territoires, un remède peut faire pire que le mal : on le teste par simulation.
+6. En Algérie, le rattrapage des PME résiste à la carte ; l'effet de l'analphabétisme perd un quart de sa taille.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

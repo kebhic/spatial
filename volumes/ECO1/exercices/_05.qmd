@@ -1,0 +1,76 @@
+### Exercices fondamentaux {.unnumbered}
+
+**Exercice 1.** Quatre villes entourent un lac : A, B, C, D, chacune avec deux voisines. On donne $x = (1 ;\; 1 ;\; -1 ;\; -1)$ et $y = 20 + 4x + 6\,Wx$, sans erreur. Calculez $Wx$, $y$, la pente ordinaire et $a_1$. Même question avec $x = (1 ;\; -1 ;\; 1 ;\; -1)$.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+**Premier cas.** A a pour voisines B et D : $(1-1)/2 = 0$. Par symétrie, $Wx = 0$ partout. Donc $y = (24 ;\; 24 ;\; 16 ;\; 16)$, la pente est 4 et $a_1 = 0$ : aucun biais, bien que le canal X existe.
+
+**Second cas.** Chaque ville est entourée de contraires : $Wx = -x$ et $a_1 = -1$. Donc $y = 20 - 2x = (18 ;\; 22 ;\; 18 ;\; 22)$ et la pente est $4 + 6 \times (-1) = -2$. Le signe est faux.
+:::
+
+**Exercice 2.** Vrai ou faux ? Justifiez.
+
+(a) Si les erreurs sont dépendantes, la pente ordinaire est biaisée.
+(b) Un écart-type robuste corrige le biais dû à l'oubli du canal X.
+(c) Si $x$ n'est pas regroupée, oublier $Wx$ ne biaise pas la pente.
+(d) Des résidus sans regroupement garantissent une pente juste.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+(a) **Faux** : elle est juste en moyenne, si les erreurs ont une moyenne nulle (@prp-oubli-e).
+
+(b) **Faux** : il change l'écart-type, pas la pente.
+
+(c) **Vrai** : le biais est $\theta a_1$, nul si $a_1 = 0$.
+
+(d) **Faux** : une variable oubliée, non regroupée mais liée à $x$, biaise la pente sans laisser de tache sur la carte.
+:::
+
+**Exercice 3.** Dans l'application, la densité a une pente de −1,714 quand l'analphabétisme est présent, et de −0,946 quand il est oublié. L'analphabétisme a une pente de −0,114. Retrouvez la pente de l'analphabétisme sur la densité, et interprétez son signe.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+$-0{,}946 = -1{,}714 - 0{,}114 \times p$, donc $p = -0{,}768/0{,}114 = -6{,}7$. Les wilayas denses en PME en 2003 ont un taux d'analphabétisme plus bas. Oublier cette variable mélange deux effets de sens contraire, et le rattrapage paraît plus faible qu'il ne l'est.
+:::
+
+### Exercices intermédiaires {.unnumbered}
+
+**Exercice 4.** Pour l'analphabétisme, $a_1 = 0{,}265$. Quel biais attend-on si l'on oublie un canal X avec $\beta = 1$ et $\theta = 1$ ? Et pour l'urbanisation, où $a_1 = 0{,}047$ ? Comparez au @tbl-mondes5.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+Biais de $1 \times 0{,}265$ pour l'analphabétisme : la pente moyenne attendue est 1,265, et la simulation donne 1,26. Pour l'urbanisation, on attend 1,047, et la simulation donne 1,05. La formule est exacte ; la simulation ne la prouve pas, elle la confirme.
+:::
+
+**Exercice 5.** Avec le modèle à erreurs spatiales, la pente de l'analphabétisme est −0,084 et son écart-type 0,037. Calculez l'intervalle à 95 % (valeur critique 1,96). D'après le @tbl-remedes, cet intervalle est-il trop étroit, trop large ou juste ? Que faites-vous ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 5"}
+$-0{,}084 \pm 0{,}073$, soit de −0,157 à −0,011. L'intervalle ne contient pas 0.
+
+La simulation montre 7 à 8 % de rejets à tort au lieu de 5 : il est un peu **trop étroit**. Comme sa borne haute est proche de 0, on conclut avec prudence : l'effet est probable, pas établi. On peut chercher un intervalle par simulation, avec la dépendance estimée.
+:::
+
+**Exercice 6 (démonstration).** Montrez que, dans le canal y, l'effet mesuré par la pente ordinaire est entre l'effet de départ $\beta$ et l'effet total $\beta/(1-\rho)$, si $\beta > 0$, $0 < \rho < 1$ et si $0 \leq a_k \leq 1$ pour tout $k$. Que se passe-t-il si $a_k = 0$ pour tout $k$ ? Si $a_k = 1$ ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 6"}
+D'après la @prp-oubli-y, la pente moyenne est $\beta(1 + \sum_k \rho^k a_k)$. Comme $0 \leq a_k \leq 1$, la somme est entre 0 et $\sum_k \rho^k = \rho/(1-\rho)$. La pente est donc entre $\beta$ et $\beta\bigl(1 + \frac{\rho}{1-\rho}\bigr) = \frac{\beta}{1-\rho}$.
+
+Si $a_k = 0$ partout, on trouve l'effet de départ. Si $a_k = 1$ partout, chaque ville a des voisines identiques à elle : on trouve l'effet total. En pratique, on est entre les deux, sans savoir où.
+:::
+
+### Exercices avancés {.unnumbered}
+
+**Exercice 7.** Un chercheur répond : « J'ai 48 wilayas, j'utilise les écarts de Conley, donc mes résultats sont robustes. » Décrivez une simulation qui teste cette affirmation avec ses propres données. Que devrait-il montrer pour vous convaincre ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 7"}
+(1) Il estime $\lambda$ sur ses résidus. (2) Il fabrique des milliers de résultats $y$ avec ses propres variables $x$, une pente choisie et des erreurs de dépendance $\hat\lambda$. (3) Pour chacun, il calcule l'intervalle de Conley avec sa portée $h$. (4) Il compte la part des intervalles qui contiennent la vraie pente.
+
+Il doit trouver environ 95 %, pour plusieurs portées et plusieurs valeurs de $\lambda$. Dans notre cas, on trouve environ 85 %.
+:::
+
+**Exercice 8 (recherche).** Notre pente négative peut venir d'une erreur de mesure sur le nombre de PME de 2003. Expliquez pourquoi, puis proposez une vérification avec le fichier `pme_48.csv`.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 8"}
+Supposons que le nombre de 2003 soit trop bas dans une wilaya, par oubli. Sa densité de départ paraît faible, et sa croissance paraît forte. Trop haut, c'est l'inverse. L'erreur crée donc une liaison négative, sans aucun rattrapage.
+
+**Une vérification.** On mesure la densité avec 2003, mais la croissance à partir de 2006, par exemple. Une erreur propre à 2003 n'entre plus dans $y$. Si la pente reste proche, l'erreur de mesure n'est pas l'explication principale. Avec nos données, elle passe de −1,71 à −1,54 (écart-type 0,55) : le rattrapage résiste. Une erreur qui dure plusieurs années resterait cachée.
+:::
+
+**Vérifier les corrigés.** Le fichier `volumes/ECO1/code/05-exercices.py` refait tous ces calculs.
