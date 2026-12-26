@@ -1,0 +1,144 @@
+---
+title: "Les k plus proches voisins"
+subtitle: "Matrices de pondération spatiale"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 14pt
+    slide-level: 2
+    include-in-header: ../../../theme/beamer.tex
+    output-file: ECO2-04-diaporama.pdf
+---
+
+## La question d'aujourd'hui
+
+La dernière fois, une limite de 100 km laissait douze wilayas seules.
+
+Une limite de 722 km donnait trop de voisines au Nord.
+
+Je change donc de question.
+
+Je demande à chaque wilaya : **qui sont tes quatre plus proches voisines ?**
+
+## La règle
+
+Je choisis un nombre. Je l'appelle $k$.
+
+Je range les autres villes, de la plus proche à la plus éloignée.
+
+Je garde les $k$ premières. J'écris 1 pour elles, et 0 pour les autres.
+
+$$
+W = \frac{1}{k}\, K
+$$
+
+Chaque voisine reçoit le même poids : un divisé par $k$.
+
+## Cinq communes sur une route
+
+Elles sont aux kilomètres 0, 2, 5, 9 et 20. Je prends $k = 2$.
+
+| Commune | Ses deux voisines |
+|:--|:--|
+| A | B et C |
+| B | A et C |
+| C | B et D |
+| D | C et B |
+| E | D et C |
+
+A choisit C. Mais C ne choisit pas A.
+
+## Choisir n'est pas être choisi
+
+![](../../../images/eco2-route.pdf){height=52% fig-align="center"}
+
+La ligne dit **qui je choisis**. La colonne dit **qui me choisit**.
+
+Personne ne choisit E.
+
+## La moyenne des voisines
+
+Les valeurs sont 10, 20, 30, 40 et 50.
+
+Pour A, je prends B et C :
+
+$$
+\frac{20 + 30}{2} = 25
+$$
+
+La valeur de E est 50. Elle n'entre dans aucun calcul.
+
+E **reçoit** une influence. E n'en **donne** pas.
+
+## Rendre le lien réciproque
+
+Réciproque veut dire : dans les deux sens.
+
+- **Union** : l'un des deux choisit l'autre. Cela suffit.
+- **Intersection** : les deux se choisissent.
+
+L'union ne laisse personne seul.
+
+L'intersection peut laisser quelqu'un seul. Ici, c'est E.
+
+## Les wilayas
+
+![](../../../images/eco2-knn.pdf){height=66% fig-align="center"}
+
+Avec une seule voisine, la carte se casse en **15 groupes**.
+
+## Le Sahara reçoit, mais ne donne pas
+
+Tamanrasset choisit quatre voisines. La plus éloignée est à 1 094 km.
+
+Une seule wilaya choisit Tamanrasset. C'est Illizi.
+
+**Personne** ne choisit Tindouf.
+
+Dans ce modèle, un choc né à Tindouf reste à Tindouf.
+
+Est-ce vrai dans la réalité ? C'est à l'économiste de répondre.
+
+## Le nombre k change le résultat
+
+L'indice de Moran mesure la ressemblance entre voisins.
+
+| $k$ | 2 | 4 | 6 | 10 |
+|:--|--:|--:|--:|--:|
+| Indice de Moran | 0,466 | 0,282 | 0,206 | 0,090 |
+
+Je n'ai changé que $k$.
+
+Je montre donc **plusieurs** valeurs. Je ne garde pas la plus belle.
+
+## Le piège de l'égalité
+
+Batna cherche sa quatrième voisine.
+
+Constantine est à 98,31 km. Sétif est à 98,40 km.
+
+La différence est de **90 mètres**.
+
+Constantine entre. Sétif sort.
+
+Je signale ce cas, et je vérifie mon résultat.
+
+## Ce que l'on gagne, ce que l'on perd
+
+**Je gagne** : personne n'est seul. Chacun a le même nombre de voisines.
+
+**Je perds** : les kilomètres.
+
+Une voisine à 35 km et une voisine à 1 094 km ont le même poids.
+
+## À retenir
+
+- Chacun choisit ses $k$ plus proches.
+- Je te choisis. Mais toi, tu ne me choisis pas toujours.
+- Avec $k = 1$, la carte se casse.
+- Je montre le résultat pour **plusieurs** valeurs de $k$.
+
+À vous : les cinq communes, avec $k = 1$. Combien y a-t-il de groupes ?

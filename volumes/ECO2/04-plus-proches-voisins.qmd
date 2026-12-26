@@ -1,0 +1,333 @@
+---
+title: "Les k plus proches voisins"
+subtitle: "Matrices de pondération spatiale, chapitre 4"
+description: "Le même nombre de voisins pour tous, du littoral au Sahara."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO2-04-plus-proches-voisins.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez construire $W$ avec les $k$ plus proches voisins, expliquer pourquoi elle n'est pas symétrique, et choisir $k$ avec prudence.
+
+**Il faut savoir** calculer une distance et normaliser une matrice ([chapitre 3](03-distances.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO2-04-plus-proches-voisins.pdf) et [le diaporama](../../telechargements/ECO2-04-diaporama.pdf).
+:::
+:::
+
+## L'intuition : le même nombre pour tous
+
+Au chapitre 3, un seuil de 100 km laissait douze wilayas seules. Un seuil de 722 km n'isolait plus personne, mais donnait à une wilaya du Nord presque tout le pays pour voisin. Aucun réglage ne convenait à la fois au Nord et au Sahara.
+
+Changeons de question. Au lieu de demander « qui est à moins de 100 km ? », demandons à chaque wilaya : « **qui sont tes quatre plus proches voisines ?** »
+
+Alger répond avec des villes à moins de 60 km. Tamanrasset répond aussi, mais ses quatre voisines vont jusqu'à 1 094 km. Personne n'est oublié, et personne n'a trop de voisines.
+
+Cette idée simple a une conséquence inattendue. Tamanrasset choisit Adrar. Adrar ne choisit pas Tamanrasset. **Le voisinage n'est plus réciproque.**
+
+## Les définitions
+
+::: {#def-knn}
+## Les k plus proches voisins
+
+Soit $k$ un entier, avec $1 \leq k \leq n-1$. Pour chaque territoire $i$, on range les autres du plus proche au plus lointain. Les **$k$ plus proches voisins** (*k-nearest neighbours*) de $i$ sont les $k$ premiers. On pose $k_{ij} = 1$ si $j$ en fait partie, 0 sinon. La matrice $K$ contient ces nombres.
+:::
+
+On suppose ici qu'il n'y a pas d'ex æquo. La section 7 montre ce qui se passe sinon.
+
+::: {#def-wk}
+## Matrice de poids
+
+Chaque ligne de $K$ contient exactement $k$ fois le nombre 1. La normalisation par ligne donne donc $W = \dfrac{1}{k}\, K$.
+:::
+
+Attention à la lettre $k$ : seule, c'est le nombre de voisins ; avec deux indices, $k_{ij}$ est un élément de la matrice $K$.
+
+Lisons $K$ dans les deux sens. La **ligne** $i$ dit qui $i$ choisit. La **colonne** $j$ dit qui choisit $j$.
+
+::: {#def-recu}
+## Nombre de fois choisi
+
+Le nombre de fois où $j$ est choisi (*in-degree*) est la somme de sa colonne : $r_j = \sum_{i=1}^{n} k_{ij}$.
+:::
+
+Un choix est **réciproque** (*mutual*) si $k_{ij} = k_{ji} = 1$.
+
+## Cinq communes sur une route, à la main
+
+Cinq communes **inventées** sont aux kilomètres 0, 2, 5, 9 et 20. On prend $k = 2$.
+
+**Étape 1 : les distances.** Dans l'ordre A, B, C, D, E :
+$$
+D = \begin{pmatrix} 0&2&5&9&20\\2&0&3&7&18\\5&3&0&4&15\\9&7&4&0&11\\20&18&15&11&0 \end{pmatrix}
+$$
+
+**Étape 2 : chacune choisit ses deux plus proches.** On lit chaque ligne, sans la diagonale.
+
+| Commune | Distances rangées | Ses deux voisines |
+|:--|:-----|:--|
+| A | B 2, C 5, D 9, E 20 | B, C |
+| B | A 2, C 3, D 7, E 18 | A, C |
+| C | B 3, D 4, A 5, E 15 | B, D |
+| D | C 4, B 7, A 9, E 11 | C, B |
+| E | D 11, C 15, B 18, A 20 | D, C |
+
+: Les choix de chaque commune {#tbl-choix}
+
+**Étape 3 : la matrice.**
+$$
+K = \begin{pmatrix} 0&1&1&0&0\\1&0&1&0&0\\0&1&0&1&0\\0&1&1&0&0\\0&0&1&1&0 \end{pmatrix}, \qquad W = \tfrac12 K .
+$$
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Les choix des cinq communes et la matrice $K$. Données inventées.](../../images/eco2-route.svg){#fig-route fig-alt="Cinq points sur une ligne reliés par des flèches ; à droite la matrice K et ses sommes de colonnes 1, 3, 4, 2, 0."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Les choix des cinq communes et la matrice $K$. Données inventées.](../../images/eco2-route.pdf){#fig-route width=92%}
+:::
+
+A choisit C, car C est sa deuxième plus proche. Mais C préfère B et D : $k_{AC} = 1$ et $k_{CA} = 0$. La matrice $K$ elle-même n'est pas symétrique. C'est nouveau : aux chapitres précédents, seule la normalisation créait l'asymétrie.
+
+**Étape 4 : les colonnes.** Leurs sommes sont $1, 3, 4, 2, 0$. C, bien placée, est choisie quatre fois. **E n'est choisie par personne.**
+
+**Étape 5 : la moyenne des voisins.** Avec $y = (10 ;\; 20 ;\; 30 ;\; 40 ;\; 50)'$,
+$$
+Wy = \begin{pmatrix} (20+30)/2\\(10+30)/2\\(20+40)/2\\(20+30)/2\\(30+40)/2 \end{pmatrix} = \begin{pmatrix} 25\\20\\30\\25\\35 \end{pmatrix}.
+$$
+
+La valeur de E, 50, n'apparaît dans aucun calcul. E reçoit l'influence des autres et n'en donne aucune.
+
+**Comparons avec un seuil.** Pour ne pas isoler E, il faudrait 11 km. À cette distance, A, B, C et D seraient toutes voisines entre elles. Les plus proches voisins évitent cet excès.
+
+## Trois façons de rendre la réciprocité
+
+Certains calculs demandent un voisinage réciproque. On peut le construire à partir de $K$.
+
+::: {#def-sym}
+## Symétriser
+
+- **Union** : $i$ et $j$ sont voisins si **l'un au moins** choisit l'autre.
+- **Intersection** : $i$ et $j$ sont voisins si **chacun** choisit l'autre.
+- **Moyenne** : on prend $\tfrac12(K + K')$ ; un choix sans retour compte pour un demi.
+:::
+
+Dans notre exemple, les choix réciproques sont A–B, B–C et C–D. L'intersection a 3 liens, et E s'y retrouve seule. L'union en a 7.
+
+L'union n'isole jamais personne, mais certains territoires dépassent $k$ voisins. L'intersection respecte le maximum de $k$, mais peut isoler. Après symétrisation, on normalise de nouveau par ligne, et $W$ redevient en général non symétrique (chapitre 2).
+
+## Ce qui est toujours vrai
+
+::: {#prp-compte}
+## Compter les choix
+
+La somme des nombres de fois choisi est $nk$ : on est choisi $k$ fois en moyenne. De plus, si $m$ est le nombre de liens réciproques et $u$ le nombre de liens de l'union, alors $m + u = nk$.
+:::
+
+::: {.proof}
+Chaque territoire fait $k$ choix, donc il y a $nk$ choix en tout ; les compter par colonne donne $\sum_j r_j = nk$.
+
+Un lien réciproque contient deux choix. Chacun des $u - m$ autres liens de l'union n'en contient qu'un. Donc $2m + (u-m) = nk$, soit $m + u = nk$.
+:::
+
+Contrôle sur l'exemple : $3 + 7 = 10 = 5 \times 2$.
+
+::: {#prp-rang}
+## Seul le rang compte
+
+Si l'on remplace chaque distance $d$ par $f(d)$, où $f$ est strictement croissante, $K$ ne change pas.
+:::
+
+::: {.proof}
+Une fonction strictement croissante conserve l'ordre des distances, donc les $k$ premiers de chaque liste.
+:::
+
+Kilomètres, miles, distances au carré : même résultat. C'est commode. C'est aussi une perte d'information : une voisine à 35 km et une voisine à 1 094 km pèsent autant.
+
+::: {#prp-paire}
+## Avec un seul voisin
+
+Prenons $k = 1$, et supposons toutes les distances différentes. Alors chaque groupe de territoires reliés contient **exactement une** paire réciproque. Il y a donc au plus $n/2$ groupes.
+:::
+
+::: {.proof}
+**Au moins une.** Partons de $i$ et suivons les choix : $i$ choisit $a$, $a$ choisit $b$, et ainsi de suite. Si $b \neq i$, alors $b$ est plus proche de $a$ que $i$ ne l'est : les distances parcourues diminuent strictement. Le nombre de territoires est fini, donc cela s'arrête. On ne s'arrête que si quelqu'un choisit celui dont on vient : c'est une paire réciproque.
+
+**Au plus une.** Un groupe de $g$ territoires contient $g$ choix. S'il a $p$ paires réciproques, il a $g - p$ liens distincts. Or, relier $g$ points demande au moins $g - 1$ liens. Donc $p \leq 1$.
+
+Chaque groupe contient une paire, donc au moins deux territoires.
+:::
+
+Avec $k = 1$, la carte se casse donc toujours en morceaux dès que deux paires réciproques existent. Un choc ne passe jamais d'un morceau à l'autre.
+
+::: {#prp-six}
+## Un territoire ne peut pas être choisi par tous
+
+Dans le plan, un territoire est choisi au plus $6k$ fois.
+:::
+
+::: {.proof}
+Découpons le plan autour de $j$ en six secteurs de 60 degrés, chaque secteur contenant un seul de ses deux bords. Dans un secteur, soit $x$ le plus éloigné de $j$ parmi ceux qui le choisissent, et $z$ un autre qui le choisit aussi, donc $d_{jz} \leq d_{jx}$. L'angle entre $z$ et $x$, vu de $j$, est strictement inférieur à 60 degrés. Dans le triangle $jzx$, l'angle en $j$ n'est donc pas le plus grand, et le plus grand angle fait au moins 60 degrés.
+
+Le côté opposé à $j$ est $zx$. Comme $d_{jz} \leq d_{jx}$, l'angle en $z$, opposé à $jx$, est au moins égal à l'angle en $x$ ; c'est donc le plus grand. Par suite $d_{zx} < d_{jx}$ : $z$ est plus proche de $x$ que $j$.
+
+Si $k+1$ territoires du même secteur choisissaient $j$, le plus éloigné $x$ aurait $k$ territoires plus proches que $j$. Il ne choisirait pas $j$. Chaque secteur en contient donc au plus $k$, et les six au plus $6k$.
+:::
+
+## Application : les 48 chefs-lieux
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Plus proches voisins des 48 chefs-lieux. Points : GeoNames.](../../images/eco2-knn.svg){#fig-knn fig-alt="Deux cartes. Pour k égal à 1, quinze groupes séparés. Pour k égal à 4, un seul réseau, avec de longs traits vers le Sud."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Plus proches voisins des 48 chefs-lieux. Points : GeoNames.](../../images/eco2-knn.pdf){#fig-knn width=100%}
+:::
+
+| $k$ | Groupes | Liens réciproques | Jamais choisies | Choisie au plus | Voisine la plus éloignée | Moran |
+|--:|--:|--:|--:|--:|--:|--:|
+| 1 | 15 | 15 | 12 | 2 | 722 km | 0,453 |
+| 2 | 1 | 34 | 2 | 4 | 813 km | 0,466 |
+| 3 | 1 | 51 | 1 | 5 | 1 019 km | 0,348 |
+| 4 | 1 | 65 | 1 | 7 | 1 094 km | 0,282 |
+| 5 | 1 | 79 | 1 | 9 | 1 183 km | 0,248 |
+| 6 | 1 | 98 | 1 | 12 | 1 244 km | 0,206 |
+| 8 | 1 | 139 | 0 | 14 | 1 289 km | 0,124 |
+| 10 | 1 | 177 | 0 | 18 | 1 340 km | 0,090 |
+
+: Effet de $k$. Moran : analphabétisme, ONS, RGPH 2008 {#tbl-k}
+
+**La @prp-paire se vérifie** : pour $k = 1$, 15 groupes et 15 paires réciproques. Dès $k = 2$, le pays est d'un seul tenant.
+
+**Le Sahara reçoit et ne donne pas.** Avec $k = 4$, Tamanrasset choisit Illizi, Adrar, Ouargla et Ghardaïa ; seule Illizi la choisit. Tindouf choisit Béchar, Adrar, Naâma et Tlemcen ; personne ne la choisit. Dans un modèle fondé sur cette matrice, un choc né à Tindouf ne toucherait **aucune** autre wilaya. Il faut attendre $k = 7$ pour qu'elle soit choisie.
+
+**Ressemblance avec la contiguïté.** Pour $k = 4$, 158 des 192 choix désignent une wilaya qui touche celle qui choisit. Les deux méthodes sont proches au Nord et s'écartent au Sud.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez une wilaya et faites varier $k$. En vert, les choix réciproques ; en orange, les choix sans retour. Un point plein est choisi, un cercle vide choisit.
+
+```{=html}
+<section class="atelier" aria-label="Les k plus proches voisins des 48 chefs-lieux">
+<div class="at-reg">
+<div><label for="kn-dep">Wilaya</label><select id="kn-dep"></select></div>
+<div><label for="kn-zoom">Carte</label><select id="kn-zoom"><option value="tout">Tout le pays</option><option value="nord">Le Nord</option></select></div>
+<div><label for="kn-k">Nombre de voisines k = <output id="kn-kv">4</output></label><input type="range" id="kn-k" min="1" max="10" value="4"></div>
+</div>
+<svg id="kn-svg" role="img" aria-label="Carte des 48 chefs-lieux et de leurs plus proches voisins."></svg>
+<p class="at-dit" id="kn-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco2-04.js" defer></script>
+```
+:::
+
+### Combien de voisins ?
+
+Aucune formule ne donne le bon $k$. Trois repères aident.
+
+1. **Relier.** Éviter les valeurs qui cassent la carte en groupes, sauf raison économique.
+2. **Comparer.** La contiguïté donne 4,875 voisines en moyenne ; $k = 4$ ou $k = 5$ est du même ordre.
+3. **Montrer.** Refaire l'étude pour plusieurs valeurs, par exemple de 3 à 8.
+
+L'indice de Moran va de 0,466 à 0,090 selon $k$. Comme pour $\alpha$ au chapitre 3, choisir $k$ d'après cet indice serait choisir la réponse avant la question.
+
+## Le piège des ex æquo
+
+Sur une grille régulière, une case intérieure a quatre voisines exactement à la même distance. Que se passe-t-il avec $k = 3$ ?
+
+La définition n'en désigne pas trois : il y en a quatre à égalité. Le logiciel en prend trois quand même, le plus souvent les premières du fichier. **Trier le fichier autrement change alors les résultats.** Sur une grille, on choisit donc $k = 4$ ou $k = 8$, qui respectent les égalités à l'intérieur.
+
+Sur une vraie carte, les ex æquo parfaits sont rares, mais les presque ex æquo existent. Regardons **Batna** :
+
+| Rang | 1 | 2 | 3 | 4 | 5 | 6 |
+|:--|--:|--:|--:|--:|--:|--:|
+| Voisine | Biskra | Khenchela | O. El Bouaghi | Constantine | Sétif | Mila |
+| Distance (km) | 88,31 | 88,75 | 91,95 | 98,31 | 98,40 | 99,77 |
+
+: Les plus proches voisines de Batna {#tbl-batna}
+
+Avec $k = 4$, Constantine est retenue et Sétif écartée, pour 90 mètres environ. Placer le point du chef-lieu quelques rues plus loin inverserait le choix. On signale ces cas, et on vérifie que la conclusion n'en dépend pas.
+
+## Programmer la même chose
+
+Le programme range chaque ligne de distances et garde les $k$ premières.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco2-04-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco2-04-r.qmd >}}
+
+:::
+
+`libpysal` donne les mêmes voisins. `spdep` aussi, bien qu'il mesure les distances sur un ellipsoïde et non sur une sphère : les 48 lignes sont identiques pour $k = 4$.
+
+::: {.callout-warning title="Une conséquence pour la suite"}
+Au chapitre 2, les valeurs propres de $W$ étaient réelles, car $C$ était symétrique. Ce n'est plus garanti : pour $k = 4$, 18 des 48 valeurs propres ne sont pas réelles. L'intervalle $1/\omega_{\min} < \rho < 1$ ne s'applique donc plus tel quel. La condition $|\rho| < 1$ reste suffisante (exercice 7).
+:::
+
+## Interpréter
+
+**Sens statistique.** Chaque $(Wy)_i$ est une moyenne de $k$ valeurs : toutes ont le même nombre de termes, contrairement à la contiguïté. Mais certaines valeurs entrent dans sept moyennes, et celle de Tindouf dans aucune.
+
+**Sens économique.** On suppose que chaque territoire regarde le même nombre d'autres, où qu'il soit. C'est crédible pour une comparaison : un maire se compare à quelques communes proches. C'est moins crédible pour une influence physique, comme une pollution, qui ne parcourt pas 1 094 km parce que Tamanrasset manque de voisines.
+
+**Limites.**
+
+- La distance disparaît : la première et la quatrième voisine pèsent autant.
+- Le voisinage à sens unique demande une justification.
+- $k$ est choisi. On montre plusieurs valeurs.
+
+Les méthodes se combinent. On peut garder les $k$ plus proches **et** les pondérer par la distance inverse, ou refuser toute voisine au-delà d'une distance maximale (exercice 8).
+
+## Exercices
+
+{{< include exercices/_04.qmd >}}
+
+## Pour aller plus loin
+
+@eppstein1997 étudient en détail la forme des graphes de plus proches voisins ; la structure en groupes à paire unique en est le point de départ. @lesage2009 emploient souvent ces matrices dans leurs applications. Pour la pratique, voir @bivand2013 en R et @rey2023 en Python.
+
+Une question reste ouverte : peut-on laisser $k$ varier d'un territoire à l'autre, selon la densité ou les données ? Les méthodes à **bande passante adaptative** du volume ECO8 suivent cette voie.
+
+## À retenir
+
+1. Chaque territoire choisit ses $k$ plus proches. Personne n'est isolé.
+2. **Je te choisis** ne veut pas dire **tu me choisis**. $K$ n'est pas symétrique.
+3. La ligne dit qui l'on choisit ; la colonne dit par qui l'on est choisi.
+4. Avec $k = 1$, la carte se casse en groupes.
+5. Seul le rang compte : les kilomètres disparaissent.
+6. On se méfie des ex æquo, et on montre plusieurs valeurs de $k$.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
