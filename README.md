@@ -3,7 +3,7 @@
 Bibliothèque de sciences spatiales et d'économétrie spatiale, de la licence à la recherche.
 Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.
 
-**État, 26 décembre 2026.** Un atlas des PME par wilaya, de 2003 à 2022, est en ligne avec ses données (`donnees/pme`), ainsi qu'un atlas des crédits publics pour l'eau, de 2006 à 2017 (`donnees/eau`). L'architecture, le registre, le site, les premières données et les huit chapitres de chacun des volumes ECO1 et ECO2 existent, ainsi que leurs manuels (`telechargements/ECO1.pdf` et `ECO2.pdf`). Le volume ECO3 existe aussi, avec ses dix chapitres et son manuel (`telechargements/ECO3.pdf`). Ils attendent une relecture.
+**État, 26 décembre 2026.** Un atlas des PME par wilaya, de 2003 à 2022, est en ligne avec ses données (`donnees/pme`), ainsi qu'un atlas des crédits publics pour l'eau, de 2006 à 2017 (`donnees/eau`). L'architecture, le registre, le site, les premières données et les huit chapitres de chacun des volumes ECO1 et ECO2 existent, ainsi que leurs manuels (`telechargements/ECO1.pdf` et `ECO2.pdf`). Le volume ECO3 existe aussi, avec ses dix chapitres et son manuel (`telechargements/ECO3.pdf`). Le volume ECO4 commence, avec son premier chapitre. Tous attendent une relecture.
 
 ## Construire
 
@@ -17,7 +17,7 @@ Il faut [Quarto](https://quarto.org) 1.9 ou plus récent et Python 3.11 ou plus 
 | construire le site seul | `quarto render --to html` |
 | compiler un diaporama | `python outils/diaporama.py ECO2 2` |
 | assembler le manuel d'un volume | `python outils/manuel.py ECO2` |
-| recalculer les nombres d'un chapitre | `python volumes/ECO2/code/01-exercices.py`, puis `02` à `08` ; de même dans `volumes/ECO1/code/` (`01` à `08`) et `volumes/ECO3/code/` (`01` à `10`) |
+| recalculer les nombres d'un chapitre | `python volumes/ECO2/code/01-exercices.py`, puis `02` à `08` ; de même dans `volumes/ECO1/code/` (`01` à `08`) et `volumes/ECO3/code/` (`01` à `10`), puis `volumes/ECO4/code/` (`01`) |
 | contrôler les liens | `python outils/verifier.py` |
 | publier sur `gh-pages` | `python outils/publier.py "message"` |
 

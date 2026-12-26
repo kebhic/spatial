@@ -1,0 +1,446 @@
+---
+title: "Biais et non-convergence des moindres carrés"
+subtitle: "Estimer un modèle spatial, chapitre 1"
+description: "De combien se trompent les moindres carrés dans un SAR, où, pourquoi, et comment corriger leur équation."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO4-01-moindres-carres.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez calculer l'erreur des moindres carrés dans un SAR, dire quand elle est grande ou petite, et transformer leur équation fausse en une équation juste.
+
+**Il faut savoir** pourquoi le voisin contient mon erreur ([ECO1, chapitre 4](../ECO1/04-simultaneite.qmd)) et lire un SAR ([ECO3, chapitre 3](../ECO3/03-sar.qmd)). La trace d'une matrice est la somme de sa diagonale.
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO4-01-moindres-carres.pdf) et [le diaporama](../../telechargements/ECO4-01-diaporama.pdf).
+:::
+:::
+
+## L'intuition : l'écho dans la vallée
+
+Vous criez dans une vallée. Une seconde après, vous entendez une voix. Vous croyez que quelqu'un vous répond. **C'est votre propre voix qui revient.**
+
+Un territoire fait la même chose. Un choc le frappe. Ses voisins réagissent. Quand il regarde ses voisins, il voit une partie de son propre choc. La régression, elle, ne reconnaît pas l'écho. Elle le prend pour une influence, et elle trouve les voisins trop puissants.
+
+Le volume ECO1 a montré que cette erreur existe. Ici, nous la **mesurons**. De combien se trompe-t-on ? Dans quelle wilaya l'écho est-il le plus fort ? Existe-t-il des cas où il se tait ?
+
+## Les définitions
+
+On observe $n$ territoires. La matrice $W$ est normalisée par ligne, sans territoire isolé. Le modèle est un SAR :
+$$
+y = \rho Wy + X\beta + \varepsilon , \qquad |\rho| < 1 ,
+$$
+où la constante est dans $X$, et où $\varepsilon$ contient des chocs indépendants de $X$, de moyenne nulle et de variance $\sigma^2$. On note $V = (I_n - \rho W)^{-1}$. On garde $X$ et $W$ fixes.
+
+::: {#def-convergence}
+## Biais et convergence
+
+Un estimateur est **biaisé** (*biased*) si, en moyenne sur beaucoup de cartes, il ne donne pas la vraie valeur. Il est **convergent** (*consistent*) s'il s'approche de la vraie valeur, aussi près que l'on veut, quand le nombre de territoires grandit.
+:::
+
+Un petit biais qui disparaît avec les données n'est pas grave. **Un estimateur non convergent, lui, se trompe toujours.** Plus de données le rendent seulement plus sûr de son erreur.
+
+::: {#def-echo}
+## L'écho
+
+L'**écho** du territoire $i$ est le nombre $(WV)_{ii}$. Quand un choc de 1 frappe $i$, la moyenne de ses voisins bouge de $(WV)_{ii}$, à cause de lui.
+:::
+
+La définition vient de la forme réduite : $Wy = WV(X\beta + \varepsilon)$. *Écho* est un mot de ce livre, pas un terme officiel.
+
+::: {#def-m}
+## Ce qui reste après $X$
+
+La matrice $M = I_n - X(X'X)^{-1}X'$ enlève d'une variable tout ce que $X$ explique : $Mz$ contient les résidus de la régression de $z$ sur $X$. On a $MX = 0$.
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Quatre villages autour d'un lac, à la main
+
+Quatre villages A, B, C et D entourent un lac. Chacun a deux voisins, à parts égales. On prend $\rho = 0{,}5$, $\beta = 1$ et $\sigma^2 = 1$. Il n'y a pas de constante. Seul A possède la caractéristique : $x = (3, 0, 0, 0)'$. Les données sont **inventées**.
+
+**Étape 1 : l'écho.** Un calcul de vagues donne
+$$
+WV = \begin{pmatrix} 1/3 & 2/3 & 1/3 & 2/3 \\ 2/3 & 1/3 & 2/3 & 1/3 \\ 1/3 & 2/3 & 1/3 & 2/3 \\ 2/3 & 1/3 & 2/3 & 1/3 \end{pmatrix} .
+$$
+L'écho de chaque village est $1/3$. Leur somme est $4/3$. C'est le **piège** : la part de $Wy$ qui bouge avec mon erreur.
+
+**Étape 2 : le bruit.** Les chocs font aussi varier $Wy$. Leur part est la somme des carrés de tous les nombres : $8 \times 1/9 + 8 \times 4/9 = 40/9$.
+
+**Étape 3 : le signal.** La variable $x$ fait bouger les voisins de $WVx = (1, 2, 1, 2)'$. On retire ce que $x$ explique directement, c'est-à-dire la valeur de A. Il reste $(0, 2, 1, 2)'$, dont la somme des carrés est $9$. Ce mouvement-là est **propre** : il ne doit rien aux erreurs.
+
+**Étape 4 : l'erreur.** Imaginons des milliers de lacs comme celui-ci. Les moindres carrés tendent vers
+$$
+0{,}5 + \frac{\text{écho}}{\text{signal} + \text{bruit}} = 0{,}5 + \frac{4/3}{9 + 40/9} = 0{,}5 + 0{,}10 = 0{,}60 .
+$$
+
+**Et sans la variable $x$ ?** Le signal disparaît : $0{,}5 + \dfrac{4/3}{40/9} = 0{,}5 + 0{,}30 = 0{,}80$.
+
+**Ce sont les bonnes variables qui protègent.** Une erreur de 0,10 paraît petite. Mais l'effet total passe de 2 à 2,41 : 21 % de trop.
+
+## Ce qui est toujours vrai
+
+::: {#prp-biais}
+## La formule de l'erreur
+
+Soit $\hat\rho$ l'estimation par moindres carrés de $\rho$ dans le SAR. On a exactement
+$$
+\hat\rho - \rho = \frac{(Wy)'M\varepsilon}{(Wy)'M\,Wy} .
+$$
+La moyenne du numérateur est $E = \sigma^2\operatorname{tr}(MWV)$. La moyenne du dénominateur est $S + B$, avec
+$$
+S = \lVert M\,WVX\beta\rVert^2 , \qquad B = \sigma^2\operatorname{tr}(V'W'M\,WV) .
+$$
+Si, divisés par $n$, le numérateur et le dénominateur se stabilisent quand $n$ grandit, l'erreur $\hat\rho - \rho$ tend vers la limite de $E/(S + B)$.
+:::
+
+::: {.proof}
+Régresser $y$ sur $Wy$ et $X$ revient à régresser $My$ sur $M\,Wy$. Donc $\hat\rho = (Wy)'My/(Wy)'M\,Wy$. On remplace $My = \rho M\,Wy + M\varepsilon$, car $MX = 0$ : c'est la première égalité.
+
+Ensuite, $M\,Wy = M\,WVX\beta + M\,WV\varepsilon$. Le premier terme est fixe, et le second a une moyenne nulle. Pour une matrice fixe $A$, on a $\operatorname{E}(\varepsilon'A\varepsilon) = \sigma^2\operatorname{tr}(A)$. On l'applique au numérateur, puis au dénominateur.
+:::
+
+La stabilisation demande des conditions sur $W$ et sur $X$. @lee2002 les donne. Une contiguïté ordinaire les remplit en général.
+
+La lettre $E$ est l'écho total, $S$ le **signal**, $B$ le **bruit**.
+
+::: {#prp-signe}
+## On exagère toujours
+
+Si $W$ vient d'une carte de voisinage réciproque, normalisée par ligne, alors $\operatorname{tr}(WV)$ a le **signe de $\rho$**. Pour une grande carte, les moindres carrés éloignent donc $\hat\rho$ de zéro.
+:::
+
+::: {.proof}
+Les valeurs propres $\omega_i$ de $W$ sont réelles, et leur somme est $\operatorname{tr}(W) = 0$. Donc
+$$
+\operatorname{tr}(WV) = \sum_i \frac{\omega_i}{1 - \rho\omega_i} = \sum_i \omega_i\Bigl(\frac{1}{1-\rho\omega_i} - 1\Bigr) = \rho\sum_i \frac{\omega_i^2}{1 - \rho\omega_i} .
+$$
+Chaque terme de la dernière somme est positif ou nul, car $|\rho\omega_i| < 1$, et ils ne sont pas tous nuls. Enfin, $\operatorname{tr}(MWV)$ ne diffère de $\operatorname{tr}(WV)$ que par un terme qui ne grandit pas avec $n$.
+:::
+
+::: {#prp-pente}
+## L'erreur se transmet aux autres coefficients
+
+$$
+\hat\beta - \beta = (X'X)^{-1}X'\varepsilon \;-\; (\hat\rho - \rho)\,(X'X)^{-1}X'\,Wy .
+$$
+:::
+
+::: {.proof}
+À $\hat\rho$ donné, $\hat\beta = (X'X)^{-1}X'(y - \hat\rho Wy)$. On remplace $y$ par $\rho Wy + X\beta + \varepsilon$.
+:::
+
+Le premier morceau est l'imprécision habituelle. Le second est nouveau. Si les voisins trop puissants ressemblent à $x$, ils lui **volent** une partie de son effet. Autour du lac, $\hat\beta$ tend vers 0,97 au lieu de 1.
+
+::: {#prp-corriger}
+## Corriger l'équation
+
+Les moindres carrés choisissent le $\rho$ qui annule $(Wy)'M(y - \rho Wy)$. Notons $S(\rho) = \lVert M(y - \rho Wy)\rVert^2$. L'équation corrigée
+$$
+(Wy)'M(y - \rho Wy) = \frac{S(\rho)}{n}\operatorname{tr}\bigl(W(I_n - \rho W)^{-1}\bigr)
+$$
+est celle que vérifie l'estimateur du **maximum de vraisemblance** avec des chocs normaux.
+:::
+
+::: {.proof}
+Une fois $\beta$ et $\sigma^2$ remplacés par leur meilleure valeur, la log-vraisemblance est, à une constante près, $\ln\det(I_n - \rho W) - \frac n2\ln S(\rho)$. La dérivée du premier terme est $-\operatorname{tr}(WV)$. Celle du second est $n\,(Wy)'M(y - \rho Wy)/S(\rho)$. On écrit que la somme est nulle.
+:::
+
+**Lisez bien cette équation.** Les moindres carrés exigent que les voisins ne soient **pas** corrélés aux résidus. C'est faux : il y a l'écho. L'équation corrigée exige qu'ils le soient **exactement autant que l'écho le prévoit**.
+
+Et l'écho ne demande pas des chocs normaux. La trace vient d'un simple calcul de moyenne. C'est une première raison de faire confiance à la vraisemblance même quand les chocs ne sont pas normaux. Le chapitre 4 reprendra ce point.
+
+## Application : l'écho des 48 wilayas
+
+### Où l'écho est-il le plus fort ?
+
+Prenons $\rho = 0{,}5$ et la carte des frontières communes.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![L'écho de chaque wilaya : la part de son propre choc qui revient par la moyenne de ses voisines. Calcul avec ρ = 0,5.](../../images/eco4-echo.svg){#fig-echo fig-alt="Carte des 48 wilayas. L’écho va de 0,09 à Laghouat à 0,19 à Guelma. Il est fort au nord-est, à l’ouest et dans le sud-ouest."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![L'écho de chaque wilaya : la part de son propre choc qui revient par la moyenne de ses voisines. Calcul avec ρ = 0,5.](../../images/eco4-echo.pdf){#fig-echo width=84%}
+:::
+
+L'écho moyen est de 0,14. Il va de **0,09 à Laghouat** à **0,19 à Guelma**.
+
+On croit souvent que l'écho est fort quand on a peu de voisins. C'est faux. Guelma a 6 voisines, et Laghouat 4. La corrélation entre l'écho d'une wilaya et l'inverse de son nombre de voisines est de 0,01.
+
+Regardons le premier aller-retour : $\rho\,(W^2)_{ii} = \rho \sum_j w_{ij}w_{ji}$. Je frappe ma voisine $j$ avec la force $w_{ji}$, c'est-à-dire **1 divisé par le nombre de voisines de $j$**. Avec cette quantité, la corrélation est de 0,96.
+
+**Mon écho dépend des voisines de mes voisines.** Il est fort si mes voisines ont peu d'autres voisines, car je pèse alors beaucoup chez elles.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Réglez l'influence et la force de la variable. Cliquez une wilaya. Puis tirez 300 cartes, et voyez où tombent les moindres carrés.
+
+```{=html}
+<section class="atelier" aria-label="L’écho des wilayas et l’erreur des moindres carrés">
+<div class="at-reg">
+<div><label for="ec-r">Vraie influence ρ : <output id="ec-ro" for="ec-r">0,50</output></label><input type="range" id="ec-r" min="-0.8" max="0.9" step="0.05" value="0.5"></div>
+<div><label for="ec-b">Force de la variable x</label><select id="ec-b"><option value="0">nulle</option><option value="1" selected>moyenne (β = 1)</option><option value="3">forte (β = 3)</option></select></div>
+<div><label for="ec-w">Wilaya</label><select id="ec-w"></select></div>
+</div>
+<div class="at-boutons"><button type="button" id="ec-go">Tirer 300 cartes</button></div>
+<svg id="ec-svg" role="img" aria-label="Carte des 48 wilayas : écho de chacune."></svg>
+<ul class="no-leg"><li><i style="background:var(--c0)"></i>écho sous 0,05</li><li><i style="background:var(--c1)"></i>0,05 à 0,12</li><li><i style="background:var(--c2)"></i>0,12 à 0,15</li><li><i style="background:var(--c3)"></i>0,15 à 0,25</li><li><i style="background:var(--c4)"></i>0,25 et plus</li></ul>
+<svg id="ec-h" viewBox="0 0 540 170" role="img" aria-label="Répartition des estimations par moindres carrés."></svg>
+<ul class="no-leg"><li><i style="background:var(--c4)"></i>vraie valeur</li><li><i style="background:var(--choc)"></i>moyenne des moindres carrés</li></ul>
+<p class="at-dit" id="ec-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco4-01.js" defer></script>
+```
+
+La variable x est l'urbanisation de 2008, centrée et réduite. Les chocs sont simulés, de variance 1. Les couleurs montrent la taille de l'écho, sans son signe.
+:::
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+### Trois études réelles
+
+Comparons les moindres carrés et l'équation corrigée. Les trois variables sont par habitant et en logarithme. Elles sont expliquées par l'urbanisation et l'analphabétisme de 2008, par tranche de 10 points.
+
+| | Densité de PME | Emploi industriel | Crédits d'eau |
+|:--------|--:|--:|--:|
+| $\hat\rho$, moindres carrés | 0,42 | **0,75** | 0,67 |
+| $\hat\rho$, équation corrigée | 0,25 | **0,52** | 0,41 |
+| Analphabétisme, moindres carrés : $\hat\beta$ | −0,36 | −0,52 | 0,04 |
+| Analphabétisme, corrigé : $\hat\beta$ | −0,40 | −0,63 | 0,04 |
+| Effet total, moindres carrés | −0,61 | **−2,05** | 0,13 |
+| Effet total, corrigé | −0,54 | **−1,32** | 0,07 |
+| Part du signal, $S/(S+B)$ | 37 % | 40 % | 7 % |
+
+: Deux estimations de la même influence. 48 wilayas {#tbl-etudes}
+
+**Pour l'industrie, l'effet total est exagéré de 55 %.** Traduisons. Un point d'analphabétisme en plus dans tout le pays irait avec un emploi industriel plus bas de 18,6 % selon les moindres carrés, et de 12,4 % après correction.
+
+**Pour l'eau, le signal est presque nul.** L'urbanisation et l'analphabétisme expliquent mal les crédits. Presque tout ce que l'on voit chez les voisines est du bruit, et l'écho y pèse lourd. Nous savons aussi que la variable importante, la population, manque ici ([ECO3, chapitre 10](../ECO3/10-theorie.qmd)).
+
+La formule retrouve-t-elle ces écarts ? Partons des valeurs corrigées, et fabriquons 20 000 cartes de 48 wilayas.
+
+| | PME | Industrie | Eau |
+|:--------|--:|--:|--:|
+| Valeur corrigée, prise comme vraie | 0,25 | 0,52 | 0,41 |
+| Moindres carrés prévus par la formule | 0,30 | 0,67 | 0,59 |
+| Moyenne des moindres carrés simulés | 0,26 | 0,64 | 0,52 |
+| Moindres carrés observés | 0,42 | 0,75 | 0,67 |
+
+: L'erreur prévue et l'erreur observée {#tbl-prevue}
+
+Deux leçons. La formule voit juste pour une **grande** carte. Avec 48 wilayas, elle prévoit un peu trop. Et l'erreur observée dépasse l'erreur moyenne dans les trois cas : une seule carte peut tomber loin de la moyenne.
+
+```{=latex}
+\needspace{22\baselineskip}
+```
+
+### L'équation en une image
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Emploi industriel, 48 wilayas. Les moindres carrés cherchent où la courbe verte coupe zéro. L'équation corrigée cherche où elle coupe l'écho.](../../images/eco4-equation.svg){#fig-equation fig-alt="Une courbe décroissante coupe l’axe zéro à 0,75, et la courbe de l’écho à 0,52."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Emploi industriel, 48 wilayas. Les moindres carrés cherchent où la courbe verte coupe zéro. L'équation corrigée cherche où elle coupe l'écho.](../../images/eco4-equation.pdf){#fig-equation width=80%}
+:::
+
+La courbe verte est la ressemblance entre les voisins et les résidus. Les moindres carrés veulent l'annuler. Il faut seulement la ramener au niveau de l'écho.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Le piège : « il suffit d'avoir plus de données »
+
+### Plus de territoires ?
+
+Fabriquons des damiers, avec $\rho = 0{,}5$, une variable placée au hasard et 2 000 cartes par taille.
+
+| Territoires | Moindres carrés | Formule | Dispersion | Intervalles à 95 % justes | Équation corrigée |
+|--:|--:|--:|--:|--:|--:|
+| 49 | 0,63 | 0,66 | 0,17 | **79 %** | 0,46 |
+| 225 | 0,67 | 0,68 | 0,08 | **34 %** | 0,49 |
+| 625 | 0,68 | 0,68 | 0,04 | **2 %** | 0,50 |
+| 1 521 | 0,68 | 0,68 | 0,03 | **0 %** | 0,50 |
+
+: La vraie valeur est 0,5. Données simulées {#tbl-tailles1}
+
+Avec 1 521 territoires, à peu près le nombre de communes en Algérie, **pas un seul intervalle ne contient la vérité**. Avec 49, il en reste 79 %.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Où tombent 95 % des estimations, selon la taille de la carte. Données simulées, vraie valeur 0,5.](../../images/eco4-tailles.svg){#fig-tailles fig-alt="Deux séries d’intervalles qui se resserrent : les moindres carrés autour de 0,68, l’équation corrigée autour de 0,5."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Où tombent 95 % des estimations, selon la taille de la carte. Données simulées, vraie valeur 0,5.](../../images/eco4-tailles.pdf){#fig-tailles width=76%}
+:::
+
+**C'est l'inverse de ce que l'on attend d'une grande base de données.** Une petite carte se trompe et doute. Une grande carte se trompe et affirme.
+
+L'équation corrigée est un peu trop basse quand la carte est petite : 0,46 avec 49 territoires. Elle guérit seule en grandissant.
+
+### Plus de voisins ?
+
+::: {#prp-voisins}
+## Beaucoup de voisins légers
+
+Supposons $0 < \rho < 1$, et tous les poids inférieurs ou égaux à $1/d$. Alors
+$$
+0 \leq \frac{\operatorname{tr}(WV)}{n} \leq \frac{\rho}{(1 - \rho)\,d} .
+$$
+:::
+
+::: {.proof}
+On a $\operatorname{tr}(WV) = \sum_{k\geq 2}\rho^{k-1}\operatorname{tr}(W^k)$, car $\operatorname{tr}(W) = 0$. Pour $k \geq 2$,
+$$
+(W^k)_{ii} = \sum_j (W^{k-1})_{ij}w_{ji} \leq \frac1d\sum_j (W^{k-1})_{ij} = \frac1d .
+$$
+En effet, chaque ligne de $W^{k-1}$ a pour somme 1. On ajoute les $\rho^{k-1}$ à partir de $k = 2$.
+:::
+
+**Avec beaucoup de voisins légers, l'écho s'éteint.** On lit parfois que les moindres carrés deviennent alors valables. Il manque une condition. L'erreur est $E/(S + B)$ : le bruit et le signal peuvent s'éteindre aussi vite que l'écho.
+
+Vérifions avec des groupes où chacun est voisin de tous les autres. Dans ce cas, la limite se calcule exactement (exercice 5).
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Vers quoi tendent les moindres carrés, selon le nombre de voisins. Vraie valeur 0,5. Points : simulations.](../../images/eco4-voisins.svg){#fig-voisins fig-alt="Trois courbes. Sans variable x, la limite va de 0,80 à 0,75. Avec x au hasard, de 0,67 à 0,63. Avec x en taches, elle descend vers 0,51."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Vers quoi tendent les moindres carrés, selon le nombre de voisins. Vraie valeur 0,5. Points : simulations.](../../images/eco4-voisins.pdf){#fig-voisins width=80%}
+:::
+
+```{=latex}
+\needspace{11\baselineskip}
+```
+
+| Voisins | Sans $x$ | $x$ au hasard | $x$ en taches |
+|--:|--:|--:|--:|
+| 1 | 0,80 | 0,67 | 0,69 |
+| 5 | 0,76 | 0,63 | 0,60 |
+| 20 | 0,75 | 0,63 | 0,54 |
+| 100 | 0,75 | 0,63 | **0,51** |
+
+: Limite des moindres carrés. Groupes de voisins, vraie valeur 0,5 {#tbl-voisins}
+
+« En taches » veut dire que la moitié de la variance de $x$ est commune à tout le groupe : une région riche, une région pauvre.
+
+**Beaucoup de voisins ne suffisent pas. Il faut aussi que $x$ forme des taches sur la carte.** Si $x$ est tiré au hasard, sa moyenne chez 100 voisins ne bouge presque plus. Le signal s'éteint avec l'écho, et l'erreur reste.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+### Quels modèles les moindres carrés abîment-ils ?
+
+| Modèle | Coefficients | Marges d'erreur |
+|:---|:-------|:-------|
+| Linéaire, SLX | Justes | Justes, si les chocs sont indépendants et de même variance |
+| SEM, SDEM | Justes en moyenne | **Fausses** : les erreurs se ressemblent |
+| SAR, SDM | **Faux**, même avec beaucoup de territoires | Fausses |
+| SAC, GNS | **Faux**, et l'écho s'ajoute à la pluie | Fausses |
+
+: Ce que valent les moindres carrés, quand le modèle est vrai {#tbl-modeles}
+
+La règle est simple : **dès que $Wy$ est à droite de l'équation, il faut autre chose que les moindres carrés.**
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait le lac, l'écho, les trois études, les damiers, puis les groupes.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco4-01-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco4-01-r.qmd >}}
+
+:::
+
+En R, `lm` fait les moindres carrés et `spatialreg::lagsarlm` maximise la vraisemblance. Il donne les mêmes $\hat\rho$ que l'équation corrigée. Les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** L'erreur des moindres carrés est un rapport : l'écho, divisé par le signal plus le bruit. On peut la calculer, donc on peut la corriger.
+
+**Sens économique.** Une étude qui régresse $y$ sur $Wy$ annonce des voisins trop puissants. Pour l'industrie, elle multiplierait l'effet national par un et demi.
+
+**Ce que l'on ne peut pas conclure.** L'équation corrigée est juste **si** le SAR est le bon modèle. Elle ne dit pas que les voisins s'influencent. Le volume ECO3 a montré que d'autres modèles s'ajustent aussi bien à ces données.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- La formule vaut pour une grande carte. Avec 48 wilayas, elle n'est qu'un ordre de grandeur.
+- On ne peut pas l'utiliser pour retirer l'erreur directement : elle contient $\rho$, $\beta$ et $\sigma^2$, que l'on ne connaît pas. C'est pour cela que l'on résout une équation.
+- Les chocs sont supposés de même variance. Sinon, l'écho de chaque territoire compte différemment. Le chapitre 7 traitera ce cas.
+- Les damiers et les groupes sont des mondes simples. Une vraie carte mélange tout.
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet.
+
+## Exercices
+
+{{< include exercices/_01.qmd >}}
+
+## Pour aller plus loin
+
+Dès 1954, @whittle1954 remarque que l'espace n'est pas le temps : une série ne dépend que de son passé, alors qu'un lieu dépend de tous les côtés. @ord1975 propose la vraisemblance. @lee2002 étudie quand les moindres carrés redeviennent convergents. @kyriacou2017 partent, comme ici, des moindres carrés et de leur erreur, puis corrigent celle-ci par une autre méthode, l'inférence indirecte.
+
+L'équation corrigée est celle de la vraisemblance. Mais comment la résoudre bien et vite, avec quelles marges d'erreur ? C'est le sujet du chapitre 2.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. Mes voisins me renvoient mon propre choc. Les moindres carrés prennent cet **écho** pour une influence.
+2. L'erreur vaut à peu près **écho / (signal + bruit)**. Sur une grande carte, elle éloigne $\hat\rho$ de zéro.
+3. Une petite erreur sur $\rho$ devient grande dans l'effet total : 55 % de trop pour l'industrie.
+4. Plus de territoires ne corrigent rien. Ils rendent l'erreur **plus sûre d'elle**.
+5. Beaucoup de voisins légers ne suffisent pas : il faut aussi que $x$ forme des taches.
+6. Corriger l'équation des moindres carrés, c'est retrouver la **vraisemblance**.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
