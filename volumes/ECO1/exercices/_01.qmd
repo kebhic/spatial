@@ -1,0 +1,89 @@
+### Exercices fondamentaux {.unnumbered}
+
+**Exercice 1.** Quatre villes se suivent sur une route : A–B–C–D. On donne $x = (1 ;\; 2 ;\; 2 ;\; 1)$ et $y = (7 ;\; 9 ;\; 11 ;\; 5)$. Calculez la droite des moindres carrés, les résidus et leur indice de Moran.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+Les moyennes sont 1,5 et 8. Les écarts de $x$ sont $(-0{,}5 ;\; 0{,}5 ;\; 0{,}5 ;\; -0{,}5)$, de carrés de somme 1. La somme des produits est $0{,}5 + 0{,}5 + 1{,}5 + 1{,}5 = 4$. La pente est 4 et la constante $8 - 6 = 2$.
+
+Les prévisions sont $(6 ;\; 10 ;\; 10 ;\; 6)$ et les résidus $e = (1 ;\; -1 ;\; 1 ;\; -1)'$. Les moyennes des voisins sont $(-1 ;\; 1 ;\; -1 ;\; 1)'$. Donc $I = -4/4 = -1$ : les résidus alternent parfaitement. C'est une dépendance **négative**.
+:::
+
+**Exercice 2.** Vrai ou faux ? Justifiez.
+
+(a) Si les résidus sont regroupés, la pente estimée est fausse.
+(b) Si $y$ n'est pas regroupée, les résidus ne le sont pas non plus.
+(c) Un $R^2$ élevé garantit des résidus sans regroupement.
+(d) Des résidus regroupés prouvent une contagion entre voisins.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+
+(a) **Faux** : elle peut rester juste en moyenne (@prp-biais). C'est l'écart-type qui est en cause.
+
+(b) **Faux** : dans l'exemple des cinq villes, l'indice vaut $-0{,}23$ pour $y$ et $0{,}6$ pour les résidus.
+
+(c) **Faux** : avec les zones, $R^2$ passe de 0,25 à 0,56, et les résidus restent regroupés.
+
+(d) **Faux** : une variable oubliée et regroupée donne la même carte.
+:::
+
+**Exercice 3.** Calculez l'effectif équivalent de 48 wilayas, puis de 1 541 communes, si la corrélation moyenne est de 0,1. Même question avec 0,01. Commentez.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+Avec 0,1 : $48/(1 + 4{,}7) = 8{,}4$, et $1\,541/(1 + 154) = 9{,}9$. Avec 32 fois plus d'observations, on ne gagne presque rien.
+
+Avec 0,01 : $48/1{,}47 = 32{,}7$, et $1\,541/16{,}4 = 94{,}0$. Même une corrélation minuscule compte quand elle touche toutes les paires. En pratique, la corrélation moyenne est souvent plus faible quand le territoire étudié est plus vaste, car les paires lointaines sont peu corrélées.
+:::
+
+### Exercices intermédiaires {.unnumbered}
+
+**Exercice 4.** Pour les cinq villes, calculez la valeur attendue de l'indice de Moran des résidus si tout va bien. On admet que $\operatorname{tr}(MW) = -\bigl(1 + d'Wd/d'd\bigr)$, où $d$ contient les écarts de $x$ à sa moyenne.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+$d = (-1 ;\; 1 ;\; 0 ;\; 1 ;\; -1)'$ et $d'd = 4$. Les moyennes des voisins sont $Wd = (1 ;\; -0{,}5 ;\; 1 ;\; -0{,}5 ;\; 1)'$. Donc $d'Wd = -1 - 0{,}5 + 0 - 0{,}5 - 1 = -3$.
+
+$\operatorname{tr}(MW) = -(1 - 0{,}75) = -0{,}25$, et $\operatorname{E}(I) = -0{,}25/(5-2) = -0{,}083$. L'indice observé, 0,6, est bien au-dessus.
+:::
+
+**Exercice 5.** Pour l'urbanisation, la pente est $-0{,}1956$ et l'écart-type habituel 0,0501. Calculez l'intervalle de confiance à 95 %, avec la valeur critique 2,013. Refaites le calcul en supposant que le véritable écart-type est deux fois plus grand. La conclusion change-t-elle ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 5"}
+Habituel : $-0{,}1956 \pm 0{,}1009$, soit de $-0{,}296$ à $-0{,}095$. Avec un écart-type doublé : $-0{,}1956 \pm 0{,}2017$, soit de $-0{,}397$ à $0{,}006$. L'intervalle contient alors 0 : on ne pourrait plus conclure.
+
+Voilà pourquoi un écart-type trop petit est dangereux. Ici, le modèle à erreurs spatiales donne 0,044, et la conclusion tient.
+:::
+
+**Exercice 6 (démonstration).** Retrouvez la formule de $\operatorname{Var}(\bar y)$ de la @prp-effectif à partir de la @prp-variance.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 6"}
+Ici $X = \mathbf 1$, le vecteur de 1. Alors $X'X = n$ et $\hat\beta = \bar y$. Donc $\operatorname{Var}(\bar y) = \mathbf 1'\Omega\mathbf 1/n^2$. Or $\mathbf 1'\Omega\mathbf 1$ est la somme de tous les éléments de $\Omega$ : $n$ variances égales à $\sigma^2$ et $n(n-1)$ covariances de moyenne $\bar r\sigma^2$. On retrouve $\frac{\sigma^2}{n}(1 + (n-1)\bar r)$.
+:::
+
+### Problèmes et recherche {.unnumbered}
+
+**Exercice 7 (démonstration).** On suppose que toutes les paires de territoires ont la **même** corrélation $r$, avec $0 < r < 1$, proches ou éloignées. Montrez que l'écart-type habituel de la **pente** d'une régression simple reste correct, alors que celui de la moyenne ne l'est pas.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 7"}
+On a $\Omega = \sigma^2\bigl((1-r)I_n + r\,\mathbf 1\mathbf 1'\bigr)$. La pente est $\hat b = d'y/d'd$, où $d$ contient les écarts de $x$ à sa moyenne, donc $d'\mathbf 1 = 0$. Alors
+$$
+\operatorname{Var}(\hat b) = \frac{d'\Omega d}{(d'd)^2} = \frac{\sigma^2(1-r)}{d'd} .
+$$
+Le logiciel estime la variance des erreurs par $s^2 = e'e/(n-2)$, de moyenne $\operatorname{tr}(M\Omega)/(n-2)$. Comme $M\mathbf 1 = 0$, cette moyenne vaut $\sigma^2(1-r)$. La variance affichée, $s^2/d'd$, est donc juste en moyenne.
+
+Pour la moyenne, la vraie variance est $\frac{\sigma^2}{n}(1 + (n-1)r)$, alors que le logiciel affiche en moyenne $\sigma^2(1-r)/n$ : c'est trop petit.
+
+Une composante commune à tous passe dans la constante et ne gêne pas la pente. **Ce qui gêne, c'est une corrélation qui varie avec la distance**, en même temps que la variable explicative.
+:::
+
+**Exercice 8 (données réelles).** Avec l'urbanisation et les zones, $R^2 = 0{,}56$, la pente est $-0{,}202$ et l'indice de Moran des résidus 0,196 ($p = 0{,}0027$). Un étudiant écrit : « En ajoutant les zones, nous avons éliminé la dépendance spatiale. » Corrigez-le, puis proposez deux explications différentes de ce qui reste et une façon de les départager.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 8"}
+La dépendance a **diminué**, de 0,302 à 0,196, mais elle reste nette : $p = 0{,}0027$. Une version juste : « Les zones captent une partie du regroupement ; il en reste une part que le modèle n'explique pas. »
+
+Deux explications possibles. Une **variable oubliée** plus fine que les zones, comme la dispersion de l'habitat ou la densité d'écoles. Ou une **interaction** entre voisines, par les migrations ou l'emploi.
+
+Pour les départager, on peut ajouter les variables soupçonnées et voir si le regroupement disparaît. On peut aussi suivre un changement local, comme l'ouverture d'écoles dans une wilaya, et observer ses voisines dans le temps. Une seule année de données ne suffit pas. C'est le sujet des chapitres 6 et 7.
+:::
+
+### Vérifier les corrigés {.unnumbered}
+
+Le programme [`code/01-exercices.py`](https://github.com/kebhic/spatial/blob/main/volumes/ECO1/code/01-exercices.py) recalcule les nombres du chapitre et des corrigés, et s'arrête au premier désaccord.

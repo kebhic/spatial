@@ -26,7 +26,8 @@ def renvois(t, k):
     t = re.sub(r"chapitre (\d), exercice (\d)", r"exercice \1.\2", t)
     t = re.sub(r"([Ee]xercice) (\d)(?!\.?\d)", rf"\1 {k}.\2", t)
     t = re.sub(r"\b(section) (\d)(?!\.?\d)", rf"\1 {k}.\2", t)
-    return re.sub(r"\]\(0(\d)-[\w-]+\.qmd\)", r"](#sec-c\1)", t)
+    t = re.sub(r"\]\(0(\d)-[\w-]+\.qmd\)", r"](#sec-c\1)", t)
+    return re.sub(r"\]\(\.\./(\w+)/([\w-]+)\.qmd\)", rf"]({site}volumes/\1/\2.html)", t)          # vers un autre volume : le site
 
 corr, prog, noms = [], [], []
 for n, (k, p) in enumerate(sorted(v["pages"].items(), key=lambda x: int(x[0]))):

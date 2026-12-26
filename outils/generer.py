@@ -108,8 +108,8 @@ for g, t in RU.items():
     s += f"\n## {t}\n\n" + "".join(f"::: {{.ref-ligne}}\n@@{k}@@\n:::\n\n" for k in cs)
 def apa(k):
     c = dict(E)[k]; f = dict(re.findall(r"  (\w+) = \{(.*)\}", c)); f = {a: b.strip("{}").replace("--", "–").replace("\\&", "&") for a, b in f.items()}
-    au = [(n.split(", ")[0], "".join(p[0] + ". " for p in re.split(r"[ .\-]+", n.split(", ")[1]) if p).strip()) for n in f["author"].split(" and ")]
-    au = [f"{a}, {b}" for a, b in au]; au = au[0] if len(au) == 1 else ", ".join(au[:-1]) + " et " + au[-1] if len(au) < 8 else ", ".join(au[:3]) + " et al."
+    au = [(n.split(", ")[0], "".join(p[0] + ". " for p in re.split(r"[ .\-]+", (n.split(", ") + [""])[1]) if p).strip()) for n in f["author"].split(" and ")]
+    au = [f"{a}, {b}" if b else a for a, b in au]; au = au[0] if len(au) == 1 else ", ".join(au[:-1]) + " et " + au[-1] if len(au) < 8 else ", ".join(au[:3]) + " et al."
     if "journal" in f:
         q = f"{f['title']}. *{f['journal']}*" + (f", *{f['volume']}*" if "volume" in f else "") + (f"({f['number']})" if "number" in f else "") + (f", {f['pages']}" if "pages" in f else "")
     else: q = f"*{f['title']}*. {f['publisher']}"

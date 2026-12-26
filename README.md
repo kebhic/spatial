@@ -3,7 +3,7 @@
 Bibliothèque de sciences spatiales et d'économétrie spatiale, de la licence à la recherche.
 Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.
 
-**État, 26 décembre 2026.** L'architecture, le registre, le site, les premières données et les huit chapitres du volume ECO2 existent, ainsi que leur manuel (`telechargements/ECO2.pdf`). Ils attendent une relecture.
+**État, 26 décembre 2026.** L'architecture, le registre, le site, les premières données et les huit chapitres du volume ECO2 existent, ainsi que leur manuel (`telechargements/ECO2.pdf`), et le premier chapitre du volume ECO1. Ils attendent une relecture.
 
 ## Construire
 

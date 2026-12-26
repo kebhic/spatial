@@ -1,0 +1,341 @@
+---
+title: "Quand les moindres carrés oublient la carte"
+subtitle: "Fondements de l'économétrie spatiale, chapitre 1"
+description: "Une régression ordinaire peut être juste et pourtant trop sûre d'elle."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO1-01-moindres-carres.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez placer les résidus d'une régression sur une carte, tester s'ils sont regroupés, et dire quand les écarts-types habituels deviennent trompeurs.
+
+**Il faut savoir** lire une régression simple ([Le modèle linéaire](https://kebhic.github.io/econometrics/fiches/d-reg-man.html)) et construire une matrice $W$ normalisée par ligne ([Construire W à la main](../ECO2/02-construire-w.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO1-01-moindres-carres.pdf) et [le diaporama](../../telechargements/ECO1-01-diaporama.pdf).
+:::
+:::
+
+## L'intuition : dix témoins, une seule histoire
+
+Vous interrogez dix témoins. Ils racontent tous la même chose. Vous êtes très sûr de vous. Puis vous apprenez qu'ils ont dîné ensemble la veille et qu'ils se sont mis d'accord. Vous n'avez plus dix témoignages, mais un seul, répété dix fois.
+
+Les données sur une carte ressemblent souvent à ces témoins. Deux wilayas voisines partagent un climat, une histoire, un marché du travail. Quand l'une a un taux élevé, l'autre aussi. **Elles répètent en partie la même information.**
+
+La régression ordinaire ne le sait pas. Elle compte chaque wilaya comme un témoin indépendant. Elle peut donc trouver une bonne réponse et se croire beaucoup trop sûre d'elle. Pire : elle peut voir un lien là où il n'y en a aucun.
+
+Ce chapitre montre comment repérer le problème. Les suivants montreront comment le traiter.
+
+## Les définitions
+
+On observe $n$ territoires. Le **modèle linéaire** s'écrit
+$$
+y = X\beta + u ,
+$$
+où $y$ contient les $n$ valeurs à expliquer, $X$ est un tableau à $n$ lignes et $k$ colonnes, dont une colonne de 1 pour la constante, $\beta$ contient les $k$ coefficients inconnus, et $u$ les **erreurs** : tout ce que le modèle n'explique pas.
+
+::: {#def-mco}
+## Moindres carrés ordinaires
+
+L'estimateur des **moindres carrés ordinaires**, ou MCO (*ordinary least squares*, OLS), est
+$$
+\hat\beta = (X'X)^{-1} X'y .
+$$
+Les **résidus** sont les écarts entre les valeurs observées et prévues : $e = y - X\hat\beta$.
+:::
+
+Les erreurs $u$ sont inconnues. Les résidus $e$, eux, se calculent : ils sont notre seule trace des erreurs.
+
+::: {#def-hypo}
+## L'hypothèse oubliée
+
+Les écarts-types affichés par les logiciels supposent que les erreurs ont la même variance $\sigma^2$ et ne sont **pas corrélées entre elles** : $\operatorname{Var}(u) = \sigma^2 I_n$, où $I_n$ est la matrice identité.
+:::
+
+Sur une carte, la seconde partie est souvent fausse. On dit alors que les erreurs sont **spatialement autocorrélées** (*spatially autocorrelated*).
+
+::: {#def-moran}
+## Indice de Moran des résidus
+
+Avec $W$ normalisée par ligne et sans territoire isolé,
+$$
+I = \frac{e'We}{e'e} .
+$$
+:::
+
+$We$ contient la moyenne des résidus voisins. L'indice est positif si les voisins ont des résidus de même signe, négatif s'ils alternent.
+
+## Cinq villes, à la main
+
+Cinq villes **inventées** se suivent sur une route : A–B–C–D–E.
+
+| Ville | A | B | C | D | E |
+|:--|--:|--:|--:|--:|--:|
+| $x$ | 1 | 3 | 2 | 3 | 1 |
+| $y$ | 14 | 17 | 14 | 15 | 10 |
+
+: Données inventées {#tbl-cinq}
+
+**Étape 1 : la pente.** Les moyennes sont $\bar x = 2$ et $\bar y = 14$. Les écarts sont $(-1 ;\; 1 ;\; 0 ;\; 1 ;\; -1)$ pour $x$ et $(0 ;\; 3 ;\; 0 ;\; 1 ;\; -4)$ pour $y$. La somme des produits vaut $0 + 3 + 0 + 1 + 4 = 8$, et la somme des carrés des écarts de $x$ vaut 4. La pente est $8/4 = 2$, et la constante $14 - 2 \times 2 = 10$.
+
+**Étape 2 : les résidus.** Le modèle prévoit $10 + 2x$, soit $(12 ;\; 16 ;\; 14 ;\; 16 ;\; 12)$. Donc
+$$
+e = (2 ;\; 1 ;\; 0 ;\; -1 ;\; -2)' .
+$$
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![La droite, puis les résidus dans l’ordre de la route. Données inventées.](../../images/eco1-cinq.svg){#fig-cinq fig-alt="À gauche, cinq points et la droite y égale 10 plus 2x. À droite, les résidus le long de la route : plus 2, plus 1, 0, moins 1, moins 2."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![La droite, puis les résidus dans l’ordre de la route. Données inventées.](../../images/eco1-cinq.pdf){#fig-cinq width=92%}
+:::
+
+Sur le nuage de points, à gauche, rien ne choque. Le long de la route, à droite, l'ordre saute aux yeux : le modèle prévoit trop peu à l'ouest et trop à l'est. **Le nuage de points a oublié la carte.**
+
+**Étape 3 : l'indice de Moran.** Les moyennes des résidus voisins sont
+$$
+We = \left(1 ;\; \tfrac{2+0}{2} ;\; \tfrac{1-1}{2} ;\; \tfrac{0-2}{2} ;\; -1\right)' = (1 ;\; 1 ;\; 0 ;\; -1 ;\; -1)' .
+$$
+On a $e'We = 2 + 1 + 0 + 1 + 2 = 6$ et $e'e = 4 + 1 + 0 + 1 + 4 = 10$. Donc $I = 0{,}6$.
+
+**Une surprise.** Pour la variable $y$ elle-même, l'indice vaut $-6/26 = -0{,}23$. Si l'on n'avait regardé que $y$, on n'aurait rien vu de tel. **Il faut examiner les résidus**, et pas seulement la variable de départ.
+
+## Ce qui est toujours vrai
+
+::: {#prp-biais}
+## Juste en moyenne
+
+Si $X$ est fixé et si les erreurs ont une moyenne nulle, $\hat\beta$ est **sans biais**, même si les erreurs sont corrélées entre voisins.
+:::
+
+::: {.proof}
+$\hat\beta = (X'X)^{-1}X'(X\beta + u) = \beta + (X'X)^{-1}X'u$. En moyenne, le second terme est nul. On n'a rien supposé sur les corrélations.
+:::
+
+Attention à la condition : si les voisins influencent directement $y$, ou si une variable oubliée est liée à $X$, la moyenne des erreurs n'est plus nulle et le résultat tombe. Les chapitres 3 à 5 traitent ces cas.
+
+::: {#prp-variance}
+## Mais une incertitude mal calculée
+
+Si $\operatorname{Var}(u) = \Omega$, alors
+$$
+\operatorname{Var}(\hat\beta) = (X'X)^{-1}\, X'\Omega X\, (X'X)^{-1} ,
+$$
+et non $\sigma^2 (X'X)^{-1}$, la formule des logiciels.
+:::
+
+::: {.proof}
+$\hat\beta - \beta = Au$ avec $A = (X'X)^{-1}X'$. La variance de $Au$ est $A\Omega A'$. Si $\Omega = \sigma^2 I_n$, on retrouve la formule habituelle, car $X'X$ se simplifie.
+:::
+
+Le cas le plus simple est celui d'une **moyenne** : $X$ ne contient que la colonne de 1.
+
+::: {#prp-effectif}
+## Combien valent mes observations ?
+
+Si toutes les erreurs ont la variance $\sigma^2$ et si $\bar r$ est la corrélation moyenne entre deux territoires différents, avec $1 + (n-1)\bar r > 0$, alors
+$$
+\operatorname{Var}(\bar y) = \frac{\sigma^2}{n}\,\bigl(1 + (n-1)\,\bar r\bigr) = \frac{\sigma^2}{n_e}, \qquad n_e = \frac{n}{1 + (n-1)\,\bar r} .
+$$
+Le nombre $n_e$ est l'**effectif équivalent** (*effective sample size*).
+:::
+
+::: {.proof}
+La variance d'une somme est la somme des $n$ variances et des $n(n-1)$ covariances : $n\sigma^2 + n(n-1)\,\bar r\,\sigma^2$. On divise par $n^2$.
+:::
+
+Avec $n = 48$ et une corrélation moyenne de 0,1 seulement, $n_e = 48/5{,}7 = 8{,}4$. **Quarante-huit wilayas en valent huit.** Et ajouter des territoires n'aide presque pas : si $\bar r$ reste égale à 0,1, $n_e$ ne dépassera jamais 10.
+
+::: {#prp-attendu}
+## Ce que vaut l'indice quand tout va bien
+
+On suppose les erreurs normales, indépendantes et de même variance. Soit $M = I_n - X(X'X)^{-1}X'$, de sorte que $e = Mu$. Avec $W$ normalisée par ligne, sans isolé,
+$$
+\operatorname{E}(I) = \frac{\operatorname{tr}(MW)}{n-k} .
+$$
+:::
+
+::: {.proof}
+$M$ est symétrique et $M^2 = M$. Le numérateur est $e'We = u'MWMu$, de moyenne $\sigma^2 \operatorname{tr}(MWM) = \sigma^2 \operatorname{tr}(MW)$. Le dénominateur est $e'e = u'Mu$, de moyenne $\sigma^2(n-k)$, car $\operatorname{tr}(M) = n-k$.
+
+Le rapport $I$ ne dépend que de la **direction** du vecteur $e$, pas de sa longueur. Pour des erreurs normales, direction et longueur sont indépendantes. Donc $\operatorname{E}(e'We) = \operatorname{E}(I \times e'e) = \operatorname{E}(I)\operatorname{E}(e'e)$, et l'on divise.
+:::
+
+L'indice attendu n'est donc pas 0, mais un petit nombre, souvent négatif, qui dépend de $X$. @cliff1972 donnent aussi la variance. On en tire un test : $z = (I - \operatorname{E}(I))/\text{écart-type}$.
+
+## Application : analphabétisme et urbanisation
+
+Pour les 48 wilayas en 2008, expliquons le taux d'analphabétisme par la part de la population urbaine, toutes deux en %. Le modèle estimé est
+$$
+\widehat{\text{analphabétisme}} = 35{,}9 - 0{,}196 \times \text{urbanisation}, \qquad R^2 = 0{,}25 .
+$$
+
+L'écart-type habituel de la pente est 0,050. Le logiciel affiche donc $t = -3{,}9$ : le résultat semble très sûr. Dix points d'urbanisation en plus vont avec deux points d'analphabétisme en moins.
+
+### Les résidus sur la carte
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Résidus de deux régressions, en points de pourcentage. Données ONS, RGPH 2008.](../../images/eco1-residus.svg){#fig-residus fig-alt="Deux cartes. Avec l’urbanisation seule, une bande orange sur les Hauts Plateaux et du vert au Sud-Ouest. Avec les zones, les taches sont plus pâles mais restent visibles."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Résidus de deux régressions, en points de pourcentage. Données ONS, RGPH 2008.](../../images/eco1-residus.pdf){#fig-residus width=100%}
+:::
+
+En orange, les wilayas où l'analphabétisme est **plus élevé** que prévu : Djelfa (+13,2 points), Khenchela, Tissemsilt, Tiaret, El Bayadh. Elles forment une bande sur les Hauts Plateaux. En vert, celles où il est plus faible : Illizi, Béchar, Boumerdès, Alger.
+
+| Modèle | $R^2$ | Moran des résidus | Attendu | $z$ | $p$ |
+|:---|--:|--:|--:|--:|--:|
+| Moyenne seule | 0,00 | 0,265 | −0,021 | 3,17 | 0,0008 |
+| Urbanisation | 0,25 | 0,302 | −0,023 | 3,61 | 0,0002 |
+| Urbanisation et zones | 0,56 | 0,196 | −0,047 | 2,79 | 0,0027 |
+
+: Les résidus restent regroupés {#tbl-residus}
+
+**Ajouter l'urbanisation n'a rien arrangé.** Les résidus sont même un peu plus regroupés que la variable de départ. L'urbanisation n'explique pas pourquoi les voisines se ressemblent.
+
+**Ajouter les zones aide, sans suffire.** Le troisième modèle distingue le Nord, les Hauts Plateaux et le Sud, un découpage propre à ce cours. Le regroupement baisse, mais il reste net.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Regardez la vraie carte des résidus, puis mélangez-les au hasard. Le hasard produit-il des taches aussi grandes ?
+
+```{=html}
+<section class="atelier" aria-label="Résidus sur la carte et mélanges au hasard">
+<div class="at-reg">
+<div><label for="re-mod">Modèle</label><select id="re-mod"><option value="0">Moyenne seule</option><option value="1" selected>Urbanisation</option><option value="2">Urbanisation et zones</option></select></div>
+</div>
+<div class="at-boutons"><button type="button" id="re-vrai">Vraie carte</button><button type="button" id="re-un">Mélanger</button><button type="button" id="re-mille">Mélanger 1 000 fois</button></div>
+<svg id="re-svg" role="img" aria-label="Carte des 48 wilayas colorée selon le résidu."></svg>
+<ul class="no-leg"><li><i class="re-c0"></i>moins de −5</li><li><i class="re-c1"></i>−5 à −2</li><li><i class="re-c2"></i>−2 à 2</li><li><i class="re-c3"></i>2 à 5</li><li><i class="re-c4"></i>5 et plus</li></ul>
+<p class="at-dit" id="re-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco1-01.js" defer></script>
+```
+
+Mélanger des résidus est une approximation : ils ne sont pas tout à fait interchangeables. Le test du @tbl-residus s'appuie sur la @prp-attendu.
+:::
+
+### La conclusion tient-elle ?
+
+Le modèle à **erreurs spatiales** permet aux erreurs voisines d'être corrélées. Nous l'étudierons dans le volume ECO3. En voici un aperçu.
+
+| Modèle | Pente | Écart-type |
+|:---|--:|--:|
+| MCO | −0,196 | 0,050 |
+| Erreurs spatiales | −0,181 | 0,044 |
+
+: L'effet de l'urbanisation, avec et sans la carte {#tbl-pente}
+
+**Ici, la conclusion résiste.** L'écart-type ne grandit même pas. Pourquoi ? La section suivante répond.
+
+## Le piège : voir un lien qui n'existe pas
+
+Fabriquons deux variables **sans aucun lien** entre elles, mais toutes deux regroupées sur la carte des 48 wilayas. On calcule la régression de l'une sur l'autre, 10 000 fois. Avec un test à 5 %, on devrait se tromper 5 fois sur 100.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Fréquence des pentes jugées significatives à tort. Données simulées.](../../images/eco1-faux.svg){#fig-faux fig-alt="Courbe croissante : 5 % sans dépendance, 9 % pour 0,5, 19 % pour 0,7 et 45 % pour 0,9."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Fréquence des pentes jugées significatives à tort. Données simulées.](../../images/eco1-faux.pdf){#fig-faux width=72%}
+:::
+
+Avec une dépendance forte de 0,9, on se trompe **45 fois sur 100**. Deux taches sur une carte se superposent facilement par hasard. La régression y voit 48 preuves ; il n'y en a que quelques-unes.
+
+**Mais il faut que les deux soient regroupées.** Refaisons l'expérience avec une dépendance de 0,7 pour la variable expliquée seulement. On se trompe alors 5,1 fois sur 100 : presque rien d'anormal.
+
+C'est le cas de notre application. L'indice de Moran de l'urbanisation est de 0,047 : elle n'est pas regroupée. L'écart-type habituel n'était donc pas gravement faux.
+
+Trois cas à retenir :
+
+| Erreurs regroupées ? | Variable explicative regroupée ? | Écart-type des MCO |
+|:--|:--|:---|
+| Non | Peu importe | Correct |
+| Oui | Non | Souvent acceptable |
+| Oui | Oui | Trop petit, parfois de beaucoup |
+
+: Quand faut-il s'inquiéter ? {#tbl-cas}
+
+Ce tableau concerne une pente. Pour une **moyenne**, la dépendance positive suffit : la variable explicative est la constante, la même partout. Dans nos simulations avec une dépendance de 0,5, les 48 wilayas en valent 15.
+
+## Programmer la même chose
+
+Le programme refait l'exemple à la main, l'application, puis la simulation.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco1-01-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco1-01-r.qmd >}}
+
+:::
+
+En R, `spdep::lm.morantest` donne les mêmes $z$, et `spatialreg::errorsarlm` les mêmes pentes. Les simulations des deux langages utilisent des tirages différents : leurs pourcentages sont proches, sans être identiques.
+
+## Interpréter
+
+**Sens statistique.** Des résidus regroupés disent que l'hypothèse d'erreurs non corrélées est fausse. Ils ne disent pas que la pente est fausse. Ils demandent de revoir l'incertitude, et de se demander ce qui manque.
+
+**Sens économique.** La carte des résidus montre **où** le modèle se trompe. La bande orange des Hauts Plateaux invite à chercher une cause commune : dispersion de l'habitat, accès à l'école, histoire agraire. Le test ne choisit pas entre ces causes.
+
+**Ce que l'on ne peut pas conclure.** Un indice élevé ne prouve pas que l'analphabétisme passe d'une wilaya à l'autre. Une variable oubliée, elle-même regroupée, produit exactement la même carte.
+
+**Limites.**
+
+- L'urbanisation n'est pas tirée au sort. La pente décrit une association, pas l'effet d'une politique.
+- Ces données portent sur des wilayas, pas sur des personnes. On ne peut pas en déduire qu'un citadin sait plus souvent lire.
+- Tout dépend de $W$. On refait le test avec d'autres matrices ([Choisir W](../ECO2/08-choisir-w.qmd)).
+
+## Exercices
+
+{{< include exercices/_01.qmd >}}
+
+## Pour aller plus loin
+
+Le problème est ancien : dès 1914, @student1914 s'inquiétait des corrélations trompeuses dues à la position dans le temps ou dans l'espace. @cliff1972 ont adapté l'indice de Moran aux résidus. @griffith2005 étudie l'effectif équivalent. @anselin1988 a donné à l'économétrie spatiale son premier traité complet.
+
+Une question reste ouverte : que faire quand la forme de la dépendance est inconnue ? On peut corriger les écarts-types sans la préciser [@conley1999], au prix d'un choix de distance. Le volume ECO3 comparera les deux voies.
+
+## À retenir
+
+1. Des voisins qui se ressemblent répètent la même information.
+2. Les MCO restent justes en moyenne, si les erreurs ont une moyenne nulle. Leur **incertitude** peut être fausse.
+3. On place les **résidus** sur une carte, et on calcule leur indice de Moran.
+4. Une variable sans regroupement peut avoir des résidus regroupés.
+5. Le danger est grand quand la variable expliquée **et** l'explicative sont regroupées.
+6. Des résidus regroupés sont une question, pas une explication.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
