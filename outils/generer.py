@@ -41,7 +41,7 @@ ecrire("accueil.qmd", html(f"""
 # Catalogue
 def fiche(c):
     v = V[c]; pre = " ; ".join(map(nom, v["prerequis"])) or "aucun"
-    return f'<details class="vol" id="{c.lower()}"><summary><code>{c}</code><span class="t">{v["titre"]}</span><span>{niv(c)}</span><span class="etat {v["etat"]}">{ETATS[v["etat"]]}</span></summary><ol>' + "".join(f'<li><a href="{v["pages"][str(k)]}.html">{t}</a></li>' if str(k) in v["pages"] else f"<li>{t}</li>" for k, t in enumerate(v["chapitres"], 1)) + f"</ol><p>À lire avant : {pre}. Production : vague {v['vague']}.</p></details>"
+    return f'<details class="vol" id="{c.lower()}"><summary><code>{c}</code><span class="t">{v["titre"]}</span><span>{niv(c)}</span><span class="etat {v["etat"]}">{ETATS[v["etat"]]}</span></summary><ol>' + "".join(f'<li><a href="{v["pages"][str(k)]}.html">{t}</a></li>' if str(k) in v["pages"] else f"<li>{t}</li>" for k, t in enumerate(v["chapitres"], 1)) + f"</ol>" + (f'<p><a href="{v["manuel"]}">Le manuel complet, en PDF</a>, première version en attente de relecture.</p>' if "manuel" in v else "") + f"<p>À lire avant : {pre}. Production : vague {v['vague']}.</p></details>"
 s = ""
 for b, x in B.items():
     s += f"\n## {x['titre']} {{#{b.lower()}}}\n\n*{x['question']}*" + (f" {x['renvoi']}" if "renvoi" in x else "") + "\n" + html("".join(map(fiche, de(b))))

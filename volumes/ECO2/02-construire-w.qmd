@@ -34,7 +34,7 @@ format:
 **État.** Première version, en attente de relecture.
 
 ::: {.content-visible when-format="html"}
-**À télécharger.** [Le chapitre en PDF](ECO2-02-construire-w.pdf) et [le diaporama](../../telechargements/ECO2-02-diaporama.pdf).
+**À télécharger.** [Le chapitre en PDF](ECO2-02-construire-w.pdf), [le diaporama](../../telechargements/ECO2-02-diaporama.pdf) et [le manuel complet](../../telechargements/ECO2.pdf).
 :::
 :::
 
@@ -70,14 +70,14 @@ Par convention, $c_{ii} = 0$ : un territoire n'est pas son propre voisin. Sinon,
 ::: {#def-w}
 ## Matrice de pondération normalisée par ligne
 
-Soit $d_i = \sum_{j=1}^{n} c_{ij}$ le **nombre de voisins** de $i$. Si $d_i > 0$ pour tout $i$, la **matrice de pondération normalisée par ligne** (*row-standardized weights matrix*) $W$ a pour éléments
+Soit $s_i = \sum_{j=1}^{n} c_{ij}$ le **nombre de voisins** de $i$. Si $s_i > 0$ pour tout $i$, la **matrice de pondération normalisée par ligne** (*row-standardized weights matrix*) $W$ a pour éléments
 
 $$
-w_{ij} = \frac{c_{ij}}{d_i}.
+w_{ij} = \frac{c_{ij}}{s_i}.
 $$
 :::
 
-Chaque voisin de $i$ reçoit donc le même poids, $1/d_i$. En matrices, si $D$ est la matrice diagonale qui porte $d_1, \dots, d_n$, alors $W = D^{-1}C$.
+Chaque voisin de $i$ reçoit donc le même poids, $1/s_i$. En matrices, si $S$ est la matrice diagonale qui porte $s_1, \dots, s_n$, alors $W = S^{-1}C$.
 
 ::: {#def-lag}
 ## Décalage spatial
@@ -85,7 +85,7 @@ Chaque voisin de $i$ reçoit donc le même poids, $1/d_i$. En matrices, si $D$ e
 Soit $y = (y_1, \dots, y_n)'$ le vecteur des valeurs observées. Le **décalage spatial** (*spatial lag*) de $y$ est le vecteur $Wy$. Son élément $i$ est
 
 $$
-(Wy)_i = \sum_{j=1}^{n} w_{ij}\, y_j = \frac{1}{d_i} \sum_{j \text{ voisin de } i} y_j .
+(Wy)_i = \sum_{j=1}^{n} w_{ij}\, y_j = \frac{1}{s_i} \sum_{j \text{ voisin de } i} y_j .
 $$
 :::
 
@@ -113,7 +113,7 @@ $$
 **Étape 2 : les sommes de lignes.** Elles comptent les voisins :
 
 $$
-d_1 = 0+1+0 = 1, \qquad d_2 = 1+0+1 = 2, \qquad d_3 = 0+1+0 = 1 .
+s_1 = 0+1+0 = 1, \qquad s_2 = 1+0+1 = 2, \qquad s_3 = 0+1+0 = 1 .
 $$
 
 **Étape 3 : la normalisation.** On divise chaque ligne par sa somme :
@@ -200,7 +200,7 @@ Dans l'ordre Béjaïa, Bouira, Tizi Ouzou, Sétif, Bordj Bou Arreridj :
 
 $$
 C = \begin{pmatrix} 0&1&1&1&1\\ 1&0&1&0&1\\ 1&1&0&0&0\\ 1&0&0&0&1\\ 1&1&0&1&0 \end{pmatrix},
-\qquad d = \begin{pmatrix} 4\\3\\2\\2\\3 \end{pmatrix},
+\qquad s = \begin{pmatrix} 4\\3\\2\\2\\3 \end{pmatrix},
 \qquad
 W = \begin{pmatrix} 0&\tfrac14&\tfrac14&\tfrac14&\tfrac14\\ \tfrac13&0&\tfrac13&0&\tfrac13\\ \tfrac12&\tfrac12&0&0&0\\ \tfrac12&0&0&0&\tfrac12\\ \tfrac13&\tfrac13&0&\tfrac13&0 \end{pmatrix}.
 $$
@@ -240,7 +240,7 @@ Si chaque territoire a au moins un voisin, alors $W\mathbf{1} = \mathbf{1}$, où
 :::
 
 ::: {.proof}
-La somme de la ligne $i$ est $\sum_j c_{ij}/d_i = d_i/d_i = 1$, ce qui donne $W\mathbf{1} = \mathbf{1}$. Notons $m$ et $M$ la plus petite et la plus grande valeur parmi les voisins de $i$. Comme $w_{ij} \geq 0$ et que seuls les voisins ont un poids non nul,
+La somme de la ligne $i$ est $\sum_j c_{ij}/s_i = s_i/s_i = 1$, ce qui donne $W\mathbf{1} = \mathbf{1}$. Notons $m$ et $M$ la plus petite et la plus grande valeur parmi les voisins de $i$. Comme $w_{ij} \geq 0$ et que seuls les voisins ont un poids non nul,
 $$
 m = m \sum_j w_{ij} \;\leq\; \sum_j w_{ij}\, y_j \;\leq\; M \sum_j w_{ij} = M .
 $$
@@ -265,7 +265,7 @@ $W$ est symétrique si et seulement si deux territoires voisins ont toujours le 
 :::
 
 ::: {.proof}
-$C$ est symétrique : $c_{ij} = c_{ji}$. Si $i$ et $j$ ne sont pas voisins, $w_{ij} = w_{ji} = 0$. S'ils le sont, $w_{ij} = 1/d_i$ et $w_{ji} = 1/d_j$ ; ces deux nombres sont égaux si et seulement si $d_i = d_j$.
+$C$ est symétrique : $c_{ij} = c_{ji}$. Si $i$ et $j$ ne sont pas voisins, $w_{ij} = w_{ji} = 0$. S'ils le sont, $w_{ij} = 1/s_i$ et $w_{ji} = 1/s_j$ ; ces deux nombres sont égaux si et seulement si $s_i = s_j$.
 :::
 
 Le carré de la section 4 vérifie cette condition, avec la tour comme avec la reine. Les wilayas, non.
@@ -297,12 +297,12 @@ L'élément $(1,3)$ vaut $\tfrac12$ : Tizi Ouzou atteint Jijel en deux pas, par 
 
 Si chaque territoire a au moins un voisin, tous les éléments diagonaux de $W^2$ sont strictement positifs :
 $$
-(W^2)_{ii} = \frac{1}{d_i} \sum_{j \text{ voisin de } i} \frac{1}{d_j} > 0 .
+(W^2)_{ii} = \frac{1}{s_i} \sum_{j \text{ voisin de } i} \frac{1}{s_j} > 0 .
 $$
 :::
 
 ::: {.proof}
-$(W^2)_{ii} = \sum_j w_{ij}\, w_{ji}$. Chaque voisin $j$ de $i$ apporte $\frac{1}{d_i}\cdot\frac{1}{d_j} > 0$, et il y en a au moins un.
+$(W^2)_{ii} = \sum_j w_{ij}\, w_{ji}$. Chaque voisin $j$ de $i$ apporte $\frac{1}{s_i}\cdot\frac{1}{s_j} > 0$, et il y en a au moins un.
 :::
 
 Ce résultat simple explique la **rétroaction spatiale** : un choc parti de Béjaïa touche ses voisines, puis lui revient en partie. Le volume sur les effets directs et indirects en fera un chapitre entier.

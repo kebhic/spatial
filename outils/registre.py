@@ -33,6 +33,7 @@ def controler():
             elif p in V and V[p]["vague"] > v["vague"]: e.append(f"{c} : produit avant son prérequis {p}")
         e += [f"{c} : page {p}.qmd absente" for p in v["pages"].values() if not (R / f"{p}.qmd").is_file()]
         if v["pages"] and v["etat"] == "planifie": e.append(f"{c} : planifié, mais un chapitre est déclaré lisible")
+        if "manuel" in v and not (R / v["manuel"]).is_file(): e.append(f"{c} : manuel déclaré, PDF absent")
         if v["etat"] == "disponible" and not (R / "telechargements" / f"{c}.pdf").is_file(): e.append(f"{c} : déclaré disponible, PDF absent")
         try: chemin(c)
         except ValueError as x: e.append(str(x))
