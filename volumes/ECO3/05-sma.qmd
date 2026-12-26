@@ -1,0 +1,362 @@
+---
+title: "SMA : la moyenne mobile spatiale"
+subtitle: "Modèles spatiaux en coupe transversale, chapitre 5"
+description: "Un choc peut s'arrêter aux voisins directs, ou faire le tour de la carte. Peut-on savoir lequel des deux, avec 48 wilayas ?"
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO3-05-sma.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez dire jusqu'où voyage un choc dans un SMA et dans un SEM, comparer honnêtement les deux modèles, et reconnaître une question à laquelle **vos données ne peuvent pas répondre**.
+
+**Il faut savoir** ce qu'est un SEM et ce que peut cacher $\lambda$ ([chapitre 4](04-sem.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO3-05-sma.pdf) et [le diaporama](../../telechargements/ECO3-05-diaporama.pdf).
+:::
+:::
+
+## L'intuition : le marché ou la rumeur
+
+Le marché hebdomadaire d'une ville ferme. Les commerçants de la ville perdent des ventes. Ceux des communes voisines, qui venaient y vendre, en perdent aussi. Plus loin, personne ne remarque rien. **Le choc s'arrête aux voisins directs.**
+
+Une rumeur part de la même ville. Les voisins l'entendent, et la répètent à leurs voisins, qui la répètent à leur tour. Elle s'affaiblit, mais elle fait **le tour du pays**.
+
+Dans les deux cas, on n'observe pas la cause, et les erreurs des voisins se ressemblent. La rumeur, c'est le SEM. Le marché, c'est le **SMA**.
+
+La différence compte. Si une crise touche une wilaya, faut-il aider cinq voisines, ou tout le pays ?
+
+## Les définitions
+
+On observe $n$ territoires. La matrice $W$ est normalisée par ligne, sans territoire isolé.
+
+::: {#def-sma}
+## Le modèle SMA
+
+Le modèle **SMA** (*spatial moving average*, moyenne mobile spatiale) est
+$$
+y = \alpha\mathbf 1 + X\beta + u , \qquad u = \varepsilon + \lambda W\varepsilon , \qquad |\lambda| < 1 ,
+$$
+où $\varepsilon$ contient des chocs indépendants, de variance $\sigma^2$, sans lien avec $X$.
+:::
+
+Comparez avec le SEM, où $u = \lambda Wu + \varepsilon$. Une seule lettre change. Dans le SEM, je reçois une part de l'**erreur** de mes voisins, qui contient déjà celle de leurs voisins. Dans le SMA, je reçois une part de leur **choc**, et rien d'autre.
+
+**Les effets de $x$ sont les mêmes** que dans le SEM : l'effet direct est $\beta$, l'effet indirect est 0.
+
+::: {#def-pas}
+## La distance en frontières
+
+Deux territoires sont à $k$ **pas** s'il faut franchir au moins $k$ frontières pour aller de l'un à l'autre. Les voisins directs sont à 1 pas, les voisins des voisins à 2 pas.
+:::
+
+## Quatre villages, à la main
+
+Quatre villages A, B, C et D se suivent sur une route. Les données sont **inventées**, avec $\lambda = 0{,}5$. A n'a qu'un voisin, B. Le village B en a deux, A et C.
+
+**Un choc de 4 frappe A.** Les autres chocs sont nuls. Dans le SMA,
+$$
+u_A = 4 , \qquad u_B = 0{,}5 \times \frac{4 + 0}{2} = 1 , \qquad u_C = 0 , \qquad u_D = 0 .
+$$
+Dans le SEM, il faut résoudre un système, comme au chapitre 4.
+
+| | A | B | C | D |
+|:--|--:|--:|--:|--:|
+| SMA | 4 | 1 | 0 | 0 |
+| SEM | 4,62 | 1,24 | 0,36 | 0,18 |
+
+: Un choc de 4 en A, dans deux mondes {#tbl-villages}
+
+Le SMA s'arrête à B. Le SEM va jusqu'au bout de la route, et il **revient** vers A, qui passe de 4 à 4,62.
+
+**Un détail surprenant.** Dans le SMA, le choc de A n'atteint pas C. Pourtant, les erreurs de A et de C se ressemblent un peu : leur covariance vaut $0{,}125\,\sigma^2$. Pourquoi ? Parce que A et C reçoivent tous les deux le choc de **B**. Entre A et D, qui n'ont aucun voisin commun, la covariance est nulle.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## Ce qui est toujours vrai
+
+::: {#prp-portee}
+## La ressemblance s'arrête à deux pas
+
+Dans un SMA,
+$$
+\operatorname{Var}(u) = \sigma^2(I_n + \lambda W)(I_n + \lambda W)' = \sigma^2\bigl(I_n + \lambda(W + W') + \lambda^2WW'\bigr) .
+$$
+Si $i$ et $j$ sont à 3 pas ou plus, $\operatorname{Cov}(u_i, u_j) = 0$.
+:::
+
+::: {.proof}
+On a $u = (I_n + \lambda W)\varepsilon$, d'où la variance. L'élément $(i,j)$ de $W + W'$ n'est pas nul seulement si $i$ et $j$ sont voisins. Celui de $WW'$ vaut $\sum_k w_{ik}w_{jk}$ : il n'est pas nul seulement si $i$ et $j$ ont un voisin commun $k$. À 3 pas ou plus, aucun des deux cas n'arrive.
+:::
+
+Dans le SEM, au contraire, $(I_n - \lambda W)^{-1} = I_n + \lambda W + \lambda^2W^2 + \dots$ La somme ne s'arrête jamais.
+
+::: {#prp-depart}
+## Deux modèles qui partent du même point
+
+Notons $\Omega(\lambda) = \operatorname{Var}(u)/\sigma^2$. En $\lambda = 0$, le SMA et le SEM ont la même valeur, $\Omega = I_n$, et la même dérivée, $\Omega' = W + W'$. Le **test du score** de $\lambda = 0$ est donc le même pour les deux :
+$$
+LM = \frac{\bigl(e'We/s^2\bigr)^2}{\operatorname{tr}(W^2 + W'W)} , \qquad s^2 = \frac{e'e}{n} ,
+$$
+où $e$ désigne les résidus des moindres carrés. On le compare à 3,84.
+:::
+
+::: {.proof}
+Pour le SMA, on dérive la formule précédente en 0. Pour le SEM, $\Omega = (I_n - \lambda W)^{-1}(I_n - \lambda W')^{-1}$, et la dérivée en 0 est aussi $W + W'$. Avec des chocs normaux, la vraisemblance ne dépend de $\lambda$ que par $\Omega$. Au point $\lambda = 0$, sa pente et l'information ne dépendent donc que de $\Omega = I_n$ et de $\Omega'$, qui sont communs.
+
+La pente vaut $e'(W + W')e/(2s^2) = e'We/s^2$. L'information sur $\lambda$ vaut $\tfrac12\operatorname{tr}\bigl((W + W')^2\bigr) = \operatorname{tr}(W^2 + W'W)$. Elle ne se mélange pas à celle de $\sigma^2$, car $\operatorname{tr}(W) = 0$.
+:::
+
+Le numérateur contient l'indice de Moran des résidus : @burridge1980 a montré ce lien. **Conséquence : un test net dit « les erreurs se ressemblent ». Il ne dit pas « SEM ».** Il est tentant de passer de l'un à l'autre. C'est une erreur.
+
+### Un piège dans l'estimation
+
+On estime d'habitude $\lambda$ par le maximum de vraisemblance. Posons $B = I_n + \lambda W$. Pour chaque $\lambda$, on note $S(\lambda)$ la somme des carrés des chocs estimés, après filtrage par $B^{-1}$. La vraisemblance (en logarithme, à une constante près) est
+$$
+\ell(\lambda) = -\ln\det B - \frac n2\ln S(\lambda) .
+$$
+
+::: {#prp-explosion}
+## La vraisemblance du SMA n'a pas de maximum
+
+Supposons que $W$ soit construite à partir de frontières communes, normalisée par ligne, et que la carte soit d'un seul tenant. Si le modèle contient une constante, alors $\ell(\lambda) \to +\infty$ quand $\lambda \to -1$.
+:::
+
+::: {.proof}
+Les valeurs propres $\omega_i$ de $W$ sont réelles. L'une vaut 1, avec le vecteur $\mathbf 1$, et les autres sont strictement plus petites. Donc $\det B = (1 + \lambda)\prod_{i \geq 2}(1 + \lambda\omega_i)$. Quand $\lambda \to -1$, le premier facteur tend vers 0, et les autres restent loin de 0.
+
+Et $S(\lambda)$ ? Le filtre $B^{-1}$ multiplie par $1/(1 + \lambda)$, qui explose, la seule direction $\mathbf 1$. Mais la constante du modèle peut annuler exactement cette direction. $S(\lambda)$ reste donc bornée, et $-\ln(1 + \lambda)$ l'emporte.
+:::
+
+Le modèle « triche » : il annonce qu'une direction n'a presque aucune erreur, et c'est justement celle que la constante a déjà ajustée.
+
+**Le remède** est ancien. La **vraisemblance restreinte** [@patterson1971] ne garde que ce que les données disent *après* avoir ajusté $X$, dont les $k$ colonnes comprennent ici la constante :
+$$
+\ell_R(\lambda) = -\ln\det B - \tfrac12\ln\det\bigl(X'(BB')^{-1}X\bigr) - \frac{n-k}{2}\ln S(\lambda) .
+$$
+Le nouveau terme contient $+\ln(1 + \lambda)$, qui annule exactement l'explosion. Pour le SEM, on remplace $B$ par $(I_n - \lambda W)^{-1}$.
+
+**Est-ce grave en pratique ?** L'explosion elle-même, non. Pour nos PME, il faudrait que $\lambda$ s'approche de $-1$ à moins de $10^{-24}$ pour qu'elle batte le vrai sommet. Mais la même constante fausse discrètement la **comparaison** du SMA et du SEM, comme nous allons le voir. Nous utilisons donc la vraisemblance restreinte pour les deux.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Application : le marché ou la rumeur ?
+
+Reprenons les trois études du chapitre 4.
+
+| | Industrie | PME, urbanisation seule | PME, avec l'analphabétisme |
+|:-----|--:|--:|--:|
+| $LM$, commun aux deux | 5,65 ($p = 0{,}017$) | 11,14 ($p = 0{,}001$) | 0,03 ($p = 0{,}87$) |
+| $\hat\lambda$ du SMA | 0,54 | 0,55 | 0,05 |
+| $\hat\lambda$ du SEM | 0,58 | 0,59 | 0,11 |
+| Écart, $2(\ell_{SEM} - \ell_{SMA})$ | 2,12 | 2,40 | 0,04 |
+
+: Deux modèles, trois études. Vraisemblance restreinte {#tbl-etudes}
+
+L'écart est positif : le SEM s'ajuste mieux. Est-ce **assez** pour décider ? Aucun des deux modèles ne contient l'autre, donc les seuils habituels ne valent pas. On simule. Fabriquons 5 000 cartes avec le SMA estimé, puis 5 000 avec le SEM estimé, et regardons quels écarts elles donnent.
+
+| Un écart au moins aussi grand que le nôtre… | Industrie | PME, urbanisation seule |
+|:-----|--:|--:|
+| …si le SMA est vrai | 2,1 % | 1,5 % |
+| …si le SEM est vrai | 13,5 % | 12,9 % |
+
+: Que valent nos écarts ? {#tbl-ecarts}
+
+**Le SMA est refusé, le SEM ne l'est pas.** Les données penchent pour la rumeur. Pour les PME, la figure montre pourquoi.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Densité de PME, urbanisation seule : ressemblance moyenne des résidus selon la distance. Rectangles : 90 % des cartes simulées. Traits : moyenne.](../../images/eco3-pas.svg){#fig-pas fig-alt="Pour chaque distance de 1 à 5 frontières, un point observé et deux rectangles attendus. À 1 frontière, l’observé est 0,33 : au bord du rectangle du SMA, et dans celui du SEM. À 4 frontières, l’observé est de moins 0,23, sous les deux rectangles."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Densité de PME, urbanisation seule : ressemblance moyenne des résidus selon la distance. Rectangles : 90 % des cartes simulées. Traits : moyenne.](../../images/eco3-pas.pdf){#fig-pas width=94%}
+:::
+
+Entre voisines directes, la ressemblance observée est de 0,33. Le SMA l'attend vers 0,17, le SEM vers 0,26. **Mais regardez aussi à 4 pas.** Les wilayas y sont plutôt opposées ($-0{,}23$), et aucun des deux modèles ne le prévoit. Le SEM est le moins mauvais des deux. Il n'est pas forcément bon.
+
+**Et la troisième étude ?** Avec l'analphabétisme, le test de départ ne voit plus rien, et l'écart est presque nul. On ne demande pas à une carte si le choc s'arrête ou continue, quand on ne voit pas de choc.
+
+### Avions-nous une chance de le savoir ?
+
+Un résultat net ne dit pas que la méthode est fiable. Avec les cartes simulées, comptons combien de fois le meilleur ajustement désigne le vrai modèle. Pour les PME et l'urbanisation :
+
+| | Vraisemblance ordinaire | Restreinte |
+|:-----|--:|--:|
+| Si le SMA est vrai | 75 % | 65 % |
+| Si le SEM est vrai | **47 %** | 59 % |
+
+: Bon modèle choisi, sur 48 wilayas {#tbl-choix}
+
+Pile ou face donnerait 50 %. **Avec la méthode habituelle, le SEM vrai perd plus d'une fois sur deux.** La vraisemblance restreinte est plus équitable, mais elle reste faible.
+
+Combien faudrait-il de territoires ? Simulons des damiers, avec $\lambda = 0{,}55$.
+
+| Territoires | Si le SMA est vrai | Si le SEM est vrai |
+|--:|--:|--:|
+| 49 | 75 % | 62 % |
+| 225 | 90 % | 83 % |
+| 625 | 96 % | 95 % |
+| 1 521 | plus de 99 % | plus de 99 % |
+
+: Bon modèle choisi, sur des damiers. Données simulées {#tbl-damiers}
+
+Le dernier damier a presque la taille des 1 541 **communes** d'Algérie. Avec des données communales et une dépendance aussi forte, la question aurait sans doute une réponse. Avec les wilayas, elle reste fragile.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## Se tromper, est-ce grave ?
+
+Cela dépend de la question posée.
+
+**Pour la pente, non.** Fabriquons 10 000 cartes de chaque monde, avec une pente vraie de 0,08.
+
+| Monde vrai | Modèle estimé | Pente moyenne | Dispersion | Intervalles justes |
+|:--|:--|--:|--:|--:|
+| SMA | SMA | 0,080 | 0,037 | 94 % |
+| SMA | SEM | 0,080 | 0,037 | 95 % |
+| SEM | SMA | 0,080 | 0,036 | 94 % |
+| SEM | SEM | 0,080 | 0,036 | 94 % |
+
+: La pente de l'urbanisation, bon ou mauvais modèle {#tbl-faute}
+
+Le mauvais modèle donne presque la même réponse que le bon. Dans nos données aussi : pour l'industrie, la pente de l'analphabétisme est de $-0{,}62$ avec le SMA et de $-0{,}57$ avec le SEM.
+
+**Pour la portée d'un choc, oui.** Un choc de 100 frappe Djelfa.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Un choc de 100 à Djelfa. Les deux modèles viennent des mêmes données de PME.](../../images/eco3-choc.svg){#fig-choc fig-alt="Deux cartes. Avec le SMA, seules les huit voisines de Djelfa sont colorées. Avec le SEM, la couleur s’étend à presque tout le pays, plus pâle en s’éloignant."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Un choc de 100 à Djelfa. Les deux modèles viennent des mêmes données de PME.](../../images/eco3-choc.pdf){#fig-choc width=96%}
+:::
+
+| Choc de 100 à… | SMA : ailleurs | SEM : ailleurs |
+|:--|:----|:----|
+| Béjaïa | 63, dans 5 wilayas | 141, dont 14 wilayas à 1 ou plus |
+| Djelfa | 75, dans 8 wilayas | 202, dont 35 wilayas à 1 ou plus |
+| Tindouf | 25, dans 2 wilayas | 57, dont 8 wilayas à 1 ou plus |
+
+: Total reçu par les autres wilayas {#tbl-portee}
+
+Les mêmes données, deux histoires. Le SEM annonce plus du double de retombées. **Un modèle peut être sans danger pour une question et dangereux pour une autre.**
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Frappez une wilaya, et passez d'un modèle à l'autre.
+
+```{=html}
+<section class="atelier" aria-label="Portée d'un choc selon le SMA et le SEM">
+<div class="at-reg">
+<div><label for="mm-w">Wilaya frappée par un choc de 100</label><select id="mm-w"></select></div>
+<div><label for="mm-m">Modèle</label><select id="mm-m"><option value="SMA">SMA, le marché</option><option value="SEM">SEM, la rumeur</option></select></div>
+<div><label for="mm-l">Dépendance λ : <output id="mm-o" for="mm-l">0,55</output></label><input type="range" id="mm-l" min="0" max="0.95" step="0.05" value="0.55"></div>
+</div>
+<svg id="mm-svg" role="img" aria-label="Carte des 48 wilayas colorée selon la part du choc reçue."></svg>
+<ul class="no-leg"><li><i style="background:var(--c0)"></i>moins de 1</li><li><i style="background:var(--c1)"></i>1 à 5</li><li><i style="background:var(--c2)"></i>5 à 10</li><li><i style="background:var(--c3)"></i>10 à 20</li><li><i style="background:var(--c4)"></i>20 et plus</li></ul>
+<p class="at-dit" id="mm-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco3-05.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les quatre villages, l'explosion, les trois études, puis les simulations. Il dure environ une minute.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco3-05-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco3-05-r.qmd >}}
+
+:::
+
+En R, `spautolm` avec `family = "SMA"` estime ce modèle, mais par la vraisemblance ordinaire. Nous écrivons donc la vraisemblance restreinte nous-mêmes. Les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Pour l'industrie et les PME, le SMA explique mal nos écarts, et le SEM les explique mieux. Mais le choix entre les deux est peu fiable avec 48 territoires.
+
+**Sens économique.** Pour l'effet de l'urbanisation ou de l'analphabétisme, ce choix ne change presque rien. Pour dire **qui sera touché** par une crise ou par une aide, il change tout.
+
+**Ce que l'on ne peut pas conclure.** Que des chocs font réellement le tour de l'Algérie. Le [chapitre 4](04-sem.qmd) a montré que le SEM est refusé pour l'industrie, et que le $\hat\lambda$ des PME disparaît avec l'analphabétisme. La « rumeur » peut n'être que l'empreinte d'une variable oubliée, qui s'étend sur de grandes régions.
+
+```{=latex}
+\needspace{10\baselineskip}
+```
+
+**Limites.**
+
+- Le refus du SMA suppose des chocs normaux et de même variance.
+- Les deux études utilisent la même carte et les mêmes variables explicatives. Elles ne sont pas deux preuves indépendantes.
+- Un damier n'est pas l'Algérie. La vraie carte des communes a des formes et des voisinages très inégaux.
+- « Deux pas » dépend de $W$. Avec d'autres voisins, la portée du SMA change.
+- Le nombre de PME est de 2022, les autres variables de 2008.
+
+## Exercices
+
+{{< include exercices/_05.qmd >}}
+
+## Pour aller plus loin
+
+@haining1978 introduit la moyenne mobile dans l'espace. @burridge1980 relie le test du score à l'indice de Moran. @fingleton2008 estime un modèle à erreurs SMA sur des prix immobiliers, sans supposer les chocs normaux. @patterson1971 inventent la vraisemblance restreinte pour l'agronomie. @anselin1988 replace ces modèles dans la famille générale.
+
+La démonstration de l'explosion est écrite pour ce cours. Nous n'avons pas cherché de façon complète si elle a déjà été publiée.
+
+Le SEM et le SMA mettent les voisins dans l'erreur. Le SDM fait le contraire : il les met partout où on peut les **voir**. C'est le chapitre 6.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. Dans un SMA, un choc s'arrête aux voisins directs. Dans un SEM, il fait le tour de la carte.
+2. Dans un SMA, la ressemblance des erreurs est nulle à partir de **3 pas**.
+3. Le test de $\lambda = 0$ est le **même** pour les deux modèles. Il ne choisit pas.
+4. Pour comparer, on préfère la **vraisemblance restreinte**, et on simule.
+5. Avec 48 wilayas, le bon modèle gagne environ six fois sur dix. Avec environ 1 500 territoires et une forte dépendance, presque toujours.
+6. Se tromper ne change pas la pente. Cela change la **portée** d'un choc.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
