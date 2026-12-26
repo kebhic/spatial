@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Hicham Kebieche">
+<meta name="description" content="Une régression ordinaire peut être juste et pourtant trop sûre d’elle.">
+
+<title>Quand les moindres carrés oublient la carte – SPATIAL</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../images/symbole.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-1545843945699ccc577926c259db3942.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-586b502943f346d5b42b933ce0f3d056.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-1545843945699ccc577926c259db3942.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-1e9647d38535e53c2e09fe2abbedacaa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-9a4209b93660b8e4954c2a6558c02dfa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-1e9647d38535e53c2e09fe2abbedacaa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../theme/site.css">
+</head>
+
+<body class="floating nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../images/symbole.svg" alt="Accueil de SPATIAL" class="navbar-logo light-content">
+    <img src="../../images/symbole.svg" alt="Accueil de SPATIAL" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">SPATIAL</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../catalogue.html"> 
+<span class="menu-text">Bibliothèques</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../econometrie-spatiale.html"> 
+<span class="menu-text">Économétrie spatiale</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../donnees.html"> 
+<span class="menu-text">Données</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../bibliographie.html"> 
+<span class="menu-text">Bibliographie</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../architecture.html"> 
+<span class="menu-text">Architecture</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#lintuition-dix-témoins-une-seule-histoire" id="toc-lintuition-dix-témoins-une-seule-histoire" class="nav-link active" data-scroll-target="#lintuition-dix-témoins-une-seule-histoire"><span class="header-section-number">1</span> L’intuition : dix témoins, une seule histoire</a></li>
+  <li><a href="#les-définitions" id="toc-les-définitions" class="nav-link" data-scroll-target="#les-définitions"><span class="header-section-number">2</span> Les définitions</a></li>
+  <li><a href="#cinq-villes-à-la-main" id="toc-cinq-villes-à-la-main" class="nav-link" data-scroll-target="#cinq-villes-à-la-main"><span class="header-section-number">3</span> Cinq villes, à la main</a></li>
+  <li><a href="#ce-qui-est-toujours-vrai" id="toc-ce-qui-est-toujours-vrai" class="nav-link" data-scroll-target="#ce-qui-est-toujours-vrai"><span class="header-section-number">4</span> Ce qui est toujours vrai</a></li>
+  <li><a href="#application-analphabétisme-et-urbanisation" id="toc-application-analphabétisme-et-urbanisation" class="nav-link" data-scroll-target="#application-analphabétisme-et-urbanisation"><span class="header-section-number">5</span> Application : analphabétisme et urbanisation</a></li>
+  <li><a href="#le-piège-voir-un-lien-qui-nexiste-pas" id="toc-le-piège-voir-un-lien-qui-nexiste-pas" class="nav-link" data-scroll-target="#le-piège-voir-un-lien-qui-nexiste-pas"><span class="header-section-number">6</span> Le piège : voir un lien qui n’existe pas</a></li>
+  <li><a href="#programmer-la-même-chose" id="toc-programmer-la-même-chose" class="nav-link" data-scroll-target="#programmer-la-même-chose"><span class="header-section-number">7</span> Programmer la même chose</a></li>
+  <li><a href="#interpréter" id="toc-interpréter" class="nav-link" data-scroll-target="#interpréter"><span class="header-section-number">8</span> Interpréter</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices"><span class="header-section-number">9</span> Exercices</a></li>
+  <li><a href="#pour-aller-plus-loin" id="toc-pour-aller-plus-loin" class="nav-link" data-scroll-target="#pour-aller-plus-loin"><span class="header-section-number">10</span> Pour aller plus loin</a></li>
+  <li><a href="#à-retenir" id="toc-à-retenir" class="nav-link" data-scroll-target="#à-retenir"><span class="header-section-number">11</span> À retenir</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Autres formats</h2><ul><li><a href="ECO1-01-moindres-carres.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Quand les moindres carrés oublient la carte</h1>
+<p class="subtitle lead">Fondements de l’économétrie spatiale, chapitre 1</p>
+</div>
+
+<div>
+  <div class="description">
+    Une régression ordinaire peut être juste et pourtant trop sûre d’elle.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Auteur</div>
+    <div class="quarto-title-meta-contents">
+             <p>Hicham Kebieche </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Date</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">26 décembre 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled" title="Avant de commencer">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Avant de commencer
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Objectif.</strong> À la fin, vous savez placer les résidus d’une régression sur une carte, tester s’ils sont regroupés, et dire quand les écarts-types habituels deviennent trompeurs.</p>
+<p><strong>Il faut savoir</strong> lire une régression simple (<a href="https://kebhic.github.io/econometrics/fiches/d-reg-man.html">Le modèle linéaire</a>) et construire une matrice <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> normalisée par ligne (<a href="../../volumes/ECO2/02-construire-w.html">Construire W à la main</a>).</p>
+<p><strong>État.</strong> Première version, en attente de relecture.</p>
+<p><strong>À télécharger.</strong> <a href="ECO1-01-moindres-carres.pdf">Le chapitre en PDF</a> et <a href="../../telechargements/ECO1-01-diaporama.pdf">le diaporama</a>.</p>
+</div>
+</div>
+<section id="lintuition-dix-témoins-une-seule-histoire" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="lintuition-dix-témoins-une-seule-histoire"><span class="header-section-number">1</span> L’intuition : dix témoins, une seule histoire</h2>
+<p>Vous interrogez dix témoins. Ils racontent tous la même chose. Vous êtes très sûr de vous. Puis vous apprenez qu’ils ont dîné ensemble la veille et qu’ils se sont mis d’accord. Vous n’avez plus dix témoignages, mais un seul, répété dix fois.</p>
+<p>Les données sur une carte ressemblent souvent à ces témoins. Deux wilayas voisines partagent un climat, une histoire, un marché du travail. Quand l’une a un taux élevé, l’autre aussi. <strong>Elles répètent en partie la même information.</strong></p>
+<p>La régression ordinaire ne le sait pas. Elle compte chaque wilaya comme un témoin indépendant. Elle peut donc trouver une bonne réponse et se croire beaucoup trop sûre d’elle. Pire : elle peut voir un lien là où il n’y en a aucun.</p>
+<p>Ce chapitre montre comment repérer le problème. Les suivants montreront comment le traiter.</p>
+</section>
+<section id="les-définitions" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="les-définitions"><span class="header-section-number">2</span> Les définitions</h2>
+<p>On observe <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> territoires. Le <strong>modèle linéaire</strong> s’écrit <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>X</mi><mi>β</mi><mo>+</mo><mi>u</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+y = X\beta + u ,
+</annotation></semantics></math> où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> contient les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> valeurs à expliquer, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> est un tableau à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> lignes et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> colonnes, dont une colonne de 1 pour la constante, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> contient les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> coefficients inconnus, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> les <strong>erreurs</strong> : tout ce que le modèle n’explique pas.</p>
+<div id="def-mco" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 1 (Moindres carrés ordinaires)</strong></span> L’estimateur des <strong>moindres carrés ordinaires</strong>, ou MCO (<em>ordinary least squares</em>, OLS), est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>X</mi><mo>′</mo></msup><mi>X</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mo>′</mo></msup><mi>y</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\hat\beta = (X'X)^{-1} X'y .
+</annotation></semantics></math> Les <strong>résidus</strong> sont les écarts entre les valeurs observées et prévues : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mi>y</mi><mo>−</mo><mi>X</mi><mover><mi>β</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">e = y - X\hat\beta</annotation></semantics></math>.</p>
+</div>
+<p>Les erreurs <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> sont inconnues. Les résidus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>, eux, se calculent : ils sont notre seule trace des erreurs.</p>
+<div id="def-hypo" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 2 (L’hypothèse oubliée)</strong></span> Les écarts-types affichés par les logiciels supposent que les erreurs ont la même variance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math> et ne sont <strong>pas corrélées entre elles</strong> : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>σ</mi><mn>2</mn></msup><msub><mi>I</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">\operatorname{Var}(u) = \sigma^2 I_n</annotation></semantics></math>, où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>n</mi></msub><annotation encoding="application/x-tex">I_n</annotation></semantics></math> est la matrice identité.</p>
+</div>
+<p>Sur une carte, la seconde partie est souvent fausse. On dit alors que les erreurs sont <strong>spatialement autocorrélées</strong> (<em>spatially autocorrelated</em>).</p>
+<div id="def-moran" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 3 (Indice de Moran des résidus)</strong></span> Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> normalisée par ligne et sans territoire isolé, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mfrac><mrow><msup><mi>e</mi><mo>′</mo></msup><mi>W</mi><mi>e</mi></mrow><mrow><msup><mi>e</mi><mo>′</mo></msup><mi>e</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+I = \frac{e'We}{e'e} .
+</annotation></semantics></math></p>
+</div>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>e</mi></mrow><annotation encoding="application/x-tex">We</annotation></semantics></math> contient la moyenne des résidus voisins. L’indice est positif si les voisins ont des résidus de même signe, négatif s’ils alternent.</p>
+</section>
+<section id="cinq-villes-à-la-main" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="cinq-villes-à-la-main"><span class="header-section-number">3</span> Cinq villes, à la main</h2>
+<p>Cinq villes <strong>inventées</strong> se suivent sur une route : A–B–C–D–E.</p>
+<div id="tbl-cinq" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-cinq-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Données inventées
+</figcaption>
+<div aria-describedby="tbl-cinq-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ville</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">D</th>
+<th style="text-align: right;">E</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math></td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Étape 1 : la pente.</strong> Les moyennes sont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\bar x = 2</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">\bar y = 14</annotation></semantics></math>. Les écarts sont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>0</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-1 ;\; 1 ;\; 0 ;\; 1 ;\; -1)</annotation></semantics></math> pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>3</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>0</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0 ;\; 3 ;\; 0 ;\; 1 ;\; -4)</annotation></semantics></math> pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>. La somme des produits vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">0 + 3 + 0 + 1 + 4 = 8</annotation></semantics></math>, et la somme des carrés des écarts de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> vaut 4. La pente est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>/</mi><mn>4</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">8/4 = 2</annotation></semantics></math>, et la constante <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>14</mn><mo>−</mo><mn>2</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">14 - 2 \times 2 = 10</annotation></semantics></math>.</p>
+<p><strong>Étape 2 : les résidus.</strong> Le modèle prévoit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>+</mo><mn>2</mn><mi>x</mi></mrow><annotation encoding="application/x-tex">10 + 2x</annotation></semantics></math>, soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>12</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>16</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>14</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>16</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>12</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(12 ;\; 16 ;\; 14 ;\; 16 ;\; 12)</annotation></semantics></math>. Donc <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>0</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+e = (2 ;\; 1 ;\; 0 ;\; -1 ;\; -2)' .
+</annotation></semantics></math></p>
+<div class="figure-carte">
+<div id="fig-cinq" class="quarto-float quarto-figure quarto-figure-center anchored" alt="À gauche, cinq points et la droite y égale 10 plus 2x. À droite, les résidus le long de la route : plus 2, plus 1, 0, moins 1, moins 2.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cinq-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../images/eco1-cinq.svg" class="img-fluid figure-img" alt="À gauche, cinq points et la droite y égale 10 plus 2x. À droite, les résidus le long de la route : plus 2, plus 1, 0, moins 1, moins 2.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cinq-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: La droite, puis les résidus dans l’ordre de la route. Données inventées.
+</figcaption>
+</figure>
+</div>
+</div>
+<p>Sur le nuage de points, à gauche, rien ne choque. Le long de la route, à droite, l’ordre saute aux yeux : le modèle prévoit trop peu à l’ouest et trop à l’est. <strong>Le nuage de points a oublié la carte.</strong></p>
+<p><strong>Étape 3 : l’indice de Moran.</strong> Les moyennes des résidus voisins sont <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>e</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mstyle displaystyle="false"><mfrac><mrow><mn>2</mn><mo>+</mo><mn>0</mn></mrow><mn>2</mn></mfrac></mstyle><mo>;</mo><mspace width="0.278em"></mspace><mstyle displaystyle="false"><mfrac><mrow><mn>1</mn><mo>−</mo><mn>1</mn></mrow><mn>2</mn></mfrac></mstyle><mo>;</mo><mspace width="0.278em"></mspace><mstyle displaystyle="false"><mfrac><mrow><mn>0</mn><mo>−</mo><mn>2</mn></mrow><mn>2</mn></mfrac></mstyle><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>′</mo></msup><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>0</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+We = \left(1 ;\; \tfrac{2+0}{2} ;\; \tfrac{1-1}{2} ;\; \tfrac{0-2}{2} ;\; -1\right)' = (1 ;\; 1 ;\; 0 ;\; -1 ;\; -1)' .
+</annotation></semantics></math> On a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mo>′</mo></msup><mi>W</mi><mi>e</mi><mo>=</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">e'We = 2 + 1 + 0 + 1 + 2 = 6</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mo>′</mo></msup><mi>e</mi><mo>=</mo><mn>4</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">e'e = 4 + 1 + 0 + 1 + 4 = 10</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">I = 0{,}6</annotation></semantics></math>.</p>
+<p><strong>Une surprise.</strong> Pour la variable <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> elle-même, l’indice vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>6</mn><mi>/</mi><mn>26</mn><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>23</mn></mrow><annotation encoding="application/x-tex">-6/26 = -0{,}23</annotation></semantics></math>. Si l’on n’avait regardé que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>, on n’aurait rien vu de tel. <strong>Il faut examiner les résidus</strong>, et pas seulement la variable de départ.</p>
+</section>
+<section id="ce-qui-est-toujours-vrai" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="ce-qui-est-toujours-vrai"><span class="header-section-number">4</span> Ce qui est toujours vrai</h2>
+<div id="prp-biais" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (Juste en moyenne)</strong></span> Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> est fixé et si les erreurs ont une moyenne nulle, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>β</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat\beta</annotation></semantics></math> est <strong>sans biais</strong>, même si les erreurs sont corrélées entre voisins.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>X</mi><mo>′</mo></msup><mi>X</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mo>′</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mi>β</mi><mo>+</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>β</mi><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>X</mi><mo>′</mo></msup><mi>X</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mo>′</mo></msup><mi>u</mi></mrow><annotation encoding="application/x-tex">\hat\beta = (X'X)^{-1}X'(X\beta + u) = \beta + (X'X)^{-1}X'u</annotation></semantics></math>. En moyenne, le second terme est nul. On n’a rien supposé sur les corrélations.</p>
+</div>
+<p>Attention à la condition : si les voisins influencent directement <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>, ou si une variable oubliée est liée à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>, la moyenne des erreurs n’est plus nulle et le résultat tombe. Les chapitres 3 à 5 traitent ces cas.</p>
+<div id="prp-variance" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (Mais une incertitude mal calculée)</strong></span> Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi mathvariant="normal">Ω</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(u) = \Omega</annotation></semantics></math>, alors <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>X</mi><mo>′</mo></msup><mi>X</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><mspace width="0.167em"></mspace><msup><mi>X</mi><mo>′</mo></msup><mi mathvariant="normal">Ω</mi><mi>X</mi><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msup><mi>X</mi><mo>′</mo></msup><mi>X</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(\hat\beta) = (X'X)^{-1}\, X'\Omega X\, (X'X)^{-1} ,
+</annotation></semantics></math> et non <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><msup><mi>X</mi><mo>′</mo></msup><mi>X</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\sigma^2 (X'X)^{-1}</annotation></semantics></math>, la formule des logiciels.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>β</mi><mo>=</mo><mi>A</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">\hat\beta - \beta = Au</annotation></semantics></math> avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>X</mi><mo>′</mo></msup><mi>X</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">A = (X'X)^{-1}X'</annotation></semantics></math>. La variance de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">Au</annotation></semantics></math> est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi mathvariant="normal">Ω</mi><msup><mi>A</mi><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">A\Omega A'</annotation></semantics></math>. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo>=</mo><msup><mi>σ</mi><mn>2</mn></msup><msub><mi>I</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">\Omega = \sigma^2 I_n</annotation></semantics></math>, on retrouve la formule habituelle, car <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mo>′</mo></msup><mi>X</mi></mrow><annotation encoding="application/x-tex">X'X</annotation></semantics></math> se simplifie.</p>
+</div>
+<p>Le cas le plus simple est celui d’une <strong>moyenne</strong> : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> ne contient que la colonne de 1.</p>
+<div id="prp-effectif" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3 (Combien valent mes observations ?)</strong></span> Si toutes les erreurs ont la variance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math> et si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>r</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar r</annotation></semantics></math> est la corrélation moyenne entre deux territoires différents, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mover><mi>r</mi><mo accent="true">‾</mo></mover><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1 + (n-1)\bar r &gt; 0</annotation></semantics></math>, alors <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><msup><mi>σ</mi><mn>2</mn></msup><mi>n</mi></mfrac><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mover><mi>r</mi><mo accent="true">‾</mo></mover><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>=</mo><mfrac><msup><mi>σ</mi><mn>2</mn></msup><msub><mi>n</mi><mi>e</mi></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>n</mi><mi>e</mi></msub><mo>=</mo><mfrac><mi>n</mi><mrow><mn>1</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mover><mi>r</mi><mo accent="true">‾</mo></mover></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(\bar y) = \frac{\sigma^2}{n}\,\bigl(1 + (n-1)\,\bar r\bigr) = \frac{\sigma^2}{n_e}, \qquad n_e = \frac{n}{1 + (n-1)\,\bar r} .
+</annotation></semantics></math> Le nombre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>e</mi></msub><annotation encoding="application/x-tex">n_e</annotation></semantics></math> est l’<strong>effectif équivalent</strong> (<em>effective sample size</em>).</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>La variance d’une somme est la somme des <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> variances et des <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">n(n-1)</annotation></semantics></math> covariances : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><msup><mi>σ</mi><mn>2</mn></msup><mo>+</mo><mi>n</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mover><mi>r</mi><mo accent="true">‾</mo></mover><mspace width="0.167em"></mspace><msup><mi>σ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">n\sigma^2 + n(n-1)\,\bar r\,\sigma^2</annotation></semantics></math>. On divise par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>n</mi><mn>2</mn></msup><annotation encoding="application/x-tex">n^2</annotation></semantics></math>.</p>
+</div>
+<p>Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>48</mn></mrow><annotation encoding="application/x-tex">n = 48</annotation></semantics></math> et une corrélation moyenne de 0,1 seulement, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>e</mi></msub><mo>=</mo><mn>48</mn><mi>/</mi><mn>5</mn><mo>,</mo><mn>7</mn><mo>=</mo><mn>8</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">n_e = 48/5{,}7 = 8{,}4</annotation></semantics></math>. <strong>Quarante-huit wilayas en valent huit.</strong> Et ajouter des territoires n’aide presque pas : si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>r</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar r</annotation></semantics></math> reste égale à 0,1, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>e</mi></msub><annotation encoding="application/x-tex">n_e</annotation></semantics></math> ne dépassera jamais 10.</p>
+<div id="prp-attendu" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 4 (Ce que vaut l’indice quand tout va bien)</strong></span> On suppose les erreurs normales, indépendantes et de même variance. Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><msub><mi>I</mi><mi>n</mi></msub><mo>−</mo><mi>X</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>X</mi><mo>′</mo></msup><mi>X</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msup><mi>X</mi><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">M = I_n - X(X'X)^{-1}X'</annotation></semantics></math>, de sorte que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mi>M</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">e = Mu</annotation></semantics></math>. Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> normalisée par ligne, sans isolé, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">E</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">tr</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mi>W</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{E}(I) = \frac{\operatorname{tr}(MW)}{n-k} .
+</annotation></semantics></math></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> est symétrique et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>M</mi><mn>2</mn></msup><mo>=</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">M^2 = M</annotation></semantics></math>. Le numérateur est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mo>′</mo></msup><mi>W</mi><mi>e</mi><mo>=</mo><msup><mi>u</mi><mo>′</mo></msup><mi>M</mi><mi>W</mi><mi>M</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">e'We = u'MWMu</annotation></semantics></math>, de moyenne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">tr</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mi>W</mi><mi>M</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>σ</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">tr</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mi>W</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sigma^2 \operatorname{tr}(MWM) = \sigma^2 \operatorname{tr}(MW)</annotation></semantics></math>. Le dénominateur est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mo>′</mo></msup><mi>e</mi><mo>=</mo><msup><mi>u</mi><mo>′</mo></msup><mi>M</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">e'e = u'Mu</annotation></semantics></math>, de moyenne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sigma^2(n-k)</annotation></semantics></math>, car <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">tr</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>n</mi><mo>−</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">\operatorname{tr}(M) = n-k</annotation></semantics></math>.</p>
+<p>Le rapport <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math> ne dépend que de la <strong>direction</strong> du vecteur <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>, pas de sa longueur. Pour des erreurs normales, direction et longueur sont indépendantes. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">E</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>e</mi><mo>′</mo></msup><mi>W</mi><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">E</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo>×</mo><msup><mi>e</mi><mo>′</mo></msup><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">E</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">E</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>e</mi><mo>′</mo></msup><mi>e</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{E}(e'We) = \operatorname{E}(I \times e'e) = \operatorname{E}(I)\operatorname{E}(e'e)</annotation></semantics></math>, et l’on divise.</p>
+</div>
+<p>L’indice attendu n’est donc pas 0, mais un petit nombre, souvent négatif, qui dépend de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>. <span class="citation" data-cites="cliff1972">Cliff et Ord (<a href="#ref-cliff1972" role="doc-biblioref">1972</a>)</span> donnent aussi la variance. On en tire un test : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo>−</mo><mrow><mi mathvariant="normal">E</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mtext mathvariant="normal">écart-type</mtext></mrow><annotation encoding="application/x-tex">z = (I - \operatorname{E}(I))/\text{écart-type}</annotation></semantics></math>.</p>
+</section>
+<section id="application-analphabétisme-et-urbanisation" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="application-analphabétisme-et-urbanisation"><span class="header-section-number">5</span> Application : analphabétisme et urbanisation</h2>
+<p>Pour les 48 wilayas en 2008, expliquons le taux d’analphabétisme par la part de la population urbaine, toutes deux en %. Le modèle estimé est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mtext mathvariant="normal">analphabétisme</mtext><mo accent="true">̂</mo></mover><mo>=</mo><mn>35</mn><mo>,</mo><mn>9</mn><mo>−</mo><mn>0</mn><mo>,</mo><mn>196</mn><mo>×</mo><mtext mathvariant="normal">urbanisation</mtext><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>0</mn><mo>,</mo><mn>25</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat{\text{analphabétisme}} = 35{,}9 - 0{,}196 \times \text{urbanisation}, \qquad R^2 = 0{,}25 .
+</annotation></semantics></math></p>
+<p>L’écart-type habituel de la pente est 0,050. Le logiciel affiche donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>−</mi><mn>3</mn><mo>,</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">t = -3{,}9</annotation></semantics></math> : le résultat semble très sûr. Dix points d’urbanisation en plus vont avec deux points d’analphabétisme en moins.</p>
+<section id="les-résidus-sur-la-carte" class="level3" data-number="5.1">
+<h3 data-number="5.1" class="anchored" data-anchor-id="les-résidus-sur-la-carte"><span class="header-section-number">5.1</span> Les résidus sur la carte</h3>
+<div class="figure-carte">
+<div id="fig-residus" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Deux cartes. Avec l’urbanisation seule, une bande orange sur les Hauts Plateaux et du vert au Sud-Ouest. Avec les zones, les taches sont plus pâles mais restent visibles.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-residus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../images/eco1-residus.svg" class="img-fluid figure-img" alt="Deux cartes. Avec l’urbanisation seule, une bande orange sur les Hauts Plateaux et du vert au Sud-Ouest. Avec les zones, les taches sont plus pâles mais restent visibles.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-residus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Résidus de deux régressions, en points de pourcentage. Données ONS, RGPH 2008.
+</figcaption>
+</figure>
+</div>
+</div>
+<p>En orange, les wilayas où l’analphabétisme est <strong>plus élevé</strong> que prévu : Djelfa (+13,2 points), Khenchela, Tissemsilt, Tiaret, El Bayadh. Elles forment une bande sur les Hauts Plateaux. En vert, celles où il est plus faible : Illizi, Béchar, Boumerdès, Alger.</p>
+<div id="tbl-residus" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-residus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Les résidus restent regroupés
+</figcaption>
+<div aria-describedby="tbl-residus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Modèle</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math></th>
+<th style="text-align: right;">Moran des résidus</th>
+<th style="text-align: right;">Attendu</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Moyenne seule</td>
+<td style="text-align: right;">0,00</td>
+<td style="text-align: right;">0,265</td>
+<td style="text-align: right;">−0,021</td>
+<td style="text-align: right;">3,17</td>
+<td style="text-align: right;">0,0008</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Urbanisation</td>
+<td style="text-align: right;">0,25</td>
+<td style="text-align: right;">0,302</td>
+<td style="text-align: right;">−0,023</td>
+<td style="text-align: right;">3,61</td>
+<td style="text-align: right;">0,0002</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Urbanisation et zones</td>
+<td style="text-align: right;">0,56</td>
+<td style="text-align: right;">0,196</td>
+<td style="text-align: right;">−0,047</td>
+<td style="text-align: right;">2,79</td>
+<td style="text-align: right;">0,0027</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Ajouter l’urbanisation n’a rien arrangé.</strong> Les résidus sont même un peu plus regroupés que la variable de départ. L’urbanisation n’explique pas pourquoi les voisines se ressemblent.</p>
+<p><strong>Ajouter les zones aide, sans suffire.</strong> Le troisième modèle distingue le Nord, les Hauts Plateaux et le Sud, un découpage propre à ce cours. Le regroupement baisse, mais il reste net.</p>
+<p><strong>À vous de jouer.</strong> Regardez la vraie carte des résidus, puis mélangez-les au hasard. Le hasard produit-il des taches aussi grandes ?</p>
+<section class="atelier" aria-label="Résidus sur la carte et mélanges au hasard">
+<div class="at-reg">
+<div><label for="re-mod">Modèle</label><select id="re-mod"><option value="0">Moyenne seule</option><option value="1" selected="">Urbanisation</option><option value="2">Urbanisation et zones</option></select></div>
+</div>
+<div class="at-boutons"><button type="button" id="re-vrai">Vraie carte</button><button type="button" id="re-un">Mélanger</button><button type="button" id="re-mille">Mélanger 1 000 fois</button></div>
+<svg id="re-svg" role="img" aria-label="Carte des 48 wilayas colorée selon le résidu."></svg>
+<ul class="no-leg"><li><i class="re-c0"></i>moins de −5</li><li><i class="re-c1"></i>−5 à −2</li><li><i class="re-c2"></i>−2 à 2</li><li><i class="re-c3"></i>2 à 5</li><li><i class="re-c4"></i>5 et plus</li></ul>
+<p class="at-dit" id="re-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco1-01.js" defer=""></script>
+<p>Mélanger des résidus est une approximation : ils ne sont pas tout à fait interchangeables. Le test du <a href="#tbl-residus" class="quarto-xref">Table&nbsp;2</a> s’appuie sur la <a href="#prp-attendu" class="quarto-xref">Proposition&nbsp;4</a>.</p>
+</section>
+<section id="la-conclusion-tient-elle" class="level3" data-number="5.2">
+<h3 data-number="5.2" class="anchored" data-anchor-id="la-conclusion-tient-elle"><span class="header-section-number">5.2</span> La conclusion tient-elle ?</h3>
+<p>Le modèle à <strong>erreurs spatiales</strong> permet aux erreurs voisines d’être corrélées. Nous l’étudierons dans le volume ECO3. En voici un aperçu.</p>
+<div id="tbl-pente" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pente-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: L’effet de l’urbanisation, avec et sans la carte
+</figcaption>
+<div aria-describedby="tbl-pente-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Modèle</th>
+<th style="text-align: right;">Pente</th>
+<th style="text-align: right;">Écart-type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">MCO</td>
+<td style="text-align: right;">−0,196</td>
+<td style="text-align: right;">0,050</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Erreurs spatiales</td>
+<td style="text-align: right;">−0,181</td>
+<td style="text-align: right;">0,044</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Ici, la conclusion résiste.</strong> L’écart-type ne grandit même pas. Pourquoi ? La section suivante répond.</p>
+</section>
+</section>
+<section id="le-piège-voir-un-lien-qui-nexiste-pas" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="le-piège-voir-un-lien-qui-nexiste-pas"><span class="header-section-number">6</span> Le piège : voir un lien qui n’existe pas</h2>
+<p>Fabriquons deux variables <strong>sans aucun lien</strong> entre elles, mais toutes deux regroupées sur la carte des 48 wilayas. On calcule la régression de l’une sur l’autre, 10 000 fois. Avec un test à 5&nbsp;%, on devrait se tromper 5 fois sur 100.</p>
+<div class="figure-carte">
+<div id="fig-faux" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Courbe croissante : 5&nbsp;% sans dépendance, 9&nbsp;% pour 0,5, 19&nbsp;% pour 0,7 et 45&nbsp;% pour 0,9.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-faux-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../images/eco1-faux.svg" class="img-fluid figure-img" alt="Courbe croissante : 5&nbsp;% sans dépendance, 9&nbsp;% pour 0,5, 19&nbsp;% pour 0,7 et 45&nbsp;% pour 0,9.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-faux-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Fréquence des pentes jugées significatives à tort. Données simulées.
+</figcaption>
+</figure>
+</div>
+</div>
+<p>Avec une dépendance forte de 0,9, on se trompe <strong>45 fois sur 100</strong>. Deux taches sur une carte se superposent facilement par hasard. La régression y voit 48 preuves ; il n’y en a que quelques-unes.</p>
+<p><strong>Mais il faut que les deux soient regroupées.</strong> Refaisons l’expérience avec une dépendance de 0,7 pour la variable expliquée seulement. On se trompe alors 5,1 fois sur 100 : presque rien d’anormal.</p>
+<p>C’est le cas de notre application. L’indice de Moran de l’urbanisation est de 0,047 : elle n’est pas regroupée. L’écart-type habituel n’était donc pas gravement faux.</p>
+<p>Trois cas à retenir :</p>
+<div id="tbl-cas" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-cas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Quand faut-il s’inquiéter ?
+</figcaption>
+<div aria-describedby="tbl-cas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 30%">
+<col style="width: 40%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Erreurs regroupées ?</th>
+<th style="text-align: left;">Variable explicative regroupée ?</th>
+<th style="text-align: left;">Écart-type des MCO</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Non</td>
+<td style="text-align: left;">Peu importe</td>
+<td style="text-align: left;">Correct</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Oui</td>
+<td style="text-align: left;">Non</td>
+<td style="text-align: left;">Souvent acceptable</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Oui</td>
+<td style="text-align: left;">Oui</td>
+<td style="text-align: left;">Trop petit, parfois de beaucoup</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Ce tableau concerne une pente. Pour une <strong>moyenne</strong>, la dépendance positive suffit : la variable explicative est la constante, la même partout. Dans nos simulations avec une dépendance de 0,5, les 48 wilayas en valent 15.</p>
+</section>
+<section id="programmer-la-même-chose" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="programmer-la-même-chose"><span class="header-section-number">7</span> Programmer la même chose</h2>
+<p>Le programme refait l’exemple à la main, l’application, puis la simulation.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""ECO1, chapitre 1 : quand les moindres carrés oublient la carte. NumPy seul.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">   Depuis la racine du dépôt :  python volumes/ECO1/code/01.py"""</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> csv, math</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>np.set_printoptions(precision<span class="op">=</span><span class="dv">3</span>, suppress<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mco(X, y):</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Moindres carrés ordinaires : coefficients, écarts-types habituels, résidus et R2."""</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> np.linalg.solve(X.T <span class="op">@</span> X, X.T <span class="op">@</span> y)<span class="op">;</span> e <span class="op">=</span> y <span class="op">-</span> X <span class="op">@</span> b<span class="op">;</span> s2 <span class="op">=</span> e <span class="op">@</span> e <span class="op">/</span> (<span class="bu">len</span>(y) <span class="op">-</span> X.shape[<span class="dv">1</span>])</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> b, np.sqrt(s2 <span class="op">*</span> np.diag(np.linalg.inv(X.T <span class="op">@</span> X))), e, <span class="dv">1</span> <span class="op">-</span> e <span class="op">@</span> e <span class="op">/</span> ((y <span class="op">-</span> y.mean()) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>()</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> moran_residus(X, e, W):</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Moran des résidus, puis moyenne, z et p unilatérale si les erreurs sont normales et indépendantes."""</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    n, k <span class="op">=</span> X.shape<span class="op">;</span> M <span class="op">=</span> np.eye(n) <span class="op">-</span> X <span class="op">@</span> np.linalg.inv(X.T <span class="op">@</span> X) <span class="op">@</span> X.T<span class="op">;</span> A <span class="op">=</span> M <span class="op">@</span> W<span class="op">;</span> c <span class="op">=</span> n <span class="op">/</span> W.<span class="bu">sum</span>()<span class="op">;</span> I <span class="op">=</span> c <span class="op">*</span> (e <span class="op">@</span> W <span class="op">@</span> e) <span class="op">/</span> (e <span class="op">@</span> e)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> c <span class="op">*</span> np.trace(A) <span class="op">/</span> (n <span class="op">-</span> k)<span class="op">;</span> v <span class="op">=</span> c <span class="op">*</span> c <span class="op">*</span> (np.trace(A <span class="op">@</span> M <span class="op">@</span> W.T) <span class="op">+</span> np.trace(A <span class="op">@</span> A) <span class="op">+</span> np.trace(A) <span class="op">**</span> <span class="dv">2</span>) <span class="op">/</span> ((n <span class="op">-</span> k) <span class="op">*</span> (n <span class="op">-</span> k <span class="op">+</span> <span class="dv">2</span>)) <span class="op">-</span> m <span class="op">*</span> m</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> (I <span class="op">-</span> m) <span class="op">/</span> math.sqrt(v)<span class="op">;</span> <span class="cf">return</span> I, m, z, <span class="fl">.5</span> <span class="op">*</span> math.erfc(z <span class="op">/</span> math.sqrt(<span class="dv">2</span>))</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> erreurs_spatiales(X, y, W):</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Aperçu du volume ECO3 : y = Xb + u, u = l W u + e, par maximum de vraisemblance. Rend l, b et les écarts-types de b."""</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(y)<span class="op">;</span> om <span class="op">=</span> np.linalg.eigvals(W).real</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> L(l): A <span class="op">=</span> np.eye(n) <span class="op">-</span> l <span class="op">*</span> W<span class="op">;</span> e <span class="op">=</span> mco(A <span class="op">@</span> X, A <span class="op">@</span> y)[<span class="dv">2</span>]<span class="op">;</span> <span class="cf">return</span> <span class="op">-</span>n <span class="op">/</span> <span class="dv">2</span> <span class="op">*</span> math.log(e <span class="op">@</span> e <span class="op">/</span> n) <span class="op">+</span> np.log(<span class="dv">1</span> <span class="op">-</span> l <span class="op">*</span> om).<span class="bu">sum</span>()</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    g <span class="op">=</span> np.linspace(<span class="op">-</span><span class="fl">.99</span>, <span class="fl">.99</span>, <span class="dv">199</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>): i <span class="op">=</span> <span class="bu">int</span>(np.argmax([L(l) <span class="cf">for</span> l <span class="kw">in</span> g]))<span class="op">;</span> g <span class="op">=</span> np.linspace(g[<span class="bu">max</span>(i <span class="op">-</span> <span class="dv">1</span>, <span class="dv">0</span>)], g[<span class="bu">min</span>(i <span class="op">+</span> <span class="dv">1</span>, <span class="bu">len</span>(g) <span class="op">-</span> <span class="dv">1</span>)], <span class="dv">21</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    l <span class="op">=</span> g[<span class="bu">int</span>(np.argmax([L(v) <span class="cf">for</span> v <span class="kw">in</span> g]))]<span class="op">;</span> A <span class="op">=</span> np.eye(n) <span class="op">-</span> l <span class="op">*</span> W<span class="op">;</span> b, _, e, _ <span class="op">=</span> mco(A <span class="op">@</span> X, A <span class="op">@</span> y)<span class="op">;</span> <span class="cf">return</span> l, b, np.sqrt(e <span class="op">@</span> e <span class="op">/</span> n <span class="op">*</span> np.diag(np.linalg.inv((A <span class="op">@</span> X).T <span class="op">@</span> (A <span class="op">@</span> X))))</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"1. Cinq villes sur une route : A, B, C, D, E (exemple inventé)"</span>)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>x5, y5 <span class="op">=</span> np.array([<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="fl">1.</span>]), np.array([<span class="dv">14</span>, <span class="dv">17</span>, <span class="dv">14</span>, <span class="dv">15</span>, <span class="fl">10.</span>])<span class="op">;</span> X5 <span class="op">=</span> np.column_stack([np.ones(<span class="dv">5</span>), x5])</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>W5 <span class="op">=</span> np.array([[<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>], [<span class="fl">.5</span>, <span class="dv">0</span>, <span class="fl">.5</span>, <span class="dv">0</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="fl">.5</span>, <span class="dv">0</span>, <span class="fl">.5</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="dv">0</span>, <span class="fl">.5</span>, <span class="dv">0</span>, <span class="fl">.5</span>], [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>]])</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>b, s, e, r2 <span class="op">=</span> mco(X5, y5)<span class="op">;</span> <span class="bu">print</span>(<span class="st">"coefficients"</span>, b, <span class="st">" écart-type de la pente"</span>, <span class="bu">round</span>(s[<span class="dv">1</span>], <span class="dv">3</span>), <span class="st">" R2"</span>, <span class="bu">round</span>(r2, <span class="dv">3</span>))<span class="op">;</span> <span class="bu">print</span>(<span class="st">"résidus"</span>, e)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>z5 <span class="op">=</span> y5 <span class="op">-</span> y5.mean()<span class="op">;</span> <span class="bu">print</span>(<span class="st">"Moran de y :"</span>, <span class="bu">round</span>(z5 <span class="op">@</span> W5 <span class="op">@</span> z5 <span class="op">/</span> (z5 <span class="op">@</span> z5), <span class="dv">3</span>), <span class="st">"  Moran des résidus :"</span>, <span class="bu">round</span>(moran_residus(X5, e, W5)[<span class="dv">0</span>], <span class="dv">3</span>), <span class="st">"  moyenne attendue :"</span>, <span class="bu">round</span>(moran_residus(X5, e, W5)[<span class="dv">1</span>], <span class="dv">3</span>))</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">2. Les 48 wilayas : analphabétisme et urbanisation, 2008"</span>)</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>P, n <span class="op">=</span> <span class="st">"donnees/algerie/"</span>, <span class="dv">48</span><span class="op">;</span> t <span class="op">=</span> <span class="bu">list</span>(csv.DictReader(<span class="bu">open</span>(P <span class="op">+</span> <span class="st">"wilayas_2008.csv"</span>, encoding<span class="op">=</span><span class="st">"utf8"</span>)))<span class="op">;</span> code <span class="op">=</span> [r[<span class="st">"code"</span>] <span class="cf">for</span> r <span class="kw">in</span> t]<span class="op">;</span> nom <span class="op">=</span> [r[<span class="st">"wilaya"</span>] <span class="cf">for</span> r <span class="kw">in</span> csv.DictReader(<span class="bu">open</span>(P <span class="op">+</span> <span class="st">"points_48.csv"</span>, encoding<span class="op">=</span><span class="st">"utf8"</span>))]<span class="op">;</span> C <span class="op">=</span> np.zeros((n, n))</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> r <span class="kw">in</span> csv.DictReader(<span class="bu">open</span>(P <span class="op">+</span> <span class="st">"contiguite_48.csv"</span>, encoding<span class="op">=</span><span class="st">"utf8"</span>)): i, j <span class="op">=</span> code.index(r[<span class="st">"code_i"</span>]), code.index(r[<span class="st">"code_j"</span>])<span class="op">;</span> C[i, j] <span class="op">=</span> C[j, i] <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>W <span class="op">=</span> C <span class="op">/</span> C.<span class="bu">sum</span>(<span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)<span class="op">;</span> y, u <span class="op">=</span> (np.array([<span class="bu">float</span>(r[v]) <span class="cf">for</span> r <span class="kw">in</span> t]) <span class="cf">for</span> v <span class="kw">in</span> (<span class="st">"analphabetisme"</span>, <span class="st">"urbanisation"</span>))<span class="op">;</span> un <span class="op">=</span> np.ones(n)</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>zone <span class="op">=</span> [np.array([r[<span class="st">"zone"</span>] <span class="op">==</span> z <span class="cf">for</span> r <span class="kw">in</span> t], <span class="bu">float</span>) <span class="cf">for</span> z <span class="kw">in</span> (<span class="st">"Nord"</span>, <span class="st">"Sud"</span>)]</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>MOD <span class="op">=</span> {<span class="st">"moyenne seule"</span>: np.column_stack([un]), <span class="st">"urbanisation"</span>: np.column_stack([un, u]), <span class="st">"urbanisation et zones"</span>: np.column_stack([un, u, <span class="op">*</span>zone])}<span class="op">;</span> RES <span class="op">=</span> {}</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k, X <span class="kw">in</span> MOD.items():</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    b, s, e, r2 <span class="op">=</span> mco(X, y)<span class="op">;</span> I <span class="op">=</span> moran_residus(X, e, W)<span class="op">;</span> RES[k] <span class="op">=</span> (b, s, e, r2, I)</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>k<span class="sc">:&lt;22}</span><span class="ss"> coefficients </span><span class="sc">{</span>b<span class="sc">}</span><span class="ss">  écarts-types </span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">  R2 </span><span class="sc">{</span>r2<span class="sc">:.3f}</span><span class="ch">\n</span><span class="sc">{</span><span class="st">''</span><span class="sc">:&lt;22}</span><span class="ss"> Moran des résidus </span><span class="sc">{</span>I[<span class="dv">0</span>]<span class="sc">:.3f}</span><span class="ss">  (attendu </span><span class="sc">{</span>I[<span class="dv">1</span>]<span class="sc">:.3f}</span><span class="ss">)  z = </span><span class="sc">{</span>I[<span class="dv">2</span>]<span class="sc">:.2f}</span><span class="ss">  p = </span><span class="sc">{</span>I[<span class="dv">3</span>]<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>e <span class="op">=</span> RES[<span class="st">"urbanisation"</span>][<span class="dv">2</span>]<span class="op">;</span> o <span class="op">=</span> np.argsort(e)<span class="op">;</span> <span class="bu">print</span>(<span class="st">"sous-estimées :"</span>, <span class="st">", "</span>.join(<span class="ss">f"</span><span class="sc">{</span>nom[i]<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>e[i]<span class="sc">:+.1f}</span><span class="ss">"</span> <span class="cf">for</span> i <span class="kw">in</span> o[::<span class="op">-</span><span class="dv">1</span>][:<span class="dv">5</span>]))<span class="op">;</span> <span class="bu">print</span>(<span class="st">"surestimées :"</span>, <span class="st">", "</span>.join(<span class="ss">f"</span><span class="sc">{</span>nom[i]<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>e[i]<span class="sc">:+.1f}</span><span class="ss">"</span> <span class="cf">for</span> i <span class="kw">in</span> o[:<span class="dv">5</span>]))</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> (<span class="st">"urbanisation"</span>, <span class="st">"urbanisation et zones"</span>): l, b, s <span class="op">=</span> erreurs_spatiales(MOD[k], y, W)<span class="op">;</span> RES[<span class="st">"spatial, "</span> <span class="op">+</span> k] <span class="op">=</span> (l, b, s)<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"erreurs spatiales, </span><span class="sc">{</span>k<span class="sc">}</span><span class="ss"> : dépendance </span><span class="sc">{</span>l<span class="sc">:.3f}</span><span class="ss">, pente </span><span class="sc">{</span>b[<span class="dv">1</span>]<span class="sc">:.3f}</span><span class="ss"> (écart-type </span><span class="sc">{</span>s[<span class="dv">1</span>]<span class="sc">:.3f}</span><span class="ss">)"</span>)</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">3. Deux variables sans aucun lien, mais toutes deux regroupées sur la carte (données simulées)"</span>)</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> np.random.default_rng(<span class="dv">1</span>)<span class="op">;</span> SIM <span class="op">=</span> {}</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> r <span class="kw">in</span> (<span class="dv">0</span>, <span class="fl">.3</span>, <span class="fl">.5</span>, <span class="fl">.7</span>, <span class="fl">.9</span>):</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    G <span class="op">=</span> np.linalg.inv(np.eye(n) <span class="op">-</span> r <span class="op">*</span> W)<span class="op">;</span> Y, Q <span class="op">=</span> G <span class="op">@</span> h.normal(size<span class="op">=</span>(n, <span class="dv">10000</span>)), G <span class="op">@</span> h.normal(size<span class="op">=</span>(n, <span class="dv">10000</span>))<span class="op">;</span> Y <span class="op">-=</span> Y.mean(<span class="dv">0</span>)<span class="op">;</span> Q <span class="op">-=</span> Q.mean(<span class="dv">0</span>)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> (Q <span class="op">*</span> Y).<span class="bu">sum</span>(<span class="dv">0</span>) <span class="op">/</span> (Q <span class="op">*</span> Q).<span class="bu">sum</span>(<span class="dv">0</span>)<span class="op">;</span> s <span class="op">=</span> np.sqrt(((Y <span class="op">-</span> p <span class="op">*</span> Q) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(<span class="dv">0</span>) <span class="op">/</span> (n <span class="op">-</span> <span class="dv">2</span>) <span class="op">/</span> (Q <span class="op">*</span> Q).<span class="bu">sum</span>(<span class="dv">0</span>))<span class="op">;</span> V <span class="op">=</span> G <span class="op">@</span> G.T<span class="op">;</span> ne <span class="op">=</span> n <span class="op">*</span> (np.trace(V) <span class="op">/</span> n) <span class="op">/</span> (V.<span class="bu">sum</span>() <span class="op">/</span> n)</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    SIM[r] <span class="op">=</span> ((<span class="bu">abs</span>(p <span class="op">/</span> s) <span class="op">&gt;</span> <span class="fl">2.0129</span>).mean(), ne)<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"dépendance </span><span class="sc">{</span>r<span class="sc">}</span><span class="ss"> : pente jugée significative à 5 % dans </span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> SIM[r][<span class="dv">0</span>]<span class="sc">:.1f}</span><span class="ss"> % des cas ; pour une moyenne, 48 wilayas en valent </span><span class="sc">{</span>ne<span class="sc">:.1f}</span><span class="ss">"</span>)</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>G <span class="op">=</span> np.linalg.inv(np.eye(n) <span class="op">-</span> <span class="fl">.7</span> <span class="op">*</span> W)<span class="op">;</span> Y, Q <span class="op">=</span> G <span class="op">@</span> h.normal(size<span class="op">=</span>(n, <span class="dv">10000</span>)), h.normal(size<span class="op">=</span>(n, <span class="dv">10000</span>))<span class="op">;</span> Y <span class="op">-=</span> Y.mean(<span class="dv">0</span>)<span class="op">;</span> Q <span class="op">-=</span> Q.mean(<span class="dv">0</span>)</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> (Q <span class="op">*</span> Y).<span class="bu">sum</span>(<span class="dv">0</span>) <span class="op">/</span> (Q <span class="op">*</span> Q).<span class="bu">sum</span>(<span class="dv">0</span>)<span class="op">;</span> s <span class="op">=</span> np.sqrt(((Y <span class="op">-</span> p <span class="op">*</span> Q) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(<span class="dv">0</span>) <span class="op">/</span> (n <span class="op">-</span> <span class="dv">2</span>) <span class="op">/</span> (Q <span class="op">*</span> Q).<span class="bu">sum</span>(<span class="dv">0</span>))<span class="op">;</span> SEUL <span class="op">=</span> (<span class="bu">abs</span>(p <span class="op">/</span> s) <span class="op">&gt;</span> <span class="fl">2.0129</span>).mean()</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"si seule la variable expliquée est regroupée (dépendance 0,7) : </span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> SEUL<span class="sc">:.1f}</span><span class="ss"> % des cas"</span>)</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>zu <span class="op">=</span> u <span class="op">-</span> u.mean()<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"Moran de l'urbanisation : </span><span class="sc">{</span>zu <span class="op">@</span> W <span class="op">@</span> zu <span class="op">/</span> (zu <span class="op">@</span> zu)<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Sortie :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>1. Cinq villes sur une route : A, B, C, D, E (exemple inventé)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>coefficients [10.  2.]  écart-type de la pente 0.913  R2 0.615</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>résidus [ 2.  1.  0. -1. -2.]</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>Moran de y : -0.231   Moran des résidus : 0.6   moyenne attendue : -0.083</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>2. Les 48 wilayas : analphabétisme et urbanisation, 2008</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>moyenne seule          coefficients [23.217]  écarts-types [0.806]  R2 0.000</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>                       Moran des résidus 0.265  (attendu -0.021)  z = 3.17  p = 0.0008</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>urbanisation           coefficients [35.893 -0.196]  écarts-types [3.323 0.05 ]  R2 0.249</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>                       Moran des résidus 0.302  (attendu -0.023)  z = 3.61  p = 0.0002</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>urbanisation et zones  coefficients [41.126 -0.202 -6.648 -7.158]  écarts-types [2.867 0.041 1.287 1.651]  R2 0.561</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>                       Moran des résidus 0.196  (attendu -0.047)  z = 2.79  p = 0.0027</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>sous-estimées : Djelfa +13.2, Khenchela +8.3, Tissemsilt +8.0, Tiaret +7.6, El Bayadh +7.1</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>surestimées : Illizi -6.3, Béchar -6.1, Boumerdès -6.0, Alger -5.8, Adrar -5.7</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>erreurs spatiales, urbanisation : dépendance 0.496, pente -0.181 (écart-type 0.044)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>erreurs spatiales, urbanisation et zones : dépendance 0.434, pente -0.184 (écart-type 0.036)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>3. Deux variables sans aucun lien, mais toutes deux regroupées sur la carte (données simulées)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>dépendance 0 : pente jugée significative à 5 % dans 5.0 % des cas ; pour une moyenne, 48 wilayas en valent 48.0</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>dépendance 0.3 : pente jugée significative à 5 % dans 6.5 % des cas ; pour une moyenne, 48 wilayas en valent 25.0</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>dépendance 0.5 : pente jugée significative à 5 % dans 9.2 % des cas ; pour une moyenne, 48 wilayas en valent 14.8</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>dépendance 0.7 : pente jugée significative à 5 % dans 18.7 % des cas ; pour une moyenne, 48 wilayas en valent 7.5</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>dépendance 0.9 : pente jugée significative à 5 % dans 44.6 % des cas ; pour une moyenne, 48 wilayas en valent 2.6</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>si seule la variable expliquée est regroupée (dépendance 0,7) : 5.1 % des cas</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>Moran de l'urbanisation : 0.047</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ECO1, chapitre 1 : quand les moindres carres oublient la carte. R de base, puis controle avec spdep et spatialreg s'ils sont installes.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Depuis la racine du dépôt :  Rscript volumes/ECO1/code/01.R</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"1. Cinq villes (exemple invente)</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">1</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">14</span>, <span class="dv">17</span>, <span class="dv">14</span>, <span class="dv">15</span>, <span class="dv">10</span>)); m <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x, v); <span class="fu">print</span>(<span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">summary</span>(m)), <span class="dv">3</span>)); <span class="fu">cat</span>(<span class="st">"residus :"</span>, <span class="fu">round</span>(<span class="fu">residuals</span>(m), <span class="dv">3</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>W5 <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="dv">5</span>, <span class="dv">5</span>); W5[<span class="fu">cbind</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">2</span><span class="sc">:</span><span class="dv">5</span>)] <span class="ot">&lt;-</span> W5[<span class="fu">cbind</span>(<span class="dv">2</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)] <span class="ot">&lt;-</span> <span class="dv">1</span>; W5 <span class="ot">&lt;-</span> W5 <span class="sc">/</span> <span class="fu">rowSums</span>(W5)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>moran <span class="ot">&lt;-</span> <span class="cf">function</span>(W, z) <span class="fu">length</span>(z) <span class="sc">/</span> <span class="fu">sum</span>(W) <span class="sc">*</span> <span class="fu">sum</span>(z <span class="sc">*</span> (W <span class="sc">%*%</span> z)) <span class="sc">/</span> <span class="fu">sum</span>(z<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Moran de y :"</span>, <span class="fu">round</span>(<span class="fu">moran</span>(W5, v<span class="sc">$</span>y <span class="sc">-</span> <span class="fu">mean</span>(v<span class="sc">$</span>y)), <span class="dv">3</span>), <span class="st">"  des residus :"</span>, <span class="fu">round</span>(<span class="fu">moran</span>(W5, <span class="fu">residuals</span>(m)), <span class="dv">3</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">2. Les 48 wilayas</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"donnees/algerie/wilayas_2008.csv"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">code =</span> <span class="st">"character"</span>)); w<span class="sc">$</span>zone <span class="ot">&lt;-</span> <span class="fu">factor</span>(w<span class="sc">$</span>zone, <span class="fu">c</span>(<span class="st">"Hauts-Plateaux"</span>, <span class="st">"Nord"</span>, <span class="st">"Sud"</span>))</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"donnees/algerie/contiguite_48.csv"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">code_i =</span> <span class="st">"character"</span>, <span class="at">code_j =</span> <span class="st">"character"</span>))</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>C <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="dv">48</span>, <span class="dv">48</span>); ij <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">match</span>(f<span class="sc">$</span>code_i, w<span class="sc">$</span>code), <span class="fu">match</span>(f<span class="sc">$</span>code_j, w<span class="sc">$</span>code)); C[ij] <span class="ot">&lt;-</span> <span class="dv">1</span>; C[ij[, <span class="dv">2</span><span class="sc">:</span><span class="dv">1</span>]] <span class="ot">&lt;-</span> <span class="dv">1</span>; W <span class="ot">&lt;-</span> C <span class="sc">/</span> <span class="fu">rowSums</span>(C)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>M <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">moyenne =</span> <span class="fu">lm</span>(analphabetisme <span class="sc">~</span> <span class="dv">1</span>, w), <span class="at">urbanisation =</span> <span class="fu">lm</span>(analphabetisme <span class="sc">~</span> urbanisation, w), <span class="at">zones =</span> <span class="fu">lm</span>(analphabetisme <span class="sc">~</span> urbanisation <span class="sc">+</span> zone, w))</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">names</span>(M)) { <span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">"</span>, k, <span class="st">": R2 ="</span>, <span class="fu">round</span>(<span class="fu">summary</span>(M[[k]])<span class="sc">$</span>r.squared, <span class="dv">3</span>), <span class="st">", Moran des residus ="</span>, <span class="fu">round</span>(<span class="fu">moran</span>(W, <span class="fu">residuals</span>(M[[k]])), <span class="dv">3</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>); <span class="fu">print</span>(<span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">summary</span>(M[[k]]))[, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>], <span class="dv">3</span>)) }</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">3. Deux variables sans lien, dependance 0,5 et 0,9 (donnees simulees)</span><span class="sc">\n</span><span class="st">"</span>); <span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (r <span class="cf">in</span> <span class="fu">c</span>(.<span class="dv">5</span>, .<span class="dv">9</span>)) { G <span class="ot">&lt;-</span> <span class="fu">solve</span>(<span class="fu">diag</span>(<span class="dv">48</span>) <span class="sc">-</span> r <span class="sc">*</span> W); p <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">4000</span>, { a <span class="ot">&lt;-</span> <span class="fu">c</span>(G <span class="sc">%*%</span> <span class="fu">rnorm</span>(<span class="dv">48</span>)); b <span class="ot">&lt;-</span> <span class="fu">c</span>(G <span class="sc">%*%</span> <span class="fu">rnorm</span>(<span class="dv">48</span>)); <span class="fu">summary</span>(<span class="fu">lm</span>(a <span class="sc">~</span> b))<span class="sc">$</span>coefficients[<span class="dv">2</span>, <span class="dv">4</span>] }); <span class="fu">cat</span>(<span class="st">"dependance"</span>, r, <span class="st">": pente jugee significative dans"</span>, <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(p <span class="sc">&lt;</span> .<span class="dv">05</span>), <span class="dv">1</span>), <span class="st">"% des cas</span><span class="sc">\n</span><span class="st">"</span>) }</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">"spatialreg"</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) {</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">4. spdep et spatialreg</span><span class="sc">\n</span><span class="st">"</span>); l <span class="ot">&lt;-</span> spdep<span class="sc">::</span><span class="fu">mat2listw</span>(C, <span class="at">style =</span> <span class="st">"W"</span>)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">names</span>(M)) { q <span class="ot">&lt;-</span> spdep<span class="sc">::</span><span class="fu">lm.morantest</span>(M[[k]], l); <span class="fu">cat</span>(k, <span class="st">": z ="</span>, <span class="fu">round</span>(q<span class="sc">$</span>statistic, <span class="dv">2</span>), <span class="st">", p ="</span>, <span class="fu">signif</span>(q<span class="sc">$</span>p.value, <span class="dv">2</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>) }</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>) { s <span class="ot">&lt;-</span> spatialreg<span class="sc">::</span><span class="fu">errorsarlm</span>(<span class="fu">formula</span>(M[[k]]), w, l); <span class="fu">cat</span>(<span class="fu">names</span>(M)[k], <span class="st">", erreurs spatiales : dependance"</span>, <span class="fu">round</span>(s<span class="sc">$</span>lambda, <span class="dv">3</span>), <span class="st">", pente"</span>, <span class="fu">round</span>(s<span class="sc">$</span>coefficients[[<span class="dv">2</span>]], <span class="dv">3</span>), <span class="st">", ecart-type"</span>, <span class="fu">round</span>(s<span class="sc">$</span>rest.se[[<span class="dv">2</span>]], <span class="dv">3</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>) }</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> <span class="fu">cat</span>(<span class="st">"spatialreg absent : controle non fait</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Sortie :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>1. Cinq villes (exemple invente)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>            Estimate Std. Error t value Pr(&gt;|t|)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>(Intercept)       10      2.000   5.000    0.015</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>x                  2      0.913   2.191    0.116</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>residus : 2 1 0 -1 -2 </span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>Moran de y : -0.231   des residus : 0.6 </span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>2. Les 48 wilayas</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a> moyenne : R2 = 0 , Moran des residus = 0.265 </span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>            Estimate Std. Error t value</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>(Intercept)   23.217      0.806  28.811</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a> urbanisation : R2 = 0.249 , Moran des residus = 0.302 </span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>             Estimate Std. Error t value</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>(Intercept)    35.893      3.323  10.801</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>urbanisation   -0.196      0.050  -3.904</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a> zones : R2 = 0.561 , Moran des residus = 0.196 </span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>             Estimate Std. Error t value</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>(Intercept)    41.126      2.867  14.342</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>urbanisation   -0.202      0.041  -4.968</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>zoneNord       -6.648      1.287  -5.166</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>zoneSud        -7.158      1.651  -4.334</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>3. Deux variables sans lien, dependance 0,5 et 0,9 (donnees simulees)</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>dependance 0.5 : pente jugee significative dans 8.9 % des cas</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>dependance 0.9 : pente jugee significative dans 43.1 % des cas</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>4. spdep et spatialreg</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>moyenne : z = 3.17 , p = 0.00077 </span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>urbanisation : z = 3.61 , p = 0.00015 </span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>zones : z = 2.79 , p = 0.0027 </span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>urbanisation , erreurs spatiales : dependance 0.496 , pente -0.181 , ecart-type 0.044 </span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>zones , erreurs spatiales : dependance 0.434 , pente -0.184 , ecart-type 0.036</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>En R, <code>spdep::lm.morantest</code> donne les mêmes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>, et <code>spatialreg::errorsarlm</code> les mêmes pentes. Les simulations des deux langages utilisent des tirages différents : leurs pourcentages sont proches, sans être identiques.</p>
+</section>
+<section id="interpréter" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="interpréter"><span class="header-section-number">8</span> Interpréter</h2>
+<p><strong>Sens statistique.</strong> Des résidus regroupés disent que l’hypothèse d’erreurs non corrélées est fausse. Ils ne disent pas que la pente est fausse. Ils demandent de revoir l’incertitude, et de se demander ce qui manque.</p>
+<p><strong>Sens économique.</strong> La carte des résidus montre <strong>où</strong> le modèle se trompe. La bande orange des Hauts Plateaux invite à chercher une cause commune : dispersion de l’habitat, accès à l’école, histoire agraire. Le test ne choisit pas entre ces causes.</p>
+<p><strong>Ce que l’on ne peut pas conclure.</strong> Un indice élevé ne prouve pas que l’analphabétisme passe d’une wilaya à l’autre. Une variable oubliée, elle-même regroupée, produit exactement la même carte.</p>
+<p><strong>Limites.</strong></p>
+<ul>
+<li>L’urbanisation n’est pas tirée au sort. La pente décrit une association, pas l’effet d’une politique.</li>
+<li>Ces données portent sur des wilayas, pas sur des personnes. On ne peut pas en déduire qu’un citadin sait plus souvent lire.</li>
+<li>Tout dépend de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>. On refait le test avec d’autres matrices (<a href="../../volumes/ECO2/08-choisir-w.html">Choisir W</a>).</li>
+</ul>
+</section>
+<section id="exercices" class="level2" data-number="9">
+<h2 data-number="9" class="anchored" data-anchor-id="exercices"><span class="header-section-number">9</span> Exercices</h2>
+<section id="exercices-fondamentaux" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="exercices-fondamentaux">Exercices fondamentaux</h3>
+<p><strong>Exercice 1.</strong> Quatre villes se suivent sur une route : A–B–C–D. On donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>2</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>2</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">x = (1 ;\; 2 ;\; 2 ;\; 1)</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>7</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>9</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>11</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y = (7 ;\; 9 ;\; 11 ;\; 5)</annotation></semantics></math>. Calculez la droite des moindres carrés, les résidus et leur indice de Moran.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 1">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Les moyennes sont 1,5 et 8. Les écarts de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> sont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>5</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>0</mn><mo>,</mo><mn>5</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>0</mn><mo>,</mo><mn>5</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>0</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-0{,}5 ;\; 0{,}5 ;\; 0{,}5 ;\; -0{,}5)</annotation></semantics></math>, de carrés de somme 1. La somme des produits est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>5</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>5</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>+</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">0{,}5 + 0{,}5 + 1{,}5 + 1{,}5 = 4</annotation></semantics></math>. La pente est 4 et la constante <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>−</mo><mn>6</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">8 - 6 = 2</annotation></semantics></math>.</p>
+<p>Les prévisions sont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>6</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>10</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>10</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>6</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(6 ;\; 10 ;\; 10 ;\; 6)</annotation></semantics></math> et les résidus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">e = (1 ;\; -1 ;\; 1 ;\; -1)'</annotation></semantics></math>. Les moyennes des voisins sont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">(-1 ;\; 1 ;\; -1 ;\; 1)'</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mi>−</mi><mn>4</mn><mi>/</mi><mn>4</mn><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">I = -4/4 = -1</annotation></semantics></math> : les résidus alternent parfaitement. C’est une dépendance <strong>négative</strong>.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 2.</strong> Vrai ou faux ? Justifiez.</p>
+<ol type="a">
+<li>Si les résidus sont regroupés, la pente estimée est fausse.</li>
+<li>Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> n’est pas regroupée, les résidus ne le sont pas non plus.</li>
+<li>Un <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math> élevé garantit des résidus sans regroupement.</li>
+<li>Des résidus regroupés prouvent une contagion entre voisins.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 2">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><p><strong>Faux</strong> : elle peut rester juste en moyenne (<a href="#prp-biais" class="quarto-xref">Proposition&nbsp;1</a>). C’est l’écart-type qui est en cause.</p></li>
+<li><p><strong>Faux</strong> : dans l’exemple des cinq villes, l’indice vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>23</mn></mrow><annotation encoding="application/x-tex">-0{,}23</annotation></semantics></math> pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">0{,}6</annotation></semantics></math> pour les résidus.</p></li>
+<li><p><strong>Faux</strong> : avec les zones, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math> passe de 0,25 à 0,56, et les résidus restent regroupés.</p></li>
+<li><p><strong>Faux</strong> : une variable oubliée et regroupée donne la même carte.</p></li>
+</ol>
+</div>
+</div>
+</div>
+<p><strong>Exercice 3.</strong> Calculez l’effectif équivalent de 48 wilayas, puis de 1 541 communes, si la corrélation moyenne est de 0,1. Même question avec 0,01. Commentez.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 3">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Avec 0,1 : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>48</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>4</mn><mo>,</mo><mn>7</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>8</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">48/(1 + 4{,}7) = 8{,}4</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mspace width="0.167em"></mspace><mn>541</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mn>154</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>9</mn><mo>,</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">1\,541/(1 + 154) = 9{,}9</annotation></semantics></math>. Avec 32 fois plus d’observations, on ne gagne presque rien.</p>
+<p>Avec 0,01 : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>48</mn><mi>/</mi><mn>1</mn><mo>,</mo><mn>47</mn><mo>=</mo><mn>32</mn><mo>,</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">48/1{,}47 = 32{,}7</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mspace width="0.167em"></mspace><mn>541</mn><mi>/</mi><mn>16</mn><mo>,</mo><mn>4</mn><mo>=</mo><mn>94</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1\,541/16{,}4 = 94{,}0</annotation></semantics></math>. Même une corrélation minuscule compte quand elle touche toutes les paires. En pratique, la corrélation moyenne est souvent plus faible quand le territoire étudié est plus vaste, car les paires lointaines sont peu corrélées.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="exercices-intermédiaires" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="exercices-intermédiaires">Exercices intermédiaires</h3>
+<p><strong>Exercice 4.</strong> Pour les cinq villes, calculez la valeur attendue de l’indice de Moran des résidus si tout va bien. On admet que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">tr</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mi>W</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><msup><mi>d</mi><mo>′</mo></msup><mi>W</mi><mi>d</mi><mi>/</mi><msup><mi>d</mi><mo>′</mo></msup><mi>d</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{tr}(MW) = -\bigl(1 + d'Wd/d'd\bigr)</annotation></semantics></math>, où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> contient les écarts de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> à sa moyenne.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 4">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>0</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">d = (-1 ;\; 1 ;\; 0 ;\; 1 ;\; -1)'</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>d</mi><mo>′</mo></msup><mi>d</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">d'd = 4</annotation></semantics></math>. Les moyennes des voisins sont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>d</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>0</mn><mo>,</mo><mn>5</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>0</mn><mo>,</mo><mn>5</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">Wd = (1 ;\; -0{,}5 ;\; 1 ;\; -0{,}5 ;\; 1)'</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>d</mi><mo>′</mo></msup><mi>W</mi><mi>d</mi><mo>=</mo><mi>−</mi><mn>1</mn><mo>−</mo><mn>0</mn><mo>,</mo><mn>5</mn><mo>+</mo><mn>0</mn><mo>−</mo><mn>0</mn><mo>,</mo><mn>5</mn><mo>−</mo><mn>1</mn><mo>=</mo><mi>−</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">d'Wd = -1 - 0{,}5 + 0 - 0{,}5 - 1 = -3</annotation></semantics></math>.</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">tr</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mi>W</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>0</mn><mo>,</mo><mn>75</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">\operatorname{tr}(MW) = -(1 - 0{,}75) = -0{,}25</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">E</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>25</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>5</mn><mo>−</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>083</mn></mrow><annotation encoding="application/x-tex">\operatorname{E}(I) = -0{,}25/(5-2) = -0{,}083</annotation></semantics></math>. L’indice observé, 0,6, est bien au-dessus.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 5.</strong> Pour l’urbanisation, la pente est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>1956</mn></mrow><annotation encoding="application/x-tex">-0{,}1956</annotation></semantics></math> et l’écart-type habituel 0,0501. Calculez l’intervalle de confiance à 95&nbsp;%, avec la valeur critique 2,013. Refaites le calcul en supposant que le véritable écart-type est deux fois plus grand. La conclusion change-t-elle ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 5">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 5
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Habituel : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>1956</mn><mo>±</mo><mn>0</mn><mo>,</mo><mn>1009</mn></mrow><annotation encoding="application/x-tex">-0{,}1956 \pm 0{,}1009</annotation></semantics></math>, soit de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>296</mn></mrow><annotation encoding="application/x-tex">-0{,}296</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>095</mn></mrow><annotation encoding="application/x-tex">-0{,}095</annotation></semantics></math>. Avec un écart-type doublé : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>1956</mn><mo>±</mo><mn>0</mn><mo>,</mo><mn>2017</mn></mrow><annotation encoding="application/x-tex">-0{,}1956 \pm 0{,}2017</annotation></semantics></math>, soit de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>397</mn></mrow><annotation encoding="application/x-tex">-0{,}397</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>006</mn></mrow><annotation encoding="application/x-tex">0{,}006</annotation></semantics></math>. L’intervalle contient alors 0 : on ne pourrait plus conclure.</p>
+<p>Voilà pourquoi un écart-type trop petit est dangereux. Ici, le modèle à erreurs spatiales donne 0,044, et la conclusion tient.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 6 (démonstration).</strong> Retrouvez la formule de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\bar y)</annotation></semantics></math> de la <a href="#prp-effectif" class="quarto-xref">Proposition&nbsp;3</a> à partir de la <a href="#prp-variance" class="quarto-xref">Proposition&nbsp;2</a>.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 6">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 6
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Ici <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>𝟏</mn></mrow><annotation encoding="application/x-tex">X = \mathbf 1</annotation></semantics></math>, le vecteur de 1. Alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mo>′</mo></msup><mi>X</mi><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">X'X = n</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>=</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">\hat\beta = \bar y</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mn>𝟏</mn><mo>′</mo></msup><mi mathvariant="normal">Ω</mi><mn>𝟏</mn><mi>/</mi><msup><mi>n</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\operatorname{Var}(\bar y) = \mathbf 1'\Omega\mathbf 1/n^2</annotation></semantics></math>. Or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>𝟏</mn><mo>′</mo></msup><mi mathvariant="normal">Ω</mi><mn>𝟏</mn></mrow><annotation encoding="application/x-tex">\mathbf 1'\Omega\mathbf 1</annotation></semantics></math> est la somme de tous les éléments de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> variances égales à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">n(n-1)</annotation></semantics></math> covariances de moyenne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>r</mi><mo accent="true">‾</mo></mover><msup><mi>σ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\bar r\sigma^2</annotation></semantics></math>. On retrouve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><msup><mi>σ</mi><mn>2</mn></msup><mi>n</mi></mfrac><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mover><mi>r</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\frac{\sigma^2}{n}(1 + (n-1)\bar r)</annotation></semantics></math>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="problèmes-et-recherche" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="problèmes-et-recherche">Problèmes et recherche</h3>
+<p><strong>Exercice 7 (démonstration).</strong> On suppose que toutes les paires de territoires ont la <strong>même</strong> corrélation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>r</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0 &lt; r &lt; 1</annotation></semantics></math>, proches ou éloignées. Montrez que l’écart-type habituel de la <strong>pente</strong> d’une régression simple reste correct, alors que celui de la moyenne ne l’est pas.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 7">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 7
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>On a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo>=</mo><msup><mi>σ</mi><mn>2</mn></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>I</mi><mi>n</mi></msub><mo>+</mo><mi>r</mi><mspace width="0.167em"></mspace><mn>𝟏</mn><msup><mn>𝟏</mn><mo>′</mo></msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Omega = \sigma^2\bigl((1-r)I_n + r\,\mathbf 1\mathbf 1'\bigr)</annotation></semantics></math>. La pente est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>b</mi><mo accent="true">̂</mo></mover><mo>=</mo><msup><mi>d</mi><mo>′</mo></msup><mi>y</mi><mi>/</mi><msup><mi>d</mi><mo>′</mo></msup><mi>d</mi></mrow><annotation encoding="application/x-tex">\hat b = d'y/d'd</annotation></semantics></math>, où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> contient les écarts de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> à sa moyenne, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>d</mi><mo>′</mo></msup><mn>𝟏</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d'\mathbf 1 = 0</annotation></semantics></math>. Alors <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>b</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msup><mi>d</mi><mo>′</mo></msup><mi mathvariant="normal">Ω</mi><mi>d</mi></mrow><mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>d</mi><mo>′</mo></msup><mi>d</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mfrac><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msup><mi>d</mi><mo>′</mo></msup><mi>d</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Var}(\hat b) = \frac{d'\Omega d}{(d'd)^2} = \frac{\sigma^2(1-r)}{d'd} .
+</annotation></semantics></math> Le logiciel estime la variance des erreurs par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>s</mi><mn>2</mn></msup><mo>=</mo><msup><mi>e</mi><mo>′</mo></msup><mi>e</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">s^2 = e'e/(n-2)</annotation></semantics></math>, de moyenne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">tr</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{tr}(M\Omega)/(n-2)</annotation></semantics></math>. Comme <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mn>𝟏</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">M\mathbf 1 = 0</annotation></semantics></math>, cette moyenne vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\sigma^2(1-r)</annotation></semantics></math>. La variance affichée, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>s</mi><mn>2</mn></msup><mi>/</mi><msup><mi>d</mi><mo>′</mo></msup><mi>d</mi></mrow><annotation encoding="application/x-tex">s^2/d'd</annotation></semantics></math>, est donc juste en moyenne.</p>
+<p>Pour la moyenne, la vraie variance est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><msup><mi>σ</mi><mn>2</mn></msup><mi>n</mi></mfrac><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\frac{\sigma^2}{n}(1 + (n-1)r)</annotation></semantics></math>, alors que le logiciel affiche en moyenne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">\sigma^2(1-r)/n</annotation></semantics></math> : c’est trop petit.</p>
+<p>Une composante commune à tous passe dans la constante et ne gêne pas la pente. <strong>Ce qui gêne, c’est une corrélation qui varie avec la distance</strong>, en même temps que la variable explicative.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 8 (données réelles).</strong> Avec l’urbanisation et les zones, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>0</mn><mo>,</mo><mn>56</mn></mrow><annotation encoding="application/x-tex">R^2 = 0{,}56</annotation></semantics></math>, la pente est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>202</mn></mrow><annotation encoding="application/x-tex">-0{,}202</annotation></semantics></math> et l’indice de Moran des résidus 0,196 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>0027</mn></mrow><annotation encoding="application/x-tex">p = 0{,}0027</annotation></semantics></math>). Un étudiant écrit : « En ajoutant les zones, nous avons éliminé la dépendance spatiale. » Corrigez-le, puis proposez deux explications différentes de ce qui reste et une façon de les départager.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 8">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 8
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>La dépendance a <strong>diminué</strong>, de 0,302 à 0,196, mais elle reste nette : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>0027</mn></mrow><annotation encoding="application/x-tex">p = 0{,}0027</annotation></semantics></math>. Une version juste : « Les zones captent une partie du regroupement ; il en reste une part que le modèle n’explique pas. »</p>
+<p>Deux explications possibles. Une <strong>variable oubliée</strong> plus fine que les zones, comme la dispersion de l’habitat ou la densité d’écoles. Ou une <strong>interaction</strong> entre voisines, par les migrations ou l’emploi.</p>
+<p>Pour les départager, on peut ajouter les variables soupçonnées et voir si le regroupement disparaît. On peut aussi suivre un changement local, comme l’ouverture d’écoles dans une wilaya, et observer ses voisines dans le temps. Une seule année de données ne suffit pas. C’est le sujet des chapitres 6 et 7.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="vérifier-les-corrigés" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="vérifier-les-corrigés">Vérifier les corrigés</h3>
+<p>Le programme <a href="https://github.com/kebhic/spatial/blob/main/volumes/ECO1/code/01-exercices.py"><code>code/01-exercices.py</code></a> recalcule les nombres du chapitre et des corrigés, et s’arrête au premier désaccord.</p>
+</section>
+</section>
+<section id="pour-aller-plus-loin" class="level2" data-number="10">
+<h2 data-number="10" class="anchored" data-anchor-id="pour-aller-plus-loin"><span class="header-section-number">10</span> Pour aller plus loin</h2>
+<p>Le problème est ancien : dès 1914, <span class="citation" data-cites="student1914">Student (<a href="#ref-student1914" role="doc-biblioref">1914</a>)</span> s’inquiétait des corrélations trompeuses dues à la position dans le temps ou dans l’espace. <span class="citation" data-cites="cliff1972">Cliff et Ord (<a href="#ref-cliff1972" role="doc-biblioref">1972</a>)</span> ont adapté l’indice de Moran aux résidus. <span class="citation" data-cites="griffith2005">Griffith (<a href="#ref-griffith2005" role="doc-biblioref">2005</a>)</span> étudie l’effectif équivalent. <span class="citation" data-cites="anselin1988">Anselin (<a href="#ref-anselin1988" role="doc-biblioref">1988</a>)</span> a donné à l’économétrie spatiale son premier traité complet.</p>
+<p>Une question reste ouverte : que faire quand la forme de la dépendance est inconnue ? On peut corriger les écarts-types sans la préciser <span class="citation" data-cites="conley1999">(<a href="#ref-conley1999" role="doc-biblioref">Conley, 1999</a>)</span>, au prix d’un choix de distance. Le volume ECO3 comparera les deux voies.</p>
+</section>
+<section id="à-retenir" class="level2" data-number="11">
+<h2 data-number="11" class="anchored" data-anchor-id="à-retenir"><span class="header-section-number">11</span> À retenir</h2>
+<ol type="1">
+<li>Des voisins qui se ressemblent répètent la même information.</li>
+<li>Les MCO restent justes en moyenne, si les erreurs ont une moyenne nulle. Leur <strong>incertitude</strong> peut être fausse.</li>
+<li>On place les <strong>résidus</strong> sur une carte, et on calcule leur indice de Moran.</li>
+<li>Une variable sans regroupement peut avoir des résidus regroupés.</li>
+<li>Le danger est grand quand la variable expliquée <strong>et</strong> l’explicative sont regroupées.</li>
+<li>Des résidus regroupés sont une question, pas une explication.</li>
+</ol>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-anselin1988" class="csl-entry" role="listitem">
+Anselin, L. (1988). <em><span>Spatial Econometrics: Methods and Models</span></em>. Springer Netherlands. <a href="https://doi.org/10.1007/978-94-015-7799-1">https://doi.org/10.1007/978-94-015-7799-1</a>
+</div>
+<div id="ref-cliff1972" class="csl-entry" role="listitem">
+Cliff, A., et Ord, K. (1972). <span>Testing for Spatial Autocorrelation Among Regression Residuals</span>. <em>Geographical Analysis</em>, <em>4</em>(3), 267‑284. <a href="https://doi.org/10.1111/j.1538-4632.1972.tb00475.x">https://doi.org/10.1111/j.1538-4632.1972.tb00475.x</a>
+</div>
+<div id="ref-conley1999" class="csl-entry" role="listitem">
+Conley, T. G. (1999). <span>GMM estimation with cross sectional dependence</span>. <em>Journal of Econometrics</em>, <em>92</em>(1), 1‑45. <a href="https://doi.org/10.1016/s0304-4076(98)00084-0">https://doi.org/10.1016/s0304-4076(98)00084-0</a>
+</div>
+<div id="ref-griffith2005" class="csl-entry" role="listitem">
+Griffith, D. A. (2005). <span>Effective Geographic Sample Size in the Presence of Spatial Autocorrelation</span>. <em>Annals of the Association of American Geographers</em>, <em>95</em>(4), 740‑760. <a href="https://doi.org/10.1111/j.1467-8306.2005.00484.x">https://doi.org/10.1111/j.1467-8306.2005.00484.x</a>
+</div>
+<div id="ref-student1914" class="csl-entry" role="listitem">
+Student. (1914). <span>IV. The Elimination of Spurious Correlation due to position in Time or Space</span>. <em>Biometrika</em>, <em>10</em>(1), 179‑180. <a href="https://doi.org/10.1093/biomet/10.1.179">https://doi.org/10.1093/biomet/10.1.179</a>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/spatial\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Textes et figures CC BY-NC-SA 4.0. Programmes MIT. Limites territoriales ODbL.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
