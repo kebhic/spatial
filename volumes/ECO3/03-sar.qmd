@@ -1,0 +1,351 @@
+---
+title: "SAR : les voisins par leur résultat"
+subtitle: "Modèles spatiaux en coupe transversale, chapitre 3"
+description: "Quand l'influence rebondit : effets, portée, marges d'erreur, et une contrainte cachée."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO3-03-sar.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez calculer les effets direct, indirect et total d'un SAR, suivre l'influence de cercle en cercle, donner des marges d'erreur correctes, et reconnaître ce que le modèle impose sans le dire.
+
+**Il faut savoir** pourquoi $Wy$ dépend aussi de moi ([ECO1, chapitre 4](../ECO1/04-simultaneite.qmd)) et lire les effets d'un SLX ([chapitre 2](02-slx.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO3-03-sar.pdf) et [le diaporama](../../telechargements/ECO3-03-diaporama.pdf).
+:::
+:::
+
+## L'intuition : la pierre dans l'eau
+
+Dans le SLX, l'influence est une **poignée de main** : je touche mon voisin, et c'est fini.
+
+Dans le SAR, c'est une **pierre dans l'eau**. Une usine s'installe chez moi. Des fournisseurs s'installent à côté. Leur présence attire d'autres ateliers, un peu plus loin. Et certains reviennent **chez moi**.
+
+La vague s'éloigne, et elle s'affaiblit. Mais elle revient aussi vers son point de départ. C'est la grande nouveauté de ce modèle : **mon propre effet est plus grand que mon coefficient**.
+
+## Les définitions
+
+On observe $n$ territoires. La matrice $W$ est normalisée par ligne, sans territoire isolé.
+
+::: {#def-sar}
+## Le modèle SAR
+
+Le modèle **SAR** (*spatial autoregressive model*) est
+$$
+y = \rho Wy + \alpha\mathbf 1 + X\beta + \varepsilon , \qquad |\rho| < 1 .
+$$
+Il s'écrit aussi $y = V(\alpha\mathbf 1 + X\beta + \varepsilon)$, avec $V = (I_n - \rho W)^{-1}$.
+:::
+
+::: {#def-effets-sar}
+## Les effets, dans un SAR
+
+Quand la variable $x$ augmente de 1 dans le territoire $j$, le résultat du territoire $i$ varie de $\beta V_{ij}$. On résume ces $n^2$ nombres par trois moyennes [@lesage2009] :
+
+- l'**effet direct** moyen, $\beta \times$ la moyenne de la diagonale de $V$ ;
+- l'**effet total** moyen, $\beta/(1-\rho)$ ;
+- l'**effet indirect** moyen, la différence des deux.
+:::
+
+Ici, le débordement est **global** : il atteint tous les territoires reliés, même de loin.
+
+## Quatre villages autour d'un lac, à la main
+
+Quatre villages A, B, C et D entourent un lac. Chacun a deux voisins. Les données sont **inventées** : $\rho = 0{,}5$ et $\beta = 6$. On augmente $x$ de 1 en A.
+
+À chaque vague, un village reçoit la moitié de la moyenne de ses deux voisins.
+
+| Vague | A | B | C | D |
+|:--|--:|--:|--:|--:|
+| 0 : l'effet de départ | 6 | 0 | 0 | 0 |
+| 1 | 0 | 1,5 | 0 | 1,5 |
+| 2 | **0,75** | 0 | 0,75 | 0 |
+| 3 | 0 | 0,375 | 0 | 0,375 |
+| … | … | … | … | … |
+| **À la fin** | **7** | **2** | **1** | **2** |
+
+: Une pierre jetée en A {#tbl-lac}
+
+**La vague 2 revient en A.** C'est la **rétroaction**. Au bout du compte, A gagne 7, et non 6.
+
+Comment trouver la dernière ligne sans calculer toutes les vagues ? On note $a$, $b$, $c$ les gains de A, de B (ou D) et de C. À l'équilibre,
+$$
+a = 6 + 0{,}5\,b , \qquad b = 0{,}25\,(a + c) , \qquad c = 0{,}5\,b .
+$$
+On remplace $a$ et $c$ dans la deuxième : $b = 0{,}25\,(6 + b)$, donc $b = 2$. Alors $a = 7$ et $c = 1$.
+
+Tous les villages ont la même place. L'effet direct est donc 7, l'effet indirect $2 + 1 + 2 = 5$, et le total 12. On vérifie : $\beta/(1-\rho) = 6/0{,}5 = 12$.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## Ce qui est toujours vrai
+
+::: {#prp-direct}
+## L'effet direct dépasse le coefficient
+
+Si $0 < \rho < 1$, chaque élément de la diagonale de $V$ est supérieur ou égal à 1. L'effet direct moyen est donc au moins aussi grand que $\beta$, en valeur absolue.
+:::
+
+::: {.proof}
+On a $V = I_n + \rho W + \rho^2W^2 + \cdots$ ([ECO1, chapitre 3](../ECO1/03-trois-canaux.qmd)). La diagonale de $I_n$ vaut 1. Tous les autres termes sont positifs ou nuls.
+:::
+
+Le premier retour est $\rho^2 (W^2)_{ii}$ : partir chez un voisin, puis revenir.
+
+::: {#prp-inverse}
+## Quand le modèle existe-t-il ?
+
+Notons $\omega_1, \dots, \omega_n$ les valeurs propres de $W$. Alors $\det(I_n - \rho W) = \prod_i (1 - \rho\omega_i)$. Si $W$ est normalisée par ligne, $|\omega_i| \leq 1$, donc le modèle a une solution unique dès que $|\rho| < 1$.
+:::
+
+::: {.proof}
+Les valeurs propres de $I_n - \rho W$ sont les $1 - \rho\omega_i$, et le déterminant est leur produit. Si $Wz = \omega z$, prenons la composante de $z$ la plus grande en module, $z_i$. Comme $\omega z_i$ est une moyenne des $z_j$, on a $|\omega||z_i| \leq |z_i|$, donc $|\omega| \leq 1$. Alors $|\rho\omega_i| < 1$, et aucun facteur n'est nul.
+:::
+
+::: {#prp-proportion}
+## La même proportion pour toutes les variables
+
+Dans un SAR, le rapport entre l'effet indirect et l'effet direct est
+$$
+\frac{1}{(1-\rho)\,\bar v} - 1 ,
+$$
+où $\bar v$ est la moyenne de la diagonale de $V$. Il ne dépend **pas** de la variable.
+:::
+
+::: {.proof}
+L'effet total est $\beta/(1-\rho)$, l'effet direct $\beta\bar v$. Leur rapport ne contient plus $\beta$. On retire 1 pour passer du total à l'indirect.
+:::
+
+Pour le lac, $\bar v = 7/6$ et le rapport est $5/7$. **Si une variable déborde, toutes débordent, dans la même proportion.** C'est une hypothèse très forte, et aucun logiciel ne la rappelle.
+
+::: {#prp-delta}
+## La marge d'erreur du total
+
+Pour un grand échantillon, la variance de $\hat\beta/(1-\hat\rho)$ est à peu près
+$$
+\frac{\operatorname{Var}(\hat\beta)}{(1-\rho)^2} + \frac{\beta^2\operatorname{Var}(\hat\rho)}{(1-\rho)^4} + \frac{2\beta\operatorname{Cov}(\hat\beta,\hat\rho)}{(1-\rho)^3} .
+$$
+:::
+
+::: {.proof}
+Près de la vraie valeur, la fonction $\beta/(1-\rho)$ est presque une droite. Ses pentes sont $1/(1-\rho)$ par rapport à $\beta$ et $\beta/(1-\rho)^2$ par rapport à $\rho$. On applique la formule de la variance d'une somme. C'est la **méthode delta**.
+:::
+
+Quand $\rho$ approche de 1, le deuxième terme explose. La droite n'est plus une bonne image de la courbe. On préfère alors **tirer** au hasard des couples $(\beta, \rho)$ autour de l'estimation, calculer l'effet à chaque fois, et garder les 95 % du milieu.
+
+## Comment l'estime-t-on ?
+
+On ne peut pas régresser $y$ sur $Wy$ : $Wy$ contient mon erreur ([ECO1, chapitre 4](../ECO1/04-simultaneite.qmd)). Mais **si l'on connaissait $\rho$**, tout serait simple : on régresserait $y - \rho Wy$ sur $X$.
+
+On essaie donc beaucoup de valeurs de $\rho$. Pour chacune, on fait cette régression, et l'on calcule la log-vraisemblance, qui contient le terme $\sum_i \ln(1-\rho\omega_i)$ de la @prp-inverse. On garde la meilleure. C'est le **maximum de vraisemblance** ; le volume ECO4 l'étudie en détail.
+
+## Application : l'emploi industriel rebondit-il ?
+
+Reprenons l'emploi industriel pour 1 000 habitants en 2014, en logarithme, avec l'urbanisation et l'analphabétisme de 2008, par tranche de 10 points.
+
+L'influence estimée est $\hat\rho = 0{,}52$ (écart-type 0,14). Voici les effets, avec leurs intervalles à 95 %, obtenus par 100 000 tirages.
+
+| Variable | $\hat\beta$ | Direct | Indirect | Total |
+|:---|--:|--:|--:|--:|
+| Analphabétisme | −0,63 | −0,68 | −0,64 | **−1,32** |
+| *intervalle* | | −0,99 à −0,39 | −1,96 à −0,22 | −2,79 à −0,72 |
+| Urbanisation | −0,03 | −0,04 | −0,03 | −0,07 |
+| *intervalle* | | −0,15 à 0,08 | −0,22 à 0,11 | −0,35 à 0,19 |
+
+: SAR, 48 wilayas {#tbl-sar}
+
+**Une rétroaction modeste.** L'effet direct dépasse $\hat\beta$ de 8 % seulement. Elle va de 5 % à Laghouat à 11 % à Guelma.
+
+**Un effet total net, mais mal connu en haut.** Un point d'analphabétisme de plus partout va avec 12,4 % d'emploi industriel en moins, entre 6,9 % et 24,3 %. L'intervalle n'est **pas symétrique** : il s'étire du côté des grands effets, car $1/(1-\rho)$ grandit vite.
+
+**Les résidus sont propres.** Leur indice de Moran est de −0,05 ($p = 0{,}63$). Le SLX, lui, laissait une dépendance.
+
+### Jusqu'où va la vague ?
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Hausse prévue de l’emploi industriel si l’analphabétisme baisse d’un point à Bouira.](../../images/eco3-portee.svg){#fig-portee fig-alt="Deux cartes. SAR : Bouira, puis ses voisines, puis des wilayas de plus en plus éloignées, avec un effet qui s’efface. SLX : Bouira et ses voisines seulement."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Hausse prévue de l’emploi industriel si l’analphabétisme baisse d’un point à Bouira.](../../images/eco3-portee.pdf){#fig-portee width=96%}
+:::
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Part de l’effet total de l’analphabétisme, par cercle de voisinage.](../../images/eco3-cercles.svg){#fig-cercles fig-alt="Barres. SAR : 51 % chez soi, 35 % chez les voisines, 11 % au deuxième cercle, 3 % plus loin. SLX : 50 % chez soi, 50 % chez les voisines."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Part de l’effet total de l’analphabétisme, par cercle de voisinage.](../../images/eco3-cercles.pdf){#fig-cercles width=78%}
+:::
+
+La vague va partout, mais elle s'éteint vite : **97 % de l'effet reste chez soi, chez les voisines et au deuxième cercle**.
+
+Peut-on vérifier le deuxième cercle ? Ajoutons au SLX la moyenne des wilayas situées à exactement deux pas. Si le SAR est vrai, on attend un effet de −0,13. Si le SLX est vrai, on attend 0. On trouve **0,30**, avec un écart-type de 0,32. Les deux valeurs sont compatibles avec les données. **48 wilayas ne suffisent pas pour voir le deuxième cercle.**
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Le piège : une proportion imposée
+
+Au [chapitre 1](01-famille.qmd), nous avons vu que SAR et SLX s'accordent sur l'effet total de l'analphabétisme. Regardons maintenant **les deux** variables.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Les effets selon les deux modèles, avec leurs intervalles à 95 %.](../../images/eco3-sarslx.svg){#fig-sarslx fig-alt="Pour l’analphabétisme, SAR et SLX donnent des effets proches ; l’intervalle du SAR est plus étiré. Pour l’urbanisation, le SAR trouve des effets proches de zéro, le SLX un effet indirect et un total nettement négatifs."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Les effets selon les deux modèles, avec leurs intervalles à 95 %.](../../images/eco3-sarslx.pdf){#fig-sarslx width=90%}
+:::
+
+Pour l'urbanisation, **les deux modèles se contredisent**. Le SLX trouve un effet total net de −0,44. Le SAR trouve −0,07, c'est-à-dire rien.
+
+La @prp-proportion explique pourquoi.
+
+| Rapport indirect / direct | SAR | SLX | SDM |
+|:---|--:|--:|--:|
+| Analphabétisme | **0,95** | 0,99 | 1,42 |
+| Urbanisation | **0,95** | 4,89 | 6,90 |
+
+: Le SAR ne laisse pas le choix {#tbl-rapport}
+
+Le SAR n'a qu'un seul $\rho$ pour tout le monde. Il l'a réglé sur l'analphabétisme. L'urbanisation agit surtout par les **voisines**, et presque pas chez soi. Le SAR ne sait pas décrire une telle variable, alors il l'efface.
+
+### Et si l'on se trompe de modèle ?
+
+Fabriquons 10 000 cartes dans un monde où **rien ne rebondit**. L'analphabétisme agit chez soi (−0,7) et chez les voisines (−0,7). L'urbanisation agit chez soi seulement (−0,3).
+
+| | Vrai | SAR | SLX |
+|:-----|--:|--:|--:|
+| Analphabétisme, direct | −0,70 | −0,85 | −0,70 |
+| Analphabétisme, indirect | −0,70 | **−0,18** | −0,70 |
+| Urbanisation, direct | −0,30 | −0,32 | −0,30 |
+| Urbanisation, indirect | 0 | **−0,07** | 0,00 |
+
+: Effets moyens trouvés. Données simulées {#tbl-monde3}
+
+Le SAR se trompe deux fois. Il **rate** le débordement qui existe, et il en **invente** un qui n'existe pas. Il trouve aussi un $\hat\rho$ moyen de 0,17, alors qu'aucun résultat n'influence un autre.
+
+**La règle.** Avant de garder un SAR, on compare les rapports indirect/direct avec un modèle plus libre, le SLX ou le SDM. S'ils diffèrent beaucoup d'une variable à l'autre, le SAR est trop rigide.
+
+### Des marges d'erreur trop belles
+
+Un dernier contrôle. Fabriquons 2 000 cartes où le SAR est **vrai**, avec nos coefficients. L'intervalle « à 95 % » de l'effet total contient la vraie valeur dans **85 %** des cas avec la méthode delta, et dans **92 %** des cas avec les tirages. Avec 48 territoires, $\hat\rho$ est en moyenne trop petit : 0,44 au lieu de 0,52. **On préfère les tirages, et l'on reste prudent.**
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Jetez une pierre, puis avancez vague par vague.
+
+```{=html}
+<section class="atelier" aria-label="Une vague dans le modèle SAR">
+<div class="at-reg">
+<div><label for="sr-w">Un point d'analphabétisme en moins à</label><select id="sr-w"></select></div>
+<div><label for="sr-k">Vagues : <output id="sr-out" for="sr-k">0</output></label><input type="range" id="sr-k" min="0" max="10" step="1" value="0"></div>
+<div><label for="sr-r">Influence ρ : <output id="sr-ro" for="sr-r">0,52</output></label><input type="range" id="sr-r" min="0" max="0.95" step="0.01" value="0.52"></div>
+</div>
+<div class="at-boutons"><button type="button" id="sr-jouer">Lancer la vague</button><button type="button" id="sr-est">Revenir à ρ = 0,52</button></div>
+<svg id="sr-svg" role="img" aria-label="Carte des 48 wilayas colorée selon la hausse cumulée de l’emploi industriel."></svg>
+<ul class="no-leg"><li><i style="background:var(--c0)"></i>moins de 0,01 %</li><li><i style="background:var(--c1)"></i>0,01 à 0,1</li><li><i style="background:var(--c2)"></i>0,1 à 0,5</li><li><i style="background:var(--c3)"></i>0,5 à 2</li><li><i style="background:var(--c4)"></i>2 % et plus</li></ul>
+<p class="at-dit" id="sr-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco3-03.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait le lac, les effets et leurs marges, les cercles, puis les trois simulations.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco3-03-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco3-03-r.qmd >}}
+
+:::
+
+En R, `spatialreg::lagsarlm` estime le modèle et `spatialreg::impacts` donne les effets et leurs marges par tirages. **On ne publie jamais les coefficients seuls.** Les cercles et les simulations ne sont faits qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** L'influence $\hat\rho$ est nette, et les résidus sont propres. Mais le modèle impose une proportion que nos données supportent mal pour l'urbanisation.
+
+**Sens économique.** Si le SAR est vrai, une politique locale a des effets chez les voisines, puis un petit retour chez soi. L'effet total serait près du double de l'effet direct. Pour l'analphabétisme, le SLX donne le même ordre de grandeur sans rebond : la conclusion ne dépend pas du mécanisme.
+
+**Ce que l'on ne peut pas conclure.** Un $\hat\rho$ net ne prouve pas que l'industrie attire l'industrie. La simulation précédente trouve un $\hat\rho$ positif sans aucune influence de ce genre.
+
+```{=latex}
+\needspace{9\baselineskip}
+```
+
+**Limites.**
+
+- La vague est une image : le modèle décrit un équilibre, pas une histoire dans le temps. Nos données sont d'une seule année.
+- Les marges supposent des chocs normaux et de même variance.
+- La relation est supposée la même dans tout le pays.
+- Tout dépend de $W$, ici la frontière commune.
+
+## Exercices
+
+{{< include exercices/_03.qmd >}}
+
+## Pour aller plus loin
+
+@ord1975 montre comment estimer ce modèle avec les valeurs propres de $W$. @lesage2009 définissent les effets moyens et leurs marges par tirages. @elhorst2010 souligne que le SAR impose le même rapport à toutes les variables. @gibbons2012 mettent en garde contre la lecture causale de $\rho$.
+
+Une question reste ouverte : comment distinguer un rebond d'un simple débordement, sans données dans le temps ? Le deuxième cercle est la meilleure piste, mais il faut beaucoup de territoires.
+
+Et si l'influence ne passait que par ce que l'on n'observe pas ? C'est le SEM, au chapitre 4.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. Dans un SAR, l'influence **rebondit** et revient en partie chez soi.
+2. L'effet n'est pas $\beta$. On donne le direct, l'indirect et le total, avec leurs marges.
+3. Le total est $\beta/(1-\rho)$. Son intervalle n'est pas symétrique.
+4. Le rapport indirect/direct est le **même pour toutes les variables**. C'est une contrainte, pas une découverte.
+5. Un SAR peut inventer un débordement, ou en cacher un.
+6. On compare toujours avec un modèle plus libre.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

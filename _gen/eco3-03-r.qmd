@@ -1,0 +1,35 @@
+```{.r}
+# ECO3, chapitre 3 : le SAR. Demande spdep et spatialreg.
+# Depuis la racine du depot :  Rscript volumes/ECO3/code/03.R
+suppressPackageStartupMessages({library(spdep); library(spatialreg)})
+R4 <- matrix(c(0, .5, 0, .5, .5, 0, .5, 0, 0, .5, 0, .5, .5, 0, .5, 0), 4); cat("1. Quatre villages :", round(6 * solve(diag(4) - .5 * R4)[, 1], 3), "\n")
+w <- read.csv("donnees/algerie/wilayas_2008.csv", colClasses = c(code = "character")); i <- read.csv("donnees/pme/industrie_2014.csv", colClasses = c(code = "character")); f <- read.csv("donnees/algerie/contiguite_48.csv", colClasses = c(code_i = "character", code_j = "character"))
+C <- matrix(0, 48, 48); ij <- cbind(match(f$code_i, w$code), match(f$code_j, w$code)); C[ij] <- 1; C[ij[, 2:1]] <- 1; W <- C / rowSums(C); l <- mat2listw(W, style = "W")
+d <- data.frame(y = log(1000 * i$emploi[match(w$code, i$code)] / w$population), urb = w$urbanisation / 10, anal = w$analphabetisme / 10)
+m <- lagsarlm(y ~ urb + anal, d, l); cat(sprintf("\n2. rho = %.2f (%.2f) ; urb %.2f (%.2f) ; anal %.2f (%.2f)\n", m$rho, m$rho.se, coef(m)["urb"], m$rest.se["urb"], coef(m)["anal"], m$rest.se["anal"]))
+set.seed(33); I <- impacts(m, listw = l, R = 20000); print(I); s <- summary(I, short = TRUE); q <- function(z) round(quantile(z, c(.025, .975)), 2)
+for (k in c("direct", "indirect", "total")) cat(sprintf("anal, %-8s intervalle %.2f a %.2f\n", k, q(I$sres[[k]][, 2])[1], q(I$sres[[k]][, 2])[2]))
+V <- invIrW(l, m$rho); cat(sprintf("moyenne de la diagonale de V : %.3f\n", mean(diag(V)))); p <- lagsarlm(y ~ urb + anal, d, l, Durbin = TRUE); cat("\n3. Durbin, pour comparer\n"); print(impacts(p, listw = l))
+```
+
+Sortie :
+
+```{.default}
+1. Quatre villages : 7 2 1 2 
+
+2. rho = 0.52 (0.14) ; urb -0.03 (0.05) ; anal -0.63 (0.15)
+Impact measures (lag, exact):
+                Direct    Indirect       Total
+urb dy/dx  -0.03684728 -0.03490711 -0.07175439
+anal dy/dx -0.67910351 -0.64334581 -1.32244931
+anal, direct   intervalle -0.98 a -0.39
+anal, indirect intervalle -2.00 a -0.21
+anal, total    intervalle -2.78 a -0.72
+moyenne de la diagonale de V : 1.079
+
+3. Durbin, pour comparer
+Impact measures (mixed, exact):
+                Direct   Indirect      Total
+urb dy/dx  -0.05954462 -0.4109266 -0.4704712
+anal dy/dx -0.64990880 -0.9208128 -1.5707216
+```
