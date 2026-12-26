@@ -1,0 +1,357 @@
+---
+title: "Simultanéité : mon voisin dépend aussi de moi"
+subtitle: "Fondements de l'économétrie spatiale, chapitre 4"
+description: "Pourquoi une régression ordinaire exagère l'influence des voisins, et comment corriger."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO1-04-simultaneite.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez expliquer pourquoi on ne peut pas mesurer l'influence d'un voisin par une régression ordinaire, calculer l'erreur commise, et décrire les deux remèdes classiques.
+
+**Il faut savoir** distinguer les trois canaux ([chapitre 3](03-trois-canaux.qmd)) et résoudre un système de deux équations. Une idée des variables instrumentales aide, sans être nécessaire.
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO1-04-simultaneite.pdf) et [le diaporama](../../telechargements/ECO1-04-diaporama.pdf).
+:::
+:::
+
+## L'intuition : qui a commencé ?
+
+Deux enfants se disputent. « Il crie parce que je crie », dit l'un. « Il crie parce que je crie », dit l'autre. Tous deux ont raison. On mesure le bruit de chacun. On voit que les deux crient fort en même temps. **Mais qui influence qui, et de combien ?**
+
+La mesure ne le dit pas. Quand le premier s'énerve pour une raison à lui, le second monte la voix, ce qui énerve encore le premier. Le bruit du second contient donc déjà une partie de la colère du premier.
+
+Deux communes voisines font pareil avec leurs impôts, deux stations-service avec leurs prix. **Mon voisin dépend de moi au moment où je dépends de lui.** C'est la simultanéité.
+
+Au chapitre 3, nous avons écrit le canal y : $y = \rho W y + \alpha\mathbf 1 + \beta x + \varepsilon$. Il ressemble à une régression où $Wy$ serait une variable comme une autre. Ce chapitre montre que ce n'en est pas une.
+
+## Les définitions
+
+Les notations sont celles du chapitre 3 : $y$ contient les $n$ résultats, $x$ la variable explicative, $\varepsilon$ des chocs indépendants, de moyenne nulle et de variance $\sigma^2$. La matrice $W$ est normalisée par ligne, sans territoire isolé, et $|\rho| < 1$. On note $V = (I_n - \rho W)^{-1}$. Les variables $x$ et la matrice $W$ sont considérées comme fixes.
+
+::: {#def-structure}
+## Forme structurelle et forme réduite
+
+La **forme structurelle** (*structural form*) décrit les comportements : $y = \rho W y + \alpha\mathbf 1 + \beta x + \varepsilon$. Chacun y réagit aux autres.
+
+La **forme réduite** (*reduced form*) donne le résultat final, une fois toutes les réactions terminées :
+$$
+y = V(\alpha\mathbf 1 + \beta x + \varepsilon) .
+$$
+:::
+
+::: {#def-endogene}
+## Variable endogène
+
+Une variable explicative est **endogène** (*endogenous*) si elle est corrélée avec l'erreur de l'équation. Elle est **exogène** (*exogenous*) sinon.
+:::
+
+Les moindres carrés ordinaires (MCO) attribuent à une variable tout ce qui bouge avec elle. Si elle bouge avec l'erreur, ils lui donnent aussi l'effet de l'erreur.
+
+::: {#def-instrument}
+## Instrument
+
+Un **instrument** (*instrument*) pour une variable endogène est une variable qui remplit deux conditions :
+
+- elle est **liée** à la variable endogène ;
+- elle n'est **pas liée** à l'erreur : elle n'agit sur $y$ que par la variable endogène, une fois tenu compte des autres variables.
+:::
+
+## Deux communes, à la main
+
+Deux communes **inventées**, A et B, choisissent leur taux d'impôt, en %. Chacune suit l'autre à moitié :
+$$
+y_A = 3 + 0{,}5\, y_B , \qquad y_B = 6 + 0{,}5\, y_A .
+$$
+
+**Étape 1 : l'équilibre.** On remplace $y_B$ dans la première équation : $y_A = 3 + 0{,}5\,(6 + 0{,}5\,y_A) = 6 + 0{,}25\,y_A$. Donc $y_A = 6/0{,}75 = 8$, puis $y_B = 6 + 4 = 10$.
+
+**Étape 2 : un choc en A.** La commune A doit réparer une route. À taux voisin égal, elle monte son taux de 3 points : $y_A = 6 + 0{,}5\,y_B$. La commune B n'a aucun problème.
+
+| Tour | $y_A$ | $y_B$ |
+|:---|--:|--:|
+| Départ | 8 | 10 |
+| 1 | 11 | 11,5 |
+| 2 | 11,75 | 11,875 |
+| 3 | 11,9375 | 11,96875 |
+| … | … | … |
+| **Équilibre** | **12** | **12** |
+
+: Les réactions, tour après tour. Données inventées {#tbl-tours}
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Chaque droite montre comment une commune réagit à l’autre. L’équilibre est au croisement. Données inventées.](../../images/eco1-reactions.svg){#fig-reactions fig-alt="Deux droites qui se croisent. Après le choc, la droite de A se déplace vers la droite, et un escalier mène du point 8 et 10 au point 12 et 12."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Chaque droite montre comment une commune réagit à l’autre. L’équilibre est au croisement. Données inventées.](../../images/eco1-reactions.pdf){#fig-reactions width=82%}
+:::
+
+**Étape 3 : ce qui pose problème.** Le choc de A vaut 3. Il a fait monter le taux de **B** de 2 points. Or B est la variable « explicative » de l'équation de A. **La variable explicative a bougé à cause de l'erreur.**
+
+Celui qui ne voit que les taux observe A à +4 et B à +2. Il peut croire que B a poussé A de 4 points. En vérité, B n'a poussé A que de $0{,}5 \times 2 = 1$. Les 3 autres points sont le choc de A.
+
+**Étape 4 : l'erreur de la régression.** Imaginons des milliers de paires de communes comme celles-ci, sans constante, avec des chocs indépendants. On régresse $y_A$ sur $y_B$. La vraie valeur est 0,5. La @prp-deux montre que l'on trouve
+$$
+\frac{2 \times 0{,}5}{1 + 0{,}5^2} = \frac{1}{1{,}25} = 0{,}8 .
+$$
+**On trouve 0,8 au lieu de 0,5**, et ajouter des paires n'y change rien.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez la vraie influence, puis tirez de nouvelles communes. La droite orange est celle de la régression.
+
+```{=html}
+<section class="atelier" aria-label="Régression entre communes qui s’influencent">
+<div class="at-reg">
+<div><label for="si-rho">Vraie influence : <output id="si-out" for="si-rho">0,50</output></label><input type="range" id="si-rho" min="-0.9" max="0.9" step="0.05" value="0.5"></div>
+<div><label for="si-n">Paires de communes</label><select id="si-n"><option value="50">50</option><option value="400" selected>400</option><option value="5000">5 000</option></select></div>
+</div>
+<div class="at-boutons"><button type="button" id="si-neuf">Nouveau tirage</button></div>
+<svg id="si-svg" viewBox="0 0 520 400" role="img" aria-label="Nuage de points : commune B en abscisse, commune A en ordonnée, avec deux droites."></svg>
+<ul class="no-leg"><li><i style="background:var(--c4)"></i>vraie influence</li><li><i style="background:var(--choc)"></i>régression ordinaire</li></ul>
+<p class="at-dit" id="si-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco1-04.js" defer></script>
+```
+
+Le nuage montre 400 points au plus. Le calcul utilise toutes les paires.
+:::
+
+## Ce qui est toujours vrai
+
+::: {#prp-covariance}
+## Le voisin contient mon erreur
+
+Dans le canal y, la somme des covariances entre chaque erreur et la moyenne de ses voisins vaut
+$$
+\operatorname{E}\bigl(\varepsilon' W y\bigr) = \sigma^2 \operatorname{tr}(WV) .
+$$
+Si le voisinage est réciproque ($w_{ij} > 0$ quand $w_{ji} > 0$), elle est strictement positive pour $0 < \rho < 1$. Elle est nulle pour $\rho = 0$.
+:::
+
+::: {.proof}
+La forme réduite donne $Wy = WV(\alpha\mathbf 1 + \beta x) + WV\varepsilon$. Le premier terme est fixe : son produit avec $\varepsilon$ est nul en moyenne. Le second donne $\operatorname{E}(\varepsilon'WV\varepsilon) = \sigma^2\operatorname{tr}(WV)$, car les chocs sont indépendants et de même variance.
+
+Avec la somme des vagues, $\operatorname{tr}(WV) = \operatorname{tr}(W) + \rho\operatorname{tr}(W^2) + \rho^2\operatorname{tr}(W^3) + \cdots$ On a $\operatorname{tr}(W) = 0$. Toutes les autres traces sont positives ou nulles, et $\operatorname{tr}(W^2) = \sum_{i,j} w_{ij}w_{ji} > 0$. Si $\rho = 0$, il reste $\operatorname{tr}(W) = 0$.
+:::
+
+La trace compte les chemins qui **reviennent à leur point de départ**. C'est par ces allers-retours que mon erreur atteint mes voisins, puis me revient.
+
+::: {#prp-deux}
+## Deux communes : l'erreur exacte
+
+Soit $y_A = \rho y_B + \varepsilon_A$ et $y_B = \rho y_A + \varepsilon_B$, avec $|\rho| < 1$ et des chocs indépendants de même variance. Quand le nombre de paires devient très grand, la pente ordinaire de $y_A$ sur $y_B$ tend vers
+$$
+\frac{2\rho}{1+\rho^2} .
+$$
+:::
+
+::: {.proof}
+La forme réduite est $y_A = (\varepsilon_A + \rho\varepsilon_B)/(1-\rho^2)$, et $y_B = (\varepsilon_B + \rho\varepsilon_A)/(1-\rho^2)$. Donc
+$$
+\operatorname{Cov}(y_A, y_B) = \frac{2\rho\sigma^2}{(1-\rho^2)^2}, \qquad \operatorname{Var}(y_B) = \frac{(1+\rho^2)\sigma^2}{(1-\rho^2)^2} .
+$$
+La pente tend vers le rapport des deux.
+:::
+
+Comme $1 + \rho^2 < 2$, la pente est toujours plus loin de 0 que $\rho$. **La régression exagère**, que l'on s'imite ($\rho > 0$) ou que l'on s'oppose ($\rho < 0$).
+
+::: {#prp-vraisemblance}
+## Le remède par la vraisemblance
+
+Si les chocs sont normaux, la log-vraisemblance du canal y est
+$$
+-\frac n2 \ln(2\pi\sigma^2) \;+\; \ln\det(I_n - \rho W) \;-\; \frac{\varepsilon'\varepsilon}{2\sigma^2} ,
+$$
+avec $\varepsilon = y - \rho Wy - \alpha\mathbf 1 - \beta x$.
+:::
+
+::: {.proof}
+On connaît la densité des chocs. On passe des chocs aux résultats par $\varepsilon = (I_n - \rho W)y - \alpha\mathbf 1 - \beta x$. La règle du changement de variables multiplie la densité par la valeur absolue du déterminant de $I_n - \rho W$. Il est positif pour $|\rho| < 1$ : il vaut 1 en $\rho = 0$, varie sans saut et ne s'annule jamais, car la matrice reste inversible.
+:::
+
+Sans le terme $\ln\det(I_n - \rho W)$, maximiser cette fonction reviendrait à faire des moindres carrés. **Tout le remède tient dans ce terme.** Il vaut 0 en $\rho = 0$ et baisse quand $\rho$ approche de 1 : il pénalise les influences trop fortes. @ord1975 a montré comment le calculer avec les valeurs propres $\omega_i$ de $W$ : $\ln\det(I_n - \rho W) = \sum_i \ln(1 - \rho\omega_i)$.
+
+::: {#prp-instrument}
+## Le remède par les instruments
+
+Dans le canal y, la forme réduite donne
+$$
+\operatorname{E}(Wy) = \frac{\alpha}{1-\rho}\mathbf 1 + \beta\,(Wx + \rho W^2x + \rho^2W^3x + \cdots) .
+$$
+Les variables $Wx$ et $W^2x$ ne sont pas corrélées aux chocs. Elles sont liées à $Wy$ si $\beta \neq 0$, et si elles ne se déduisent pas de $\mathbf 1$ et de $x$.
+:::
+
+::: {.proof}
+On prend l'espérance de $Wy = WV(\alpha\mathbf 1 + \beta x + \varepsilon)$ et l'on développe $V$ en somme de vagues, avec $W\mathbf 1 = \mathbf 1$. Les vecteurs $Wx$ et $W^2x$ sont fixes, donc non corrélés avec $\varepsilon$.
+:::
+
+En mots : **l'urbanisation de mes voisins fait bouger leur résultat, sans toucher mon erreur**. On procède en deux étapes [@kelejian1998].
+
+1. On prévoit $Wy$ avec $\mathbf 1$, $x$, $Wx$ et $W^2x$.
+2. On régresse $y$ sur cette prévision et sur $x$.
+
+Ce sont les **doubles moindres carrés**. Le calcul des écarts-types demande une correction, que le programme applique.
+
+La condition est forte. Si les caractéristiques des voisins agissent **directement** sur moi (canal X), $Wx$ n'est plus un bon instrument.
+
+## Application : l'analphabétisme, encore
+
+Estimons le canal y pour les 48 wilayas en 2008, de trois façons.
+
+| Méthode | $\hat\rho$ | Écart-type | Pente $\hat\beta$ | Effet total |
+|:-------|---:|---:|---:|---:|
+| Moindres carrés | **0,755** | 0,203 | −0,177 | **−0,723** |
+| Deux étapes | 0,537 | 0,720 | −0,182 | −0,394 |
+| Vraisemblance | **0,491** | 0,153 | −0,183 | **−0,361** |
+
+: Trois estimations de la même influence {#tbl-trois}
+
+L'effet total est $\hat\beta/(1-\hat\rho)$, vu au chapitre 3.
+
+**Les moindres carrés doublent l'effet total.** L'intensité passe de 0,49 à 0,76. L'erreur semble modeste, mais elle est amplifiée par la division : $1/(1-0{,}755) = 4{,}1$, contre $1/(1-0{,}491) = 2{,}0$. Un rapport annoncerait un effet total deux fois trop grand.
+
+La pente $\hat\beta$, elle, ne bouge presque pas. **C'est l'influence des voisins qui est mal mesurée.**
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Deux critères calculés sur les mêmes données. Chacun est ramené à son maximum. Données ONS, RGPH 2008.](../../images/eco1-criteres.svg){#fig-criteres fig-alt="Deux courbes en cloche selon l’intensité supposée. Les moindres carrés culminent à 0,76, la vraisemblance à 0,49."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Deux critères calculés sur les mêmes données. Chacun est ramené à son maximum. Données ONS, RGPH 2008.](../../images/eco1-criteres.pdf){#fig-criteres width=78%}
+:::
+
+Les deux courbes ne diffèrent que par le terme $\ln\det(I_n - \rho W)$. Il suffit à déplacer le sommet de 0,76 à 0,49.
+
+**L'instrument est trop faible.** La méthode en deux étapes donne 0,54, mais avec un écart-type de 0,72. L'intervalle à 95 % va de −0,91 à 1,99 : il ne dit rien d'utile. Pourquoi ? L'urbanisation des voisines prévoit mal leur analphabétisme. La statistique $F$ de la première étape mesure cette force : elle vaut 1,96, alors que l'on demande souvent plus de 10. **Un remède juste en théorie peut être inutilisable en pratique.**
+
+## Le piège : « avec plus de données, ça ira »
+
+Simulons des grilles carrées de territoires, avec une vraie intensité de 0,5 et un effet propre de 1. On fait 1 000 cartes pour chaque taille.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Intensité estimée selon le nombre de territoires. Données simulées, vraie valeur 0,5.](../../images/eco1-tailles.svg){#fig-tailles fig-alt="Trois courbes pour 49, 196 et 784 territoires. Les moindres carrés restent vers 0,67 à 0,69. Les deux autres méthodes se rapprochent de 0,5."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Intensité estimée selon le nombre de territoires. Données simulées, vraie valeur 0,5.](../../images/eco1-tailles.pdf){#fig-tailles width=72%}
+:::
+
+| Territoires | Moindres carrés | Deux étapes | Vraisemblance |
+|--:|--:|--:|--:|
+| 49 | 0,67 | 0,52 | 0,46 |
+| 196 | 0,67 | 0,51 | 0,49 |
+| 784 | 0,69 | 0,50 | 0,50 |
+
+: Intensité médiane. Données simulées {#tbl-tailles}
+
+**Les moindres carrés ne guérissent pas.** Avec 784 territoires, ils restent à 0,69. Leur écart-type diminue pourtant : on devient de plus en plus sûr d'une valeur fausse.
+
+Les deux remèdes, eux, se rapprochent de 0,5. La vraisemblance sous-estime un peu l'influence quand il y a peu de territoires. C'est le cas de nos 48 wilayas : 0,49 est peut-être un peu trop bas.
+
+**Une exception.** @lee2002 montre que les moindres carrés peuvent redevenir valables si chaque territoire a un très grand nombre de voisins, tous de faible poids. Un voisin seul ne porte alors presque plus mon erreur. Avec une contiguïté ordinaire, ce n'est pas le cas.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+### Quand n'y a-t-il pas de simultanéité ?
+
+| Variable ajoutée | Problème ? | Pourquoi |
+|:---------|:--|:-------------|
+| $Wy$, à la même date | **Oui** | Les voisins réagissent à mon résultat |
+| $Wx$ | Non* | Mon erreur ne modifie pas leur $x$, si $x$ n'est pas choisi en réaction aux voisins ou à $y$ |
+| $Wy$ de l'année d'avant | Non* | Le passé ne réagit pas au présent, si les chocs ne durent pas d'une année à l'autre |
+| $Wy$ quand l'influence va dans **un seul sens** | Non* | Aucun aller-retour, si les chocs sont indépendants (exercice 6) |
+
+: Reconnaître la simultanéité. L'étoile rappelle une condition {#tbl-reconnaitre}
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les deux communes, les milliers de paires, les trois estimations, puis les grilles.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco1-04-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco1-04-r.qmd >}}
+
+:::
+
+En R, `spatialreg::lagsarlm` maximise la vraisemblance et `spatialreg::stsls` fait les deux étapes. Il donne la même intensité, 0,491, mais un écart-type de 0,144 au lieu de 0,153 : il utilise une autre formule, valable elle aussi pour un grand nombre de territoires. Les grilles ne sont simulées qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** La régression ordinaire de $y$ sur $Wy$ ne mesure pas l'influence des voisins. Elle mesure un mélange : mon voisin agit sur moi, j'agis sur lui, et mes chocs passent par les deux chemins.
+
+**Sens économique.** Dans une étude sur la concurrence fiscale, une pente ordinaire de 0,8 peut correspondre à une vraie réaction de 0,5. Une commune qui baisse son taux de 1 point ferait baisser celui de sa voisine de 0,5 point, pas de 0,8.
+
+**Ce que l'on ne peut pas conclure.** Corriger la simultanéité ne prouve pas que le canal y est le bon. La vraisemblance donne la meilleure valeur de $\rho$ **si** le modèle est vrai. Au chapitre 3, le canal erreurs s'ajustait aussi bien, sans aucune influence entre voisines.
+
+**Limites.**
+
+- La vraisemblance suppose la même variance partout. Le volume ECO3 discutera ce point.
+- L'équilibre est supposé atteint. Or des communes ne votent leur taux qu'une fois par an.
+- Tout dépend de $W$.
+
+## Exercices
+
+{{< include exercices/_04.qmd >}}
+
+## Pour aller plus loin
+
+Le problème est plus ancien que l'économétrie spatiale : @haavelmo1943 l'a posé pour l'offre et la demande, où prix et quantité se déterminent ensemble. @ord1975 a rendu la vraisemblance calculable pour les modèles spatiaux. @kelejian1998 ont construit la méthode en deux étapes. @lee2004 a établi les propriétés de l'estimateur du maximum de vraisemblance, même quand les chocs ne sont pas normaux.
+
+Une question reste ouverte : où trouver un instrument crédible ? Les caractéristiques des voisins des voisins sont commodes, mais @gibbons2012 doutent qu'elles soient sans effet direct. Le chapitre 6 reprend ce débat.
+
+```{=latex}
+\needspace{10\baselineskip}
+```
+
+## À retenir
+
+1. Dans le canal y, chacun dépend des autres **en même temps**.
+2. La moyenne de mes voisins contient une partie de ma propre erreur.
+3. Avec une influence positive, la régression ordinaire l'**exagère** ; plus de données ne corrigent rien.
+4. La vraisemblance corrige par le terme $\ln\det(I_n - \rho W)$.
+5. Les instruments corrigent par $Wx$ et $W^2x$, s'ils sont assez forts et sans effet direct.
+6. Une petite erreur sur $\rho$ devient grande dans l'effet total.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
