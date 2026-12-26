@@ -1,0 +1,372 @@
+---
+title: "SLX : les voisins par leurs caractéristiques"
+subtitle: "Modèles spatiaux en coupe transversale, chapitre 2"
+description: "Le modèle spatial le plus simple : effets direct, indirect et total, marges d'erreur et choix du voisinage."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO3-02-slx.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez estimer un SLX, séparer l'effet direct de l'effet indirect, donner leurs marges d'erreur, et vérifier si le résultat dépend du voisinage choisi.
+
+**Il faut savoir** lire une régression à plusieurs variables et situer le SLX dans la famille ([chapitre 1](01-famille.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO3-02-slx.pdf) et [le diaporama](../../telechargements/ECO3-02-diaporama.pdf).
+:::
+:::
+
+## L'intuition : l'école du quartier d'à côté
+
+Une usine cherche des ouvriers qualifiés. Elle regarde les écoles de sa ville. Elle regarde aussi celles de la ville voisine, car on peut venir travailler en bus.
+
+L'usine se moque de savoir combien d'usines a la ville voisine. **Ce qui compte, ce sont les habitants d'à côté**, avec leur formation. C'est le canal X.
+
+Le modèle SLX écrit exactement cela : mon résultat dépend de **mes** caractéristiques et de **celles de mes voisins**. Il s'arrête là. L'influence ne rebondit pas.
+
+C'est le modèle spatial le plus simple. Il s'estime comme une régression ordinaire. Mais il pose deux questions difficiles : **combien** pèse le voisin, et **qui** est le voisin ?
+
+## Les définitions
+
+On observe $n$ territoires. Pour alléger, on écrit une seule variable $x$ ; les formules restent vraies pour chacune.
+
+::: {#def-slx}
+## Le modèle SLX
+
+Le modèle **SLX** (*spatial lag of X*) est
+$$
+y = \alpha\mathbf 1 + \beta x + \theta Wx + \varepsilon ,
+$$
+où $W$ est normalisée par ligne, $Wx$ contient la moyenne de $x$ chez les voisins, et $\varepsilon$ une erreur de moyenne nulle, sans lien avec $x$ ni avec $Wx$.
+:::
+
+::: {#def-effets}
+## Effets direct, indirect, total
+
+- L'**effet direct** $\beta$ : mon $x$ augmente de 1, mon $y$ varie de $\beta$.
+- L'**effet indirect** $\theta$ : le $x$ de **tous** mes voisins augmente de 1, mon $y$ varie de $\theta$.
+- L'**effet total** $\beta + \theta$ : le $x$ de tout le monde augmente de 1.
+:::
+
+L'effet indirect s'appelle aussi **débordement** (*spillover*). Ici, il est **local** : il touche les voisins, et personne d'autre.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Quatre villages, à la main
+
+Quatre villages A, B, C et D se suivent sur une route. Les données sont **inventées**, sans erreur : $y = 5 + 2x + 3Wx$.
+
+| Village | $x$ | Voisins | $Wx$ | $y = 5 + 2x + 3Wx$ |
+|:--|--:|:--|--:|--:|
+| A | 1 | B | 2 | $5 + 2 + 6 = 13$ |
+| B | 2 | A, C | 2,5 | $5 + 4 + 7{,}5 = 16{,}5$ |
+| C | 4 | B, D | 2,5 | $5 + 8 + 7{,}5 = 20{,}5$ |
+| D | 3 | C | 4 | $5 + 6 + 12 = 23$ |
+
+: Données inventées {#tbl-quatre}
+
+Regardez D. Il a un $x$ plus petit que C, et pourtant un $y$ plus grand. Son voisin est fort.
+
+**Augmentons $x$ de 1 en B seulement.** B gagne 2, son effet direct. A n'a qu'un voisin, B : sa moyenne $Wx$ augmente de 1, et il gagne 3. C a deux voisins : sa moyenne augmente de 0,5, et il gagne 1,5. D ne gagne rien.
+
+**B envoie donc $3 + 1{,}5 = 4{,}5$ à ses voisins**, plus que les 2 qu'il garde.
+
+**Augmentons maintenant $x$ de 1 en A.** Seul B est touché, et il gagne 1,5. A envoie seulement 1,5.
+
+Pourtant, $\theta$ vaut 3 pour tout le monde. **Ce que l'on reçoit est réglé par $\theta$. Ce que l'on envoie dépend de la place sur la carte.** Sur les quatre villages, les envois valent 1,5 ; 4,5 ; 4,5 et 1,5. Leur moyenne est 3.
+
+## Ce qui est toujours vrai
+
+::: {#prp-envoi}
+## Recevoir et envoyer
+
+Quand $x_j$ augmente de 1, la somme des effets chez les **autres** territoires est $\theta c_j$, où $c_j = \sum_i w_{ij}$ est la somme de la **colonne** $j$ de $W$. La moyenne des $c_j$ est 1.
+:::
+
+::: {.proof}
+L'effet sur le territoire $i \neq j$ est $\theta w_{ij}$. La somme sur $i$ donne $\theta c_j$, car $w_{jj} = 0$. La somme de tous les $c_j$ est la somme de tous les éléments de $W$. Chaque ligne a pour somme 1, donc le total est $n$, et la moyenne est 1.
+:::
+
+::: {#prp-astuce}
+## L'astuce du total
+
+On réécrit le modèle ainsi :
+$$
+y = \alpha\mathbf 1 + (\beta + \theta)\,x + \theta\,(Wx - x) + \varepsilon .
+$$
+Dans la régression de $y$ sur $x$ et sur l'écart $Wx - x$, le coefficient de $x$ est l'effet total, et le logiciel donne directement son écart-type.
+:::
+
+::: {.proof}
+On développe : $(\beta+\theta)x + \theta Wx - \theta x = \beta x + \theta Wx$. Les deux régressions ont les mêmes prévisions possibles, donc les mêmes estimations.
+:::
+
+On peut aussi passer par la formule de la variance d'une somme :
+$$
+\operatorname{Var}(\hat\beta + \hat\theta) = \operatorname{Var}(\hat\beta) + \operatorname{Var}(\hat\theta) + 2\operatorname{Cov}(\hat\beta, \hat\theta) .
+$$
+**Le dernier terme est souvent négatif.** Si $x$ et $Wx$ se ressemblent, la régression hésite : ce qu'elle donne à l'un, elle le retire à l'autre. La somme, elle, bouge peu. **On connaît alors mieux le total que ses deux parts.**
+
+::: {#prp-precision}
+## Pourquoi l'effet indirect est flou
+
+Avec une seule variable et des erreurs de même variance $\sigma^2$,
+$$
+\operatorname{Var}(\hat\theta) = \frac{\sigma^2}{\sum_i (w_i - \bar w)^2 \,(1 - r^2)} ,
+$$
+où $w_i = (Wx)_i$, $\bar w$ est leur moyenne, et $r$ la corrélation entre $x$ et $Wx$.
+:::
+
+::: {.proof}
+Le coefficient $\hat\theta$ est celui de la régression de $y$ sur la partie de $Wx$ que $x$ n'explique pas. La somme des carrés de cette partie est $\sum_i (w_i - \bar w)^2(1-r^2)$. On applique la formule de la variance d'une pente simple.
+:::
+
+Deux raisons rendent donc l'effet indirect flou. $Wx$ est une **moyenne**, et une moyenne varie peu. Et $Wx$ **ressemble** à $x$ dès que la carte a des taches.
+
+::: {#prp-loin}
+## Si tout le monde est voisin, il n'y a plus d'effet indirect
+
+Si chaque territoire a pour voisins tous les autres, à poids égaux, alors
+$$
+(Wx)_i = \frac{n\bar x - x_i}{n - 1} .
+$$
+La variable $Wx$ ne contient plus rien que $x$ ne contienne déjà : $\beta$ et $\theta$ ne peuvent pas être séparés.
+:::
+
+::: {.proof}
+La somme de $x$ chez les autres est $n\bar x - x_i$, et il y a $n - 1$ autres. Donc $Wx$ est une fonction affine de $x$, et le tableau des variables n'est plus inversible.
+:::
+
+Retenez cette proposition : elle explique le piège de ce chapitre.
+
+## Application : l'industrie et la formation des voisins
+
+Reprenons l'emploi industriel pour 1 000 habitants en 2014, en logarithme, avec l'urbanisation et l'analphabétisme de 2008, par tranche de 10 points. Les voisines sont les wilayas qui partagent une frontière.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![L’analphabétisme de chaque wilaya, et celui de ses voisines en moyenne. Données : ONS, RGPH 2008.](../../images/eco3-voisines.svg){#fig-voisines fig-alt="Deux cartes de même légende. La seconde est plus lisse : les moyennes des voisines varient moins que les valeurs elles-mêmes. Les deux se ressemblent en partie."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![L’analphabétisme de chaque wilaya, et celui de ses voisines en moyenne. Données : ONS, RGPH 2008.](../../images/eco3-voisines.pdf){#fig-voisines width=96%}
+:::
+
+La seconde carte est plus lisse que la première, et elle lui ressemble : la corrélation est de 0,47. Ce sont les deux raisons de la @prp-precision.
+
+| Variable | Direct | Indirect | Total |
+|:---|--:|--:|--:|
+| Analphabétisme | −0,69 (0,20) | −0,68 (0,34) | **−1,38 (0,26)** |
+| Urbanisation | −0,08 (0,06) | −0,37 (0,10) | **−0,44 (0,11)** |
+
+: SLX, 48 wilayas. Écarts-types robustes HC3 entre parenthèses {#tbl-slx}
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Les trois effets, avec leurs intervalles à 95 %.](../../images/eco3-parts.svg){#fig-parts fig-alt="Six lignes. Pour l’analphabétisme, l’effet indirect a un intervalle large qui touche zéro, l’effet total est nettement négatif. Pour l’urbanisation, l’effet indirect et le total sont nettement négatifs."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Les trois effets, avec leurs intervalles à 95 %.](../../images/eco3-parts.pdf){#fig-parts width=90%}
+:::
+
+**Calculons une marge à la main.** Pour l'analphabétisme, la corrélation entre les deux estimations est de −0,65. Donc
+$$
+\sqrt{0{,}20^2 + 0{,}34^2 + 2 \times (-0{,}65) \times 0{,}20 \times 0{,}34} = 0{,}26 .
+$$
+Le total est **plus précis que l'effet indirect**. L'effet indirect est à la limite : son intervalle touche presque zéro. Le total, lui, est loin de zéro : de −1,90 à −0,86.
+
+**En clair.** Un point d'analphabétisme de plus partout va avec 12,9 % d'emploi industriel en moins, entre 8,2 % et 17,3 %. La moitié environ viendrait des voisines, mais ce partage est incertain.
+
+**L'urbanisation des voisines surprend.** À urbanisation propre égale, une wilaya entourée de wilayas urbaines a **moins** d'industrie. Est-ce une concurrence entre villes ? Est-ce l'effet du Sud, très urbain et peu industriel ? Le modèle ne le dit pas.
+
+### Qui envoie le plus ?
+
+D'après la @prp-envoi, l'envoi dépend de la somme de la colonne. Elle va de 0,42 pour Illizi à **1,71 pour Sidi Bel Abbès**. Selon ce modèle, un même progrès de formation profiterait quatre fois plus aux voisines s'il a lieu à Sidi Bel Abbès. Attention : ce rapport vient de la carte des frontières, pas d'une observation.
+
+### Que reste-t-il dans les résidus ?
+
+Le [chapitre 1](01-famille.qmd) acceptait le SLX. Un contrôle nous inquiète pourtant : l'indice de Moran des résidus est de 0,18, avec $z = 2{,}45$ et $p = 0{,}017$. **Il reste une ressemblance entre voisines.** Les deux tests ne posent pas la même question, et le cas est limite.
+
+Que devient notre conclusion ? Nous la vérifions de deux façons.
+
+| Méthode | Direct | Indirect | Total |
+|:-----|--:|--:|--:|
+| Écarts-types HC3 | −0,69 (0,20) | −0,68 (0,34) | −1,38 (0,26) |
+| Écarts-types de Conley, 300 km | −0,69 (0,17) | −0,68 (0,31) | −1,38 (0,25) |
+| SDEM : SLX et erreurs spatiales | −0,66 | −0,77 | −1,44 (0,28) |
+
+: Le même effet, avec des résidus dépendants. Analphabétisme {#tbl-residus}
+
+Le total ne bouge pas. **On signale la dépendance, et l'on montre qu'elle ne change pas la réponse.**
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+### Et si les voisines étaient d'autres wilayas ?
+
+La frontière est un choix. Essayons onze voisinages : les 3, 5 ou 8 chefs-lieux les plus proches, puis des poids qui diminuent avec la distance $d$, à vol d'oiseau ou par la route. La **puissance** $\gamma$ règle la vitesse de la baisse : le poids est $1/d^\gamma$.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![L’effet total de l’analphabétisme selon onze voisinages. En orange, les voisinages larges, où l’effet devient imprécis.](../../images/eco3-voisinages.svg){#fig-voisinages fig-alt="Onze intervalles. Les voisinages proches donnent tous un effet autour de moins 1,2 à moins 1,45. Les poids en distance de puissance 1 et 2 donnent des intervalles beaucoup plus larges, dont deux contiennent zéro."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![L’effet total de l’analphabétisme selon onze voisinages. En orange, les voisinages larges, où l’effet devient imprécis.](../../images/eco3-voisinages.pdf){#fig-voisinages width=92%}
+:::
+
+**Bonne nouvelle.** Les sept voisinages « proches » (frontière, plus proches voisins, puissance 3) donnent des effets de −1,17 à −1,45, soit de 11 % à 13,5 % par point. La conclusion ne tient pas au choix de la frontière.
+
+## Le piège : le meilleur ajustement au mauvais endroit
+
+Regardez la colonne AIC. Le meilleur modèle est celui de la **route, puissance 1**, avec 68,6. Faut-il le choisir ? Son effet total est de −2,17, avec un écart-type de **1,16**. On ne sait presque plus rien.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+Continuons dans cette direction. Laissons la distance compter de moins en moins.
+
+| Puissance $\gamma$ | Dispersion de $Wx$ | Indirect | Total |
+|--:|--:|--:|--:|
+| 3 | 0,304 | −0,71 (0,46) | −1,42 (0,30) |
+| 2 | 0,205 | −0,94 (0,64) | −1,68 (0,47) |
+| 1 | 0,085 | −1,12 (1,18) | −1,94 (1,05) |
+| 0,5 | 0,036 | −1,38 (2,39) | −2,24 (2,30) |
+| 0,1 | 0,011 | **−3,89 (12,58)** | **−4,81 (12,73)** |
+
+: Quand tout le monde devient voisin, à vol d'oiseau {#tbl-bord}
+
+La @prp-loin l'annonçait. Si la distance ne compte plus, chaque wilaya a les mêmes voisines, $Wx$ ne varie plus, et les coefficients explosent.
+
+Et pourtant, **c'est vers là que va le meilleur ajustement**. Si l'on cherche la puissance qui s'ajuste le mieux entre 0,1 et 8, l'ordinateur répond 0,1, le bord de la grille. Un logiciel afficherait ce résultat sans avertir.
+
+**Deux signes d'alerte** : une valeur au bord de la zone de recherche, et des écarts-types qui explosent.
+
+### Chercher a un prix
+
+Supposons que les voisines ne comptent **pas du tout**. Un chercheur essaie les onze voisinages et garde le meilleur. Sur 20 000 cartes simulées :
+
+- avec la frontière seule, il trouve un faux effet dans 5,0 % des cas ;
+- avec le meilleur des onze, dans **18,0 %** des cas.
+
+Pour garder 5 %, il faut un seuil de 5,00 au lieu de 3,21 pour la statistique $F$ des deux effets indirects. Nos données donnent 7,19 pour la frontière, et 9,97 pour le meilleur voisinage. **Elles passent ce test plus sévère** ($p = 0{,}002$).
+
+Supposons au contraire que la frontière soit le vrai voisinage. Le meilleur ajustement la désigne dans 62 % des cas seulement. Et l'intervalle « à 95 % » de l'effet total, calculé après ce choix, ne contient la vérité que dans **87 %** des cas.
+
+**La règle.** On choisit le voisinage par un raisonnement, **avant**. On montre ensuite les autres comme contrôles. On ne garde pas le plus flatteur.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez un voisinage, puis cliquez sur une wilaya. À qui envoie-t-elle un effet ?
+
+```{=html}
+<section class="atelier" aria-label="À qui une wilaya envoie-t-elle un effet ?">
+<div class="at-reg">
+<div><label for="sl-v">Voisinage</label><select id="sl-v"></select></div>
+<div><label for="sl-w">Un point d'analphabétisme en moins à</label><select id="sl-w"></select></div>
+</div>
+<svg id="sl-svg" role="img" aria-label="Carte des 48 wilayas colorée selon la hausse prévue de l’emploi industriel."></svg>
+<ul class="no-leg"><li><i style="background:var(--c0)"></i>moins de 0,05 %</li><li><i style="background:var(--c1)"></i>0,05 à 0,3</li><li><i style="background:var(--c2)"></i>0,3 à 1</li><li><i style="background:var(--c3)"></i>1 à 3</li><li><i style="background:var(--c4)"></i>3 % et plus</li></ul>
+<p class="at-dit" id="sl-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco3-02.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les quatre villages, les effets, les onze voisinages, puis les simulations.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco3-02-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco3-02-r.qmd >}}
+
+:::
+
+En R, `lm` suffit. `spatialreg::lmSLX` et `spatialreg::impacts` font le même calcul. Les écarts-types de Conley, la recherche de la puissance et les simulations ne sont faits qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** L'effet total de l'analphabétisme est net et stable. L'effet indirect, seul, est à la limite.
+
+**Sens économique.** La formation des habitants d'une **région**, et pas seulement d'une wilaya, va avec l'implantation de l'industrie. C'est un argument pour penser la formation à l'échelle de plusieurs wilayas. Le partage exact entre « chez moi » et « chez mes voisines » n'est pas assez connu pour fonder un budget.
+
+**Ce que l'on ne peut pas conclure.** L'effet indirect n'est pas une preuve que des ouvriers se déplacent. Il dit seulement que les wilayas industrielles ont des voisines plus instruites. Une cause commune, comme la proximité d'un port, produirait la même carte.
+
+```{=latex}
+\needspace{9\baselineskip}
+```
+
+**Limites.**
+
+- Le SLX suppose que $x$ ne dépend pas de $y$. Si l'industrie a attiré des écoles, $\beta$ et $\theta$ sont biaisés.
+- Les résidus gardent une dépendance.
+- Une moyenne simple donne le même poids à une petite et à une grande voisine.
+- Les routes sont celles des grands axes, au tracé simplifié.
+- 48 observations, et 5 coefficients : c'est peu.
+
+## Exercices
+
+{{< include exercices/_02.qmd >}}
+
+## Pour aller plus loin
+
+@halleckvega2015 défendent le SLX comme point de départ et proposent d'estimer la vitesse à laquelle le poids baisse avec la distance. @gibbons2012 recommandent aussi de partir des caractéristiques des voisins. @conley1999 donne les écarts-types utilisés quand les résidus dépendent de la distance.
+
+Une question reste ouverte : comment estimer le voisinage **et** l'effet, sans tromper sur l'incertitude ? Une piste est de réserver une partie des données au choix du voisinage. Avec 48 wilayas, on n'en a guère les moyens.
+
+Et si l'influence rebondissait, d'une wilaya à l'autre ? C'est le SAR, au chapitre 3.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. Le SLX s'estime par moindres carrés : on ajoute $Wx$.
+2. Direct $\beta$, indirect $\theta$, total $\beta + \theta$. On donne une marge d'erreur aux trois.
+3. Le total est souvent **mieux connu** que ses parts.
+4. On reçoit selon $\theta$. On envoie selon la **colonne** de $W$.
+5. Un voisinage trop large détruit l'information, même s'il s'ajuste mieux.
+6. On choisit le voisinage avant, par le raisonnement, et l'on montre les autres.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
