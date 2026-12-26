@@ -36,7 +36,7 @@ Refaire les données, les figures ou l'étude 00 demande aussi des modules :
 | `bibliographie/references.bib` | références contrôlées |
 | `theme/site.css` | couleurs, dont les contrastes sont mesurés à chaque construction |
 
-Un cycle dans les prérequis, un volume prévu avant ses prérequis ou un contraste trop faible arrête la construction. `_gen/` et `_site/` sont fabriqués : ne pas les modifier.
+Un cycle dans les prérequis, un volume prévu avant ses prérequis ou un contraste trop faible arrête la construction. `_gen/`, `_variables.yml` et `_site/` sont fabriqués : ne pas les modifier. Les deux premiers restent dans le dépôt, car Quarto les lit dès le départ.
 
 ## Licences
 
