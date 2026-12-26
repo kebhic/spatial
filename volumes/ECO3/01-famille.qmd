@@ -1,0 +1,388 @@
+---
+title: "La famille des modèles et ses emboîtements"
+subtitle: "Modèles spatiaux en coupe transversale, chapitre 1"
+description: "Huit modèles, trois paramètres : comment ils s'emboîtent, et comment descendre de l'un à l'autre."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO3-01-famille.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez écrire les huit modèles spatiaux courants, dire lequel est contenu dans lequel, tester une simplification, et comparer les effets qu'ils annoncent.
+
+**Il faut savoir** ce que sont les canaux y, X et erreurs ([ECO1, chapitre 3](../ECO1/03-trois-canaux.qmd)) et une matrice $W$ normalisée par ligne ([ECO2, chapitre 6](../ECO2/06-normaliser.qmd)). Le calcul matriciel utile est rappelé en route.
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO3-01-famille.pdf) et [le diaporama](../../telechargements/ECO3-01-diaporama.pdf).
+:::
+:::
+
+## L'intuition : trois interrupteurs
+
+Imaginez une pièce avec trois lampes et trois interrupteurs. Tout éteint, la pièce est sombre. On peut allumer une lampe, deux, ou les trois. Cela fait huit situations.
+
+Les modèles spatiaux sont construits de la même façon. Chaque interrupteur ouvre un **canal** entre voisins :
+
+- le premier, $\rho$, laisse passer le **résultat** du voisin ;
+- le deuxième, $\theta$, laisse passer ses **caractéristiques** ;
+- le troisième, $\lambda$, laisse passer ce que l'on **n'observe pas**.
+
+Les noms compliqués, SAR, SDM ou SDEM, disent seulement quels interrupteurs sont allumés. **Il n'y a pas huit modèles à apprendre. Il y en a un, et trois interrupteurs.**
+
+Reste une question difficile : combien de lampes faut-il ? Trop peu, on ne voit pas. Trop, on est ébloui.
+
+## Les définitions
+
+On observe $n$ territoires. Le vecteur $y$ contient les résultats. La matrice $X$ contient $k$ variables explicatives, sans la constante, qui est notée à part : $\alpha\mathbf 1$, où $\mathbf 1$ est le vecteur de 1. La matrice $W$ est normalisée par ligne, sans territoire isolé. Le vecteur $\varepsilon$ contient des chocs indépendants, de moyenne nulle et de variance $\sigma^2$.
+
+::: {#def-gns}
+## Le modèle général
+
+Le modèle **GNS** (*general nesting spatial model*) allume les trois canaux :
+$$
+y = \rho Wy + \alpha\mathbf 1 + X\beta + WX\theta + u , \qquad u = \lambda Wu + \varepsilon .
+$$
+Les nombres $\rho$ et $\lambda$ vérifient $|\rho| < 1$ et $|\lambda| < 1$. Les vecteurs $\beta$ et $\theta$ ont $k$ coefficients chacun.
+:::
+
+On ne met pas la constante dans $WX$. La moyenne de 1 chez les voisins est 1 : la colonne $W\mathbf 1 = \mathbf 1$ serait un doublon.
+
+::: {#def-emboite}
+## Modèles emboîtés
+
+Un modèle est **emboîté** (*nested*) dans un autre s'il s'obtient en imposant une ou plusieurs **contraintes** sur ses paramètres.
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+| Modèle | $\rho$ | $\theta$ | $\lambda$ | Nom complet |
+|:---|:-:|:-:|:-:|:----------|
+| Linéaire | 0 | 0 | 0 | Moindres carrés ordinaires |
+| SLX | 0 | $\theta$ | 0 | Voisins par les caractéristiques |
+| SAR | $\rho$ | 0 | 0 | Autorégressif spatial |
+| SEM | 0 | 0 | $\lambda$ | Erreurs spatiales |
+| SDM | $\rho$ | $\theta$ | 0 | Durbin spatial |
+| SDEM | 0 | $\theta$ | $\lambda$ | Durbin à erreurs spatiales |
+| SAC | $\rho$ | 0 | $\lambda$ | Résultat et erreurs, aussi appelé SARAR |
+| GNS | $\rho$ | $\theta$ | $\lambda$ | Modèle général |
+
+: Les huit modèles {#tbl-famille}
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![La famille. Chaque trait porte la contrainte qui mène du modèle du haut à celui du bas.](../../images/modeles.svg){#fig-modeles fig-alt="Le modèle GNS mène à SAC, SDM et SDEM ; ceux-ci mènent à SAR, SEM et SLX, puis au modèle linéaire. Un trait relie aussi SDM à SEM."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![La famille. Chaque trait porte la contrainte qui mène du modèle du haut à celui du bas.](../../images/modeles.pdf){#fig-modeles width=92%}
+:::
+
+Le SMA, en bas à gauche, change la façon dont les erreurs voyagent : il n'entre pas dans l'arbre. Le chapitre 5 lui est consacré.
+
+Un trait étonne : celui qui va du **SDM au SEM**. Le SDM n'a pas de $\lambda$. Comment peut-il contenir un modèle à erreurs spatiales ? L'exemple suivant le montre.
+
+## Trois villages, à la main
+
+Trois villages A, B et C se suivent sur une route. A et C ont un seul voisin, B. Le village B en a deux. Les données sont **inventées**.
+
+**Première écriture : un SEM.** On prend $\alpha = 10$, $\beta = 4$ et $\lambda = 0{,}5$. Les caractéristiques sont $x = (0 ;\; 2 ;\; 4)'$ et les erreurs $u = (2 ;\; 1 ;\; 0)'$. Alors
+$$
+y = 10 + 4x + u = (12 ;\; 19 ;\; 26)' .
+$$
+
+La moyenne des erreurs voisines est $Wu = (1 ;\; 1 ;\; 1)'$. Les chocs sont donc $\varepsilon = u - 0{,}5\,Wu = (1{,}5 ;\; 0{,}5 ;\; -0{,}5)'$.
+
+**Seconde écriture : un SDM.** Prenons maintenant $\rho = 0{,}5$, une constante de 5, $\beta = 4$ et $\theta = -2$. Les moyennes chez les voisins sont $Wy = (19 ;\; 19 ;\; 19)'$ et $Wx = (2 ;\; 2 ;\; 2)'$. Calculons chaque village :
+
+| Village | $0{,}5\,Wy$ | $+\,5$ | $+\,4x$ | $-\,2Wx$ | $+\,\varepsilon$ | Total |
+|:--|--:|--:|--:|--:|--:|--:|
+| A | 9,5 | 5 | 0 | −4 | 1,5 | **12** |
+| B | 9,5 | 5 | 8 | −4 | 0,5 | **19** |
+| C | 9,5 | 5 | 16 | −4 | −0,5 | **26** |
+
+: Le même $y$, écrit autrement {#tbl-trois8}
+
+**Ce sont exactement les mêmes nombres.** Le SEM est donc un SDM particulier. La contrainte se lit sur les valeurs : $\theta = -2 = -0{,}5 \times 4 = -\rho\beta$.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## Ce qui est toujours vrai
+
+::: {#prp-facteur}
+## Le facteur commun
+
+Le modèle SEM $y = \alpha\mathbf 1 + X\beta + u$, $u = \lambda Wu + \varepsilon$, s'écrit
+$$
+y = \lambda Wy + (1 - \lambda)\alpha\mathbf 1 + X\beta - WX(\lambda\beta) + \varepsilon .
+$$
+C'est un SDM où $\rho = \lambda$ et $\theta = -\rho\beta$.
+:::
+
+::: {.proof}
+On a $(I_n - \lambda W)u = \varepsilon$, où $I_n$ est la matrice identité. On multiplie $y = \alpha\mathbf 1 + X\beta + u$ par $I_n - \lambda W$ :
+$$
+y - \lambda Wy = \alpha(\mathbf 1 - \lambda W\mathbf 1) + X\beta - \lambda WX\beta + \varepsilon .
+$$
+Comme $W\mathbf 1 = \mathbf 1$, la constante devient $(1-\lambda)\alpha$.
+:::
+
+La contrainte $\theta = -\rho\beta$ s'appelle l'**hypothèse du facteur commun**. @burridge1981 a proposé de la tester. Elle comporte $k$ égalités, une par variable.
+
+::: {#prp-total}
+## L'effet total, dans toute la famille
+
+On augmente une variable $x$ d'une unité **partout**. Dans les huit modèles, chaque $y_i$ varie de
+$$
+\frac{\beta + \theta}{1 - \rho} ,
+$$
+avec $\rho = 0$ ou $\theta = 0$ s'ils sont absents. Le nombre $\lambda$ n'intervient pas.
+:::
+
+::: {.proof}
+Les chocs $\varepsilon$ ne changent pas, donc $u$ non plus. Notons $c$ la variation de $y$. La variation de $x$ est $\mathbf 1$, et $W\mathbf 1 = \mathbf 1$. L'équation donne $c = \rho Wc + (\beta + \theta)\mathbf 1$. Le vecteur constant $\frac{\beta+\theta}{1-\rho}\mathbf 1$ est solution, et c'est la seule, car $I_n - \rho W$ est inversible.
+:::
+
+Vérifions sur les trois villages. Vu comme un SEM, l'effet total est 4. Vu comme un SDM, c'est $(4 - 2)/(1 - 0{,}5) = 4$. **La même réalité, le même effet.**
+
+::: {#prp-rapport}
+## Un modèle plus grand s'ajuste toujours au moins aussi bien
+
+Soit $L_0$ la log-vraisemblance maximale d'un modèle, et $L_1$ celle d'un modèle qui le contient. Alors $LR = 2(L_1 - L_0) \geq 0$.
+:::
+
+::: {.proof}
+Le grand modèle peut toujours choisir les valeurs du petit. Son maximum est donc au moins égal.
+:::
+
+La **log-vraisemblance** mesure à quel point les données sont plausibles sous le modèle ; le volume ECO4 explique son calcul. Un meilleur ajustement ne prouve donc rien. Il faut savoir s'il est **plus grand que ce que donne le hasard**.
+
+Le théorème de @wilks1938, admis ici, répond : si le petit modèle est vrai et si $n$ est **grand**, $LR$ suit à peu près une loi du khi-deux dont le nombre de degrés est le nombre de contraintes. Au seuil de 5 %, on refuse la simplification si $LR$ dépasse 3,84 pour une contrainte, et 5,99 pour deux.
+
+::: {#prp-echange}
+## Deux interrupteurs qui font la même lumière
+
+Sans variable explicative, le modèle SAC, $y = \rho Wy + \alpha\mathbf 1 + u$ avec $u = \lambda Wu + \varepsilon$, donne la même loi aux données si l'on échange $\rho$ et $\lambda$, à condition d'ajuster la constante.
+:::
+
+::: {.proof}
+En multipliant par $I_n - \lambda W$, on obtient $(I_n - \lambda W)(I_n - \rho W)y = (1-\lambda)\alpha\mathbf 1 + \varepsilon$. Les deux matrices ne contiennent que $W$ : on peut les permuter, et leur produit ne change pas si l'on échange $\rho$ et $\lambda$. La constante du nouveau modèle est $\alpha(1-\lambda)/(1-\rho)$.
+:::
+
+**Seules les variables $X$ permettent de distinguer $\rho$ de $\lambda$ dans le SAC.** Si elles expliquent peu, les deux nombres se compensent. Nous allons le voir.
+
+## Application : où se trouve l'emploi industriel ?
+
+Voici le fil rouge de tout le volume. En 2014, l'industrie et les mines emploient 15 personnes pour 1 000 habitants en Algérie. L'écart est immense : **2,1 à Djelfa, 56,9 à Tipaza**.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![L’emploi dans l’industrie et les mines, secteurs public et privé. Données : ministère de l’Industrie, bulletin de la PME du second semestre 2015 ; ONS, RGPH 2008.](../../images/eco3-industrie.svg){#fig-industrie fig-alt="Carte des 48 wilayas. Les valeurs fortes forment une bande autour d’Alger, de Béjaïa à Tipaza. Les valeurs faibles sont dans les Hauts Plateaux et une partie du Sud."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![L’emploi dans l’industrie et les mines, secteurs public et privé. Données : ministère de l’Industrie, bulletin de la PME du second semestre 2015 ; ONS, RGPH 2008.](../../images/eco3-industrie.pdf){#fig-industrie width=70%}
+:::
+
+Les wilayas voisines se ressemblent : l'indice de Moran du logarithme est de 0,43. On explique ce logarithme par deux caractéristiques de 2008, l'**urbanisation** et l'**analphabétisme** des adultes, comptées par tranche de 10 points.
+
+Pourquoi un voisinage ? Trois raisons, une par canal.
+
+- **y** : les usines attirent leurs fournisseurs, qui s'installent parfois à côté.
+- **X** : une usine recrute aussi dans la wilaya voisine. Le niveau d'instruction du voisin compte.
+- **Erreurs** : ports, autoroute et histoire industrielle, absents de nos données, concernent plusieurs wilayas à la fois.
+
+```{=latex}
+\needspace{22\baselineskip}
+```
+
+### Les huit modèles
+
+| Modèle | $L$ | AIC | $\hat\rho$ | $\hat\lambda$ | $\hat\beta$ anal. | $\hat\theta$ anal. | Total anal. |
+|:---|--:|--:|--:|--:|--:|--:|--:|
+| Linéaire | −37,45 | 82,9 | | | −0,89 | | −0,89 |
+| SLX | −30,53 | 73,1 | | | −0,69 | −0,68 | −1,38 |
+| SAR | −32,00 | 74,0 | 0,52 | | −0,63 | | −1,32 |
+| SEM | −34,00 | 78,0 | | 0,53 | −0,60 | | −0,60 |
+| SDM | −28,58 | **71,2** | 0,34 | | −0,60 | −0,43 | −1,57 |
+| SDEM | −28,88 | 71,8 | | 0,36 | −0,66 | −0,77 | −1,44 |
+| SAC | −31,40 | 74,8 | 0,70 | −0,41 | −0,59 | | −1,95 |
+| GNS | −28,44 | 72,9 | 0,54 | −0,32 | −0,58 | −0,20 | −1,71 |
+
+: Emploi industriel (en logarithme), 48 wilayas, maximum de vraisemblance {#tbl-huit}
+
+La colonne $L$ donne la log-vraisemblance. L'**AIC** vaut $2p - 2L$, où $p$ est le nombre de paramètres : le plus petit est le meilleur.
+
+Regardez le SAC et le GNS. L'influence $\hat\rho$ monte à 0,70 et 0,54, et $\hat\lambda$ devient **négatif**. Les deux nombres se compensent, comme l'annonçait la @prp-echange. On ne les interprète pas séparément.
+
+### Une descente, à la main
+
+Le SDM peut-il se simplifier en SAR ? La contrainte est $\theta = 0$, pour deux variables. On calcule
+$$
+LR = 2 \times (-28{,}58 + 32{,}00) = 6{,}84 .
+$$
+Le seuil du khi-deux à deux degrés est 5,99. On refuse la simplification ($p = 0{,}033$). **Il faudrait donc garder le SDM.** Mais attendons.
+
+## Le piège : 48 n'est pas un grand nombre
+
+Le théorème de Wilks parle d'un $n$ **grand**. Nous avons 48 wilayas. Le seuil est-il encore bon ?
+
+Pour le savoir, fabriquons 5 000 cartes où le **petit** modèle est vrai, avec les coefficients estimés. Le test devrait se tromper 5 fois sur 100.
+
+| Simplification | Contraintes | Refus à tort | Seuil habituel | Seuil exact |
+|:-----|--:|--:|--:|--:|
+| SDM vers SAR | 2 | **9,8 %** | 5,99 | 7,68 |
+| SDM vers SLX | 1 | **8,6 %** | 3,84 | 4,98 |
+| SDM vers SEM | 2 | **8,5 %** | 5,99 | 7,32 |
+| SDEM vers SLX | 1 | **9,8 %** | 3,84 | 5,29 |
+| GNS vers SAC | 2 | **10,3 %** | 5,99 | 7,64 |
+| GNS vers SDM | 1 | 3,7 % | 3,84 | 3,34 |
+
+: Le test du rapport de vraisemblance avec 48 wilayas. Données simulées {#tbl-taille}
+
+**Le test refuse presque deux fois trop souvent.** Il pousse vers des modèles trop compliqués. Avec les seuils exacts, notre 6,84 ne dépasse plus 7,68 : la probabilité simulée est 0,07. **On peut descendre au SAR.**
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![La descente complète, avec les probabilités simulées. En trait plein, les simplifications que les données acceptent.](../../images/eco3-descente.svg){#fig-descente fig-alt="Arbre des huit modèles. Les traits pleins mènent de GNS à SDM, SDEM et SAC, puis à SLX et à SAR. Les traits en tirets, refusés, sont ceux qui mènent au SEM et au modèle linéaire."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![La descente complète, avec les probabilités simulées. En trait plein, les simplifications que les données acceptent.](../../images/eco3-descente.pdf){#fig-descente width=96%}
+:::
+
+La descente s'arrête à **deux** modèles : SLX et SAR. Aucun ne peut être simplifié davantage. Aucun ne contient l'autre, donc ce test ne peut pas les comparer. Leurs AIC sont presque égaux : 73,1 et 74,0. **Les données ne disent pas si l'influence passe par X ou par y.**
+
+En revanche, elles refusent le SEM, d'où qu'on vienne. **Le voisinage ne se réduit pas à des erreurs qui se ressemblent.**
+
+### Une bonne surprise
+
+Que devient l'effet de l'analphabétisme ? Convertissons l'effet total : un point de plus **partout** va avec combien d'emplois industriels en moins ?
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Baisse de l’emploi industriel associée à un point d’analphabétisme de plus dans toutes les wilayas. Les modèles refusés sont en orange.](../../images/eco3-totaux.svg){#fig-totaux fig-alt="Barres horizontales. Modèle linéaire 8,5 %, SEM 5,8 %. Les six autres modèles sont entre 12,4 % et 17,7 %."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Baisse de l’emploi industriel associée à un point d’analphabétisme de plus dans toutes les wilayas. Les modèles refusés sont en orange.](../../images/eco3-totaux.pdf){#fig-totaux width=84%}
+:::
+
+Les deux modèles retenus donnent presque la même réponse : **12,9 %** pour le SLX et **12,4 %** pour le SAR. Les modèles refusés, linéaire et SEM, annoncent 8,5 % et 5,8 %.
+
+**On peut ignorer le canal et connaître l'effet total.** Ce n'était pas le cas au [chapitre 3 d'ECO1](../ECO1/03-trois-canaux.qmd), où la réponse allait du simple au double. Il faut donc toujours comparer les effets, et non les coefficients.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Allumez les canaux, puis cliquez sur une wilaya. Où va l'effet ?
+
+```{=html}
+<section class="atelier" aria-label="Trois interrupteurs, huit modèles">
+<div class="fa-int"><label><input type="checkbox" id="fa-r" checked> ρ : résultat</label><label><input type="checkbox" id="fa-t"> θ : caractéristiques</label><label><input type="checkbox" id="fa-l"> λ : erreurs</label></div>
+<div class="at-reg">
+<div><label for="fa-c">Ce qui change dans la wilaya</label><select id="fa-c"><option value="x">Un point d'analphabétisme en moins</option><option value="e">Un choc imprévu de 10 %</option></select></div>
+<div><label for="fa-w">Wilaya</label><select id="fa-w"></select></div>
+</div>
+<p class="fa-eq" id="fa-eq" aria-live="polite"></p>
+<svg id="fa-svg" role="img" aria-label="Carte des 48 wilayas colorée selon la variation prévue de l’emploi industriel."></svg>
+<ul class="no-leg"><li><i style="background:var(--c0)"></i>moins de 0,02 %</li><li><i style="background:var(--c1)"></i>0,02 à 0,2</li><li><i style="background:var(--c2)"></i>0,2 à 1</li><li><i style="background:var(--c3)"></i>1 à 3</li><li><i style="background:var(--c4)"></i>3 % et plus</li></ul>
+<p class="at-dit" id="fa-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco3-01.js" defer></script>
+```
+
+Les coefficients sont ceux du @tbl-huit. La carte décrit ce que dit le modèle, pas ce qui arriverait.
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les trois villages, les huit modèles, la descente, puis les seuils exacts.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco3-01-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco3-01-r.qmd >}}
+
+:::
+
+En R, tout est dans `spatialreg`. L'option `Durbin = TRUE` allume $\theta$. Pour le SAC et le GNS, on part de plusieurs points : la vraisemblance peut avoir plusieurs sommets. Les seuils exacts ne sont calculés qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Il faut un canal. SLX et SAR suffisent, et les données ne les départagent pas. Le SEM et le modèle linéaire sont refusés.
+
+**Sens économique.** Le bas niveau d'instruction d'une **région** va avec une industrie faible, au-delà de la wilaya elle-même. Dans le SLX, la moitié de l'effet total vient des voisines ($-0{,}68$ sur $-1{,}38$). Une politique de formation pensée wilaya par wilaya négligerait cette moitié.
+
+**Ce que l'on ne peut pas conclure.** Rien ne prouve que l'instruction **attire** l'industrie. Les usines ont pu amener des écoles, et l'histoire a pu placer les deux au même endroit ([ECO1, chapitre 7](../ECO1/07-causalite.qmd)).
+
+```{=latex}
+\needspace{9\baselineskip}
+```
+
+**Limites.**
+
+- L'emploi industriel est celui de 2014, les autres variables sont de 2008.
+- Un petit nombre de grandes usines peut décider d'une wilaya. L'emploi est compté là où il est déclaré, pas toujours là où il est exercé.
+- Nous avons testé 13 simplifications. Avec autant de tests, une erreur est probable ([ECO1, chapitre 8](../ECO1/08-premiere-etude.qmd)).
+- Les seuils exacts supposent des chocs normaux et de même variance.
+- Tout dépend de $W$, ici la frontière commune.
+
+## Exercices
+
+{{< include exercices/_01.qmd >}}
+
+## Pour aller plus loin
+
+@elhorst2010 présente cette famille et discute l'ordre dans lequel la parcourir. @lesage2009 défendent le SDM comme point de départ. @halleckvega2015 préfèrent le SLX. @burridge1981 propose le test du facteur commun, et @mur2006 étudient son comportement.
+
+Une question reste ouverte : faut-il descendre du modèle général, ou monter depuis le plus simple ? Le volume ECO5 compare les deux chemins. Le chapitre 9 de ce volume montrera pourquoi le GNS est un mauvais point de départ.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. Un modèle, trois interrupteurs : $\rho$ (résultat), $\theta$ (caractéristiques), $\lambda$ (erreurs).
+2. Le SEM est un SDM avec $\theta = -\rho\beta$.
+3. L'effet total est $(\beta + \theta)/(1 - \rho)$ dans toute la famille.
+4. Un modèle plus grand s'ajuste **toujours** au moins aussi bien.
+5. Avec peu de territoires, le test habituel refuse trop souvent les modèles simples.
+6. On compare les **effets**, pas les coefficients. Ils peuvent s'accorder quand les modèles diffèrent.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

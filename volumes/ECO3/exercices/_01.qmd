@@ -1,0 +1,92 @@
+### Exercices fondamentaux {.unnumbered}
+
+**Exercice 1.** Nommez chaque modèle, puis comptez ses paramètres. Il y a deux variables dans $X$, et il faut compter la constante et $\sigma^2$.
+
+(a) $y = \alpha\mathbf 1 + X\beta + WX\theta + \varepsilon$
+(b) $y = \rho Wy + \alpha\mathbf 1 + X\beta + u$, avec $u = \lambda Wu + \varepsilon$
+(c) $y = \alpha\mathbf 1 + X\beta + WX\theta + u$, avec $u = \lambda Wu + \varepsilon$
+(d) $y = \rho Wy + \alpha\mathbf 1 + X\beta + WX\theta + \varepsilon$
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+(a) **SLX** : $1 + 2 + 2 + 1 = 6$ paramètres.
+
+(b) **SAC** : $1 + 2 + 2 + 1 = 6$. Ici, le second 2 compte $\rho$ et $\lambda$.
+
+(c) **SDEM** : $1 + 2 + 2 + 1 + 1 = 7$.
+
+(d) **SDM** : 7 aussi. SDM et SDEM ont le même nombre de paramètres, mais aucun ne contient l'autre.
+:::
+
+**Exercice 2.** Un SDM à une variable donne $\rho = 0{,}4$ et $\beta = 5$. (a) Pour quelle valeur de $\theta$ est-ce un SEM ? Quel est alors l'effet total ? (b) Même question sur l'effet total si $\theta = 1$, puis si $\theta = 0$.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+(a) $\theta = -\rho\beta = -2$. L'effet total est $(5 - 2)/0{,}6 = 5$, c'est-à-dire $\beta$. C'est normal : dans un SEM, les voisins ne transmettent rien de $x$.
+
+(b) Si $\theta = 1$, l'effet total est $6/0{,}6 = 10$. Si $\theta = 0$, c'est un SAR, et l'effet est $5/0{,}6 = 8{,}33$. **Le même $\beta$ donne trois effets différents.**
+:::
+
+**Exercice 3.** Avec les log-vraisemblances du @tbl-huit, testez le passage du SDEM au SEM, puis du GNS au SDM. Utilisez les seuils habituels.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+**SDEM vers SEM.** $LR = 2(-28{,}88 + 34{,}00) = 10{,}24$. Il y a deux contraintes, donc le seuil est 5,99. On **refuse** : les caractéristiques des voisines comptent.
+
+**GNS vers SDM.** $LR = 2(-28{,}44 + 28{,}58) = 0{,}28$. Il y a une contrainte, $\lambda = 0$, et le seuil est 3,84. On **accepte** : le troisième interrupteur ne sert à rien ici.
+
+Les programmes donnent 10,23 et 0,29, car ils gardent plus de décimales.
+:::
+
+### Exercices intermédiaires {.unnumbered}
+
+**Exercice 4 (démonstration).** (a) Avec la @prp-total, montrez que l'effet total d'un SEM, écrit comme un SDM, est toujours $\beta$. (b) Réciproquement, un SDM dont l'effet total est $\beta$ est-il un SEM ? On suppose une seule variable.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+(a) $\theta = -\rho\beta$ donne $\frac{\beta - \rho\beta}{1-\rho} = \beta$.
+
+(b) $\frac{\beta + \theta}{1-\rho} = \beta$ équivaut à $\theta = -\rho\beta$. **Oui**, avec une seule variable. Avec plusieurs variables, il faut que ce soit vrai pour chacune.
+
+Le test du facteur commun revient donc à poser cette question : l'effet total est-il égal à l'effet direct $\beta$ ?
+:::
+
+**Exercice 5.** SLX et SAR ont des AIC de 73,1 et 74,0. (a) Pourquoi ne peut-on pas utiliser le rapport de vraisemblance ? (b) Le nombre $\exp(-\Delta/2)$, où $\Delta$ est l'écart d'AIC, donne le poids relatif du second modèle. Calculez-le et concluez. (c) Même calcul pour le SEM, à 78,0.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 5"}
+(a) Aucun des deux ne contient l'autre. Annuler $\theta$ dans le SLX donne le modèle linéaire, pas le SAR.
+
+(b) $\exp(-0{,}9/2) = 0{,}64$. Le SAR est presque aussi crédible que le SLX. On garde les deux.
+
+(c) $\exp(-4{,}9/2) = 0{,}09$. Le SEM est environ onze fois moins crédible que le SLX.
+:::
+
+**Exercice 6.** Dans un SAC sans variable explicative, on trouve $\hat\rho = 0{,}6$, $\hat\lambda = 0{,}2$ et une constante de 4. (a) Donnez un autre triplet qui s'ajuste exactement aussi bien. (b) Vérifiez que les deux modèles donnent la même moyenne à $y$. (c) Quel danger pour l'interprétation ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 6"}
+(a) On échange : $\rho = 0{,}2$ et $\lambda = 0{,}6$. La constante devient $\alpha\frac{1-\lambda}{1-\rho} = 4 \times \frac{0{,}8}{0{,}4} = 8$, d'après la @prp-echange.
+
+(b) La moyenne de $y$ est $\alpha/(1-\rho)$ : $4/0{,}4 = 10$ et $8/0{,}8 = 10$.
+
+(c) Dans le premier cas, on dirait « forte imitation, peu de causes communes ». Dans le second, l'inverse. **Les données ne peuvent pas choisir**, même avec un million de territoires.
+:::
+
+### Exercices avancés {.unnumbered}
+
+**Exercice 7 (démonstration).** On utilise deux matrices : $W$ pour $y$ et pour $X$, et $M$ pour les erreurs, avec $M\mathbf 1 = \mathbf 1$. (a) Écrivez le SEM bâti sur $M$ sous la forme d'un Durbin. Est-il encore contenu dans le SDM bâti sur $W$ ? (b) Sans variable explicative, peut-on encore échanger $\rho$ et $\lambda$ dans le SAC ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 7"}
+(a) On obtient $y = \lambda My + (1-\lambda)\alpha\mathbf 1 + X\beta - \lambda MX\beta + \varepsilon$. C'est un Durbin bâti sur $M$. Il n'est pas contenu dans celui bâti sur $W$, sauf si $M = W$ ou $\lambda = 0$. **Un emboîtement suppose la même matrice.** Il faut le vérifier avant tout test.
+
+(b) Le produit est $(I_n - \lambda M)(I_n - \rho W)$. Si on échange les deux nombres, on obtient $(I_n - \rho M)(I_n - \lambda W)$, qui est différent en général. L'échange n'est plus possible, et deux matrices différentes aident donc à séparer $\rho$ de $\lambda$. Encore faut-il avoir une vraie raison de choisir deux matrices.
+:::
+
+**Exercice 8 (recherche).** Pour l'emploi industriel, SLX et SAR s'ajustent aussi bien. Proposez trois façons de les départager, sans vous contenter d'un meilleur AIC.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 8"}
+**La portée.** Dans le SLX, l'effet s'arrête aux voisines directes. Dans le SAR, il va plus loin. On cherche donc un changement local et daté, par exemple l'ouverture d'une grande usine, et l'on suit l'emploi des wilayas de second rang.
+
+**Le mécanisme.** Si l'influence passe par la main-d'œuvre (canal X), les déplacements domicile-travail entre wilayas doivent la révéler. Si elle passe par les fournisseurs (canal y), ce sont les échanges entre entreprises. Une matrice $W$ de chaque type donne une prédiction différente.
+
+**Le temps.** Avec plusieurs années, on regarde si l'emploi des voisines **précède** celui de la wilaya. Le [chapitre 6 d'ECO1](../ECO1/06-identifier.qmd) montre toutefois les limites de ce test.
+
+Dans tous les cas, on écrit le plan avant le calcul.
+:::
+
+**Vérifier les corrigés.** Le fichier `volumes/ECO3/code/01-exercices.py` refait tous ces calculs.
