@@ -1,0 +1,346 @@
+---
+title: "Corrélation spatiale n'est pas causalité"
+subtitle: "Fondements de l'économétrie spatiale, chapitre 7"
+description: "Deux cartes se ressemblent : l'une a-t-elle causé l'autre ? Le cas de l'ANSEJ et des PME."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO1-07-causalite.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez lister les raisons pour lesquelles deux cartes se ressemblent, calculer un biais de sélection, faire une double différence, et reconnaître un faux débordement entre voisins.
+
+**Il faut savoir** lire une régression simple et utiliser de fausses cartes ([chapitre 6](06-identifier.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO1-07-causalite.pdf) et [le diaporama](../../telechargements/ECO1-07-diaporama.pdf).
+:::
+:::
+
+## L'intuition : les pompiers et les incendies
+
+Faites la carte des pompiers, puis celle des dégâts du feu. Là où il y a beaucoup de pompiers, il y a beaucoup de dégâts. Faut-il renvoyer les pompiers ?
+
+Non, bien sûr. **On envoie les pompiers là où il y a le feu.** La ressemblance des deux cartes vient de la décision d'envoi, pas de l'effet des pompiers.
+
+Une politique publique se déploie aussi sur une carte. L'État place ses aides, ses routes, ses zones industrielles quelque part, et rarement au hasard. Quand la carte des aides ressemble à celle des entreprises, il y a au moins cinq explications :
+
+| Explication | Exemple |
+|:----|:----------|
+| L'aide **crée** des entreprises | C'est ce que l'on espère montrer |
+| Les entreprises **attirent** l'aide | On finance là où l'activité existe déjà |
+| Une **cause commune** agit sur les deux | Plus d'habitants, donc plus de projets et plus d'entreprises |
+| Le **hasard** des taches | Deux cartes en taches se superposent facilement (chapitre 1) |
+| L'effet vient du **voisin** | L'aide donnée à côté agit chez moi |
+
+: Pourquoi deux cartes se ressemblent {#tbl-raisons}
+
+Seule la première répond à la question « l'aide a-t-elle marché ? ».
+
+## Les définitions
+
+On étudie $n$ territoires. On note $D_i = 1$ si le territoire $i$ reçoit une aide, et $D_i = 0$ sinon.
+
+::: {#def-potentiels}
+## Résultats potentiels
+
+Chaque territoire a deux **résultats potentiels** (*potential outcomes*) : $y_i(1)$ avec l'aide, et $y_i(0)$ sans l'aide. L'**effet causal** est leur différence, $\tau_i = y_i(1) - y_i(0)$.
+:::
+
+**On ne voit jamais les deux.** Si Béjaïa a reçu l'aide, personne n'observera Béjaïa sans aide la même année. C'est ce que @holland1986 appelle le problème fondamental de l'inférence causale. L'idée des résultats potentiels est développée par @rubin1974.
+
+::: {#def-selection}
+## Biais de sélection
+
+Le **biais de sélection** (*selection bias*) est l'écart qui existerait entre les territoires aidés et les autres **même sans aucune aide**.
+:::
+
+::: {#def-interference}
+## Interférence
+
+Il y a **interférence** (*interference*) quand l'aide reçue par un territoire change le résultat d'un autre. L'écriture $y_i(D_i)$ ne suffit plus : le résultat de $i$ dépend aussi de l'aide des voisins.
+:::
+
+La plupart des méthodes supposent qu'il n'y a pas d'interférence. **Sur une carte, c'est souvent faux** : un magasin aidé prend des clients au magasin d'à côté.
+
+## Six communes, à la main
+
+Six communes **inventées**. Supposons que nous sachions tout, même ce que personne ne voit. L'aide ajoute exactement 2 entreprises partout.
+
+| Commune | A | B | C | D | E | F |
+|:--|--:|--:|--:|--:|--:|--:|
+| Sans aide | 8 | 9 | 10 | 3 | 4 | 5 |
+| Avec aide | 10 | 11 | 12 | 5 | 6 | 7 |
+| Reçoit l'aide ? | oui | oui | oui | non | non | non |
+| **Ce que l'on observe** | **10** | **11** | **12** | **3** | **4** | **5** |
+
+: Données inventées {#tbl-six7}
+
+**Étape 1 : la comparaison simple.** Les communes aidées ont en moyenne 11 entreprises, les autres 4. L'écart est 7. Un rapport annoncerait : « l'aide crée 7 entreprises par commune ».
+
+**Étape 2 : d'où vient l'erreur ?** Sans aucune aide, les communes A, B et C auraient eu 9 entreprises en moyenne, et D, E et F 4. L'écart de départ est 5. Donc
+$$
+\underbrace{7}_{\text{observé}} = \underbrace{2}_{\text{effet}} + \underbrace{5}_{\text{biais de sélection}} .
+$$
+
+**Étape 3 : une idée.** Regardons l'année d'avant : 6, 7 et 8 dans les communes aidées, 1, 2 et 3 dans les autres. L'écart était déjà de 5. L'évolution est de $11 - 7 = 4$ chez les aidées et de $4 - 2 = 2$ chez les autres. La **double différence** donne $4 - 2 = 2$ : le bon effet.
+
+**Étape 4 : et les voisins ?** Quatre villages se suivent sur une route : G–H–I–J. On aide H seulement. H gagne 3 commerces, mais G et I en perdent 1 chacun, car leurs clients vont à H. J ne change pas. La comparaison simple donne $3 - \frac{(-1) + (-1) + 0}{3} = 3{,}67$. Or, pour l'ensemble de la route, le gain n'est que de $3 - 1 - 1 = 1$. **L'aide a surtout déplacé les commerces.**
+
+## Ce qui est toujours vrai
+
+::: {#prp-selection}
+## La comparaison simple
+
+$$
+\begin{aligned}
+\operatorname{E}(y \mid D = 1) - \operatorname{E}(y \mid D = 0) &= \underbrace{\operatorname{E}\bigl(y(1) - y(0) \mid D = 1\bigr)}_{\text{effet moyen chez les aidés}} \\
+&\quad + \underbrace{\operatorname{E}(y(0) \mid D = 1) - \operatorname{E}(y(0) \mid D = 0)}_{\text{biais de sélection}} .
+\end{aligned}
+$$
+:::
+
+::: {.proof}
+Chez les aidés, on observe $y(1)$ ; chez les autres, $y(0)$. On ajoute et l'on retranche $\operatorname{E}(y(0) \mid D = 1)$.
+:::
+
+**Si l'aide est tirée au sort**, $D$ ne dépend pas de $y(0)$, et le biais est nul. C'est la force d'une expérience. Sinon, le signe du biais dépend de la règle d'attribution : positif si l'on aide les plus dynamiques, négatif si l'on aide les plus en difficulté.
+
+::: {#prp-double}
+## La double différence
+
+On observe les territoires avant et après l'aide. On note $\Delta y$ l'évolution, et $\Delta y(0)$ celle que l'on aurait eue sans aide. Personne n'est aidé avant. Alors
+$$
+\operatorname{E}(\Delta y \mid D = 1) - \operatorname{E}(\Delta y \mid D = 0) = \text{effet moyen chez les aidés} + b ,
+$$
+avec $b = \operatorname{E}(\Delta y(0) \mid D = 1) - \operatorname{E}(\Delta y(0) \mid D = 0)$.
+:::
+
+::: {.proof}
+C'est la @prp-selection appliquée à $\Delta y$. Avant l'aide, tout le monde est dans l'état sans aide : l'effet sur l'évolution est donc l'effet sur le niveau final.
+:::
+
+Les écarts de **niveau** ont disparu. Il reste une condition : sans aide, les deux groupes auraient évolué **de la même façon** ($b = 0$). On parle de **tendances parallèles**. On ne peut jamais la vérifier, seulement la rendre crédible.
+
+::: {#prp-retour}
+## Le piège du mauvais moment
+
+Supposons que l'aide n'ait **aucun effet**. La croissance avant vaut $\mu_i + u_i$ et la croissance après $\mu_i + v_i$, où $u_i$ et $v_i$ sont des accidents passagers de moyenne nulle, $v_i$ étant indépendant du choix des aidés. Alors la double différence des croissances vaut en moyenne
+$$
+-\bigl(\operatorname{E}(u \mid D=1) - \operatorname{E}(u \mid D=0)\bigr) .
+$$
+:::
+
+::: {.proof}
+L'évolution de la croissance est $v_i - u_i$ : la partie durable $\mu_i$ s'en va. La moyenne de $v_i$ est nulle dans les deux groupes.
+:::
+
+Si l'on aide les territoires qui viennent de subir un accident ($u$ bas), ils se redressent tout seuls. **La double différence attribue ce redressement à l'aide.** C'est le **retour à la moyenne** (*regression to the mean*).
+
+::: {#prp-deplacement}
+## Quand l'aide déplace
+
+On suppose $y_i = \alpha + \tau D_i - \kappa\,(WD)_i + \varepsilon_i$, où $W$ est normalisée par ligne et $\kappa > 0$ mesure ce que les aides voisines me prennent. Si l'aide est tirée au sort, indépendamment d'un territoire à l'autre, la comparaison simple donne $\tau$ en moyenne. Mais aider **tout le monde** ne rapporte que $\tau - \kappa$ par territoire.
+:::
+
+::: {.proof}
+Le tirage rend $(WD)_i$ indépendant de $D_i$ : l'aide des voisins est la même, en moyenne, dans les deux groupes, et s'annule dans la différence. Si tout le monde est aidé, $D_i = 1$ et $(WD)_i = 1$ partout.
+:::
+
+**Même une expérience parfaite peut donc tromper le décideur** : elle mesure l'effet d'être aidé quand les autres le sont un peu, pas l'effet de généraliser l'aide.
+
+## Application : l'ANSEJ a-t-elle fait naître des PME ?
+
+L'Agence nationale de soutien à l'emploi des jeunes finance de petits projets. De juin 2011 à juin 2013, le total des projets financés est passé de 151 298 à 270 288. C'est un essor rapide : **118 990 projets en deux ans**. A-t-il fait croître les PME ?
+
+Pour chaque wilaya, on calcule $x_i$, le nombre de projets financés pendant ces deux ans pour 1 000 habitants. On régresse ensuite plusieurs résultats sur $x_i$.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![L’essor de l’ANSEJ et la croissance des PME qui l’accompagne. Données : bulletins de la PME (ANSEJ, CNAS) ; ONS, RGPH 2008.](../../images/eco1-ansej.svg){#fig-ansej fig-alt="Deux cartes. À gauche, beaucoup de projets par habitant à Saïda, Tindouf, Illizi, Guelma et Khenchela. À droite, la croissance des PME ne suit pas la même géographie."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![L’essor de l’ANSEJ et la croissance des PME qui l’accompagne. Données : bulletins de la PME (ANSEJ, CNAS) ; ONS, RGPH 2008.](../../images/eco1-ansej.pdf){#fig-ansej width=96%}
+:::
+
+### Cinq réponses à la même question
+
+**Réponse 1 : les nombres bruts.** La corrélation entre le nombre de projets et le nombre de PME fin 2014 est de **0,85**. Impressionnant, mais trompeur : les deux suivent la population (corrélations de 0,80 et 0,89). Les grandes wilayas ont plus de tout.
+
+**Réponse 2 : par habitant.** Un projet de plus pour 1 000 habitants va avec **1,17** PME de plus pour 1 000 habitants fin 2014 (écart-type 0,45). Le lien est net. Est-il causal ?
+
+**Réponse 3 : le placebo du passé.** On explique la densité de PME fin **2003**, huit ans avant l'essor. On trouve encore un lien net : 0,56 (0,16). **Des projets de 2012 ne peuvent pas créer des PME en 2003.** Les wilayas qui ont reçu beaucoup de projets étaient déjà plus dotées. En proportion, l'avantage n'a même pas grandi : 8,3 % de PME en plus par projet en 2003, 5,6 % en 2014.
+
+**Réponse 4 : la croissance.** De 2010 à 2014, les wilayas qui ont reçu plus de projets n'ont pas crû plus vite : −0,12 (0,16).
+
+**Réponse 5 : la double différence.** On compare la croissance d'après à celle d'avant : +0,20 (0,22). L'effet deviendrait positif, sans être net.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Le même nombre de projets, cinq résultats expliqués. Points pleins : 48 wilayas. Points vides : sans Saïda.](../../images/eco1-reponses.svg){#fig-reponses fig-alt="Cinq lignes. Les densités de 2014 et de 2003 ont une pente positive nette. Les croissances ont une pente proche de zéro. La double différence change de signe quand on retire Saïda."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Le même nombre de projets, cinq résultats expliqués. Points pleins : 48 wilayas. Points vides : sans Saïda.](../../images/eco1-reponses.pdf){#fig-reponses width=92%}
+:::
+
+**Une seule wilaya change le signe.** Sans Saïda, la double différence passe de +0,20 à **−0,20**. Saïda a reçu le plus de projets par habitant du pays, 10,5 pour 1 000. Et son nombre de PME avait chuté de 23 % en 2010, sans doute à cause d'une mise à jour du fichier. Son redressement ensuite ressemble à un succès de l'ANSEJ : c'est la @prp-retour.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez ce que l'on explique, puis cliquez sur une wilaya pour la retirer du calcul.
+
+```{=html}
+<section class="atelier" aria-label="Projets de l’ANSEJ et PME, wilaya par wilaya">
+<div class="at-reg">
+<div><label for="aj-y">On explique</label><select id="aj-y"><option value="pme">Nombre de PME fin 2014 (brut)</option><option value="n14" selected>Densité fin 2014</option><option value="n03">Densité fin 2003 (placebo)</option><option value="avant">Croissance avant, 2003 à 2010</option><option value="apres">Croissance après, 2010 à 2014</option><option value="dd">Après moins avant</option></select></div>
+<div><label for="aj-wil">Wilaya</label><select id="aj-wil"></select></div>
+</div>
+<div class="at-boutons"><button type="button" id="aj-ote">Retirer cette wilaya</button><button type="button" id="aj-tout">Remettre toutes les wilayas</button></div>
+<svg id="aj-nuage" viewBox="0 0 560 320" role="img" aria-label="Nuage de points : projets de l’ANSEJ en abscisse, résultat choisi en ordonnée, avec la droite de régression."></svg>
+<svg id="aj-carte" role="img" aria-label="Carte des 48 wilayas colorée selon le nombre de projets pour 1 000 habitants."></svg>
+<ul class="no-leg"><li><i style="background:var(--c0)"></i>moins de 2,5 projets</li><li><i style="background:var(--c1)"></i>2,5 à 3,5</li><li><i style="background:var(--c2)"></i>3,5 à 4,5</li><li><i style="background:var(--c3)"></i>4,5 à 6</li><li><i style="background:var(--c4)"></i>6 et plus</li></ul>
+<p class="at-dit" id="aj-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco1-07.js" defer></script>
+```
+:::
+
+## Le piège : un débordement en trompe-l'œil
+
+Un chercheur en économie spatiale va plus loin. Peut-être que l'ANSEJ agit **chez les voisines** : un artisan financé à Guelma achète ses machines à Annaba. Il ajoute donc $Wx$, les projets des wilayas voisines.
+
+| On explique… | Pente des projets des voisines | $p$, par fausses cartes |
+|:-----|--:|--:|
+| La croissance après moins avant | **+1,21** (0,52) | **0,013** |
+
+: Le résultat que l'on aimerait publier {#tbl-mirage}
+
+C'est un beau résultat. L'effet est grand, il est significatif, et la méthode est soignée : double différence et fausses cartes. **Pourtant, il ne tient pas.** Décomposons.
+
+| On explique… | Pente des projets des voisines | $p$ |
+|:-----|--:|--:|
+| La croissance **après** (2010 à 2014) | −0,05 (0,40) | 0,90 |
+| La croissance **avant** (2003 à 2010) | **−1,26** (0,43) | 0,003 |
+| La différence | +1,21 (0,52) | 0,013 |
+
+: D'où vient le débordement {#tbl-decompose}
+
+**Après l'essor, il ne se passe rien chez les voisines.** Tout vient de la période d'**avant** : les wilayas entourées de futurs gros bénéficiaires croissaient plus lentement, des années avant l'arrivée des projets. Puis elles ont rejoint les autres. La différence « après moins avant » transforme ce retard passé en effet apparent. Un débordement reste possible, mais ces données ne le montrent pas.
+
+Les tendances n'étaient pas parallèles. Les fausses cartes n'y peuvent rien : elles disent qu'il y a une structure sur la carte, pas qu'elle est causale (chapitre 6).
+
+**La règle.** On ne montre jamais une double différence seule. On montre **toujours** l'avant et l'après.
+
+```{=latex}
+\needspace{22\baselineskip}
+```
+
+### Quelle méthode croire ?
+
+Fabriquons 20 000 pays de 48 territoires dans quatre mondes. Dans trois d'entre eux, l'aide n'a aucun effet.
+
+| L'aide va… | Vrai effet | Niveau | Croissance après | Double différence |
+|:-----|--:|--:|--:|--:|
+| au hasard | 0,5 | 0,50 | 0,50 | 0,50 |
+| là où il y a déjà des entreprises | 0 | **2,09** | 0,00 | 0,00 |
+| là où un accident vient de se produire | 0 | **−0,70** | 0,00 | **0,70** |
+| là où la croissance est durable | 0 | **1,38** | **0,69** | 0,00 |
+
+: Pente moyenne trouvée. En gras, les erreurs. Données simulées {#tbl-mondes7}
+
+**Aucune méthode ne marche partout.** La croissance après se trompe si l'aide suit la croissance durable. La double différence se trompe si l'aide suit un accident. **C'est la règle d'attribution qui décide de la méthode**, pas le logiciel. Avant de calculer, on demande : qui a décidé, et selon quoi ?
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les six communes, les cinq réponses, les projets des voisines, puis les quatre mondes.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco1-07-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco1-07-r.qmd >}}
+
+:::
+
+Les valeurs $p$ par fausses cartes et les quatre mondes ne sont calculés qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** L'ANSEJ et les PME sont corrélées dans l'espace. Le lien existait avant l'essor, et la croissance ne l'a pas suivi. Rien ne montre ici un effet de l'essor sur le nombre de PME.
+
+**Sens économique.** L'absence d'effet visible ne condamne pas le dispositif. Trois raisons invitent à la prudence.
+
+1. **On ne mesure peut-être pas la bonne chose.** Nos PME sont des sociétés (personnes morales). Or 27 % des projets financés jusqu'à fin 2014 relevaient du transport de voyageurs, de marchandises ou du transport frigorifique : ce sont souvent des indépendants, absents de notre compte.
+2. **Le but était l'emploi des jeunes**, pas le nombre de sociétés.
+3. **L'incertitude reste grande.** L'intervalle à 95 % de la croissance après va de −0,44 à 0,20 point par an et par projet. Un petit effet, positif ou négatif, reste possible.
+
+**Ce que l'on ne peut pas conclure.** « L'ANSEJ ne sert à rien » serait aussi faux que « l'ANSEJ a créé des milliers de PME ».
+
+```{=latex}
+\needspace{9\baselineskip}
+```
+
+**Limites.**
+
+- Le dispositif existait avant 2011. Nous étudions un essor, pas une création.
+- La période d'avant va de fin 2003 à fin 2010, celle d'après de fin 2010 à fin 2014. Les bulletins donnent les projets en juin.
+- Nous raisonnons sur des wilayas. On ne peut rien en déduire pour une personne : @robinson1950 a montré qu'une corrélation entre territoires peut même avoir le signe opposé de la corrélation entre individus.
+- La population est celle de 2008.
+
+## Exercices
+
+{{< include exercices/_07.qmd >}}
+
+## Pour aller plus loin
+
+@rubin1974 et @holland1986 sont les textes de base sur les résultats potentiels. @hudgens2008 définissent les effets quand un traitement déborde sur les autres. @delgado2015 adaptent la double différence aux données spatiales. @gibbons2012 plaident pour partir de la source de variation plutôt que du modèle.
+
+Une question reste ouverte : comment choisir les territoires de comparaison quand l'effet voyage ? Trop proches, ils sont touchés ; trop loin, ils ne se ressemblent plus. Le volume ECO10 y est consacré.
+
+```{=latex}
+\needspace{10\baselineskip}
+```
+
+## À retenir
+
+1. Deux cartes semblables ont au moins **cinq** explications.
+2. L'écart observé est l'effet **plus** le biais de sélection.
+3. Le **placebo du passé** est simple et redoutable : l'aide de 2012 ne peut pas expliquer 2003.
+4. La double différence demande des tendances parallèles. On montre toujours l'avant et l'après.
+5. Un débordement spatial « significatif » peut venir entièrement du passé.
+6. On choisit la méthode selon la **règle d'attribution** de l'aide.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
