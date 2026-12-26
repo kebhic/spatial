@@ -1,0 +1,99 @@
+### Exercices fondamentaux {.unnumbered}
+
+**Exercice 1.** Quatre communes, numérotées de 1 à 4, se suivent le long d'une route ; chacune touche la suivante. Leurs taux de chômage, simulés, sont $y = (8 ;\; 12 ;\; 4 ;\; 6)'$. Écrivez $C$, $d$ et $W$, puis calculez $Wy$.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+$$
+C = \begin{pmatrix} 0&1&0&0\\1&0&1&0\\0&1&0&1\\0&0&1&0 \end{pmatrix},\quad
+d = \begin{pmatrix}1\\2\\2\\1\end{pmatrix},
+$$
+$$
+W = \begin{pmatrix} 0&1&0&0\\ \tfrac12&0&\tfrac12&0\\0&\tfrac12&0&\tfrac12\\0&0&1&0 \end{pmatrix},\quad
+Wy = \begin{pmatrix} 12\\ \tfrac12(8+4)\\ \tfrac12(12+6)\\ 4 \end{pmatrix} = \begin{pmatrix} 12\\6\\9\\4 \end{pmatrix}.
+$$
+Contrôle : la somme de $C$ vaut 6, pour 3 liens.
+:::
+
+**Exercice 2.** Un étudiant propose la matrice de contiguïté ci-dessous. Trouvez toutes les raisons de la refuser.
+$$
+C = \begin{pmatrix} 0&1&0\\1&1&1\\0&0&0 \end{pmatrix}
+$$
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+Trois défauts. (a) $c_{22} = 1$ : le territoire 2 serait son propre voisin. (b) $c_{23} = 1$ mais $c_{32} = 0$ : la matrice n'est pas symétrique, alors que « se toucher » est réciproque. (c) La ligne 3 est nulle : $d_3 = 0$ et la normalisation diviserait par zéro. Si 2 et 3 se touchent vraiment, corriger (b) en posant $c_{32} = 1$ corrige aussi (c).
+:::
+
+**Exercice 3.** Voici une matrice $W$. Dessinez la carte la plus simple qui lui correspond et dites quel territoire est au centre.
+$$
+W = \begin{pmatrix} 0&\tfrac13&\tfrac13&\tfrac13\\1&0&0&0\\1&0&0&0\\1&0&0&0 \end{pmatrix}
+$$
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+La ligne 1 partage son poids entre 2, 3 et 4 : le territoire 1 a trois voisins. Les lignes 2, 3 et 4 n'ont que lui. C'est une étoile : 1 est au centre, les trois autres le touchent sans se toucher entre eux. Remarquez que $W$ suffit à retrouver $C$ : il suffit de remplacer tout nombre non nul par 1.
+:::
+
+### Exercices intermédiaires {.unnumbered}
+
+**Exercice 4.** Une grille a $r$ lignes et $c$ colonnes de cases carrées. Combien de liens compte-t-elle selon la tour ? selon la reine ? Quel est le nombre moyen de voisins dans une grille $3 \times 3$ ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+**Tour.** Chaque ligne contient $c-1$ paires côte à côte, soit $r(c-1)$ liens horizontaux ; de même $c(r-1)$ liens verticaux. Total : $r(c-1) + c(r-1) = 2rc - r - c$.
+
+**Reine.** Chaque coin intérieur, où quatre cases se rencontrent, ajoute deux diagonales. Il y a $(r-1)(c-1)$ coins, donc $2(r-1)(c-1)$ liens de plus.
+
+**Grille $3 \times 3$.** Tour : $18 - 6 = 12$ liens, soit $2 \times 12/9 = 2{,}67$ voisins en moyenne. Reine : $12 + 8 = 20$ liens, soit $40/9 = 4{,}44$ voisins.
+:::
+
+**Exercice 5.** La moyenne de $Wy$ est-elle égale à la moyenne de $y$ ? Vérifiez sur les trois wilayas, puis donnez la formule générale.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 5"}
+Non. Moyenne de $y$ : $(22{,}0 + 24{,}2 + 21{,}1)/3 = 22{,}43$. Moyenne de $Wy$ : $(24{,}2 + 21{,}55 + 24{,}2)/3 = 23{,}32$.
+
+En général, soit $s_j = \sum_i w_{ij}$ la somme de la **colonne** $j$. Alors
+$$
+\frac1n \sum_i (Wy)_i = \frac1n \sum_i \sum_j w_{ij}\, y_j = \frac1n \sum_j s_j\, y_j .
+$$
+Chaque territoire compte selon $s_j$, c'est-à-dire selon le poids que les autres lui donnent. Ici $s = (0{,}5 ;\; 2 ;\; 0{,}5)'$ : Béjaïa, voisine des deux autres, compte quatre fois plus que chacune. Les deux moyennes sont égales pour tout $y$ si et seulement si toutes les colonnes ont pour somme 1. C'est le cas, par exemple, quand $W$ est symétrique.
+:::
+
+**Exercice 6.** Cinq territoires forment un anneau : 1 touche 2, 2 touche 3, …, 5 touche 1. Montrez que $W$ est symétrique et calculez la première ligne de $W^2$. Interprétez-la.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 6"}
+Chaque territoire a deux voisins, donc $W$ est symétrique par la @prp-sym. La première ligne de $W$ est $(0 ; \tfrac12 ; 0 ; 0 ; \tfrac12)$. La première ligne de $W^2$ est la moyenne des lignes 2 et 5 de $W$ :
+$$
+\tfrac12\left(\tfrac12 ;\, 0 ;\, \tfrac12 ;\, 0 ;\, 0\right) + \tfrac12\left(\tfrac12 ;\, 0 ;\, 0 ;\, \tfrac12 ;\, 0\right) = \left(\tfrac12 ;\, 0 ;\, \tfrac14 ;\, \tfrac14 ;\, 0\right).
+$$
+En deux pas, on revient chez soi une fois sur deux ; sinon, on atteint l'un des deux territoires situés à distance 2.
+:::
+
+### Problèmes et recherche {.unnumbered}
+
+**Exercice 7 (données réelles).** Dans notre fichier, Oran et Mostaganem ne partagent que 0,5 km de frontière. Une carte un peu différente supprimerait ce lien. Refaites le calcul sans lui. Que deviennent la moyenne des voisins de ces deux wilayas et l'indice de Moran du taux d'analphabétisme ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 7"}
+| | Avec le lien | Sans le lien |
+|:---|--:|--:|
+| Voisines d'Oran ($y = 15{,}4$) | 24,90 | 22,90 |
+| Voisines de Mostaganem ($y = 30{,}9$) | 25,45 | 28,80 |
+| Indice de Moran | 0,265 | 0,293 |
+
+Oran est très basse, Mostaganem très haute : leur lien oppose deux extrêmes et abaisse l'indice. Un seul lien sur 117, long de 500 mètres, le déplace de près de 0,03. La conclusion qualitative tient, puisque l'indice reste positif, mais le chiffre dépend de la carte. Une étude sérieuse signale ce lien et donne les deux résultats. Le programme indiqué plus bas refait ce calcul.
+:::
+
+**Exercice 8 (démonstration).** $W = D^{-1}C$ n'est pas symétrique. Montrez pourtant que ses valeurs propres sont réelles, puis qu'elles sont toutes comprises entre $-1$ et 1.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 8"}
+**Réelles.** Posons $S = D^{-1/2} C D^{-1/2}$, possible car $d_i > 0$. $S$ est symétrique, donc ses valeurs propres sont réelles. Or $W = D^{-1/2}\, S\, D^{1/2}$ : $W$ et $S$ sont semblables et ont les mêmes valeurs propres.
+
+**Bornées.** Soit $Wv = \omega v$ avec $v \neq 0$, et $i$ l'indice où $|v_i|$ est maximal. Alors
+$$
+|\omega|\,|v_i| = \Big|\sum_j w_{ij} v_j\Big| \leq \sum_j w_{ij}\,|v_j| \leq |v_i| \sum_j w_{ij} = |v_i| ,
+$$
+donc $|\omega| \leq 1$. La valeur 1 est atteinte, puisque $W\mathbf{1} = \mathbf{1}$.
+
+Pour les trois wilayas, les valeurs propres sont $-1$, 0 et 1. Ce résultat fixera les valeurs permises du paramètre $\rho$ dans les modèles.
+:::
+
+### Vérifier les corrigés {.unnumbered}
+
+Le programme [`code/02-exercices.py`](https://github.com/kebhic/spatial/blob/main/volumes/ECO2/code/02-exercices.py) recalcule tous les nombres des corrigés et s'arrête au premier désaccord.

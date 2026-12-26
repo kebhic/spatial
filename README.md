@@ -3,7 +3,7 @@
 Bibliothèque de sciences spatiales et d'économétrie spatiale, de la licence à la recherche.
 Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.
 
-**État, 26 décembre 2026 : phase 1.** L'architecture, le registre, le site et les premières données existent. Aucun manuel n'est encore écrit.
+**État, 26 décembre 2026.** L'architecture, le registre, le site, les premières données et un chapitre pilote (ECO2, chapitre 2) existent. Aucun manuel n'est encore complet.
 
 ## Construire
 
@@ -14,6 +14,8 @@ Il faut [Quarto](https://quarto.org) 1.9 ou plus récent et Python 3.11 ou plus 
 | contrôler le registre | `python outils/registre.py` |
 | construire le site et le PDF | `quarto render` |
 | construire le site seul | `quarto render --to html` |
+| compiler un diaporama | `python outils/diaporama.py ECO2 2` |
+| recalculer les nombres du chapitre pilote | `python volumes/ECO2/code/02-exercices.py` |
 | contrôler les liens | `python outils/verifier.py` |
 | publier sur `gh-pages` | `python outils/publier.py "message"` |
 

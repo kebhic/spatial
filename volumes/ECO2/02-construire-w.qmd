@@ -1,0 +1,383 @@
+---
+title: "Construire W à la main"
+subtitle: "Matrices de pondération spatiale, chapitre 2"
+description: "De la carte à la matrice, sur trois, quatre puis cinq territoires."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO2-02-construire-w.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez passer d'une carte à une matrice $W$, calculer la moyenne des voisins et dire ce que ces nombres signifient.
+
+**Il faut savoir** multiplier une matrice par un vecteur ([Algèbre I](https://kebhic.github.io/mathematics/manuels/algebre-1/)). Rien d'autre.
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO2-02-construire-w.pdf) et [le diaporama](../../telechargements/ECO2-02-diaporama.pdf).
+:::
+:::
+
+## L'intuition : à qui se compare Béjaïa ?
+
+En 2008, le taux d'analphabétisme est de 24,2 % à Béjaïa. Est-ce beaucoup ? La réponse dépend de la comparaison. On peut prendre la moyenne du pays. On peut aussi regarder autour : Tizi Ouzou est à 22,0 %, Jijel à 21,1 %. Béjaïa dépasse ses deux voisines du littoral.
+
+Ce geste, regarder autour, demande deux décisions :
+
+1. **qui** compte comme voisin ;
+2. **combien** compte chaque voisin.
+
+La matrice $W$ enregistre ces deux décisions. Une fois écrite, elle permet de calculer pour quarante-huit wilayas aussi facilement que pour trois.
+
+## Les définitions
+
+On étudie $n$ territoires, numérotés de 1 à $n$. L'ordre est libre, mais il ne change plus ensuite.
+
+::: {#def-c}
+## Matrice de contiguïté
+
+La **matrice de contiguïté** (*contiguity matrix*) $C$ est le tableau de $n$ lignes et $n$ colonnes dont l'élément $c_{ij}$, à la ligne $i$ et à la colonne $j$, vaut
+
+$$
+c_{ij} = \begin{cases} 1 & \text{si } i \neq j \text{ et si } i \text{ et } j \text{ sont voisins,}\\ 0 & \text{sinon.}\end{cases}
+$$
+:::
+
+Deux règles de voisinage sont courantes. Selon la **tour** (*rook*), deux territoires sont voisins s'ils partagent un morceau de frontière. Selon la **reine** (*queen*), un seul point commun suffit. Les noms viennent des échecs : la tour se déplace en ligne droite, la reine aussi en diagonale.
+
+Par convention, $c_{ii} = 0$ : un territoire n'est pas son propre voisin. Sinon, on expliquerait Béjaïa par Béjaïa.
+
+::: {#def-w}
+## Matrice de pondération normalisée par ligne
+
+Soit $d_i = \sum_{j=1}^{n} c_{ij}$ le **nombre de voisins** de $i$. Si $d_i > 0$ pour tout $i$, la **matrice de pondération normalisée par ligne** (*row-standardized weights matrix*) $W$ a pour éléments
+
+$$
+w_{ij} = \frac{c_{ij}}{d_i}.
+$$
+:::
+
+Chaque voisin de $i$ reçoit donc le même poids, $1/d_i$. En matrices, si $D$ est la matrice diagonale qui porte $d_1, \dots, d_n$, alors $W = D^{-1}C$.
+
+::: {#def-lag}
+## Décalage spatial
+
+Soit $y = (y_1, \dots, y_n)'$ le vecteur des valeurs observées. Le **décalage spatial** (*spatial lag*) de $y$ est le vecteur $Wy$. Son élément $i$ est
+
+$$
+(Wy)_i = \sum_{j=1}^{n} w_{ij}\, y_j = \frac{1}{d_i} \sum_{j \text{ voisin de } i} y_j .
+$$
+:::
+
+En mots : $(Wy)_i$ est la **moyenne des voisins** de $i$.
+
+## Trois territoires
+
+Prenons Tizi Ouzou (1), Béjaïa (2) et Jijel (3). Béjaïa touche les deux autres. Tizi Ouzou et Jijel ne se touchent pas.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Trois wilayas du littoral et leurs deux frontières communes. Taux d'analphabétisme, ONS, RGPH 2008.](../../images/eco2-trois.svg){#fig-trois fig-alt="Tizi Ouzou touche Béjaïa, qui touche Jijel."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Trois wilayas du littoral et leurs deux frontières communes. Taux d'analphabétisme, ONS, RGPH 2008.](../../images/eco2-trois.pdf){#fig-trois width=62%}
+:::
+
+**Étape 1 : la contiguïté.** On remplit le tableau ligne par ligne, en se demandant chaque fois : « ces deux-là se touchent-ils ? »
+
+$$
+C = \begin{pmatrix} 0 & 1 & 0\\ 1 & 0 & 1\\ 0 & 1 & 0 \end{pmatrix}
+$$
+
+**Étape 2 : les sommes de lignes.** Elles comptent les voisins :
+
+$$
+d_1 = 0+1+0 = 1, \qquad d_2 = 1+0+1 = 2, \qquad d_3 = 0+1+0 = 1 .
+$$
+
+**Étape 3 : la normalisation.** On divise chaque ligne par sa somme :
+
+$$
+W = \begin{pmatrix} 0/1 & 1/1 & 0/1\\ 1/2 & 0/2 & 1/2\\ 0/1 & 1/1 & 0/1 \end{pmatrix}
+  = \begin{pmatrix} 0 & 1 & 0\\ \tfrac12 & 0 & \tfrac12\\ 0 & 1 & 0 \end{pmatrix}
+$$
+
+**Étape 4 : la moyenne des voisins.** Avec $y = (22{,}0 ;\; 24{,}2 ;\; 21{,}1)'$,
+
+$$
+Wy = \begin{pmatrix} 0 \times 22{,}0 + 1 \times 24{,}2 + 0 \times 21{,}1\\ \tfrac12 \times 22{,}0 + 0 \times 24{,}2 + \tfrac12 \times 21{,}1\\ 0 \times 22{,}0 + 1 \times 24{,}2 + 0 \times 21{,}1 \end{pmatrix}
+   = \begin{pmatrix} 24{,}20\\ 21{,}55\\ 24{,}20 \end{pmatrix}.
+$$
+
+Béjaïa est à 24,2 et ses voisines à 21,55 en moyenne : elle les dépasse de 2,65 points.
+
+Comparez maintenant $C$ et $W$. La première est symétrique, la seconde ne l'est plus : $w_{12} = 1$ mais $w_{21} = \tfrac12$. Béjaïa est la seule voisine de Tizi Ouzou, qui n'est qu'une des deux voisines de Béjaïa. **La relation de voisinage est réciproque ; le poids ne l'est pas.**
+
+## Quatre territoires : la règle change le résultat
+
+Voici quatre territoires en carré, avec des valeurs **simulées** : $y = (10 ;\; 12 ;\; 20 ;\; 30)'$ pour A, B, C et D.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Le même carré selon les deux règles. Données simulées.](../../images/eco2-grille.svg){#fig-grille fig-alt="À gauche quatre liens, les côtés du carré. À droite six liens, avec les diagonales."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Le même carré selon les deux règles. Données simulées.](../../images/eco2-grille.pdf){#fig-grille width=78%}
+:::
+
+A et D ne se touchent que par un coin, comme B et C. La tour les ignore, la reine les relie :
+
+$$
+W_{\text{tour}} = \begin{pmatrix} 0 & \tfrac12 & \tfrac12 & 0\\ \tfrac12 & 0 & 0 & \tfrac12\\ \tfrac12 & 0 & 0 & \tfrac12\\ 0 & \tfrac12 & \tfrac12 & 0 \end{pmatrix},
+\qquad
+W_{\text{reine}} = \begin{pmatrix} 0 & \tfrac13 & \tfrac13 & \tfrac13\\ \tfrac13 & 0 & \tfrac13 & \tfrac13\\ \tfrac13 & \tfrac13 & 0 & \tfrac13\\ \tfrac13 & \tfrac13 & \tfrac13 & 0 \end{pmatrix}.
+$$
+
+Pour A, la tour donne $\tfrac12(12+20) = 16$ ; la reine donne $\tfrac13(12+20+30) = 20{,}67$.
+
+| Territoire | $y$ | $Wy$, tour | $Wy$, reine |
+|:--|--:|--:|--:|
+| A | 10 | 16,00 | 20,67 |
+| B | 12 | 20,00 | 20,00 |
+| C | 20 | 20,00 | 17,33 |
+| D | 30 | 16,00 | 14,00 |
+
+: Moyenne des voisins selon la règle {#tbl-regle}
+
+Les données n'ont pas changé. Seule la règle a changé, et la moyenne des voisins de A gagne près de cinq points. $W$ n'est pas observée : elle est **choisie**, et ce choix se justifie.
+
+Sur une vraie carte, les quatre coins parfaits sont rares. Pour les 48 wilayas, tour et reine donnent exactement la même matrice.
+
+## Cinq territoires
+
+Reprenons Béjaïa avec quatre de ses voisines : Bouira, Tizi Ouzou, Sétif et Bordj Bou Arreridj. Cinq territoires forment $5 \times 4 / 2 = 10$ paires, donc dix questions à poser. Sept paires se touchent.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Avancez pas à pas : d'abord les dix paires, puis la division, puis la moyenne.
+
+```{=html}
+<section class="atelier" id="atelier" aria-label="Construction de W, pas à pas">
+<div class="at-carte"><svg id="at-svg" viewBox="0 0 480 300" role="img" aria-label="Carte de cinq wilayas ; les liens apparaissent pas à pas."></svg></div>
+<div class="at-droite"><p id="at-texte" aria-live="polite"></p><div class="at-table"><table id="at-mat" data-quarto-disable-processing="true"></table></div>
+<div class="at-boutons"><button type="button" id="at-prec">Précédent</button><button type="button" id="at-suiv">Suivant</button><span id="at-pos"></span></div></div>
+</section>
+<script src="../../js/eco2-02.js" defer></script>
+```
+:::
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Cinq wilayas, leurs sept frontières communes et la matrice $W$ obtenue. ONS, RGPH 2008.](../../images/eco2-cinq.svg){#fig-cinq fig-alt="À gauche la carte et ses sept liens, à droite la matrice W avec les poids un quart, un tiers et un demi."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Cinq wilayas, leurs sept frontières communes et la matrice $W$ obtenue. ONS, RGPH 2008.](../../images/eco2-cinq.pdf){#fig-cinq width=100%}
+:::
+
+Dans l'ordre Béjaïa, Bouira, Tizi Ouzou, Sétif, Bordj Bou Arreridj :
+
+$$
+C = \begin{pmatrix} 0&1&1&1&1\\ 1&0&1&0&1\\ 1&1&0&0&0\\ 1&0&0&0&1\\ 1&1&0&1&0 \end{pmatrix},
+\qquad d = \begin{pmatrix} 4\\3\\2\\2\\3 \end{pmatrix},
+\qquad
+W = \begin{pmatrix} 0&\tfrac14&\tfrac14&\tfrac14&\tfrac14\\ \tfrac13&0&\tfrac13&0&\tfrac13\\ \tfrac12&\tfrac12&0&0&0\\ \tfrac12&0&0&0&\tfrac12\\ \tfrac13&\tfrac13&0&\tfrac13&0 \end{pmatrix}.
+$$
+
+**Deux contrôles avant de continuer.** La somme de tous les éléments de $C$ vaut $4+3+2+2+3 = 14$, soit deux fois le nombre de frontières : $2 \times 7$. Chaque ligne de $W$ a pour somme 1.
+
+Avec $y = (24{,}2 ;\; 22{,}4 ;\; 22{,}0 ;\; 22{,}2 ;\; 22{,}7)'$ :
+
+$$
+\begin{aligned}
+(Wy)_1 &= \tfrac14 (22{,}4 + 22{,}0 + 22{,}2 + 22{,}7) = 89{,}3/4 = 22{,}325\\
+(Wy)_2 &= \tfrac13 (24{,}2 + 22{,}0 + 22{,}7) = 68{,}9/3 = 22{,}967\\
+(Wy)_3 &= \tfrac12 (24{,}2 + 22{,}4) = 46{,}6/2 = 23{,}300\\
+(Wy)_4 &= \tfrac12 (24{,}2 + 22{,}7) = 46{,}9/2 = 23{,}450\\
+(Wy)_5 &= \tfrac13 (24{,}2 + 22{,}4 + 22{,}2) = 68{,}8/3 = 22{,}933
+\end{aligned}
+$$
+
+## Ce qui est toujours vrai
+
+Les exemples suggèrent des règles. Démontrons-les.
+
+::: {#prp-somme}
+## Compter les liens
+
+La somme de tous les éléments de $C$ est le double du nombre de liens.
+:::
+
+::: {.proof}
+Un lien entre $i$ et $j$ place un 1 en $(i,j)$ et un 1 en $(j,i)$, et rien d'autre. Chaque lien est donc compté deux fois.
+:::
+
+::: {#prp-moyenne}
+## $Wy$ est une moyenne
+
+Si chaque territoire a au moins un voisin, alors $W\mathbf{1} = \mathbf{1}$, où $\mathbf{1}$ est le vecteur de 1. De plus, $(Wy)_i$ est compris entre la plus petite et la plus grande valeur des voisins de $i$.
+:::
+
+::: {.proof}
+La somme de la ligne $i$ est $\sum_j c_{ij}/d_i = d_i/d_i = 1$, ce qui donne $W\mathbf{1} = \mathbf{1}$. Notons $m$ et $M$ la plus petite et la plus grande valeur parmi les voisins de $i$. Comme $w_{ij} \geq 0$ et que seuls les voisins ont un poids non nul,
+$$
+m = m \sum_j w_{ij} \;\leq\; \sum_j w_{ij}\, y_j \;\leq\; M \sum_j w_{ij} = M .
+$$
+:::
+
+::: {#prp-affine}
+## Changer d'unité
+
+Pour tous nombres $a$ et $b$, $W(a\mathbf{1} + b\,y) = a\mathbf{1} + b\,Wy$.
+:::
+
+::: {.proof}
+$W(a\mathbf{1} + b\,y) = a\,W\mathbf{1} + b\,Wy$, puis on applique la @prp-moyenne.
+:::
+
+Passer des pourcentages aux proportions ne change donc rien à la comparaison entre un territoire et ses voisins.
+
+::: {#prp-sym}
+## Quand $W$ est-elle symétrique ?
+
+$W$ est symétrique si et seulement si deux territoires voisins ont toujours le même nombre de voisins.
+:::
+
+::: {.proof}
+$C$ est symétrique : $c_{ij} = c_{ji}$. Si $i$ et $j$ ne sont pas voisins, $w_{ij} = w_{ji} = 0$. S'ils le sont, $w_{ij} = 1/d_i$ et $w_{ji} = 1/d_j$ ; ces deux nombres sont égaux si et seulement si $d_i = d_j$.
+:::
+
+Le carré de la section 4 vérifie cette condition, avec la tour comme avec la reine. Les wilayas, non.
+
+::: {#prp-ordre}
+## L'ordre des territoires ne compte pas
+
+Si l'on renumérote les territoires, les moyennes des voisins sont les mêmes, rangées dans le nouvel ordre.
+:::
+
+::: {.proof}
+Soit $P$ la matrice de permutation qui renumérote : $\tilde y = Py$ et $\tilde W = PWP'$. Comme $P'P = I$, $\tilde W \tilde y = PWP'Py = P(Wy)$.
+:::
+
+## Les voisins des voisins
+
+Que donne $W$ multipliée par elle-même ? Pour nos trois wilayas,
+
+$$
+W^2 = \begin{pmatrix} 0 & 1 & 0\\ \tfrac12 & 0 & \tfrac12\\ 0 & 1 & 0 \end{pmatrix}
+      \begin{pmatrix} 0 & 1 & 0\\ \tfrac12 & 0 & \tfrac12\\ 0 & 1 & 0 \end{pmatrix}
+    = \begin{pmatrix} \tfrac12 & 0 & \tfrac12\\ 0 & 1 & 0\\ \tfrac12 & 0 & \tfrac12 \end{pmatrix}.
+$$
+
+L'élément $(1,3)$ vaut $\tfrac12$ : Tizi Ouzou atteint Jijel en deux pas, par Béjaïa. L'élément $(1,1)$ vaut aussi $\tfrac12$ : en deux pas, on peut revenir chez soi.
+
+::: {#prp-retour}
+## Le retour
+
+Si chaque territoire a au moins un voisin, tous les éléments diagonaux de $W^2$ sont strictement positifs :
+$$
+(W^2)_{ii} = \frac{1}{d_i} \sum_{j \text{ voisin de } i} \frac{1}{d_j} > 0 .
+$$
+:::
+
+::: {.proof}
+$(W^2)_{ii} = \sum_j w_{ij}\, w_{ji}$. Chaque voisin $j$ de $i$ apporte $\frac{1}{d_i}\cdot\frac{1}{d_j} > 0$, et il y en a au moins un.
+:::
+
+Ce résultat simple explique la **rétroaction spatiale** : un choc parti de Béjaïa touche ses voisines, puis lui revient en partie. Le volume sur les effets directs et indirects en fera un chapitre entier.
+
+## Application : 48 wilayas, et un piège
+
+Avec le même procédé sur les 48 wilayas, on obtient une matrice de $48 \times 48 = 2\,304$ cases, dont $2 \times 117 = 234$ non nulles. Comparons la moyenne des voisins calculée dans les deux cas.
+
+| Wilaya | $y$ | $Wy$, 5 wilayas | $Wy$, 48 wilayas | Voisines oubliées |
+|:----|--:|--:|--:|:-----|
+| Béjaïa | 24,2 | 22,33 | 22,08 | Jijel |
+| Bouira | 22,4 | 22,97 | 22,43 | Blida, Boumerdès, Médéa, M'Sila |
+| Tizi Ouzou | 22,0 | 23,30 | 21,70 | Boumerdès |
+| Sétif | 22,2 | 23,45 | 23,60 | Batna, Jijel, Mila, M'Sila |
+| B. B. Arreridj | 22,7 | 22,93 | 23,98 | M'Sila |
+
+: Le même calcul sur un extrait et sur la carte entière. ONS, RGPH 2008 {#tbl-bord}
+
+Tizi Ouzou passe **sous** ses voisines dans l'extrait (22,0 contre 23,3), et **au-dessus** sur la carte entière (22,0 contre 21,7). Une seule voisine oubliée a renversé la conclusion.
+
+C'est l'**effet de bord** (*edge effect*) : découper une zone d'étude supprime des voisins réels. Il existe aussi aux frontières du pays, puisque nos données s'arrêtent là où commencent les pays voisins.
+
+## Programmer la même chose
+
+Les programmes suivent exactement les étapes du calcul à la main : remplir $C$, additionner les lignes, diviser, multiplier. Les bibliothèques spécialisées ne servent qu'à contrôler.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco2-02-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco2-02-r.qmd >}}
+
+:::
+
+Les deux langages donnent les mêmes nombres que les calculs à la main. L'écart avec `libpysal` et `spdep` est de l'ordre de $10^{-15}$, celui des arrondis de la machine.
+
+::: {.callout-warning title="Une erreur fréquente"}
+En NumPy, `C / d` divise les **colonnes**, car le vecteur `d` est aligné sur la dernière dimension. Il faut écrire `C / d[:, None]`. En R, `C / d` divise bien les lignes. Le contrôle est toujours le même : les sommes de lignes de $W$ doivent valoir 1.
+:::
+
+## Interpréter
+
+**Sens statistique.** $(Wy)_i$ est une moyenne simple. Avec un seul voisin, elle se réduit à une valeur et varie beaucoup ; avec huit, elle est plus stable. Les éléments de $Wy$ n'ont donc pas tous la même précision.
+
+**Sens économique.** Normaliser par ligne suppose que l'influence totale des voisins est la même partout, et qu'elle se partage également. Tizi Ouzou compte alors autant que Jijel pour Béjaïa, quelles que soient leur population et leurs routes. C'est une hypothèse, pas un fait.
+
+**Limites.**
+
+- La contiguïté ignore la distance, le relief et les échanges. Les chapitres 3 à 5 proposent d'autres poids.
+- Un territoire sans voisin, comme une île, rend la division impossible. Le chapitre 7 traite ce cas.
+- $Wy$ décrit une ressemblance. Il ne dit pas que les voisins **causent** ce qui se passe chez $i$.
+- Une même étude doit être refaite avec plusieurs matrices ; l'effet de ce choix sur les résultats est discuté [@lesage2014].
+
+## Exercices
+
+{{< include exercices/_02.qmd >}}
+
+## Pour aller plus loin
+
+L'idée de résumer la carte par des liens de contiguïté est déjà chez @moran1950 et @geary1954. @anselin1988 donne à $W$ sa place dans les modèles économétriques. Pour la pratique, voir @bivand2013 et @pebesma2023 en R, @rey2023 en Python.
+
+Une question reste ouverte : peut-on **estimer** $W$ au lieu de la choisir ? Avec $n$ territoires, elle contient $n(n-1)$ poids inconnus, bien plus que les $n$ observations d'une seule coupe. Le volume ECO12 y reviendra.
+
+## À retenir
+
+1. $C$ dit **qui** est voisin ; $W$ dit **combien** chaque voisin compte.
+2. On divise chaque ligne par le nombre de voisins. Chaque ligne de $W$ a pour somme 1.
+3. $Wy$ est la moyenne des voisins.
+4. $C$ est symétrique ; $W$ ne l'est presque jamais.
+5. $W$ est un choix. On le justifie et on en essaie plusieurs.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

@@ -5,7 +5,8 @@ R = Path(__file__).resolve().parent.parent
 def lire(n): return tomllib.loads((R / "registre" / f"{n}.toml").read_text(encoding="utf8"))
 B, V, N, X = lire("bibliotheques"), lire("volumes"), lire("niveaux"), lire("externes")
 ETATS = {"planifie": "Planifié", "developpement": "En développement", "disponible": "Disponible"}
-for v in V.values(): v.setdefault("etat", "planifie")
+for v in V.values(): v.setdefault("etat", "planifie"); v.setdefault("pages", {})
+LUS = [(c, int(k), p) for c, v in V.items() for k, p in v["pages"].items()]      # chapitres lisibles
 def de(b): return [c for c, v in V.items() if v["biblio"] == b]
 def chapitres(cs): return sum(len(V[c]["chapitres"]) for c in cs)
 def etat(b):
@@ -30,6 +31,8 @@ def controler():
         for p in v["prerequis"]:
             if p not in V and p not in X: e.append(f"{c} : prérequis {p} inconnu")
             elif p in V and V[p]["vague"] > v["vague"]: e.append(f"{c} : produit avant son prérequis {p}")
+        e += [f"{c} : page {p}.qmd absente" for p in v["pages"].values() if not (R / f"{p}.qmd").is_file()]
+        if v["pages"] and v["etat"] == "planifie": e.append(f"{c} : planifié, mais un chapitre est déclaré lisible")
         if v["etat"] == "disponible" and not (R / "telechargements" / f"{c}.pdf").is_file(): e.append(f"{c} : déclaré disponible, PDF absent")
         try: chemin(c)
         except ValueError as x: e.append(str(x))

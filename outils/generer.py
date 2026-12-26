@@ -1,7 +1,7 @@
 """Écrit dans _gen/ les morceaux de pages déduits du registre. Lancé par Quarto avant chaque rendu."""
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from registre import R, B, V, N, X, ETATS, de, chapitres, etat, chemin, controler
+from registre import R, B, V, N, X, ETATS, de, chapitres, etat, chemin, controler, LUS
 G = R / "_gen"; G.mkdir(exist_ok=True)
 def ecrire(n, t):
     p = G / n
@@ -22,10 +22,12 @@ ET = [("Licence", ["L1", "L2", "L3"], "Lire une carte, construire une matrice de
       ("Doctorat", ["D"], "Identifier un effet spatial, traiter panels et réseaux, publier un travail reproductible."),
       ("Postdoctorat", ["PD"], "Concevoir un estimateur, écrire un package, étendre un résultat publié.")]
 par = "".join(f'<div><h3>{t}</h3><p>{d}</p><p><a href="parcours.html#{t.lower()}">{pl(sum(bool(set(v["niveaux"]) & set(ns)) for v in V.values()), "volume")}</a></p></div>' for t, ns, d in ET)
+lus = "".join(f'<li><strong>Un chapitre à lire</strong> : <a href="{p}.html">{V[c]["chapitres"][k - 1]}</a> ({V[c]["titre"]}, chapitre {k}). Première version, en attente de relecture.</li>\n' for c, k, p in LUS)
 ecrire("accueil.qmd", html(f"""
 <section class="bande"><h2>Ce que vous pouvez utiliser aujourd'hui</h2>
 <p>La bibliothèque vient d'ouvrir. {"Aucun manuel n'est encore paru." if not dispo else pl(len(dispo), "manuel") + " paru" + ("s" if len(dispo) > 1 else "") + "."} Sont disponibles :</p>
 <ul>
+{lus}
 <li><a href="donnees.html">Les limites des 48 wilayas, leur table de contiguïté et trois indicateurs du recensement de 2008</a>, avec leur documentation.</li>
 <li><a href="donnees.html#étude-00-de-la-carte-à-lindice-de-moran">Une première étude reproductible</a> : de la carte à l'indice de Moran, en Python et en R.</li>
 <li><a href="econometrie-spatiale.html">La carte des modèles spatiaux</a>, avec leurs équations et leurs effets.</li>
@@ -39,7 +41,7 @@ ecrire("accueil.qmd", html(f"""
 # Catalogue
 def fiche(c):
     v = V[c]; pre = " ; ".join(map(nom, v["prerequis"])) or "aucun"
-    return f'<details class="vol" id="{c.lower()}"><summary><code>{c}</code><span class="t">{v["titre"]}</span><span>{niv(c)}</span><span class="etat {v["etat"]}">{ETATS[v["etat"]]}</span></summary><ol>' + "".join(f"<li>{t}</li>" for t in v["chapitres"]) + f"</ol><p>À lire avant : {pre}. Production : vague {v['vague']}.</p></details>"
+    return f'<details class="vol" id="{c.lower()}"><summary><code>{c}</code><span class="t">{v["titre"]}</span><span>{niv(c)}</span><span class="etat {v["etat"]}">{ETATS[v["etat"]]}</span></summary><ol>' + "".join(f'<li><a href="{v["pages"][str(k)]}.html">{t}</a></li>' if str(k) in v["pages"] else f"<li>{t}</li>" for k, t in enumerate(v["chapitres"], 1)) + f"</ol><p>À lire avant : {pre}. Production : vague {v['vague']}.</p></details>"
 s = ""
 for b, x in B.items():
     s += f"\n## {x['titre']} {{#{b.lower()}}}\n\n*{x['question']}*" + (f" {x['renvoi']}" if "renvoi" in x else "") + "\n" + html("".join(map(fiche, de(b))))
@@ -70,6 +72,14 @@ for b, x in B.items():
     s += f"\n### {x['numero']} {x['titre']} {{.unnumbered .unlisted}}\n"
     for c in de(b): s += f"\n**{c}. {V[c]['titre']}** ({niv(c)} ; après {', '.join(V[c]['prerequis']) or 'rien'}). " + " · ".join(V[c]["chapitres"]).replace("(I − ρW)⁻¹", "$(I-\\rho W)^{-1}$").replace("I + ρW + ρ²W² + …", "$I+\\rho W+\\rho^2W^2+\\cdots$").replace("I − ρW", "$I-\\rho W$").replace(" ρ", " $\\rho$").replace("β", "$\\beta$") + ".\n"
 ecrire("annexe.qmd", s)
+
+# Programmes et sorties d'un chapitre
+def code(c, k):
+    d = R / "volumes" / c / "code"
+    for ext, lg, sortie in (("py", "python", "python"), ("R", "r", "r")):
+        f, s = d / f"{k:02}.{ext}", d / f"{k:02}-{sortie}.txt"
+        ecrire(f"{c.lower()}-{k:02}-{ext.lower()}.qmd", f"```{{.{lg}}}\n{f.read_text(encoding='utf8').rstrip()}\n```\n\nSortie :\n\n```{{.default}}\n{s.read_text(encoding='utf8').rstrip()}\n```\n")
+for c, k, p in LUS: code(c, k)
 
 # Contrastes : calculés sur theme/site.css
 css = (R / "theme/site.css").read_text(encoding="utf8")

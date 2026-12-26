@@ -1,0 +1,140 @@
+---
+title: "Construire W à la main"
+subtitle: "Matrices de pondération spatiale"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 14pt
+    slide-level: 2
+    include-in-header: ../../../theme/beamer.tex
+    output-file: ECO2-02-diaporama.pdf
+---
+
+## Une question simple
+
+En 2008, l'analphabétisme est de **24,2 %** à Béjaïa.
+
+Est-ce beaucoup ?
+
+Pour répondre, je regarde autour. Tizi Ouzou a 22,0 %. Jijel a 21,1 %.
+
+Je compare Béjaïa à ses voisines. Aujourd'hui, nous apprenons à le faire avec une matrice.
+
+::: {.notes}
+Durée visée : environ une minute par diapositive.
+:::
+
+## Deux décisions
+
+Il faut décider deux choses.
+
+- **Qui** est mon voisin ?
+- **Combien** compte chaque voisin ?
+
+La matrice $C$ répond à la première question.
+
+La matrice $W$ répond à la seconde.
+
+## Trois wilayas
+
+![](../../../images/eco2-trois.pdf){height=42% fig-align="center"}
+
+Tizi Ouzou touche Béjaïa. Béjaïa touche Jijel.
+
+Tizi Ouzou et Jijel ne se touchent pas.
+
+## La matrice C (qui touche qui)
+
+J'écris 1 si deux wilayas se touchent. J'écris 0 sinon.
+
+$$
+C = \begin{pmatrix} 0 & 1 & 0\\ 1 & 0 & 1\\ 0 & 1 & 0 \end{pmatrix}
+$$
+
+La diagonale est nulle. Personne n'est son propre voisin.
+
+Je compte les voisins sur chaque ligne : **1, 2, 1**.
+
+## La matrice W (combien compte chacun)
+
+Je divise chaque ligne par son nombre de voisins.
+
+$$
+C = \begin{pmatrix} 0 & 1 & 0\\ 1 & 0 & 1\\ 0 & 1 & 0 \end{pmatrix}
+\quad\longrightarrow\quad
+W = \begin{pmatrix} 0 & 1 & 0\\ \tfrac12 & 0 & \tfrac12\\ 0 & 1 & 0 \end{pmatrix}
+$$
+
+Chaque ligne a maintenant pour somme 1.
+
+## Wy est la moyenne des voisins
+
+Je multiplie $W$ par les trois taux.
+
+$$
+Wy = \begin{pmatrix} 0 & 1 & 0\\ \tfrac12 & 0 & \tfrac12\\ 0 & 1 & 0 \end{pmatrix}
+\begin{pmatrix} 22{,}0\\ 24{,}2\\ 21{,}1 \end{pmatrix}
+= \begin{pmatrix} 24{,}20\\ 21{,}55\\ 24{,}20 \end{pmatrix}
+$$
+
+Béjaïa a 24,2. Ses voisines ont 21,55 en moyenne.
+
+Béjaïa est donc **au-dessus** de ses voisines.
+
+## La règle change le résultat
+
+![](../../../images/eco2-grille.pdf){height=52% fig-align="center"}
+
+Avec la tour, un côté est nécessaire. Avec la reine, un coin suffit.
+
+Pour A, la moyenne des voisins passe de **16** à **20,67**.
+
+## Cinq wilayas
+
+![](../../../images/eco2-cinq.pdf){height=56% fig-align="center"}
+
+Je pose dix questions. Sept paires se touchent.
+
+Béjaïa a quatre voisines. Chacune compte pour un quart.
+
+## Trois contrôles
+
+Avant de continuer, je vérifie.
+
+- La diagonale est nulle.
+- La somme de $C$ vaut deux fois les frontières : 14 pour 7.
+- Chaque ligne de $W$ a pour somme 1.
+
+Attention : $C$ est symétrique, mais $W$ ne l'est presque jamais.
+
+## Le piège du bord
+
+Je coupe la carte. J'oublie alors de vrais voisins.
+
+| Tizi Ouzou : 22,0 % | Moyenne des voisines |
+|:--|--:|
+| Carte de 5 wilayas | 23,3 % |
+| Carte de 48 wilayas | 21,7 % |
+
+J'ai oublié une seule voisine, Boumerdès. La conclusion s'est **renversée**.
+
+C'est l'effet de bord (ce que l'on perd en coupant la carte).
+
+## Ce que W ne dit pas
+
+La matrice $W$ est un **choix**. Je dois le justifier.
+
+Elle montre une ressemblance. Elle ne montre pas une cause.
+
+Je refais donc le calcul avec plusieurs matrices.
+
+## À retenir
+
+- $C$ dit **qui** est voisin.
+- $W$ dit **combien** il compte.
+- $Wy$ est la **moyenne des voisins**.
+
+À vous maintenant : quatre communes le long d'une route, avec les taux 8, 12, 4 et 6. Calculez $Wy$.
