@@ -6,6 +6,8 @@ c = sys.argv[1]; v = V[c]; S = R / "volumes" / c; M = R / "_manuel" / c; site = 
 if len(v["pages"]) != len(v["chapitres"]): sys.exit(f"{c} : il manque des chapitres")
 shutil.rmtree(M, ignore_errors=True); (M / "images").mkdir(parents=True)
 
+FICHE = (S / "diaporamas/fiche.qmd").is_file()
+
 def blocs(t):
     """Retire les blocs réservés au HTML, garde le contenu de ceux du PDF."""
     o, pile, code = [], [], False
@@ -22,11 +24,13 @@ def blocs(t):
 
 def renvois(t, k):
     """Rend les identifiants uniques, et numérote sections et exercices par chapitre."""
-    t = re.sub(r"(#|@)(def|prp|fig|tbl)-", rf"\1\2-c{k}-", t)
-    t = re.sub(r"chapitre (\d), exercice (\d)", r"exercice \1.\2", t)
+    t = re.sub(r"\]\((\d\d)-[\w-]+\.qmd#(def|prp|fig|tbl)-([\w-]+)\)", lambda m: f"](§{m[2]}-c{int(m[1])}-{m[3]})", t)          # vers un énoncé d'un autre chapitre
+    t = re.sub(r"(#|@)(def|prp|fig|tbl)-", rf"\1\2-c{k}-", t).replace("](§", "](#")
+    t = re.sub(r"chapitre (\d+), exercice (\d)", r"exercice \1.\2", t)
     t = re.sub(r"([Ee]xercice) (\d)(?!\.?\d)", rf"\1 {k}.\2", t)
     t = re.sub(r"\b(section) (\d)(?!\.?\d)", rf"\1 {k}.\2", t)
-    t = re.sub(r"\]\(0(\d)-[\w-]+\.qmd\)", r"](#sec-c\1)", t)
+    t = re.sub(r"\]\((\d\d)-[\w-]+\.qmd\)", lambda m: f"](#sec-c{int(m[1])})", t)
+    if FICHE: t = t.replace(f"](../../telechargements/{c}-fiche.pdf)", "](#sec-fiche)")
     t = re.sub(r"\]\(\.\./\.\./([\w/-]+)\.qmd\)", rf"]({site}\1.html)", t)
     return re.sub(r"\]\(\.\./(\w+)/([\w-]+)\.qmd\)", rf"]({site}volumes/\1/\2.html)", t)          # vers un autre volume : le site
 
@@ -47,7 +51,7 @@ for n, (k, p) in enumerate(sorted(v["pages"].items(), key=lambda x: int(x[0]))):
     t = renvois(blocs(t), k)
     for i in set(re.findall(r"\.\./\.\./images/([\w-]+\.pdf)", t)): shutil.copy(R / "images" / i, M / "images" / i)
     t = t.replace("../../images/", "images/")
-    if re.search(r"\]\((\.\./|0\d-)", t): sys.exit(f"chapitre {k} : lien relatif oublié")
+    if re.search(r"\]\((\.\./|\d\d-)", t): sys.exit(f"chapitre {k} : lien relatif oublié")
     t = re.sub(r"(?<=\n\n)((?:#+ .*\n\n)*)((?:\|.*\n)+)", lambda m: f"```{{=latex}}\n\\needspace{{{min(34, int(m[2].count(chr(10)) * 1.35) + 4 + 2 * m[1].count('#'))}\\baselineskip}}\n```\n\n{m[1]}{m[2]}", t)          # un tableau ne se coupe pas
     noms.append(f"chapitre-{k}.qmd"); (M / noms[-1]).write_text(f"# {titre} {{#sec-c{k}}}\n\n```{{=latex}}\n{{\\noindent\\small\\itshape En ligne : \\url{{{site}{p}.html}}\\par}}\n```\n{t}", encoding="utf8")
 
@@ -56,6 +60,9 @@ lire = lambda n: (S / "manuel" / f"{n}.md").read_text(encoding="utf8")
 (M / "corriges.qmd").write_text("# Corrigés des exercices {#sec-corriges}\n\nLes nombres de ces corrigés sont recalculés par les programmes `volumes/" + c + "/code/*-exercices.py` du dépôt.\n\n" + "\n\n".join(corr), encoding="utf8")
 (M / "programmes.qmd").write_text("# Programmes {#sec-programmes}\n\nLes programmes se lancent depuis la racine du dépôt <https://github.com/kebhic/spatial>. Chacun est suivi de ce qu'il affiche.\n\n" + "\n\n".join(prog), encoding="utf8")
 (M / "bibliographie.qmd").write_text("# Bibliographie {.unnumbered}\n\n::: {#refs}\n:::\n", encoding="utf8")
+if FICHE:          # la fiche d'une page devient la dernière annexe
+    shutil.copy(R / "telechargements" / f"{c}-fiche.pdf", M / "images/fiche.pdf")
+    (M / "fiche.qmd").write_text(lire("fiche") + "\n```{=latex}\n\\includepdf[pagecommand={\\thispagestyle{empty}}]{images/fiche.pdf}\n```\n", encoding="utf8")
 subprocess.run([sys.executable, str(R / "outils/couverture.py"), c], check=True); shutil.copy(R / "images" / f"couverture-{c.lower()}.pdf", M / "images/couverture.pdf")
 for a, b in (("theme/pdf.tex", "pdf.tex"), ("theme/manuel.tex", "manuel.tex"), ("theme/apa.csl", "apa.csl"), ("bibliographie/references.bib", "references.bib")): shutil.copy(R / a, M / b)
 (M / "titre.tex").write_text((R / "theme/manuel-titre.tex").read_text(encoding="utf8").replace("@TITRE@", v["titre"]), encoding="utf8")
@@ -66,7 +73,7 @@ book:
   author: "Hicham Kebieche"
   output-file: "{c}"
   chapters: [index.qmd, notations.qmd, {", ".join(noms)}, bibliographie.qmd]
-  appendices: [corriges.qmd, programmes.qmd, donnees.qmd]
+  appendices: [corriges.qmd, programmes.qmd, donnees.qmd{", fiche.qmd" if FICHE else ""}]
 bibliography: references.bib
 csl: apa.csl
 format:
