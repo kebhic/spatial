@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Hicham Kebieche">
+<meta name="description" content="Deux territoires sont proches quand on passe facilement de l’un à l’autre.">
+
+<title>Réseaux, routes et flux – SPATIAL</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../images/symbole.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-1545843945699ccc577926c259db3942.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-586b502943f346d5b42b933ce0f3d056.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-1545843945699ccc577926c259db3942.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-1e9647d38535e53c2e09fe2abbedacaa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-9a4209b93660b8e4954c2a6558c02dfa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-1e9647d38535e53c2e09fe2abbedacaa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../theme/site.css">
+</head>
+
+<body class="floating nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../images/symbole.svg" alt="Accueil de SPATIAL" class="navbar-logo light-content">
+    <img src="../../images/symbole.svg" alt="Accueil de SPATIAL" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">SPATIAL</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../catalogue.html"> 
+<span class="menu-text">Bibliothèques</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../econometrie-spatiale.html"> 
+<span class="menu-text">Économétrie spatiale</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../donnees.html"> 
+<span class="menu-text">Données</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../bibliographie.html"> 
+<span class="menu-text">Bibliographie</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../architecture.html"> 
+<span class="menu-text">Architecture</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#lintuition-proche-pour-qui-et-par-où" id="toc-lintuition-proche-pour-qui-et-par-où" class="nav-link active" data-scroll-target="#lintuition-proche-pour-qui-et-par-où"><span class="header-section-number">1</span> L’intuition : proche pour qui, et par où ?</a></li>
+  <li><a href="#les-définitions" id="toc-les-définitions" class="nav-link" data-scroll-target="#les-définitions"><span class="header-section-number">2</span> Les définitions</a></li>
+  <li><a href="#quatre-villes-à-la-main" id="toc-quatre-villes-à-la-main" class="nav-link" data-scroll-target="#quatre-villes-à-la-main"><span class="header-section-number">3</span> Quatre villes, à la main</a></li>
+  <li><a href="#trois-villes-et-des-camions-à-la-main" id="toc-trois-villes-et-des-camions-à-la-main" class="nav-link" data-scroll-target="#trois-villes-et-des-camions-à-la-main"><span class="header-section-number">4</span> Trois villes et des camions, à la main</a></li>
+  <li><a href="#ce-qui-est-toujours-vrai" id="toc-ce-qui-est-toujours-vrai" class="nav-link" data-scroll-target="#ce-qui-est-toujours-vrai"><span class="header-section-number">5</span> Ce qui est toujours vrai</a></li>
+  <li><a href="#application-1-routes-et-avions-en-algérie" id="toc-application-1-routes-et-avions-en-algérie" class="nav-link" data-scroll-target="#application-1-routes-et-avions-en-algérie"><span class="header-section-number">6</span> Application 1 : routes et avions en Algérie</a></li>
+  <li><a href="#application-2-qui-commerce-avec-qui" id="toc-application-2-qui-commerce-avec-qui" class="nav-link" data-scroll-target="#application-2-qui-commerce-avec-qui"><span class="header-section-number">7</span> Application 2 : qui commerce avec qui ?</a></li>
+  <li><a href="#deux-pièges" id="toc-deux-pièges" class="nav-link" data-scroll-target="#deux-pièges"><span class="header-section-number">8</span> Deux pièges</a></li>
+  <li><a href="#programmer-la-même-chose" id="toc-programmer-la-même-chose" class="nav-link" data-scroll-target="#programmer-la-même-chose"><span class="header-section-number">9</span> Programmer la même chose</a></li>
+  <li><a href="#interpréter" id="toc-interpréter" class="nav-link" data-scroll-target="#interpréter"><span class="header-section-number">10</span> Interpréter</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices"><span class="header-section-number">11</span> Exercices</a></li>
+  <li><a href="#pour-aller-plus-loin" id="toc-pour-aller-plus-loin" class="nav-link" data-scroll-target="#pour-aller-plus-loin"><span class="header-section-number">12</span> Pour aller plus loin</a></li>
+  <li><a href="#à-retenir" id="toc-à-retenir" class="nav-link" data-scroll-target="#à-retenir"><span class="header-section-number">13</span> À retenir</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Autres formats</h2><ul><li><a href="ECO2-05-reseaux-flux.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Réseaux, routes et flux</h1>
+<p class="subtitle lead">Matrices de pondération spatiale, chapitre 5</p>
+</div>
+
+<div>
+  <div class="description">
+    Deux territoires sont proches quand on passe facilement de l’un à l’autre.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Auteur</div>
+    <div class="quarto-title-meta-contents">
+             <p>Hicham Kebieche </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Date</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">26 décembre 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled" title="Avant de commencer">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Avant de commencer
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Objectif.</strong> À la fin, vous savez calculer une distance sur un réseau, construire <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> avec des routes, des liaisons ou des échanges, et reconnaître le danger des poids qui dépendent de l’économie.</p>
+<p><strong>Il faut savoir</strong> construire une matrice de distance inverse (<a href="../../volumes/ECO2/03-distances.html">chapitre 3</a>).</p>
+<p><strong>État.</strong> Première version, en attente de relecture.</p>
+<p><strong>À télécharger.</strong> <a href="ECO2-05-reseaux-flux.pdf">Le chapitre en PDF</a> et <a href="../../telechargements/ECO2-05-diaporama.pdf">le diaporama</a>.</p>
+</div>
+</div>
+<section id="lintuition-proche-pour-qui-et-par-où" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="lintuition-proche-pour-qui-et-par-où"><span class="header-section-number">1</span> L’intuition : proche pour qui, et par où ?</h2>
+<p>Un oiseau va de Béjaïa à Sétif en 69 km. Un camion ne vole pas. Il suit la route, contourne la montagne et parcourt près de 100 km.</p>
+<p>Entre Alger et Tamanrasset, il y a 1 568 km à vol d’oiseau. Par la route, il faut compter près de 1 900 km. Par avion, il suffit d’un vol.</p>
+<p>Et deux pays éloignés peuvent échanger beaucoup, quand deux pays qui se touchent échangent peu.</p>
+<p>Les chapitres précédents regardaient la <strong>carte</strong>. Celui-ci regarde ce qui <strong>circule</strong> : les voitures, les avions, les marchandises. La question devient : par quel chemin l’influence passe-t-elle ?</p>
+</section>
+<section id="les-définitions" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="les-définitions"><span class="header-section-number">2</span> Les définitions</h2>
+<div id="def-reseau" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 1 (Réseau)</strong></span> Un <strong>réseau</strong> (<em>network</em>) est un ensemble de lieux, appelés <strong>nœuds</strong>, reliés par des <strong>liens</strong>. Ici, chaque lien entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> a une longueur <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\ell_{ij} &gt; 0</annotation></semantics></math>, en kilomètres. S’il n’y a pas de route directe, on pose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℓ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">\ell_{ij} = \infty</annotation></semantics></math>.</p>
+</div>
+<div id="def-chemin" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 2 (Distance de réseau)</strong></span> Un <strong>chemin</strong> de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> est une suite de liens mis bout à bout. Sa longueur est la somme des longueurs. La <strong>distance de réseau</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">r_{ij}</annotation></semantics></math> (<em>network distance</em>) est la longueur du chemin le plus court. On pose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_{ii} = 0</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">r_{ij} = \infty</annotation></semantics></math> si aucun chemin n’existe.</p>
+</div>
+<p>On remplace alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">d_{ij}</annotation></semantics></math> par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">r_{ij}</annotation></semantics></math> dans tout ce qui précède : seuil, distance inverse ou plus proches voisins. On peut aussi remplacer les kilomètres par un <strong>temps</strong> ou un <strong>coût</strong> de transport.</p>
+<div id="def-flux" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 3 (Matrice de flux)</strong></span> Un <strong>flux</strong> (<em>flow</em>) <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f_{ij} \geq 0</annotation></semantics></math> mesure ce qui va de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> vers <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> pendant une période : marchandises, voyageurs, appels. L’indice <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> est l’<strong>origine</strong>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> est la <strong>destination</strong>. Les flux forment la matrice <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f_{ii} = 0</annotation></semantics></math>.</p>
+</div>
+<p>De <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>, on tire deux matrices de poids : <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>c</mi></msubsup><mo>=</mo><mfrac><msub><mi>f</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><munder><mo>∑</mo><mi>m</mi></munder><msub><mi>f</mi><mrow><mi>i</mi><mi>m</mi></mrow></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mspace width="2.0em"></mspace><msubsup><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>o</mi></msubsup><mo>=</mo><mfrac><msub><mi>f</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub><mrow><munder><mo>∑</mo><mi>m</mi></munder><msub><mi>f</mi><mrow><mi>m</mi><mi>i</mi></mrow></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+w^{c}_{ij} = \frac{f_{ij}}{\sum_{m} f_{im}}, \qquad\qquad w^{o}_{ij} = \frac{f_{ji}}{\sum_{m} f_{mi}} .
+</annotation></semantics></math></p>
+<p>La première donne à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> sa part parmi les <strong>clients</strong> de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>. La seconde, sa part parmi les <strong>fournisseurs</strong> de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>. En général, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≠</mo><msub><mi>f</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">f_{ij} \neq f_{ji}</annotation></semantics></math> : les deux matrices sont différentes.</p>
+</section>
+<section id="quatre-villes-à-la-main" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="quatre-villes-à-la-main"><span class="header-section-number">3</span> Quatre villes, à la main</h2>
+<p>Quatre villes <strong>inventées</strong> sont reliées par quatre routes : A–B, 10 km ; B–C, 15 km ; C–D, 5 km ; et une vieille route de montagne A–C, 40 km.</p>
+<div class="figure-carte">
+<div id="fig-reseau" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Quatre villes A, B, C et D. Les routes A-B, B-C et C-D sont en vert ; la route A-C de 40 km est en pointillé. À droite, la matrice des distances.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-reseau-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../images/eco2-reseau.svg" class="img-fluid figure-img" alt="Quatre villes A, B, C et D. Les routes A-B, B-C et C-D sont en vert ; la route A-C de 40 km est en pointillé. À droite, la matrice des distances.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-reseau-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Le réseau des quatre villes et les plus courts trajets. Données inventées.
+</figcaption>
+</figure>
+</div>
+</div>
+<section id="trouver-le-plus-court-chemin" class="level3" data-number="3.1">
+<h3 data-number="3.1" class="anchored" data-anchor-id="trouver-le-plus-court-chemin"><span class="header-section-number">3.1</span> Trouver le plus court chemin</h3>
+<p>La méthode de Dijkstra avance de proche en proche. On part de A. À chaque étape, on <strong>fixe</strong> la ville la plus proche parmi celles qui restent. Puis on regarde si passer par elle raccourcit le trajet vers les autres.</p>
+<div id="tbl-dijkstra" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-dijkstra-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Les plus courts trajets depuis A, en km
+</figcaption>
+<div aria-describedby="tbl-dijkstra-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Étape</th>
+<th style="text-align: left;">Ville fixée</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">D</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Départ</td>
+<td style="text-align: left;">A (0)</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∞</mi><annotation encoding="application/x-tex">\infty</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">B (10)</td>
+<td style="text-align: right;"><strong>10</strong></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>40</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>10</mn><mo>+</mo><mn>15</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">\min(40 ;\; 10+15) = 25</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∞</mi><annotation encoding="application/x-tex">\infty</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">C (25)</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;"><strong>25</strong></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>25</mn><mo>+</mo><mn>5</mn><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">25+5 = 30</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">D (30)</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;"><strong>30</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>La route directe A–C existe, mais elle ne sert pas : par B, le trajet fait 25 km au lieu de 40. En recommençant depuis chaque ville, on obtient <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>10</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>25</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>30</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>10</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>15</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>20</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>25</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>15</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>30</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>20</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+R = \begin{pmatrix} 0&amp;10&amp;25&amp;30\\10&amp;0&amp;15&amp;20\\25&amp;15&amp;0&amp;5\\30&amp;20&amp;5&amp;0 \end{pmatrix}.
+</annotation></semantics></math></p>
+</section>
+<section id="du-chemin-au-poids" class="level3" data-number="3.2">
+<h3 data-number="3.2" class="anchored" data-anchor-id="du-chemin-au-poids"><span class="header-section-number">3.2</span> Du chemin au poids</h3>
+<p>Prenons la distance inverse, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha = 1</annotation></semantics></math>. Pour A : <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>10</mn></mfrac></mstyle><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>25</mn></mfrac></mstyle><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>30</mn></mfrac></mstyle><mo>=</mo><mstyle displaystyle="false"><mfrac><mrow><mn>15</mn><mo>+</mo><mn>6</mn><mo>+</mo><mn>5</mn></mrow><mn>150</mn></mfrac></mstyle><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>26</mn><mn>150</mn></mfrac></mstyle><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\tfrac1{10} + \tfrac1{25} + \tfrac1{30} = \tfrac{15 + 6 + 5}{150} = \tfrac{26}{150},
+</annotation></semantics></math> <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>15</mn><mn>26</mn></mfrac></mstyle><mo>=</mo><mn>0</mn><mo>,</mo><mn>577</mn><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>w</mi><mrow><mi>A</mi><mi>C</mi></mrow></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>6</mn><mn>26</mn></mfrac></mstyle><mo>=</mo><mn>0</mn><mo>,</mo><mn>231</mn><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>w</mi><mrow><mi>A</mi><mi>D</mi></mrow></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>5</mn><mn>26</mn></mfrac></mstyle><mo>=</mo><mn>0</mn><mo>,</mo><mn>192</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+w_{AB} = \tfrac{15}{26} = 0{,}577, \quad w_{AC} = \tfrac{6}{26} = 0{,}231, \quad w_{AD} = \tfrac{5}{26} = 0{,}192 .
+</annotation></semantics></math></p>
+</section>
+<section id="on-ouvre-un-tunnel" class="level3" data-number="3.3">
+<h3 data-number="3.3" class="anchored" data-anchor-id="on-ouvre-un-tunnel"><span class="header-section-number">3.3</span> On ouvre un tunnel</h3>
+<p>Un tunnel de 12 km remplace la route de montagne entre A et C. Alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>A</mi><mi>C</mi></mrow></msub><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">r_{AC} = 12</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>A</mi><mi>D</mi></mrow></msub><mo>=</mo><mn>12</mn><mo>+</mo><mn>5</mn><mo>=</mo><mn>17</mn></mrow><annotation encoding="application/x-tex">r_{AD} = 12 + 5 = 17</annotation></semantics></math>. Rien ne change entre A et B : toujours 10 km. Pourtant, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mi>/</mi><mn>10</mn></mrow><mrow><mn>1</mn><mi>/</mi><mn>10</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>12</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>17</mn></mrow></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>413</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+w_{AB} = \frac{1/10}{1/10 + 1/12 + 1/17} = 0{,}413 .
+</annotation></semantics></math></p>
+<p><strong>Le poids de B passe de 0,577 à 0,413, sans que B ait bougé.</strong> Avec des poids normalisés, tout est relatif : C et D se sont rapprochées, donc B compte moins.</p>
+</section>
+</section>
+<section id="trois-villes-et-des-camions-à-la-main" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="trois-villes-et-des-camions-à-la-main"><span class="header-section-number">4</span> Trois villes et des camions, à la main</h2>
+<p>Voici le nombre <strong>inventé</strong> de camions par semaine. La ligne est l’origine, la colonne la destination. <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>30</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>10</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>20</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>20</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>15</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+F = \begin{pmatrix} 0&amp;30&amp;10\\20&amp;0&amp;20\\5&amp;15&amp;0 \end{pmatrix}
+</annotation></semantics></math></p>
+<p><strong>Les clients.</strong> On divise chaque ligne par sa somme : 40, 40 et 20. <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mi>c</mi></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn><mi>/</mi><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>4</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>2</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn><mi>/</mi><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+W^{c} = \begin{pmatrix} 0&amp;3/4&amp;1/4\\1/2&amp;0&amp;1/2\\1/4&amp;3/4&amp;0 \end{pmatrix}
+</annotation></semantics></math></p>
+<p><strong>Les fournisseurs.</strong> On lit les colonnes de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>, de sommes 25, 45 et 30. La première ville reçoit 20 camions de la deuxième et 5 de la troisième. <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mi>o</mi></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn><mi>/</mi><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>5</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn><mi>/</mi><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>3</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn><mi>/</mi><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+W^{o} = \begin{pmatrix} 0&amp;4/5&amp;1/5\\2/3&amp;0&amp;1/3\\1/3&amp;2/3&amp;0 \end{pmatrix}
+</annotation></semantics></math></p>
+<p>Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>20</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>40</mn><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">y = (10 ;\; 20 ;\; 40)'</annotation></semantics></math>, on trouve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mi>c</mi></msup><mi>y</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>25</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>25</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>17</mn><mo>,</mo><mn>5</mn><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">W^{c}y = (25 ;\; 25 ;\; 17{,}5)'</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mi>o</mi></msup><mi>y</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>24</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>20</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>16</mn><mo>,</mo><mn>7</mn><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">W^{o}y = (24 ;\; 20 ;\; 16{,}7)'</annotation></semantics></math>.</p>
+<p><strong>Laquelle choisir ?</strong> Cela dépend du mécanisme. Si l’on étudie une baisse de la <strong>demande</strong>, le choc remonte des clients : on prend <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>W</mi><mi>c</mi></msup><annotation encoding="application/x-tex">W^{c}</annotation></semantics></math>. Si l’on étudie une pénurie ou une hausse des <strong>coûts</strong>, il descend des fournisseurs : on prend <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>W</mi><mi>o</mi></msup><annotation encoding="application/x-tex">W^{o}</annotation></semantics></math>.</p>
+</section>
+<section id="ce-qui-est-toujours-vrai" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="ce-qui-est-toujours-vrai"><span class="header-section-number">5</span> Ce qui est toujours vrai</h2>
+<div id="prp-metrique" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (La distance de réseau est une vraie distance)</strong></span> On suppose que toutes les routes se prennent dans les deux sens, avec la même longueur, et que toutes les villes sont reliées. Alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_{ij} &gt; 0</annotation></semantics></math> si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>≠</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i \neq j</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">r_{ij} = r_{ji}</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><msub><mi>r</mi><mrow><mi>i</mi><mi>m</mi></mrow></msub><mo>+</mo><msub><mi>r</mi><mrow><mi>m</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">r_{ij} \leq r_{im} + r_{mj}</annotation></semantics></math>. De plus, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">r_{ij}</annotation></semantics></math> n’est jamais inférieure à la distance à vol d’oiseau.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>Les longueurs sont positives, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r_{ij} &gt; 0</annotation></semantics></math>. Un chemin parcouru à l’envers a la même longueur, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub></mrow><annotation encoding="application/x-tex">r_{ij} = r_{ji}</annotation></semantics></math>. Le plus court chemin de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>, suivi du plus court de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>, est un chemin de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> ; le plus court ne peut pas être plus long.</p>
+<p>Enfin, aucune route n’est plus courte que le trajet à vol d’oiseau entre ses deux bouts. En additionnant, avec l’inégalité triangulaire à vol d’oiseau, on obtient le résultat.</p>
+</div>
+<div id="prp-dijkstra" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (La méthode de Dijkstra est exacte)</strong></span> Quand une ville est fixée, la distance inscrite est la plus courte possible.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>Montrons-le par récurrence. C’est vrai pour le départ, à distance 0. Supposons-le vrai pour les villes déjà fixées, et soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> la prochaine, avec la distance inscrite <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi>u</mi></msub><annotation encoding="application/x-tex">\delta_u</annotation></semantics></math>.</p>
+<p>Prenons un chemin quelconque du départ à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>. Il quitte à un moment les villes fixées. Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> la première ville non fixée rencontrée, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> la ville fixée juste avant. Quand on a fixé <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>, on a inscrit pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> une distance au plus égale à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>p</mi></msub><mo>+</mo><msub><mi>ℓ</mi><mrow><mi>p</mi><mi>v</mi></mrow></msub></mrow><annotation encoding="application/x-tex">r_p + \ell_{pv}</annotation></semantics></math>. Le début du chemin, jusqu’à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>, mesure donc au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi>v</mi></msub><annotation encoding="application/x-tex">\delta_v</annotation></semantics></math>. Or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mi>v</mi></msub><mo>≥</mo><msub><mi>δ</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">\delta_v \geq \delta_u</annotation></semantics></math>, puisque <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> a été choisie comme la plus petite. Le reste du chemin est de longueur positive ou nulle. Le chemin entier mesure donc au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mi>u</mi></msub><annotation encoding="application/x-tex">\delta_u</annotation></semantics></math>.</p>
+</div>
+<div id="prp-route" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3 (Une route nouvelle ne rallonge aucun trajet)</strong></span> Si l’on ajoute un lien, chaque <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">r_{ij}</annotation></semantics></math> diminue ou reste égal.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>Tous les anciens chemins existent encore. Le minimum se prend sur un ensemble plus grand : il ne peut pas augmenter.</p>
+</div>
+<p>Les <strong>poids normalisés</strong>, eux, peuvent baisser : c’est l’exemple du tunnel.</p>
+<div id="prp-gravite" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 4 (Des flux qui oublient la taille de l’origine)</strong></span> Supposons que les flux suivent <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>a</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><msub><mi>b</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msub><mi>g</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">f_{ij} = a_i\, b_j\, g_{ij}</annotation></semantics></math> pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>≠</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i \neq j</annotation></semantics></math>, où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a_i &gt; 0</annotation></semantics></math> dépend de l’origine, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>j</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">b_j &gt; 0</annotation></semantics></math> de la destination et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g_{ij} &gt; 0</annotation></semantics></math> de la paire. Alors <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>c</mi></msubsup><mo>=</mo><mfrac><mrow><msub><mi>b</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msub><mi>g</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><mrow><munder><mo>∑</mo><mrow><mi>m</mi><mo>≠</mo><mi>i</mi></mrow></munder><msub><mi>b</mi><mi>m</mi></msub><mspace width="0.167em"></mspace><msub><mi>g</mi><mrow><mi>i</mi><mi>m</mi></mrow></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+w^{c}_{ij} = \frac{b_j\, g_{ij}}{\sum_{m \neq i} b_m\, g_{im}} .
+</annotation></semantics></math></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>Le facteur <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math> est commun au numérateur et à tous les termes du dénominateur ; il se simplifie.</p>
+</div>
+<p>Cette forme est celle des modèles de <strong>gravité</strong>, où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>i</mi></msub><annotation encoding="application/x-tex">a_i</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>j</mi></msub><annotation encoding="application/x-tex">b_j</annotation></semantics></math> représentent souvent la taille des économies et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msubsup><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow><mrow><mi>−</mi><mi>α</mi></mrow></msubsup></mrow><annotation encoding="application/x-tex">g_{ij} = d_{ij}^{-\alpha}</annotation></semantics></math> la distance. Si toutes les destinations ont la même taille, on retrouve exactement la distance inverse du chapitre 3. Les flux ajoutent donc à la distance le <strong>poids économique de la destination</strong>.</p>
+</section>
+<section id="application-1-routes-et-avions-en-algérie" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="application-1-routes-et-avions-en-algérie"><span class="header-section-number">6</span> Application 1 : routes et avions en Algérie</h2>
+<div class="figure-carte">
+<div id="fig-routes" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Deux cartes. À gauche, le réseau routier principal, dense au Nord. À droite, les liaisons aériennes, qui partent surtout d’Alger.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-routes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../images/eco2-routes.svg" class="img-fluid figure-img" alt="Deux cartes. À gauche, le réseau routier principal, dense au Nord. À droite, les liaisons aériennes, qui partent surtout d’Alger.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-routes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Routes principales et liaisons aériennes. Sources : Natural Earth ; OpenFlights, ODbL ; GeoNames.
+</figcaption>
+</figure>
+</div>
+</div>
+<p>Le réseau routier vient de Natural Earth, un fond de carte mondial au domaine public. Il ne contient que les routes principales, au tracé simplifié. Les liaisons aériennes viennent d’OpenFlights et datent de juin 2014.</p>
+<div id="tbl-routes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-routes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Distances calculées sur le réseau simplifié
+</figcaption>
+<div aria-describedby="tbl-routes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Trajet</th>
+<th style="text-align: right;">À vol d’oiseau</th>
+<th style="text-align: right;">Par la route</th>
+<th style="text-align: right;">Rapport</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Alger – Béjaïa</td>
+<td style="text-align: right;">178 km</td>
+<td style="text-align: right;">205 km</td>
+<td style="text-align: right;">1,15</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Béjaïa – Jijel</td>
+<td style="text-align: right;">61 km</td>
+<td style="text-align: right;">82 km</td>
+<td style="text-align: right;">1,35</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Béjaïa – Sétif</td>
+<td style="text-align: right;">69 km</td>
+<td style="text-align: right;">96 km</td>
+<td style="text-align: right;">1,38</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Tamanrasset – Illizi</td>
+<td style="text-align: right;">508 km</td>
+<td style="text-align: right;">645 km</td>
+<td style="text-align: right;">1,27</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Alger – Tamanrasset</td>
+<td style="text-align: right;">1 568 km</td>
+<td style="text-align: right;">1 870 km</td>
+<td style="text-align: right;">1,19</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Le rapport médian est de 1,25 : par la route, il faut un quart de chemin en plus.</p>
+<p><strong>Les voisins changent peu.</strong> Avec les quatre plus proches voisins, 156 choix sur 192 sont les mêmes à vol d’oiseau et par la route.</p>
+<p><strong>Le résultat change davantage.</strong> Pour l’analphabétisme en 2008 :</p>
+<div id="tbl-moran" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-moran-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Indice de Moran selon la distance choisie
+</figcaption>
+<div aria-describedby="tbl-moran-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Matrice</th>
+<th style="text-align: right;">Vol d’oiseau</th>
+<th style="text-align: right;">Route</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Quatre plus proches</td>
+<td style="text-align: right;">0,282</td>
+<td style="text-align: right;">0,215</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Distance inverse</td>
+<td style="text-align: right;">0,055</td>
+<td style="text-align: right;">0,042</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Distance inverse au carré</td>
+<td style="text-align: right;">0,175</td>
+<td style="text-align: right;">0,157</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>On ne peut pas en conclure que l’une des deux est meilleure. Une partie de l’écart peut aussi venir des défauts du fichier de routes (section 8).</p>
+<p><strong>L’avion rapproche autrement.</strong> Par la route, Tamanrasset est à 1 870 km d’Alger. Dans le réseau aérien, elle lui est directement reliée. Le fichier contient 37 liaisons entre wilayas, dont 20 touchent Alger. Mais 26 wilayas n’en ont aucune : cette matrice ne peut pas servir seule. On peut l’ajouter à la route, par exemple en comptant un temps de trajet.</p>
+<p><strong>À vous de jouer.</strong> Choisissez deux villes, puis coupez la route. Le chemin se déplace, et le trajet s’allonge. Vous pouvez aussi toucher deux points de la carte.</p>
+<section class="atelier" aria-label="Le plus court chemin par la route entre deux chefs-lieux">
+<div class="at-reg">
+<div><label for="rt-a">Départ</label><select id="rt-a"></select></div>
+<div><label for="rt-b">Arrivée</label><select id="rt-b"></select></div>
+<div><label for="rt-zoom">Carte</label><select id="rt-zoom"><option value="tout">Tout le pays</option><option value="nord" selected="">Le Nord</option></select></div>
+</div>
+<div class="at-boutons"><button type="button" id="rt-coupe">Couper la route</button><button type="button" id="rt-remet">Tout rouvrir</button></div>
+<svg id="rt-svg" role="img" aria-label="Carte des routes principales et du plus court chemin choisi."></svg>
+<p class="at-dit" id="rt-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco2-05.js" defer=""></script>
+<p>En vert, le chemin le plus court ; en pointillé, le vol d’oiseau ; en trait épais orange, les tronçons coupés. Les routes secondaires manquent : cet atelier ne remplace pas un calculateur d’itinéraire.</p>
+</section>
+<section id="application-2-qui-commerce-avec-qui" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="application-2-qui-commerce-avec-qui"><span class="header-section-number">7</span> Application 2 : qui commerce avec qui ?</h2>
+<p>Prenons huit pays : cinq du Maghreb et trois d’Europe. Les flux sont ceux de 2006, en millions de dollars <span class="citation" data-cites="head2010">(<a href="#ref-head2010" role="doc-biblioref">Head et al., 2010</a>)</span>.</p>
+<div class="figure-carte">
+<div id="fig-commerce" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Tableau de huit lignes. L’Algérie vend 46,4&nbsp;% à l’Italie, 26,6&nbsp;% à l’Espagne, 23,9&nbsp;% à la France et 3&nbsp;% à ses quatre voisins.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-commerce-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../images/eco2-commerce.svg" class="img-fluid figure-img" alt="Tableau de huit lignes. L’Algérie vend 46,4&nbsp;% à l’Italie, 26,6&nbsp;% à l’Espagne, 23,9&nbsp;% à la France et 3&nbsp;% à ses quatre voisins.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-commerce-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Parts des clients, en %, entre huit pays, 2006. Calculs d’après Head, Mayer et Ries (2010).
+</figcaption>
+</figure>
+</div>
+</div>
+<p><strong>La carte et le commerce ne disent pas la même chose.</strong> L’Algérie touche le Maroc, la Tunisie, la Libye et la Mauritanie. Avec la contiguïté, ces quatre pays se partageraient tout le poids. Avec les flux, ils reçoivent ensemble <strong>3,0&nbsp;%</strong> ; l’Italie, l’Espagne et la France en reçoivent 97,0&nbsp;%.</p>
+<p><strong>Le sens compte.</strong> En 2006, l’Italie est le premier client de l’Algérie dans ce groupe (46,4&nbsp;%). Le premier fournisseur est la France (58,3&nbsp;%). Une récession en Italie et une hausse des prix en France n’arrivent pas par la même matrice.</p>
+<p><strong>Attention au groupe choisi.</strong> Les parts sont calculées entre ces huit pays seulement. Les États-Unis, la Chine et les autres partenaires sont absents. Ajouter un pays changerait toutes les lignes.</p>
+</section>
+<section id="deux-pièges" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="deux-pièges"><span class="header-section-number">8</span> Deux pièges</h2>
+<section id="un-fichier-de-routes-peut-mentir" class="level3" data-number="8.1">
+<h3 data-number="8.1" class="anchored" data-anchor-id="un-fichier-de-routes-peut-mentir"><span class="header-section-number">8.1</span> Un fichier de routes peut mentir</h3>
+<p>Notre premier calcul donnait 409 km de Béjaïa à Jijel. Un habitant de Béjaïa voit tout de suite que c’est faux. La cause : dans le fichier, deux bouts de route étaient séparés par 1,8 km à Béjaïa. Pour l’ordinateur, il n’y avait pas de passage. Il faisait donc un immense détour.</p>
+<p>Nous avons raccordé les bouts de route distants de moins de 3 km : sept raccords au total. Le trajet est passé à 82 km.</p>
+<p>Nous avons ensuite comparé 28 distances à la <a href="https://d10.dlca.logcluster.org/node/4914">table du Logistics Cluster</a>. Nos valeurs sont plus basses de 5&nbsp;% en médiane, car le tracé est simplifié. Dans le pire cas, l’écart atteint 29&nbsp;% (Annaba–Béjaïa).</p>
+<p>Il reste des erreurs visibles. De Bordj Bou Arreridj à M’Sila, le fichier donne 189 km pour 45 km à vol d’oiseau : une route manque. <strong>Un rapport supérieur à 3 est un signal : on vérifie avant d’utiliser.</strong> Pour un article, on prendra un réseau complet, comme celui d’OpenStreetMap.</p>
+<p>De même, le fichier aérien ne montre aucune liaison pour Tindouf, qui a pourtant un aéroport. <strong>L’absence d’une donnée ne prouve pas l’absence d’un lien.</strong></p>
+</section>
+<section id="des-poids-qui-dépendent-de-ce-quon-explique" class="level3" data-number="8.2">
+<h3 data-number="8.2" class="anchored" data-anchor-id="des-poids-qui-dépendent-de-ce-quon-explique"><span class="header-section-number">8.2</span> Des poids qui dépendent de ce qu’on explique</h3>
+<p>Une frontière ne change pas quand le revenu change. Un flux commercial, si. Un pays plus riche achète plus.</p>
+<p>Supposons que l’on explique le revenu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> par celui des partenaires, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">Wy</annotation></semantics></math>, avec des poids tirés du commerce. Le revenu détermine alors le commerce, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>. <strong>La matrice n’est plus donnée d’avance</strong> : on dit qu’elle est <strong>endogène</strong> (<em>endogenous</em>). Les méthodes habituelles supposent le contraire, et leurs estimations peuvent être faussées.</p>
+<p>Trois précautions sont courantes.</p>
+<ol type="1">
+<li>Prendre des flux <strong>antérieurs</strong> à la période étudiée, en moyenne sur plusieurs années. Cela réduit le problème, sans toujours le supprimer.</li>
+<li>Utiliser la <strong>géographie</strong> : distance, route, temps de trajet.</li>
+<li>Modéliser les flux et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> <strong>ensemble</strong>. <span class="citation" data-cites="qulee2015">Qu et Lee (<a href="#ref-qulee2015" role="doc-biblioref">2015</a>)</span> proposent une méthode pour ce cas.</li>
+</ol>
+<p>La route elle-même n’est pas toujours innocente : on construit souvent les routes là où l’activité se développe.</p>
+</section>
+</section>
+<section id="programmer-la-même-chose" class="level2" data-number="9">
+<h2 data-number="9" class="anchored" data-anchor-id="programmer-la-même-chose"><span class="header-section-number">9</span> Programmer la même chose</h2>
+<p>Le programme suit exactement le <a href="#tbl-dijkstra" class="quarto-xref">Table&nbsp;1</a>. Python utilise la méthode de Dijkstra. R utilise celle de Floyd, qui calcule toutes les distances à la fois. Les deux donnent le même résultat.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""ECO2, chapitre 5 : réseaux, routes et flux. NumPy seul, puis contrôle avec SciPy s'il est installé.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">   Depuis la racine du dépôt :  python volumes/ECO2/code/05.py"""</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> csv</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>np.set_printoptions(precision<span class="op">=</span><span class="dv">3</span>, suppress<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dijkstra(L, s):</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Distances depuis s. L[i, j] : longueur de la route directe, inf s'il n'y en a pas."""</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> np.full(<span class="bu">len</span>(L), np.inf)<span class="op">;</span> d[s] <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> fixe <span class="op">=</span> np.zeros(<span class="bu">len</span>(L), <span class="bu">bool</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(L)):</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        u <span class="op">=</span> np.argmin(np.where(fixe, np.inf, d))<span class="op">;</span> fixe[u] <span class="op">=</span> <span class="va">True</span>       <span class="co"># la plus proche des villes non fixées</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        d <span class="op">=</span> np.minimum(d, d[u] <span class="op">+</span> L[u])                                 <span class="co"># passer par u est-il plus court ?</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> d</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> reseau(n, routes):</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    L <span class="op">=</span> np.full((n, n), np.inf)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, j, km <span class="kw">in</span> routes: L[i, j] <span class="op">=</span> L[j, i] <span class="op">=</span> km</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> L</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> normaliser(M):</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> M.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (s <span class="op">==</span> <span class="dv">0</span>).<span class="bu">any</span>(): <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"un territoire n'a aucun voisin"</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> M <span class="op">/</span> s[:, <span class="va">None</span>]</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> inverse(D, a<span class="op">=</span><span class="dv">1</span>):</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    H <span class="op">=</span> D <span class="op">+</span> np.diag([np.inf] <span class="op">*</span> <span class="bu">len</span>(D))<span class="op">;</span> <span class="cf">return</span> normaliser(H <span class="op">**</span> <span class="op">-</span><span class="bu">float</span>(a))</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> plus_proches(D, k):</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    H <span class="op">=</span> D <span class="op">+</span> np.diag([np.inf] <span class="op">*</span> <span class="bu">len</span>(D))<span class="op">;</span> K <span class="op">=</span> np.zeros_like(D)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, o <span class="kw">in</span> <span class="bu">enumerate</span>(np.argsort(H, axis<span class="op">=</span><span class="dv">1</span>, kind<span class="op">=</span><span class="st">"stable"</span>)): K[i, o[:k]] <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> K</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> moran(W, y):</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> y <span class="op">-</span> y.mean()<span class="op">;</span> <span class="cf">return</span> <span class="bu">len</span>(y) <span class="op">/</span> W.<span class="bu">sum</span>() <span class="op">*</span> (z <span class="op">@</span> W <span class="op">@</span> z) <span class="op">/</span> (z <span class="op">@</span> z)</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"1. Quatre villes A, B, C, D (exemple inventé)"</span>)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>routes <span class="op">=</span> [(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">10</span>), (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">15</span>), (<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">5</span>), (<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">40</span>)]</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>L4 <span class="op">=</span> reseau(<span class="dv">4</span>, routes)<span class="op">;</span> D4 <span class="op">=</span> np.array([dijkstra(L4, s) <span class="cf">for</span> s <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>)])<span class="op">;</span> <span class="bu">print</span>(D4)<span class="op">;</span> <span class="bu">print</span>(<span class="st">"W, distance inverse :"</span>)<span class="op">;</span> <span class="bu">print</span>(inverse(D4))</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>L4b <span class="op">=</span> reseau(<span class="dv">4</span>, routes[:<span class="dv">3</span>] <span class="op">+</span> [(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">12</span>)])<span class="op">;</span> D4b <span class="op">=</span> np.array([dijkstra(L4b, s) <span class="cf">for</span> s <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>)])</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Avec un tunnel de 12 km entre A et C, ligne de A :"</span>, D4b[<span class="dv">0</span>], <span class="st">"poids"</span>, inverse(D4b)[<span class="dv">0</span>])</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">2. Camions par semaine entre trois villes (exemple inventé)"</span>)</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>F3 <span class="op">=</span> np.array([[<span class="dv">0</span>, <span class="dv">30</span>, <span class="dv">10</span>], [<span class="dv">20</span>, <span class="dv">0</span>, <span class="dv">20</span>], [<span class="dv">5</span>, <span class="dv">15</span>, <span class="fl">0.</span>]])<span class="op">;</span> y3 <span class="op">=</span> np.array([<span class="dv">10</span>, <span class="dv">20</span>, <span class="fl">40.</span>])</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"vers les clients :"</span>)<span class="op">;</span> <span class="bu">print</span>(normaliser(F3))<span class="op">;</span> <span class="bu">print</span>(<span class="st">"Wy ="</span>, normaliser(F3) <span class="op">@</span> y3)</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"depuis les fournisseurs :"</span>)<span class="op">;</span> <span class="bu">print</span>(normaliser(F3.T))<span class="op">;</span> <span class="bu">print</span>(<span class="st">"Wy ="</span>, normaliser(F3.T) <span class="op">@</span> y3)</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">3. Les 48 chefs-lieux, à vol d'oiseau et par la route"</span>)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> <span class="st">"donnees/algerie/"</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>pts <span class="op">=</span> <span class="bu">list</span>(csv.DictReader(<span class="bu">open</span>(P <span class="op">+</span> <span class="st">"points_48.csv"</span>, encoding<span class="op">=</span><span class="st">"utf8"</span>)))<span class="op">;</span> nom <span class="op">=</span> [p[<span class="st">"wilaya"</span>] <span class="cf">for</span> p <span class="kw">in</span> pts]<span class="op">;</span> code <span class="op">=</span> [p[<span class="st">"code"</span>] <span class="cf">for</span> p <span class="kw">in</span> pts]<span class="op">;</span> n <span class="op">=</span> <span class="bu">len</span>(pts)</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>vol, route <span class="op">=</span> np.zeros((n, n)), np.zeros((n, n))</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> r <span class="kw">in</span> csv.DictReader(<span class="bu">open</span>(P <span class="op">+</span> <span class="st">"routes_48.csv"</span>, encoding<span class="op">=</span><span class="st">"utf8"</span>)):</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>    i, j <span class="op">=</span> code.index(r[<span class="st">"code_i"</span>]), code.index(r[<span class="st">"code_j"</span>])<span class="op">;</span> vol[i, j] <span class="op">=</span> vol[j, i] <span class="op">=</span> <span class="bu">float</span>(r[<span class="st">"km_vol"</span>])<span class="op">;</span> route[i, j] <span class="op">=</span> route[j, i] <span class="op">=</span> <span class="bu">float</span>(r[<span class="st">"km_route"</span>])</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.array([<span class="bu">float</span>(r[<span class="st">"analphabetisme"</span>]) <span class="cf">for</span> r <span class="kw">in</span> csv.DictReader(<span class="bu">open</span>(P <span class="op">+</span> <span class="st">"wilayas_2008.csv"</span>, encoding<span class="op">=</span><span class="st">"utf8"</span>))])</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> np.triu_indices(n, <span class="dv">1</span>)<span class="op">;</span> detour <span class="op">=</span> route[h] <span class="op">/</span> vol[h]<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"détour médian : </span><span class="sc">{</span>np<span class="sc">.</span>median(detour)<span class="sc">:.2f}</span><span class="ss">   du plus faible au plus fort : </span><span class="sc">{</span>detour<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.2f}</span><span class="ss"> à </span><span class="sc">{</span>detour<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a, b <span class="kw">in</span> ((<span class="st">"Alger"</span>, <span class="st">"Béjaïa"</span>), (<span class="st">"Béjaïa"</span>, <span class="st">"Jijel"</span>), (<span class="st">"Béjaïa"</span>, <span class="st">"Sétif"</span>), (<span class="st">"Tamanrasset"</span>, <span class="st">"Illizi"</span>), (<span class="st">"Alger"</span>, <span class="st">"Tamanrasset"</span>), (<span class="st">"Bordj Bou Arreridj"</span>, <span class="st">"M'Sila"</span>)):</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>    i, j <span class="op">=</span> nom.index(a), nom.index(b)<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>a<span class="sc">}</span><span class="ss"> - </span><span class="sc">{</span>b<span class="sc">}</span><span class="ss"> : </span><span class="sc">{</span>vol[i, j]<span class="sc">:.0f}</span><span class="ss"> km à vol d'oiseau, </span><span class="sc">{</span>route[i, j]<span class="sc">:.0f}</span><span class="ss"> km par la route"</span>)</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>Kv, Kr <span class="op">=</span> plus_proches(vol, <span class="dv">4</span>), plus_proches(route, <span class="dv">4</span>)<span class="op">;</span> <span class="bu">print</span>(<span class="st">"quatre plus proches : choix communs"</span>, <span class="bu">int</span>((Kv <span class="op">*</span> Kr).<span class="bu">sum</span>()), <span class="st">"sur"</span>, <span class="dv">4</span> <span class="op">*</span> n)</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> t, f <span class="kw">in</span> ((<span class="st">"4 plus proches"</span>, <span class="kw">lambda</span> D: plus_proches(D, <span class="dv">4</span>) <span class="op">/</span> <span class="dv">4</span>), (<span class="st">"distance inverse"</span>, inverse), (<span class="st">"distance inverse au carré"</span>, <span class="kw">lambda</span> D: inverse(D, <span class="dv">2</span>))):</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Moran, </span><span class="sc">{</span>t<span class="sc">}</span><span class="ss"> : vol </span><span class="sc">{</span>moran(f(vol), y)<span class="sc">:.3f}</span><span class="ss">, route </span><span class="sc">{</span>moran(f(route), y)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">4. Les liaisons aériennes de 2014"</span>)</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.zeros((n, n))</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> r <span class="kw">in</span> csv.DictReader(<span class="bu">open</span>(P <span class="op">+</span> <span class="st">"liaisons_aeriennes_2014.csv"</span>, encoding<span class="op">=</span><span class="st">"utf8"</span>)): i, j <span class="op">=</span> code.index(r[<span class="st">"code_i"</span>]), code.index(r[<span class="st">"code_j"</span>])<span class="op">;</span> A[i, j] <span class="op">=</span> A[j, i] <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">int</span>(A.<span class="bu">sum</span>() <span class="op">/</span> <span class="dv">2</span>), <span class="st">"liaisons ; wilayas sans liaison :"</span>, <span class="bu">int</span>((A.<span class="bu">sum</span>(<span class="dv">1</span>) <span class="op">==</span> <span class="dv">0</span>).<span class="bu">sum</span>()), <span class="st">"; Alger en a"</span>, <span class="bu">int</span>(A[nom.index(<span class="st">"Alger"</span>)].<span class="bu">sum</span>()))</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Tamanrasset :"</span>, <span class="st">", "</span>.join(nom[j] <span class="cf">for</span> j <span class="kw">in</span> np.flatnonzero(A[nom.index(<span class="st">"Tamanrasset"</span>)])))</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">5. Le commerce entre huit pays, 2006, en %"</span>)</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>pays <span class="op">=</span> [<span class="st">"DZA"</span>, <span class="st">"MAR"</span>, <span class="st">"TUN"</span>, <span class="st">"LBY"</span>, <span class="st">"MRT"</span>, <span class="st">"FRA"</span>, <span class="st">"ITA"</span>, <span class="st">"ESP"</span>]<span class="op">;</span> F <span class="op">=</span> np.zeros((<span class="dv">8</span>, <span class="dv">8</span>))<span class="op">;</span> pib <span class="op">=</span> np.zeros(<span class="dv">8</span>)</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> r <span class="kw">in</span> csv.DictReader(<span class="bu">open</span>(<span class="st">"donnees/commerce/flux_2006.csv"</span>, encoding<span class="op">=</span><span class="st">"utf8"</span>)):</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>    i, j <span class="op">=</span> pays.index(r[<span class="st">"origine"</span>]), pays.index(r[<span class="st">"destination"</span>])<span class="op">;</span> F[i, j] <span class="op">=</span> <span class="bu">float</span>(r[<span class="st">"flux"</span>])<span class="op">;</span> pib[i] <span class="op">=</span> <span class="bu">float</span>(r[<span class="st">"pib_origine"</span>])</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>We, Wm <span class="op">=</span> normaliser(F), normaliser(F.T)<span class="op">;</span> <span class="bu">print</span>(<span class="st">"   "</span>, pays)<span class="op">;</span> np.set_printoptions(precision<span class="op">=</span><span class="dv">1</span>, suppress<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> t, W <span class="kw">in</span> ((<span class="st">"clients"</span>, We), (<span class="st">"fournisseurs"</span>, Wm)):</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(t)</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, p <span class="kw">in</span> <span class="bu">enumerate</span>(pays): <span class="bu">print</span>(p, <span class="dv">100</span> <span class="op">*</span> W[i])</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> scipy.sparse.csgraph <span class="im">import</span> dijkstra <span class="im">as</span> dj</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">ImportError</span>:</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"SciPy absent : contrôle non fait"</span>)</span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"mêmes distances que SciPy :"</span>, <span class="bu">bool</span>(np.allclose(dj(np.where(np.isinf(L4), <span class="dv">0</span>, L4)), D4)))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Sortie :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>1. Quatre villes A, B, C, D (exemple inventé)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>[[ 0. 10. 25. 30.]</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a> [10.  0. 15. 20.]</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a> [25. 15.  0.  5.]</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a> [30. 20.  5.  0.]]</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>W, distance inverse :</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>[[0.    0.577 0.231 0.192]</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a> [0.462 0.    0.308 0.231]</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a> [0.13  0.217 0.    0.652]</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a> [0.118 0.176 0.706 0.   ]]</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>Avec un tunnel de 12 km entre A et C, ligne de A : [ 0. 10. 12. 17.] poids [0.    0.413 0.344 0.243]</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>2. Camions par semaine entre trois villes (exemple inventé)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>vers les clients :</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>[[0.   0.75 0.25]</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a> [0.5  0.   0.5 ]</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a> [0.25 0.75 0.  ]]</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>Wy = [25.  25.  17.5]</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>depuis les fournisseurs :</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>[[0.    0.8   0.2  ]</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a> [0.667 0.    0.333]</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a> [0.333 0.667 0.   ]]</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>Wy = [24.    20.    16.667]</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>3. Les 48 chefs-lieux, à vol d'oiseau et par la route</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>détour médian : 1.25   du plus faible au plus fort : 1.04 à 4.59</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>Alger - Béjaïa : 178 km à vol d'oiseau, 205 km par la route</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>Béjaïa - Jijel : 61 km à vol d'oiseau, 82 km par la route</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>Béjaïa - Sétif : 69 km à vol d'oiseau, 96 km par la route</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>Tamanrasset - Illizi : 508 km à vol d'oiseau, 645 km par la route</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>Alger - Tamanrasset : 1568 km à vol d'oiseau, 1870 km par la route</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>Bordj Bou Arreridj - M'Sila : 45 km à vol d'oiseau, 189 km par la route</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>quatre plus proches : choix communs 156 sur 192</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>Moran, 4 plus proches : vol 0.282, route 0.215</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>Moran, distance inverse : vol 0.055, route 0.042</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>Moran, distance inverse au carré : vol 0.175, route 0.157</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>4. Les liaisons aériennes de 2014</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>37 liaisons ; wilayas sans liaison : 26 ; Alger en a 20</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>Tamanrasset : Adrar, Alger, Illizi, Ghardaïa</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>5. Le commerce entre huit pays, 2006, en %</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>    ['DZA', 'MAR', 'TUN', 'LBY', 'MRT', 'FRA', 'ITA', 'ESP']</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>clients</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>DZA [ 0.   2.   0.8  0.1  0.1 23.9 46.4 26.6]</span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>MAR [ 1.   0.   1.1  0.4  0.4 43.5  9.9 43.7]</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>TUN [ 3.   1.9  0.   7.7  0.1 45.5 32.1  9.7]</span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>LBY [ 0.   0.4  2.8  0.   0.  10.6 69.8 16.4]</span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>MRT [ 2.7  0.2  0.4  0.   0.  34.9 39.  22.8]</span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>FRA [ 4.8  3.8  3.6  0.5  0.2  0.  41.9 45.3]</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>ITA [ 2.3  1.7  3.8  2.   0.1 55.6  0.  34.5]</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>ESP [ 2.1  5.   1.2  0.2  0.1 62.8 28.7  0. ]</span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>fournisseurs</span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>DZA [ 0.   0.7  2.6  0.   0.1 58.3 22.7 15.5]</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>MAR [ 4.3  0.   1.5  0.9  0.  43.3 15.7 34.4]</span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>TUN [ 1.8  0.8  0.   6.8  0.  43.7 38.3  8.6]</span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>LBY [ 0.6  0.8 19.2  0.   0.  17.8 58.1  3.5]</span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>MRT [ 7.3  7.1  2.3  0.   0.  42.1 20.9 20.2]</span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>FRA [ 4.7  2.7  3.4  2.2  0.1  0.  47.4 39.5]</span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>ITA [10.2  0.7  2.7 16.2  0.2 49.4  0.  20.5]</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a>ESP [ 5.8  3.   0.8  3.8  0.1 53.2 33.2  0. ]</span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>mêmes distances que SciPy : True</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ECO2, chapitre 5 : reseaux, routes et flux. R de base. L'algorithme de Floyd remplace celui de Dijkstra : le resultat est le meme.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Depuis la racine du dépôt :  Rscript volumes/ECO2/code/05.R</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>floyd <span class="ot">&lt;-</span> <span class="cf">function</span>(L) { <span class="fu">diag</span>(L) <span class="ot">&lt;-</span> <span class="dv">0</span>; <span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(L))) L <span class="ot">&lt;-</span> <span class="fu">pmin</span>(L, <span class="fu">outer</span>(L[, k], L[k, ], <span class="st">"+"</span>)); L }</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>inverse <span class="ot">&lt;-</span> <span class="cf">function</span>(D, <span class="at">a =</span> <span class="dv">1</span>) { B <span class="ot">&lt;-</span> D<span class="sc">^-</span>a; <span class="fu">diag</span>(B) <span class="ot">&lt;-</span> <span class="dv">0</span>; B <span class="sc">/</span> <span class="fu">rowSums</span>(B) }</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>plus_proches <span class="ot">&lt;-</span> <span class="cf">function</span>(D, k) { <span class="fu">diag</span>(D) <span class="ot">&lt;-</span> <span class="cn">Inf</span>; K <span class="ot">&lt;-</span> D <span class="sc">*</span> <span class="dv">0</span>; K[<span class="fu">is.nan</span>(K)] <span class="ot">&lt;-</span> <span class="dv">0</span>; <span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(D))) K[i, <span class="fu">order</span>(D[i, ])[<span class="dv">1</span><span class="sc">:</span>k]] <span class="ot">&lt;-</span> <span class="dv">1</span>; K }</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>moran <span class="ot">&lt;-</span> <span class="cf">function</span>(W, y) { z <span class="ot">&lt;-</span> y <span class="sc">-</span> <span class="fu">mean</span>(y); <span class="fu">length</span>(y) <span class="sc">/</span> <span class="fu">sum</span>(W) <span class="sc">*</span> <span class="fu">sum</span>(z <span class="sc">*</span> (W <span class="sc">%*%</span> z)) <span class="sc">/</span> <span class="fu">sum</span>(z<span class="sc">^</span><span class="dv">2</span>) }</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"1. Quatre villes (exemple invente)</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>, <span class="st">"D"</span>); L <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">Inf</span>, <span class="dv">4</span>, <span class="dv">4</span>, <span class="at">dimnames =</span> <span class="fu">list</span>(v, v))</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>pose <span class="ot">&lt;-</span> <span class="cf">function</span>(L, a, b, km) { L[a, b] <span class="ot">&lt;-</span> L[b, a] <span class="ot">&lt;-</span> km; L }</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>L <span class="ot">&lt;-</span> <span class="fu">pose</span>(<span class="fu">pose</span>(<span class="fu">pose</span>(<span class="fu">pose</span>(L, <span class="st">"A"</span>, <span class="st">"B"</span>, <span class="dv">10</span>), <span class="st">"B"</span>, <span class="st">"C"</span>, <span class="dv">15</span>), <span class="st">"C"</span>, <span class="st">"D"</span>, <span class="dv">5</span>), <span class="st">"A"</span>, <span class="st">"C"</span>, <span class="dv">40</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">floyd</span>(L)); <span class="fu">print</span>(<span class="fu">round</span>(<span class="fu">inverse</span>(<span class="fu">floyd</span>(L)), <span class="dv">3</span>))</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"avec le tunnel, ligne de A :"</span>, <span class="fu">floyd</span>(<span class="fu">pose</span>(L, <span class="st">"A"</span>, <span class="st">"C"</span>, <span class="dv">12</span>))[<span class="st">"A"</span>, ], <span class="st">" poids"</span>, <span class="fu">round</span>(<span class="fu">inverse</span>(<span class="fu">floyd</span>(<span class="fu">pose</span>(L, <span class="st">"A"</span>, <span class="st">"C"</span>, <span class="dv">12</span>)))[<span class="st">"A"</span>, ], <span class="dv">3</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">2. Camions entre trois villes (exemple invente)</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>F3 <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">30</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">0</span>, <span class="dv">20</span>, <span class="dv">5</span>, <span class="dv">15</span>, <span class="dv">0</span>), <span class="dv">3</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>); y3 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">40</span>)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"clients :"</span>, (F3 <span class="sc">/</span> <span class="fu">rowSums</span>(F3)) <span class="sc">%*%</span> y3, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>G3 <span class="ot">&lt;-</span> <span class="fu">t</span>(F3); <span class="fu">cat</span>(<span class="st">"fournisseurs :"</span>, (G3 <span class="sc">/</span> <span class="fu">rowSums</span>(G3)) <span class="sc">%*%</span> y3, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">3. Les 48 chefs-lieux</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"donnees/algerie/points_48.csv"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">code =</span> <span class="st">"character"</span>)); y <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"donnees/algerie/wilayas_2008.csv"</span>)<span class="sc">$</span>analphabetisme</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>r <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"donnees/algerie/routes_48.csv"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">code_i =</span> <span class="st">"character"</span>, <span class="at">code_j =</span> <span class="st">"character"</span>))</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>carre <span class="ot">&lt;-</span> <span class="cf">function</span>(x) { M <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="dv">48</span>, <span class="dv">48</span>); ij <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">match</span>(r<span class="sc">$</span>code_i, p<span class="sc">$</span>code), <span class="fu">match</span>(r<span class="sc">$</span>code_j, p<span class="sc">$</span>code)); M[ij] <span class="ot">&lt;-</span> x; M[ij[, <span class="dv">2</span><span class="sc">:</span><span class="dv">1</span>]] <span class="ot">&lt;-</span> x; M }</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>vol <span class="ot">&lt;-</span> <span class="fu">carre</span>(r<span class="sc">$</span>km_vol); route <span class="ot">&lt;-</span> <span class="fu">carre</span>(r<span class="sc">$</span>km_route)</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"detour median :"</span>, <span class="fu">round</span>(<span class="fu">median</span>(r<span class="sc">$</span>km_route <span class="sc">/</span> r<span class="sc">$</span>km_vol), <span class="dv">2</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"choix communs, k = 4 :"</span>, <span class="fu">sum</span>(<span class="fu">plus_proches</span>(vol, <span class="dv">4</span>) <span class="sc">*</span> <span class="fu">plus_proches</span>(route, <span class="dv">4</span>)), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Moran, 4 plus proches :"</span>, <span class="fu">round</span>(<span class="fu">c</span>(<span class="fu">moran</span>(<span class="fu">plus_proches</span>(vol, <span class="dv">4</span>) <span class="sc">/</span> <span class="dv">4</span>, y), <span class="fu">moran</span>(<span class="fu">plus_proches</span>(route, <span class="dv">4</span>) <span class="sc">/</span> <span class="dv">4</span>, y)), <span class="dv">3</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (a <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>) <span class="fu">cat</span>(<span class="st">"Moran, distance inverse, puissance"</span>, a, <span class="st">":"</span>, <span class="fu">round</span>(<span class="fu">c</span>(<span class="fu">moran</span>(<span class="fu">inverse</span>(vol, a), y), <span class="fu">moran</span>(<span class="fu">inverse</span>(route, a), y)), <span class="dv">3</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">4. Le commerce entre huit pays, 2006, en %</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"donnees/commerce/flux_2006.csv"</span>); pays <span class="ot">&lt;-</span> <span class="fu">unique</span>(f<span class="sc">$</span>origine)</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>FL <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="at">dimnames =</span> <span class="fu">list</span>(pays, pays)); FL[<span class="fu">cbind</span>(f<span class="sc">$</span>origine, f<span class="sc">$</span>destination)] <span class="ot">&lt;-</span> f<span class="sc">$</span>flux</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"clients</span><span class="sc">\n</span><span class="st">"</span>); <span class="fu">print</span>(<span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> FL <span class="sc">/</span> <span class="fu">rowSums</span>(FL), <span class="dv">1</span>)); G <span class="ot">&lt;-</span> <span class="fu">t</span>(FL); <span class="fu">cat</span>(<span class="st">"fournisseurs</span><span class="sc">\n</span><span class="st">"</span>); <span class="fu">print</span>(<span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> G <span class="sc">/</span> <span class="fu">rowSums</span>(G), <span class="dv">1</span>))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Sortie :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>1. Quatre villes (exemple invente)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>   A  B  C  D</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>A  0 10 25 30</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>B 10  0 15 20</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>C 25 15  0  5</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>D 30 20  5  0</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>      A     B     C     D</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>A 0.000 0.577 0.231 0.192</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>B 0.462 0.000 0.308 0.231</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>C 0.130 0.217 0.000 0.652</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>D 0.118 0.176 0.706 0.000</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>avec le tunnel, ligne de A : 0 10 12 17  poids 0 0.413 0.344 0.243 </span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>2. Camions entre trois villes (exemple invente)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>clients : 25 25 17.5 </span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>fournisseurs : 24 20 16.66667 </span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>3. Les 48 chefs-lieux</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>detour median : 1.25 </span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>choix communs, k = 4 : 156 </span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>Moran, 4 plus proches : 0.282 0.215 </span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>Moran, distance inverse, puissance 1 : 0.055 0.042 </span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>Moran, distance inverse, puissance 2 : 0.175 0.157 </span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>4. Le commerce entre huit pays, 2006, en %</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>clients</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    DZA MAR TUN LBY MRT  FRA  ITA  ESP</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>DZA 0.0 2.0 0.8 0.1 0.1 23.9 46.4 26.6</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>MAR 1.0 0.0 1.1 0.4 0.4 43.5  9.9 43.7</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>TUN 3.0 1.9 0.0 7.7 0.1 45.5 32.1  9.7</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>LBY 0.0 0.4 2.8 0.0 0.0 10.6 69.8 16.4</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>MRT 2.7 0.2 0.4 0.0 0.0 34.9 39.0 22.8</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>FRA 4.8 3.8 3.6 0.5 0.2  0.0 41.9 45.3</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>ITA 2.3 1.7 3.8 2.0 0.1 55.6  0.0 34.5</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>ESP 2.1 5.0 1.2 0.2 0.1 62.8 28.7  0.0</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>fournisseurs</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>     DZA MAR  TUN  LBY MRT  FRA  ITA  ESP</span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>DZA  0.0 0.7  2.6  0.0 0.1 58.3 22.7 15.5</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>MAR  4.3 0.0  1.5  0.9 0.0 43.3 15.7 34.4</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>TUN  1.8 0.8  0.0  6.8 0.0 43.7 38.3  8.6</span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>LBY  0.6 0.8 19.2  0.0 0.0 17.8 58.1  3.5</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>MRT  7.3 7.1  2.3  0.0 0.0 42.1 20.9 20.2</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>FRA  4.7 2.7  3.4  2.2 0.1  0.0 47.4 39.5</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>ITA 10.2 0.7  2.7 16.2 0.2 49.4  0.0 20.5</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>ESP  5.8 3.0  0.8  3.8 0.1 53.2 33.2  0.0</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</section>
+<section id="interpréter" class="level2" data-number="10">
+<h2 data-number="10" class="anchored" data-anchor-id="interpréter"><span class="header-section-number">10</span> Interpréter</h2>
+<p><strong>Sens statistique.</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mi>y</mi><msub><mo stretchy="false" form="postfix">)</mo><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">(Wy)_i</annotation></semantics></math> est la moyenne des partenaires de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, pondérée par la facilité d’accès ou par l’importance des échanges. Deux matrices différentes répondent à deux questions différentes. Un indice de Moran plus élevé ne désigne pas la bonne.</p>
+<p><strong>Sens économique.</strong> Le choix de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> énonce une hypothèse sur le <strong>canal</strong>. La route convient aux marchandises et aux déplacements quotidiens. L’avion convient aux décideurs et au tourisme. Les flux conviennent à la transmission des chocs entre économies.</p>
+<p><strong>Ce que l’on ne peut pas conclure.</strong> Deux pays qui échangent beaucoup et dont les revenus évoluent ensemble ne s’influencent pas forcément. Un prix du pétrole commun, par exemple, peut suffire.</p>
+<p><strong>Limites.</strong></p>
+<ul>
+<li>Les données de réseau sont lourdes, vieillissent vite et contiennent des coupures.</li>
+<li>Normaliser par ligne efface l’<strong>ouverture</strong> : un pays qui échange peu et un pays qui échange beaucoup reçoivent la même influence totale.</li>
+<li>Un flux mesuré n’est pas une influence mesurée.</li>
+</ul>
+</section>
+<section id="exercices" class="level2" data-number="11">
+<h2 data-number="11" class="anchored" data-anchor-id="exercices"><span class="header-section-number">11</span> Exercices</h2>
+<section id="exercices-fondamentaux" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="exercices-fondamentaux">Exercices fondamentaux</h3>
+<p><strong>Exercice 1.</strong> Cinq villages sont reliés ainsi : P–Q, 4 km ; Q–R, 6 km ; P–S, 3 km ; S–R, 5 km ; R–T, 2 km. Trouvez les plus courts trajets depuis P avec la méthode de Dijkstra.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 1">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Départ : Q 4, S 3, R et T à l’infini. On fixe S (3) : R passe à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>5</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">3 + 5 = 8</annotation></semantics></math>. On fixe Q (4) : par Q, R serait à 10 ; on garde 8. On fixe R (8) : T passe à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">8 + 2 = 10</annotation></semantics></math>. On fixe T.</p>
+<p>Résultat : Q 4, R 8, S 3, T 10 km.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 2.</strong> Pour ces mêmes villages, calculez la ligne de P dans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>, avec la distance inverse et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha = 1</annotation></semantics></math>. Puis la route P–S est coupée. Recalculez cette ligne.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 2">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Avant : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>4</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>8</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>10</mn></mfrac><mo>=</mo><mfrac><mrow><mn>30</mn><mo>+</mo><mn>15</mn><mo>+</mo><mn>40</mn><mo>+</mo><mn>12</mn></mrow><mn>120</mn></mfrac><mo>=</mo><mfrac><mn>97</mn><mn>120</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac14 + \frac18 + \frac13 + \frac1{10} = \frac{30 + 15 + 40 + 12}{120} = \frac{97}{120}</annotation></semantics></math>. Les poids sont Q <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi>/</mi><mn>97</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>309</mn></mrow><annotation encoding="application/x-tex">30/97 = 0{,}309</annotation></semantics></math>, R <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi>/</mi><mn>97</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>155</mn></mrow><annotation encoding="application/x-tex">15/97 = 0{,}155</annotation></semantics></math>, S <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>40</mn><mi>/</mi><mn>97</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>412</mn></mrow><annotation encoding="application/x-tex">40/97 = 0{,}412</annotation></semantics></math>, T <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mi>/</mi><mn>97</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>124</mn></mrow><annotation encoding="application/x-tex">12/97 = 0{,}124</annotation></semantics></math>.</p>
+<p>Après la coupure : Q 4, R 10 (par Q), T 12, S 15 (par Q et R). La somme vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>4</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>10</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>12</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>15</mn></mfrac><mo>=</mo><mfrac><mrow><mn>15</mn><mo>+</mo><mn>6</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>4</mn></mrow><mn>60</mn></mfrac><mo>=</mo><mfrac><mn>30</mn><mn>60</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac14 + \frac1{10} + \frac1{12} + \frac1{15} = \frac{15 + 6 + 5 + 4}{60} = \frac{30}{60}</annotation></semantics></math>. Les poids sont Q 0,500, R 0,200, T 0,167, S 0,133.</p>
+<p>S passe du premier au dernier rang.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 3.</strong> Une matrice de flux est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>8</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>4</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>6</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F = \begin{pmatrix} 0&amp;8&amp;2\\4&amp;0&amp;4\\6&amp;0&amp;0 \end{pmatrix}</annotation></semantics></math>. Calculez les matrices clients et fournisseurs. Que remarquez-vous pour la troisième ligne ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 3">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Clients, sommes des lignes 10, 8 et 6 : <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mi>c</mi></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn><mo>,</mo><mn>8</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn><mo>,</mo><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn><mo>,</mo><mn>5</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn><mo>,</mo><mn>5</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+W^{c} = \begin{pmatrix} 0&amp;0{,}8&amp;0{,}2\\0{,}5&amp;0&amp;0{,}5\\1&amp;0&amp;0 \end{pmatrix}.
+</annotation></semantics></math> Fournisseurs, sommes des colonnes 10, 8 et 6 : <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mi>o</mi></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn><mo>,</mo><mn>4</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn><mo>,</mo><mn>6</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn><mi>/</mi><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn><mi>/</mi><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+W^{o} = \begin{pmatrix} 0&amp;0{,}4&amp;0{,}6\\1&amp;0&amp;0\\1/3&amp;2/3&amp;0 \end{pmatrix}.
+</annotation></semantics></math> Le troisième territoire n’a qu’un client, le premier, mais deux fournisseurs. Il dépend donc de deux façons différentes des autres. Les sommes des lignes et des colonnes sont égales ici : les échanges sont équilibrés, mais les deux matrices restent différentes.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="exercices-intermédiaires" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="exercices-intermédiaires">Exercices intermédiaires</h3>
+<p><strong>Exercice 4.</strong> Dans l’exemple du tunnel, A–C passe de 40 à 12 km. Calculez la nouvelle ligne de A dans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>, puis expliquez pourquoi le poids de B baisse alors que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub><annotation encoding="application/x-tex">r_{AB}</annotation></semantics></math> ne change pas. Que se passe-t-il <strong>sans</strong> normalisation ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 4">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Les distances depuis A sont 10, 12 et 17. La somme des inverses vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>1000</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>0833</mn><mo>+</mo><mn>0</mn><mo>,</mo><mn>0588</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>2422</mn></mrow><annotation encoding="application/x-tex">0{,}1000 + 0{,}0833 + 0{,}0588 = 0{,}2422</annotation></semantics></math>. Les poids sont 0,413, 0,344 et 0,243.</p>
+<p>Le numérateur de B ne change pas, mais le dénominateur augmente. Sans normalisation, le poids de B reste 0,1, et ceux de C et D augmentent : aucun poids ne baisse. C’est la <a href="#prp-route" class="quarto-xref">Proposition&nbsp;3</a>.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 5 (démonstration).</strong> Certaines rues sont à sens unique : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">\ell_{ij}</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ℓ</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">\ell_{ji}</annotation></semantics></math> peuvent être différents. Quelles propriétés de la <a href="#prp-metrique" class="quarto-xref">Proposition&nbsp;1</a> restent vraies ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 5">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 5
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>La <strong>symétrie</strong> tombe : l’aller et le retour peuvent être de longueurs différentes. L’<strong>inégalité triangulaire</strong> reste vraie, car mettre bout à bout un chemin de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> et un chemin de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> donne toujours un chemin de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>. La positivité et la comparaison avec le vol d’oiseau restent vraies aussi. La matrice de distance inverse n’est alors plus symétrique, même avant normalisation.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 6.</strong> On suppose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><msub><mi>y</mi><mi>j</mi></msub><mi>/</mi><msub><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">f_{ij} = y_i\, y_j / d_{ij}</annotation></semantics></math>, où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> est le revenu. Écrivez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>c</mi></msubsup><annotation encoding="application/x-tex">w^{c}_{ij}</annotation></semantics></math>. Le revenu de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> intervient-il ? La matrice est-elle pour autant indépendante des revenus ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 6">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 6
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Par la <a href="#prp-gravite" class="quarto-xref">Proposition&nbsp;4</a>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">a_i = y_i</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>j</mi></msub><mo>=</mo><msub><mi>y</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">b_j = y_j</annotation></semantics></math>, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>c</mi></msubsup><mo>=</mo><mfrac><mrow><msub><mi>y</mi><mi>j</mi></msub><mi>/</mi><msub><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><mrow><munder><mo>∑</mo><mrow><mi>m</mi><mo>≠</mo><mi>i</mi></mrow></munder><msub><mi>y</mi><mi>m</mi></msub><mi>/</mi><msub><mi>d</mi><mrow><mi>i</mi><mi>m</mi></mrow></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+w^{c}_{ij} = \frac{y_j/d_{ij}}{\sum_{m \neq i} y_m/d_{im}} .
+</annotation></semantics></math> Le revenu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math> disparaît de la ligne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>. Mais les revenus des autres y restent. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> est aussi la variable expliquée, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> dépend de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> : elle est endogène. La normalisation ne règle pas le problème.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="problèmes-et-recherche" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="problèmes-et-recherche">Problèmes et recherche</h3>
+<p><strong>Exercice 7 (démonstration).</strong> Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> une matrice de flux <strong>symétrique</strong>, dont chaque ligne a une somme <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s_i &gt; 0</annotation></semantics></math>. Montrez que les valeurs propres de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>W</mi><mi>c</mi></msup><annotation encoding="application/x-tex">W^{c}</annotation></semantics></math> sont réelles. Est-ce encore vrai pour des flux quelconques ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 7">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 7
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> la matrice diagonale des <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math>. Alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>W</mi><mi>c</mi></msup><mo>=</mo><msup><mi>S</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>F</mi></mrow><annotation encoding="application/x-tex">W^{c} = S^{-1}F</annotation></semantics></math> et <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>S</mi><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mspace width="0.167em"></mspace><msup><mi>W</mi><mi>c</mi></msup><mspace width="0.167em"></mspace><msup><mi>S</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mo>=</mo><msup><mi>S</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mspace width="0.167em"></mspace><mi>F</mi><mspace width="0.167em"></mspace><msup><mi>S</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S^{1/2}\, W^{c}\, S^{-1/2} = S^{-1/2}\, F\, S^{-1/2} .
+</annotation></semantics></math> Le membre de droite est symétrique réel, donc ses valeurs propres sont réelles. Les deux matrices <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>W</mi><mi>c</mi></msup><annotation encoding="application/x-tex">W^{c}</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>S</mi><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup><msup><mi>W</mi><mi>c</mi></msup><msup><mi>S</mi><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">S^{1/2} W^{c} S^{-1/2}</annotation></semantics></math> sont semblables : elles ont les mêmes valeurs propres.</p>
+<p>Pour des flux quelconques, non. Prenons trois pays qui vendent en cercle : 1 vend à 2, 2 vend à 3, 3 vend à 1. Alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>W</mi><mi>c</mi></msup><annotation encoding="application/x-tex">W^{c}</annotation></semantics></math> est une permutation circulaire, et ses valeurs propres sont les racines cubiques de 1, dont deux ne sont pas réelles.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 8 (données réelles).</strong> Dans le fichier <code>flux_2006.csv</code>, calculez les poids <strong>prédits</strong> pour l’Algérie par la règle « PIB de la destination divisé par la distance ». Comparez-les aux poids observés. La faible part du Maghreb est-elle une anomalie ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 8">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 8
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Destination</th>
+<th style="text-align: right;">Prédit</th>
+<th style="text-align: right;">Observé</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Maroc</td>
+<td style="text-align: right;">1,1&nbsp;%</td>
+<td style="text-align: right;">2,0&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Tunisie</td>
+<td style="text-align: right;">0,9&nbsp;%</td>
+<td style="text-align: right;">0,8&nbsp;%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Libye</td>
+<td style="text-align: right;">0,8&nbsp;%</td>
+<td style="text-align: right;">0,1&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mauritanie</td>
+<td style="text-align: right;">0,0&nbsp;%</td>
+<td style="text-align: right;">0,1&nbsp;%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">France</td>
+<td style="text-align: right;">35,3&nbsp;%</td>
+<td style="text-align: right;">23,9&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Italie</td>
+<td style="text-align: right;">32,3&nbsp;%</td>
+<td style="text-align: right;">46,4&nbsp;%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Espagne</td>
+<td style="text-align: right;">29,6&nbsp;%</td>
+<td style="text-align: right;">26,6&nbsp;%</td>
+</tr>
+</tbody>
+</table>
+<p>Les quatre voisins reçoivent 2,8&nbsp;% selon cette règle, et 3,0&nbsp;% en réalité. <strong>La taille des économies européennes suffit donc, dans ce groupe, à expliquer l’ordre de grandeur.</strong> Le chiffre de 3&nbsp;% ne prouve pas, à lui seul, que le commerce entre pays du Maghreb est anormalement bas.</p>
+<p>Trois réserves. La règle est très simple : l’exposant de la distance vaut 1 par choix. Le groupe ne compte que huit pays. Enfin, la règle ignore la frontière commune et la langue, qui devraient augmenter le commerce entre voisins ; en les ajoutant, la conclusion pourrait changer. C’est l’objet des modèles de gravité.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="vérifier-les-corrigés" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="vérifier-les-corrigés">Vérifier les corrigés</h3>
+<p>Le programme <a href="https://github.com/kebhic/spatial/blob/main/volumes/ECO2/code/05-exercices.py"><code>code/05-exercices.py</code></a> recalcule les nombres du chapitre et des corrigés, et s’arrête au premier désaccord.</p>
+</section>
+</section>
+<section id="pour-aller-plus-loin" class="level2" data-number="12">
+<h2 data-number="12" class="anchored" data-anchor-id="pour-aller-plus-loin"><span class="header-section-number">12</span> Pour aller plus loin</h2>
+<p>L’article de <span class="citation" data-cites="dijkstra1959">Dijkstra (<a href="#ref-dijkstra1959" role="doc-biblioref">1959</a>)</span> tient en trois pages. <span class="citation" data-cites="lesagepace2008">LeSage et Pace (<a href="#ref-lesagepace2008" role="doc-biblioref">2008</a>)</span> étudient les flux eux-mêmes : la variable expliquée devient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">f_{ij}</annotation></semantics></math>, et chaque observation est une <strong>paire</strong> origine-destination. Le volume FLU1 y sera consacré. <span class="citation" data-cites="qulee2015">Qu et Lee (<a href="#ref-qulee2015" role="doc-biblioref">2015</a>)</span> traitent la matrice endogène.</p>
+<p>Une question reste ouverte : peut-on <strong>estimer</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> à partir des données, au lieu de la choisir ? Avec 48 territoires, elle contient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>48</mn><mo>×</mo><mn>47</mn><mo>=</mo><mn>2</mn><mspace width="0.167em"></mspace><mn>256</mn></mrow><annotation encoding="application/x-tex">48 \times 47 = 2\,256</annotation></semantics></math> poids inconnus. Il faut donc des hypothèses supplémentaires, ou beaucoup de dates.</p>
+</section>
+<section id="à-retenir" class="level2" data-number="13">
+<h2 data-number="13" class="anchored" data-anchor-id="à-retenir"><span class="header-section-number">13</span> À retenir</h2>
+<ol type="1">
+<li>La distance utile est celle du <strong>chemin</strong>, pas celle de l’oiseau.</li>
+<li>Une route nouvelle change aussi les poids de ceux qui n’ont pas bougé.</li>
+<li>Les flux ont un sens : clients et fournisseurs donnent deux matrices.</li>
+<li>Normaliser les flux efface la taille de l’origine.</li>
+<li>On <strong>contrôle</strong> un réseau avant de l’utiliser.</li>
+<li>Des poids tirés de l’économie peuvent être endogènes.</li>
+</ol>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-dijkstra1959" class="csl-entry" role="listitem">
+Dijkstra, E. W. (1959). <span>A note on two problems in connexion with graphs</span>. <em>Numerische Mathematik</em>, <em>1</em>(1), 269‑271. <a href="https://doi.org/10.1007/BF01386390">https://doi.org/10.1007/BF01386390</a>
+</div>
+<div id="ref-head2010" class="csl-entry" role="listitem">
+Head, K., Mayer, T., et Ries, J. (2010). <span>The erosion of colonial trade linkages after independence</span>. <em>Journal of International Economics</em>, <em>81</em>(1), 1‑14. <a href="https://doi.org/10.1016/j.jinteco.2010.01.002">https://doi.org/10.1016/j.jinteco.2010.01.002</a>
+</div>
+<div id="ref-lesagepace2008" class="csl-entry" role="listitem">
+LeSage, J. P., et Pace, R. K. (2008). <span>Spatial Econometric Modeling of Origin-Destination Flows</span>. <em>Journal of Regional Science</em>, <em>48</em>(5), 941‑967. <a href="https://doi.org/10.1111/j.1467-9787.2008.00573.x">https://doi.org/10.1111/j.1467-9787.2008.00573.x</a>
+</div>
+<div id="ref-qulee2015" class="csl-entry" role="listitem">
+Qu, X., et Lee, L. (2015). <span>Estimating a spatial autoregressive model with an endogenous spatial weight matrix</span>. <em>Journal of Econometrics</em>, <em>184</em>(2), 209‑232. <a href="https://doi.org/10.1016/j.jeconom.2014.08.008">https://doi.org/10.1016/j.jeconom.2014.08.008</a>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/spatial\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Textes et figures CC BY-NC-SA 4.0. Programmes MIT. Limites territoriales ODbL.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
