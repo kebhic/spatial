@@ -1,0 +1,86 @@
+```{.r}
+# ECO2, chapitre 3 : distances, seuils et distance inverse. R de base, puis contrôle avec spdep s'il est installé.
+# Depuis la racine du dépôt :  Rscript volumes/ECO2/code/03.R
+options(digits = 4)
+R <- 6371                                       # rayon moyen de la Terre, en km
+
+grand_cercle <- function(lon, lat) {            # matrice des distances en km, coordonnees en degres
+  l <- lon * pi / 180; p <- lat * pi / 180
+  h <- sin(outer(p, p, "-") / 2)^2 + outer(cos(p), cos(p)) * sin(outer(l, l, "-") / 2)^2
+  2 * R * asin(sqrt(h))
+}
+normaliser <- function(M) {
+  s <- rowSums(M); if (any(s == 0)) stop("un territoire n'a aucun voisin"); M / s
+}
+par_seuil <- function(D, s) { B <- (D <= s) * 1; diag(B) <- 0; B }
+puissance <- function(D, a) { M <- D^(-a); diag(M) <- 0; M }
+moran     <- function(W, y) { z <- y - mean(y); length(y) / sum(W) * sum(z * (W %*% z)) / sum(z^2) }
+
+cat("1. Trois villes, distances 5, 3 et 4 (exemple invente)\n")
+D3 <- as.matrix(dist(rbind(A = c(0, 0), B = c(3, 4), C = c(3, 0)))); y3 <- c(10, 20, 40)
+for (a in 1:2) { W <- normaliser(puissance(D3, a)); cat("alpha =", a, "\n"); print(W); cat("Wy =", W %*% y3, "\n") }
+
+cat("\n2. Les 48 chefs-lieux\n")
+p <- read.csv("donnees/algerie/points_48.csv", colClasses = c(code = "character"), encoding = "UTF-8")
+y <- read.csv("donnees/algerie/wilayas_2008.csv")$analphabetisme
+D <- grand_cercle(p$lon_ville, p$lat_ville)
+H <- D; diag(H) <- Inf
+cat("Alger - Blida :", D[p$code == "16", p$code == "09"], "km\n")
+cat("seuil sans territoire isole :", max(apply(H, 1, min)), "km\n")
+
+cat("\n3. Effet du seuil\n")
+s <- c(50, 100, 150, 200, 300, 500, 722)
+v <- sapply(s, function(x) rowSums(par_seuil(D, x)))
+print(data.frame(seuil = s, liens = colSums(v) / 2, moyenne = colMeans(v), maximum = apply(v, 2, max), isolees = colSums(v == 0)), row.names = FALSE)
+
+cat("\n4. Effet de la puissance\n")
+for (a in c(0.5, 1, 2, 3, 4)) {
+  W <- normaliser(puissance(D, a)); w <- W[p$code == "06", ]
+  cat("alpha =", a, ": Moran", round(moran(W, y), 3), ", voisines equivalentes de Bejaia", round(1 / sum(w^2), 1), "\n")
+}
+if (requireNamespace("spdep", quietly = TRUE)) {
+  lw <- spdep::mat2listw(normaliser(puissance(D, 2)), style = "W")
+  I  <- spdep::moran(y, lw, 48, spdep::Szero(lw))$I
+  cat("ecart avec spdep, alpha = 2 :", format(abs(I - moran(normaliser(puissance(D, 2)), y)), digits = 1), "\n")
+} else cat("spdep absent : controle non fait\n")
+```
+
+Sortie :
+
+```{.default}
+1. Trois villes, distances 5, 3 et 4 (exemple invente)
+alpha = 1 
+       A      B      C
+A 0.0000 0.3750 0.6250
+B 0.4444 0.0000 0.5556
+C 0.5714 0.4286 0.0000
+Wy = 32.5 26.67 14.29 
+alpha = 2 
+       A      B      C
+A 0.0000 0.2647 0.7353
+B 0.3902 0.0000 0.6098
+C 0.6400 0.3600 0.0000
+Wy = 34.71 28.29 13.6 
+
+2. Les 48 chefs-lieux
+Alger - Blida : 37.25 km
+seuil sans territoire isole : 721.6 km
+
+3. Effet du seuil
+ seuil liens moyenne maximum isolees
+    50    12   0.500       3      30
+   100    78   3.250       6      12
+   150   146   6.083      11       8
+   200   222   9.250      15       5
+   300   380  15.833      25       4
+   500   671  27.958      41       3
+   722   885  36.875      45       0
+
+4. Effet de la puissance
+alpha = 0.5 : Moran 0.007 , voisines equivalentes de Bejaia 40.9 
+alpha = 1 : Moran 0.055 , voisines equivalentes de Bejaia 28.7 
+alpha = 2 : Moran 0.175 , voisines equivalentes de Bejaia 12.1 
+alpha = 3 : Moran 0.276 , voisines equivalentes de Bejaia 6.3 
+alpha = 4 : Moran 0.348 , voisines equivalentes de Bejaia 4.2 
+ecart avec spdep, alpha = 2 : 3e-17
+```

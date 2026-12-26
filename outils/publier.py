@@ -6,6 +6,7 @@ D = R / "_travail_pages"
 def git(*a, ou=D): return subprocess.run(["git", *a], cwd=ou, check=True, capture_output=True, text=True, encoding="utf8").stdout.strip()
 def main():
     q = shutil.which("quarto") or sys.exit("Quarto est introuvable.")
+    subprocess.run([sys.executable, R / "outils/generer.py"], cwd=R, check=True)     # avant Quarto : un nouveau chapitre a besoin de ses morceaux
     subprocess.run([q, "render"], cwd=R, check=True)
     subprocess.run([sys.executable, R / "outils/verifier.py"], check=True)
     depot = git("remote", "get-url", "origin", ou=R)

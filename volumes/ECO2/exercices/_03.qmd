@@ -1,0 +1,80 @@
+### Exercices fondamentaux {.unnumbered}
+
+**Exercice 1.** Quatre communes sont sur une route droite, aux kilomètres 0, 10, 30 et 60. Leurs taux de chômage, inventés, sont 8, 12, 4 et 6. Trouvez le plus petit seuil sans commune isolée, puis $W$ et $Wy$ avec ce seuil.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+Distances au plus proche voisin : 10, 10, 20 et 30 km. Donc $s^\ast = 30$ km.
+
+Paires à 30 km ou moins : 1–2 (10), 1–3 (30), 2–3 (20), 3–4 (30). D'où
+$$
+W = \begin{pmatrix} 0&\tfrac12&\tfrac12&0\\ \tfrac12&0&\tfrac12&0\\ \tfrac13&\tfrac13&0&\tfrac13\\0&0&1&0 \end{pmatrix}, \qquad
+Wy = \begin{pmatrix} (12+4)/2\\(8+4)/2\\(8+12+6)/3\\4 \end{pmatrix} = \begin{pmatrix} 8\\6\\8{,}67\\4 \end{pmatrix}.
+$$
+:::
+
+**Exercice 2.** Reprenez les trois villes A, B, C avec $\alpha = 2$. Calculez $W$ et $Wy$. Comparez avec $\alpha = 1$.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+Poids bruts : $1/25$, $1/9$ et $1/16$. Ligne A : $\tfrac1{25}+\tfrac19 = \tfrac{34}{225}$, donc $w_{AB} = \tfrac{9}{34}$ et $w_{AC} = \tfrac{25}{34}$. De même pour les autres :
+$$
+W = \begin{pmatrix} 0&\tfrac{9}{34}&\tfrac{25}{34}\\ \tfrac{16}{41}&0&\tfrac{25}{41}\\ \tfrac{16}{25}&\tfrac{9}{25}&0 \end{pmatrix}, \qquad
+Wy = \begin{pmatrix} 34{,}71\\28{,}29\\13{,}60 \end{pmatrix}.
+$$
+Chaque résultat se rapproche de la valeur du plus proche voisin : 40 pour A et pour B, 10 pour C.
+:::
+
+**Exercice 3.** Combien mesure un degré de longitude à Alger (36,73° de latitude) ? À Tamanrasset (22,79°) ? Pourquoi l'erreur des degrés est-elle plus forte au Nord ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+Alger : $111{,}19 \times \cos 36{,}73° = 111{,}19 \times 0{,}8014 = 89{,}1$ km. Tamanrasset : $111{,}19 \times 0{,}9219 = 102{,}5$ km.
+
+L'erreur vient de l'écart avec 111,19 km, un degré de latitude. Il est de 22 km à Alger et de 9 km à Tamanrasset. Près de l'équateur, il disparaîtrait.
+:::
+
+### Exercices intermédiaires {.unnumbered}
+
+**Exercice 4.** On veut qu'un voisin deux fois plus loin pèse dix fois moins. Quelle puissance choisir ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+D'après la @prp-double, il faut $2^\alpha = 10$, donc $\alpha = \ln 10 / \ln 2 = 3{,}32$.
+:::
+
+**Exercice 5.** Un voisin est à 10 km, un autre à 20 km. Calculez les poids exponentiels normalisés avec $h = 10$. Puis exprimez les distances en mètres sans changer $h$. Que se passe-t-il ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 5"}
+En kilomètres : $e^{-1} = 0{,}368$ et $e^{-2} = 0{,}135$. Les poids sont $0{,}368/0{,}503 = 0{,}731$ et $0{,}269$.
+
+En mètres avec $h = 10$ : $e^{-1000}$ et $e^{-2000}$. Le rapport des deux est $e^{-1000}$, un nombre si petit que tout le poids va au premier voisin. Un ordinateur arrondit même les deux à zéro, et la division devient impossible. Il fallait poser $h = 10\,000$ m.
+:::
+
+**Exercice 6 (démonstration).** Dans la @prp-limites, que devient la limite $\alpha \to \infty$ si $i$ a exactement $q$ voisins à la même distance minimale ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 6"}
+Soit $m$ l'un d'eux. Dans la somme $\sum_{k \neq i} (d_{im}/d_{ik})^\alpha$, les $q$ plus proches donnent chacun $1^\alpha = 1$. Les autres termes tendent vers 0. La somme tend vers $q$, donc chacun des $q$ plus proches reçoit un poids qui tend vers $1/q$, et les autres vers 0. On retrouve une moyenne simple entre ex æquo.
+:::
+
+### Problèmes et recherche {.unnumbered}
+
+**Exercice 7 (données réelles).** Avec les centres de gravité au lieu des chefs-lieux, le plus petit seuil sans wilaya isolée est de 490 km. À ce seuil, on trouve pourtant deux groupes de wilayas sans aucun lien entre eux. Expliquez. Quel seuil relie tout le pays ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 7"}
+« Personne n'est isolé » ne veut pas dire « tout est relié ». À 490 km, Tamanrasset et Illizi, distantes de 487 km, sont voisines l'une de l'autre. Aucune n'est isolée, mais aucune n'est à moins de 490 km du reste du pays. Elles forment un groupe à part.
+
+Il faut monter à 533 km, distance entre les centres d'Ouargla et d'Illizi, pour relier tout le pays. Avec les chefs-lieux, les deux seuils coïncident : 722 km.
+
+Un choc parti du Nord ne pourrait jamais atteindre le premier groupe dans un modèle fondé sur cette matrice. Il faut donc toujours vérifier la **connexité**, et pas seulement l'absence d'isolés.
+:::
+
+**Exercice 8 (démonstration et critique).** Soit $s_c$ le plus petit seuil qui relie tous les territoires. Montrez que $s_c \geq s^\ast$. Donnez quatre points sur une droite où l'inégalité est stricte. Un collègue propose de toujours prendre $s = s_c$ : que lui répondez-vous ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 8"}
+**Inégalité.** Si tout est relié et $n \geq 2$, chaque territoire a au moins un lien, donc au moins un voisin. Le seuil $s_c$ n'isole personne, et par la @prp-min, $s_c \geq s^\ast$.
+
+**Exemple.** Les points 0, 1, 10 et 11. Chacun a un voisin à distance 1, donc $s^\ast = 1$. Mais pour passer de 1 à 10, il faut $s_c = 9$.
+
+**Réponse au collègue.** Ce seuil garantit une propriété mathématique, pas une justification économique. En Algérie, il vaut 722 km et relie une wilaya du Nord à presque toutes les autres. Mieux vaut combiner plusieurs règles, ou traiter à part les territoires très éloignés, et montrer les résultats dans chaque cas.
+:::
+
+### Vérifier les corrigés {.unnumbered}
+
+Le programme [`code/03-exercices.py`](https://github.com/kebhic/spatial/blob/main/volumes/ECO2/code/03-exercices.py) recalcule les nombres du chapitre et des corrigés, et s'arrête au premier désaccord.

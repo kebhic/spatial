@@ -1,0 +1,386 @@
+---
+title: "Distances, seuils et distance inverse"
+subtitle: "Matrices de pondération spatiale, chapitre 3"
+description: "Quand la proximité se mesure en kilomètres, et non en frontières."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO2-03-distances.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez calculer une distance entre deux villes, construire $W$ par un seuil ou par la distance inverse, et voir ce que chaque réglage suppose.
+
+**Il faut savoir** construire et normaliser une matrice $W$ ([chapitre 2](02-construire-w.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO2-03-distances.pdf) et [le diaporama](../../telechargements/ECO2-03-diaporama.pdf).
+:::
+:::
+
+## L'intuition : la frontière ne dit pas tout
+
+Un commerçant de Béjaïa livre deux clients. L'un est à Jijel, à 61 km. L'autre est à Bordj Bou Arreridj, à 81 km. Les deux wilayas touchent Béjaïa : la contiguïté leur donne le même poids.
+
+Le commerçant, lui, voit une différence. Il va plus souvent à Jijel. Et il sert parfois Alger, à 178 km, qui ne touche pas Béjaïa.
+
+La contiguïté répond par oui ou par non. La distance répond par un nombre. Il reste à décider deux choses :
+
+1. **jusqu'où** compte-t-on un voisin ?
+2. **à quelle vitesse** son influence diminue-t-elle ?
+
+## Les définitions
+
+### Un point par territoire
+
+Une distance se mesure entre deux points. Une wilaya n'est pas un point : il faut en choisir un. Deux choix sont courants.
+
+- Le **centre de gravité** (*centroid*) de la surface. Il se calcule toujours, mais il peut tomber dans le désert.
+- Le **chef-lieu**, où vivent et travaillent beaucoup d'habitants.
+
+Pour l'économie, le chef-lieu est souvent plus parlant. Nous l'utilisons ici, et nous comparerons.
+
+### Mesurer la distance
+
+::: {#def-plan}
+## Distance euclidienne
+
+Dans un plan, la distance entre $i = (x_i, y_i)$ et $j = (x_j, y_j)$ est
+$$
+d_{ij} = \sqrt{(x_i - x_j)^2 + (y_i - y_j)^2} .
+$$
+:::
+
+Les coordonnées doivent être en mètres ou en kilomètres. Des degrés de longitude et de latitude n'en sont pas : c'est le piège de la section 7.
+
+::: {#def-gc}
+## Distance du grand cercle
+
+Sur une sphère de rayon $R$, la plus courte distance entre deux points de latitudes $\varphi_i, \varphi_j$ et de longitudes $\lambda_i, \lambda_j$, en radians, est (*great-circle distance*)
+$$
+d_{ij} = 2R \arcsin \sqrt{ \sin^2\!\frac{\varphi_j - \varphi_i}{2} + \cos\varphi_i \cos\varphi_j \sin^2\!\frac{\lambda_j - \lambda_i}{2} } .
+$$
+:::
+
+Pour la Terre, on prend $R = 6\,371$ km. Cette formule de géométrie sphérique est admise ici.
+
+### De la distance au poids
+
+On note $B$ la matrice des poids bruts, avant normalisation. Comme toujours, $b_{ii} = 0$.
+
+::: {#def-seuil}
+## Poids par seuil
+
+Soit $s > 0$ une distance. Les **poids par seuil** (*distance band*) sont $b_{ij} = 1$ si $i \neq j$ et $d_{ij} \leq s$, et 0 sinon.
+:::
+
+::: {#def-inverse}
+## Poids par distance inverse
+
+Soit $\alpha > 0$. Les **poids par distance inverse** (*inverse distance weights*) sont $b_{ij} = d_{ij}^{-\alpha} = 1/d_{ij}^{\alpha}$ si $i \neq j$. Il faut que deux points ne soient jamais confondus.
+:::
+
+Avec $\alpha = 1$, c'est la distance inverse. Avec $\alpha = 2$, la distance inverse au carré. Plus $\alpha$ est grand, plus l'influence tombe vite.
+
+::: {#def-expo}
+## Poids exponentiels
+
+Soit $h > 0$ une distance, appelée portée. Les **poids exponentiels** (*exponential decay*) sont $b_{ij} = e^{-d_{ij}/h}$ si $i \neq j$.
+:::
+
+Dans les trois cas, on normalise ensuite par ligne : $w_{ij} = b_{ij} / \sum_k b_{ik}$.
+
+## Trois villes, à la main
+
+Trois villes **inventées** : A est à 3 km de C, C à 4 km de B, et l'angle en C est droit. Alors A est à $\sqrt{3^2+4^2} = 5$ km de B.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Trois villes et leurs poids. Données inventées.](../../images/eco2-triangle.svg){#fig-triangle fig-alt="Un triangle de côtés 3, 4 et 5 km, puis deux matrices de poids, pour alpha égal à 1 et à 2."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Trois villes et leurs poids. Données inventées.](../../images/eco2-triangle.pdf){#fig-triangle width=90%}
+:::
+
+**Étape 1 : les distances.** Dans l'ordre A, B, C :
+$$
+D = \begin{pmatrix} 0&5&3\\5&0&4\\3&4&0 \end{pmatrix}
+$$
+
+**Étape 2 : un seuil de 4 km.** A et B, à 5 km, ne sont plus voisines. C est au milieu, comme Béjaïa entre Tizi Ouzou et Jijel au chapitre 2 :
+$$
+B = \begin{pmatrix} 0&0&1\\0&0&1\\1&1&0 \end{pmatrix}, \qquad
+W = \begin{pmatrix} 0&0&1\\0&0&1\\ \tfrac12&\tfrac12&0 \end{pmatrix}.
+$$
+
+**Étape 3 : la distance inverse, $\alpha = 1$.** On remplace chaque distance par son inverse, puis on additionne chaque ligne :
+$$
+B = \begin{pmatrix} 0&\tfrac15&\tfrac13\\ \tfrac15&0&\tfrac14\\ \tfrac13&\tfrac14&0 \end{pmatrix}, \qquad
+\begin{aligned} \tfrac15+\tfrac13 &= \tfrac{8}{15}\\ \tfrac15+\tfrac14 &= \tfrac{9}{20}\\ \tfrac13+\tfrac14 &= \tfrac{7}{12} \end{aligned}
+$$
+
+On divise. Pour la première ligne, $\tfrac15 \div \tfrac{8}{15} = \tfrac38$ et $\tfrac13 \div \tfrac{8}{15} = \tfrac58$. De même pour les autres :
+$$
+W = \begin{pmatrix} 0&\tfrac38&\tfrac58\\ \tfrac49&0&\tfrac59\\ \tfrac47&\tfrac37&0 \end{pmatrix}.
+$$
+
+**Étape 4 : la moyenne pondérée.** Avec $y = (10 ;\; 20 ;\; 40)'$,
+$$
+Wy = \begin{pmatrix} \tfrac38 \times 20 + \tfrac58 \times 40\\ \tfrac49 \times 10 + \tfrac59 \times 40\\ \tfrac47 \times 10 + \tfrac37 \times 20 \end{pmatrix}
+   = \begin{pmatrix} 32{,}50\\ 26{,}67\\ 14{,}29 \end{pmatrix}.
+$$
+
+Une moyenne simple donnerait 30 à A. La distance inverse donne 32,5, car C, plus proche, tire le résultat vers sa valeur.
+
+$D$ et $B$ sont symétriques. $W$ ne l'est pas : A donne $\tfrac58$ à C, mais C ne donne que $\tfrac47$ à A.
+
+## Une vraie distance : Alger et Blida
+
+Alger est à 3,08746° de longitude et 36,73225° de latitude ; Blida à 2,82770° et 36,47004°.
+
+Pour deux villes proches, on peut éviter les sinus. Un degré de latitude mesure partout
+$$
+\frac{\pi R}{180} = \frac{3{,}14159 \times 6\,371}{180} = 111{,}19 \text{ km}.
+$$
+Un degré de longitude est plus court : les méridiens se rapprochent vers le pôle. À la latitude $\varphi$, il mesure $111{,}19 \times \cos\varphi$ km.
+
+- **Nord-sud** : $36{,}73225 - 36{,}47004 = 0{,}26221$ degré, soit $0{,}26221 \times 111{,}19 = 29{,}16$ km.
+- **Est-ouest** : $3{,}08746 - 2{,}82770 = 0{,}25976$ degré. À la latitude moyenne, $\cos 36{,}60° = 0{,}8028$, donc $0{,}25976 \times 111{,}19 \times 0{,}8028 = 23{,}19$ km.
+- **Distance** : $\sqrt{29{,}16^2 + 23{,}19^2} = \sqrt{1\,388} = 37{,}3$ km.
+
+La formule du grand cercle donne aussi 37,3 km. C'est une distance à vol d'oiseau ; la route est plus longue.
+
+## Ce qui est toujours vrai
+
+::: {#prp-min}
+## Le plus petit seuil sans territoire isolé
+
+Chaque territoire a au moins un voisin si et seulement si $s \geq s^\ast$, où
+$$
+s^\ast = \max_i \, \min_{j \neq i} d_{ij} .
+$$
+:::
+
+::: {.proof}
+Le territoire $i$ a un voisin si et seulement si la distance à son plus proche, $\min_{j\neq i} d_{ij}$, est au plus $s$. Cela doit être vrai pour tous les $i$, donc pour celui dont le plus proche est le plus loin.
+:::
+
+Un seul territoire éloigné fixe donc le seuil de tous les autres.
+
+::: {#prp-double}
+## Deux fois plus loin
+
+Avec la distance inverse, $\dfrac{w_{ij}}{w_{ik}} = \left(\dfrac{d_{ik}}{d_{ij}}\right)^{\alpha}$. Un voisin deux fois plus loin pèse $2^\alpha$ fois moins.
+:::
+
+::: {.proof}
+Les deux poids ont le même diviseur, la somme de la ligne $i$. Il disparaît dans le rapport.
+:::
+
+::: {#prp-unite}
+## Kilomètres ou miles
+
+Si toutes les distances sont multipliées par $c > 0$, la matrice $W$ par distance inverse, normalisée par ligne, ne change pas.
+:::
+
+::: {.proof}
+Chaque poids brut est multiplié par $c^{-\alpha}$. La somme de la ligne aussi. Le facteur se simplifie.
+:::
+
+C'est faux pour les poids exponentiels, sauf si l'on change aussi l'unité de $h$. Un seuil, lui aussi, a une unité.
+
+::: {#prp-limites}
+## Les deux extrêmes de la puissance
+
+Quand $\alpha \to 0$, tous les poids de la ligne $i$ tendent vers $1/(n-1)$. Quand $\alpha \to \infty$, tout le poids va au plus proche voisin, s'il est unique.
+:::
+
+::: {.proof}
+Quand $\alpha \to 0$, chaque $d_{ij}^{-\alpha} \to 1$, et la somme tend vers $n-1$.
+
+Soit $m$ le plus proche voisin de $i$. En multipliant haut et bas par $d_{im}^{\alpha}$,
+$$
+w_{ij} = \frac{(d_{im}/d_{ij})^{\alpha}}{1 + \sum_{k \neq i,m} (d_{im}/d_{ik})^{\alpha}} .
+$$
+Pour $k \neq m$, le rapport $d_{im}/d_{ik}$ est strictement inférieur à 1, et sa puissance tend vers 0. Donc $w_{im} \to 1$, et les autres poids tendent vers 0.
+:::
+
+La puissance $\alpha$ règle ainsi un continuum, de « tout le monde compte pareil » à « seul le plus proche compte ».
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Poids d'un voisin, relativement à un voisin situé à 50 km.](../../images/eco2-puissance.svg){#fig-puissance fig-alt="Quatre courbes décroissantes ; plus alpha est grand, plus la chute est rapide."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Poids d'un voisin, relativement à un voisin situé à 50 km.](../../images/eco2-puissance.pdf){#fig-puissance width=66%}
+:::
+
+## Application : les 48 chefs-lieux
+
+### Le seuil et le désert
+
+Combien faut-il de kilomètres pour que chaque wilaya ait une voisine ? La @prp-min répond : 722 km. C'est la distance de Tindouf à Béchar, son chef-lieu le plus proche.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Liens entre chefs-lieux pour trois seuils. En orange, les wilayas isolées. Points : GeoNames.](../../images/eco2-seuils.svg){#fig-seuils fig-alt="Trois cartes. À 100 km, douze wilayas isolées au Sud. À 722 km, aucune, mais un Nord entièrement relié."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Liens entre chefs-lieux pour trois seuils. En orange, les wilayas isolées. Points : GeoNames.](../../images/eco2-seuils.pdf){#fig-seuils width=100%}
+:::
+
+| Seuil | Liens | Voisines en moyenne | Maximum | Isolées |
+|--:|--:|--:|--:|--:|
+| 50 km | 12 | 0,50 | 3 | 30 |
+| 100 km | 78 | 3,25 | 6 | 12 |
+| 200 km | 222 | 9,25 | 15 | 5 |
+| 300 km | 380 | 15,83 | 25 | 4 |
+| 500 km | 671 | 27,96 | 41 | 3 |
+| 722 km | 885 | 36,88 | 45 | 0 |
+
+: Effet du seuil sur les 48 chefs-lieux {#tbl-seuil}
+
+À 100 km, le réseau du Nord est raisonnable, mais douze wilayas sont seules. À 722 km, plus personne n'est seul, mais une wilaya du Nord a presque tout le pays pour voisin. **Aucun seuil unique ne convient à la fois au Nord et au Sahara.**
+
+C'est la limite principale de cette méthode dès que la densité varie beaucoup. Le chapitre 4 propose une autre voie : donner à chacun le même nombre de voisins.
+
+### La puissance et la mémoire des distances
+
+Avec la distance inverse, personne n'est jamais isolé. Voici la ligne de Béjaïa et l'indice de Moran du taux d'analphabétisme de 2008.
+
+| $\alpha$ | Jijel, 61 km | Sétif, 69 km | Voisines équivalentes | Indice de Moran |
+|--:|--:|--:|--:|--:|
+| 0,5 | 0,044 | 0,041 | 40,9 | 0,007 |
+| 1 | 0,079 | 0,070 | 28,7 | 0,055 |
+| 2 | 0,181 | 0,140 | 12,1 | 0,175 |
+| 3 | 0,296 | 0,200 | 6,3 | 0,276 |
+| 4 | 0,399 | 0,237 | 4,2 | 0,348 |
+
+: Effet de la puissance. ONS, RGPH 2008 {#tbl-puissance}
+
+Le nombre de **voisines équivalentes**, $1/\sum_j w_{ij}^2$, dit combien de voisines de même poids donneraient la même concentration. Avec $\alpha = 1$, Béjaïa a l'équivalent de 28,7 voisines, soit plus de la moitié du pays. Un exposant de 1 paraît prudent ; il mélange en fait presque tout.
+
+L'indice de Moran passe de 0,007 à 0,348 **avec les mêmes données**. Pour mémoire, la contiguïté donne 0,265.
+
+::: {.callout-warning title="Ne choisissez pas α pour le résultat"}
+Prendre la puissance qui donne le plus grand indice, puis présenter cet indice comme une découverte, fausse le test : on a cherché avant de tester. On fixe $\alpha$ par la théorie ou par des études antérieures, puis on montre le résultat pour plusieurs valeurs.
+:::
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Passez du seuil à la distance inverse. Cherchez le seuil qui n'isole personne.
+
+```{=html}
+<section class="atelier" aria-label="Poids selon la distance entre les 48 chefs-lieux">
+<div class="at-reg">
+<div><label for="di-mode">Méthode</label><select id="di-mode"><option value="seuil">Seuil</option><option value="inv">Distance inverse</option></select></div>
+<div><label for="di-dep">Départ</label><select id="di-dep"></select></div>
+<div><label for="di-zoom">Carte</label><select id="di-zoom"><option value="tout">Tout le pays</option><option value="nord">Le Nord</option></select></div>
+<div id="di-bs"><label for="di-s">Seuil : <output id="di-sv">100 km</output></label><input type="range" id="di-s" min="20" max="760" step="2" value="100"></div>
+<div id="di-ba" hidden><label for="di-a">Puissance α = <output id="di-av">2,0</output></label><input type="range" id="di-a" min="0.1" max="6" step="0.1" value="2"></div>
+</div>
+<svg id="di-svg" role="img" aria-label="Carte des 48 chefs-lieux et de leurs liens."></svg>
+<p class="at-dit" id="di-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco2-03.js" defer></script>
+```
+:::
+
+### Chef-lieu ou centre ?
+
+Le choix du point change la réponse. Le voisin le plus proche de Béjaïa est Jijel si l'on mesure entre chefs-lieux (61 km), mais Bordj Bou Arreridj entre centres de gravité. Dans le Sud, les deux points d'une même wilaya sont parfois très éloignés : 214 km à Adrar, contre une médiane de 22 km. Le choix du point doit donc être écrit dans toute étude.
+
+## Le piège des degrés
+
+Les fichiers donnent des longitudes et des latitudes. Il est tentant d'appliquer la formule du plan à ces nombres. C'est faux, car un degré de longitude est plus court qu'un degré de latitude : à 36° de latitude, $111{,}19 \times 0{,}809 = 90$ km contre 111.
+
+Voyons **Sétif**. Sa plus proche voisine est-elle Béjaïa ou Bordj Bou Arreridj ?
+
+| Depuis Sétif | Calcul faux, en degrés | Distance réelle |
+|:--|--:|--:|
+| Béjaïa, au nord | **0,654** | 69,4 km |
+| Bordj Bou Arreridj, à l'ouest | 0,663 | **60,0 km** |
+
+: Deux classements opposés {#tbl-degres}
+
+Le calcul en degrés choisit la mauvaise. Il allonge les distances est-ouest, donc il favorise le nord et le sud. Sur les 48 wilayas, **huit** changent de plus proche voisine, dont Alger, Annaba et Sétif.
+
+La règle est simple : soit on **projette** la carte en mètres, soit on emploie la **distance du grand cercle**. Aucun logiciel ne corrigera de lui-même si on lui annonce un plan.
+
+## Programmer la même chose
+
+Le programme reprend chaque étape : distances, poids bruts, normalisation, moyenne.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco2-03-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco2-03-r.qmd >}}
+
+:::
+
+Les deux langages donnent les mêmes nombres que les calculs à la main. `libpysal` retrouve les 78 liens à 100 km, et `spdep` le même indice de Moran pour $\alpha = 2$.
+
+## Interpréter
+
+**Sens statistique.** Une matrice par distance inverse est **pleine** : $48 \times 47 = 2\,256$ poids non nuls, contre 234 pour la contiguïté. Sur 1 541 communes, elle en compterait plus de deux millions. On combine alors souvent un seuil et une puissance.
+
+**Sens économique.** La distance inverse suppose que l'influence diminue sans jamais s'annuler. Le seuil suppose qu'elle est constante, puis s'arrête net. Aucun des deux n'est la vérité ; chacun raconte une histoire différente sur les coûts de déplacement.
+
+**Ce que la normalisation cache.** Tindouf est à 722 km de sa plus proche voisine, Blida à 24 km de la sienne. Pourtant, chaque ligne de $W$ a pour somme 1 : on suppose que Tindouf subit **autant** d'influence totale que Blida. Normaliser par ligne efface l'isolement. Le chapitre 6 étudie d'autres normalisations.
+
+**Limites.**
+
+- La distance à vol d'oiseau ignore le relief et les routes. Le chapitre 5 utilise les réseaux.
+- La taille ne compte pas : Alger et une petite ville à la même distance ont le même poids.
+- $W$ reste choisie. Une étude présente plusieurs matrices.
+
+## Exercices
+
+{{< include exercices/_03.qmd >}}
+
+## Pour aller plus loin
+
+@tobler1970 énonce l'idée générale : les choses proches sont plus liées que les choses éloignées. @getis1992 construisent leur statistique sur des seuils de distance. @anselin1988 discute les poids par distance dans les modèles. Pour la pratique et les systèmes de coordonnées, voir @pebesma2023 et @rey2023.
+
+Une question reste ouverte : peut-on **estimer** $\alpha$ avec le modèle au lieu de le fixer ? @halleckvega2015 le font pour le modèle SLX, où $\alpha$ devient un paramètre comme les autres. Le volume ECO3 y reviendra.
+
+## À retenir
+
+1. Choisir un **point**, puis une **distance**, puis une **règle de poids**. Trois choix à écrire.
+2. Le **seuil** coupe net. Le plus isolé fixe le seuil de tous.
+3. La **distance inverse** décroît sans s'arrêter. Deux fois plus loin, $2^\alpha$ fois moins.
+4. Petit $\alpha$ : tout le monde compte. Grand $\alpha$ : seul le plus proche.
+5. Ne jamais calculer une distance avec des **degrés**.
+6. On ne choisit pas $\alpha$ d'après le résultat.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

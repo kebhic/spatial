@@ -3,7 +3,7 @@
 Bibliothèque de sciences spatiales et d'économétrie spatiale, de la licence à la recherche.
 Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.
 
-**État, 26 décembre 2026.** L'architecture, le registre, le site, les premières données et deux chapitres (ECO2, 1 et 2) existent. Aucun manuel n'est encore complet.
+**État, 26 décembre 2026.** L'architecture, le registre, le site, les premières données et trois chapitres (ECO2, 1 à 3) existent. Aucun manuel n'est encore complet.
 
 ## Construire
 
@@ -12,10 +12,11 @@ Il faut [Quarto](https://quarto.org) 1.9 ou plus récent et Python 3.11 ou plus 
 | Pour | Commande |
 |:--|:--|
 | contrôler le registre | `python outils/registre.py` |
+| après avoir ajouté un chapitre au registre | `python outils/generer.py`, puis `quarto render` |
 | construire le site et le PDF | `quarto render` |
 | construire le site seul | `quarto render --to html` |
 | compiler un diaporama | `python outils/diaporama.py ECO2 2` |
-| recalculer les nombres d'un chapitre | `python volumes/ECO2/code/01-exercices.py`, `02-exercices.py` |
+| recalculer les nombres d'un chapitre | `python volumes/ECO2/code/01-exercices.py`, puis `02` et `03` |
 | contrôler les liens | `python outils/verifier.py` |
 | publier sur `gh-pages` | `python outils/publier.py "message"` |
 
@@ -24,6 +25,7 @@ Refaire les données, les figures ou l'étude 00 demande aussi des modules :
 | Pour | Commande | Modules |
 |:--|:--|:--|
 | limites et contiguïté | `python donnees/algerie/preparer.py FICHIER.geojson` | geopandas, libpysal |
+| chefs-lieux et centres | `python donnees/algerie/preparer_points.py cities.json` | geopandas |
 | carte de l'accueil | `python outils/carte.py land.geojson` | geopandas, topojson |
 | étude 00 | `python etudes/00-chaine/chaine.py`, puis `Rscript etudes/00-chaine/chaine.R` | numpy, pandas, libpysal, esda ; sf, spdep, spatialreg, jsonlite |
 | figures | `python outils/figures.py` | aucun ; `rsvg-convert` pour les versions PDF |

@@ -1,0 +1,127 @@
+---
+title: "Distances, seuils et distance inverse"
+subtitle: "Matrices de pondération spatiale"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 14pt
+    slide-level: 2
+    include-in-header: ../../../theme/beamer.tex
+    output-file: ECO2-03-diaporama.pdf
+---
+
+## Un commerçant de Béjaïa
+
+Il livre un client à Jijel, à 61 km.
+
+Il livre un autre client à Bordj Bou Arreridj, à 81 km.
+
+La frontière donne le même poids aux deux.
+
+Le commerçant, lui, va plus souvent au plus proche.
+
+Aujourd'hui, nous donnons un poids à la **distance**.
+
+## Trois choix
+
+- Un **point** pour chaque wilaya. Je prends le chef-lieu (la ville principale).
+- Une **distance** entre les points.
+- Une **règle** pour passer de la distance au poids.
+
+J'écris toujours ces trois choix dans mon étude.
+
+## Deux règles
+
+**Le seuil** (une limite en kilomètres).
+
+Avant la limite, je compte. Après la limite, je ne compte plus.
+
+**La distance inverse** (un divisé par la distance).
+
+$$
+b_{ij} = \frac{1}{d_{ij}^{\,\alpha}}
+$$
+
+Le poids baisse avec la distance. Il ne devient jamais nul.
+
+## Trois villes
+
+![](../../../images/eco2-triangle.pdf){height=52% fig-align="center"}
+
+Pour A, la ville C est plus proche que B.
+
+C reçoit donc un poids plus grand : cinq huitièmes.
+
+## Le calcul pour A
+
+Je prends l'inverse des distances. Puis j'additionne.
+
+$$
+\tfrac15 + \tfrac13 = \tfrac{8}{15}
+$$
+
+Je divise chaque poids par cette somme.
+
+$$
+\tfrac15 \div \tfrac{8}{15} = \tfrac38 \qquad\qquad \tfrac13 \div \tfrac{8}{15} = \tfrac58
+$$
+
+La somme fait 1. C'est juste.
+
+## La puissance règle la vitesse
+
+![](../../../images/eco2-puissance.pdf){height=58% fig-align="center"}
+
+Avec $\alpha = 2$, une ville deux fois plus loin pèse **quatre fois** moins.
+
+## Le seuil et le désert
+
+![](../../../images/eco2-seuils.pdf){height=62% fig-align="center"}
+
+Pour n'oublier personne, il faut **722 km**. C'est à cause de Tindouf.
+
+## Aucun seuil ne convient partout
+
+À 100 km, le Nord est bien relié. Mais douze wilayas sont seules.
+
+À 722 km, personne n'est seul.
+
+Mais une wilaya du Nord a presque tout le pays pour voisin.
+
+Un seul seuil ne convient pas au Nord **et** au Sahara.
+
+## Les mêmes données, un autre résultat
+
+L'indice de Moran mesure la ressemblance entre voisins.
+
+| $\alpha$ | 1 | 2 | 3 | 4 |
+|:--|--:|--:|--:|--:|
+| Indice de Moran | 0,055 | 0,175 | 0,276 | 0,348 |
+
+Je n'ai changé que $\alpha$.
+
+Je ne choisis donc **jamais** $\alpha$ pour avoir un beau résultat.
+
+## Le piège des degrés
+
+Une longitude est un angle. Ce n'est pas une distance.
+
+En Algérie du Nord, un degré vers l'est fait **90 km**.
+
+Un degré vers le nord fait **111 km**.
+
+Avec des degrés, Sétif choisit la mauvaise voisine.
+
+Je calcule toujours en **kilomètres**.
+
+## À retenir
+
+- Le seuil **coupe**. La distance inverse **diminue**.
+- Le plus isolé fixe le seuil de tous.
+- Je calcule en **kilomètres**, jamais en degrés.
+- Je montre le résultat pour **plusieurs** valeurs de $\alpha$.
+
+À vous : quatre communes, aux kilomètres 0, 10, 30 et 60. Quel est le plus petit seuil ?
