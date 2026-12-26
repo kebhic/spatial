@@ -3,7 +3,7 @@
 Bibliothèque de sciences spatiales et d'économétrie spatiale, de la licence à la recherche.
 Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.
 
-**État, 26 décembre 2026.** Un atlas des PME par wilaya, de 2003 à 2022, est en ligne avec ses données (`donnees/pme`). L'architecture, le registre, le site, les premières données et les huit chapitres de chacun des volumes ECO1 et ECO2 existent, ainsi que leurs manuels (`telechargements/ECO1.pdf` et `ECO2.pdf`). Le volume ECO3 commence, avec ses deux premiers chapitres. Ils attendent une relecture.
+**État, 26 décembre 2026.** Un atlas des PME par wilaya, de 2003 à 2022, est en ligne avec ses données (`donnees/pme`), ainsi qu'un atlas des crédits publics pour l'eau, de 2006 à 2017 (`donnees/eau`). L'architecture, le registre, le site, les premières données et les huit chapitres de chacun des volumes ECO1 et ECO2 existent, ainsi que leurs manuels (`telechargements/ECO1.pdf` et `ECO2.pdf`). Le volume ECO3 commence, avec ses deux premiers chapitres. Ils attendent une relecture.
 
 ## Construire
 
