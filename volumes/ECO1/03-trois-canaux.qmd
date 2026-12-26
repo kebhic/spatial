@@ -1,0 +1,392 @@
+---
+title: "Trois canaux d'interaction : y, X, erreurs"
+subtitle: "Fondements de l'économétrie spatiale, chapitre 3"
+description: "Par où passe l'influence d'un voisin : son résultat, ses caractéristiques, ou ce que l'on n'observe pas ?"
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO1-03-trois-canaux.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez écrire les trois façons de relier des voisins, calculer jusqu'où va un choc dans chaque cas, et dire pourquoi un bon ajustement ne suffit pas pour choisir.
+
+**Il faut savoir** ce que mesurent la dépendance et l'hétérogénéité ([chapitre 2](02-dependance-heterogeneite.qmd)), et utiliser une matrice $W$ normalisée par ligne ([Normaliser](../ECO2/06-normaliser.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO1-03-trois-canaux.pdf) et [le diaporama](../../telechargements/ECO1-03-diaporama.pdf).
+:::
+:::
+
+## L'intuition : pourquoi mon voisin de classe compte-t-il ?
+
+Amine a de bonnes notes en mathématiques. Son ami Yacine aussi. Par où passe le lien ?
+
+**Par le résultat.** Quand Amine progresse, il aide Yacine, et Yacine progresse. Alors Yacine aide Amine à son tour. C'est la **note** de l'un qui agit sur la note de l'autre.
+
+**Par les caractéristiques.** Le père d'Amine est professeur. Il explique le cours aux deux garçons. Ce n'est pas la note d'Amine qui aide Yacine, mais **sa famille**.
+
+**Par ce que l'on n'observe pas.** Ils ont le même excellent enseignant, et nous l'ignorons. Personne n'aide personne. Une **cause cachée** les touche tous les deux.
+
+Dans les trois cas, les notes des amis se ressemblent. Mais si l'on donne des cours à Amine seul, Yacine n'en profite pas toujours. **Tout dépend du canal.**
+
+## Les définitions
+
+On observe $n$ territoires. Le vecteur $y$ contient les résultats, $x$ une variable explicative, et $\mathbf 1$ est le vecteur de 1. La matrice $W$ est normalisée par ligne, sans territoire isolé : $Wy$ contient donc la moyenne de $y$ chez les voisins. Le vecteur $\varepsilon$ contient des chocs **indépendants**, de moyenne nulle et de même variance $\sigma^2$. Les nombres $\alpha$ et $\beta$ sont la constante et l'effet propre de $x$.
+
+::: {#def-canal-y}
+## Canal y : le résultat du voisin
+
+Le modèle **autorégressif spatial** (*spatial autoregressive model*, **SAR**) est
+$$
+y = \rho W y + \alpha \mathbf 1 + \beta x + \varepsilon .
+$$
+Le nombre $\rho$ mesure l'intensité de l'influence, avec $|\rho| < 1$.
+:::
+
+::: {#def-canal-x}
+## Canal X : les caractéristiques du voisin
+
+Le modèle **SLX** (*spatial lag of X*) est
+$$
+y = \alpha \mathbf 1 + \beta x + \theta W x + \varepsilon .
+$$
+Le nombre $\theta$ mesure l'effet des caractéristiques moyennes des voisins.
+:::
+
+::: {#def-canal-e}
+## Canal erreurs : ce que l'on n'observe pas
+
+Le modèle à **erreurs spatiales** (*spatial error model*, **SEM**) est
+$$
+y = \alpha \mathbf 1 + \beta x + u , \qquad u = \lambda W u + \varepsilon .
+$$
+Le nombre $\lambda$ mesure la dépendance entre erreurs voisines, avec $|\lambda| < 1$. Il n'a aucun rapport avec les valeurs propres du volume ECO2.
+:::
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Les trois canaux entre deux villes. En orange, le lien entre voisines. Le cercle en tirets n’est pas observé.](../../images/eco1-canaux.svg){#fig-canaux fig-alt="Trois schémas avec les villes A et B. À gauche, une double flèche relie les deux y. Au milieu, deux flèches croisées vont du x de l’une au y de l’autre. À droite, une double flèche relie les deux erreurs."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Les trois canaux entre deux villes. En orange, le lien entre voisines. Le cercle en tirets n’est pas observé.](../../images/eco1-canaux.pdf){#fig-canaux width=100%}
+:::
+
+@manski1993 donne des noms à ces canaux, dans le cas des groupes sociaux : effet **endogène** (y), effet **exogène** ou contextuel (X), effets **corrélés** (erreurs). Il montre aussi qu'ils sont difficiles à séparer. Nous y reviendrons au chapitre 6.
+
+Trois exemples d'économie :
+
+| Canal | Exemple |
+|:--|:-------------------|
+| y | Une commune baisse ses impôts **parce que** ses voisines ont baissé les leurs |
+| X | Un port construit dans une wilaya sert aussi les entreprises des wilayas voisines |
+| Erreurs | Une sécheresse, absente des données, touche toute une région |
+
+: Un exemple par canal {#tbl-exemples}
+
+## Trois villes, à la main
+
+Trois villes **inventées** se suivent sur une route : A–B–C. Alors
+$$
+W = \begin{pmatrix} 0 & 1 & 0 \\ 0{,}5 & 0 & 0{,}5 \\ 0 & 1 & 0 \end{pmatrix} .
+$$
+
+On prend $\beta = 6$, une intensité de 0,5 pour les canaux y et erreurs, et $\theta = 4$ pour le canal X. **On augmente $x$ de 1 dans la ville A seulement.** Que se passe-t-il ?
+
+**Canal X.** A gagne 6. B a deux voisines, donc A compte pour moitié : B gagne $4 \times 0{,}5 = 2$. C n'est pas voisine de A : elle ne gagne rien. Résultat : $(6 ;\; 2 ;\; 0)$.
+
+**Canal erreurs.** Le changement de $x$ ne touche pas les erreurs. A gagne 6, les autres rien. Résultat : $(6 ;\; 0 ;\; 0)$.
+
+**Canal y.** Ici, l'effet voyage par vagues.
+
+| Vague | A | B | C | Total de la vague |
+|:---|--:|--:|--:|--:|
+| 0 : effet propre | 6 | 0 | 0 | 6 |
+| 1 : vers les voisines | 0 | 1,5 | 0 | 1,5 |
+| 2 : et retour | 0,75 | 0 | 0,75 | 1,5 |
+| 3 | 0 | 0,375 | 0 | 0,375 |
+| 4 | 0,1875 | 0 | 0,1875 | 0,375 |
+| … | … | … | … | … |
+| **Somme** | **7** | **2** | **1** | **10** |
+
+: Les vagues du canal y. Données inventées {#tbl-vagues}
+
+Chaque vague multiplie la précédente par $0{,}5\,W$. Par exemple, B reçoit à la vague 1 la moitié de la moyenne de ses voisines : $0{,}5 \times (6+0)/2 = 1{,}5$. Pour B, la somme $1{,}5 + 0{,}375 + \dots$ est géométrique, de raison $1/4$ : elle vaut $1{,}5/(1 - 1/4) = 2$.
+
+**Deux choses à remarquer.** A gagne 7 et non 6 : une partie de son effet lui revient. Et C est touchée, alors qu'elle n'est pas voisine de A.
+
+**Changeons de choc.** Un événement imprévu, absent des données, ajoute maintenant 6 à $\varepsilon$ dans la ville A.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Deux chocs, trois canaux. Données inventées.](../../images/eco1-chocs.svg){#fig-chocs fig-alt="Six petits graphiques. Si x augmente en A : 7, 2, 1 pour le canal y ; 6, 2, 0 pour le canal X ; 6, 0, 0 pour les erreurs. Pour un choc imprévu : 7, 2, 1 ; 6, 0, 0 ; 7, 2, 1."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Deux chocs, trois canaux. Données inventées.](../../images/eco1-chocs.pdf){#fig-chocs width=92%}
+:::
+
+**Chaque canal a sa signature.** Le canal y transmet tout. Le canal X ne transmet que les variables observées. Le canal erreurs ne transmet que l'imprévu. Avec un seul type de choc, deux canaux peuvent se confondre.
+
+## Ce qui est toujours vrai
+
+::: {#prp-vagues}
+## La somme des vagues
+
+Si $W$ est normalisée par ligne et si $|\rho| < 1$, la matrice $I_n - \rho W$ est inversible et
+$$
+(I_n - \rho W)^{-1} = I_n + \rho W + \rho^2 W^2 + \rho^3 W^3 + \cdots
+$$
+:::
+
+::: {.proof}
+On multiplie la somme des termes jusqu'à la puissance $K$ par $I_n - \rho W$. Presque tout se simplifie : il reste $I_n - \rho^{K+1}W^{K+1}$. Les éléments de $W^{K+1}$ sont positifs ou nuls et leur somme vaut 1 sur chaque ligne. Ils sont donc au plus égaux à 1, et $\rho^{K+1}W^{K+1}$ tend vers 0.
+:::
+
+Le terme $\rho^k W^k$ est l'effet des chemins de $k$ étapes entre voisins.
+
+::: {#prp-effets}
+## Jusqu'où va un choc ?
+
+L'effet sur $y_i$ d'une hausse d'une unité dans le territoire $j$ est l'élément $(i,j)$ de la matrice suivante.
+
+| Canal | Hausse de $x_j$ | Hausse de $\varepsilon_j$ |
+|:--|:--|:--|
+| y | $\beta\,(I_n - \rho W)^{-1}$ | $(I_n - \rho W)^{-1}$ |
+| X | $\beta I_n + \theta W$ | $I_n$ |
+| Erreurs | $\beta I_n$ | $(I_n - \lambda W)^{-1}$ |
+:::
+
+::: {.proof}
+Canal y : on regroupe $y - \rho W y = \alpha\mathbf 1 + \beta x + \varepsilon$, puis on multiplie par l'inverse. Canal X : la formule se lit directement. Canal erreurs : de $u - \lambda W u = \varepsilon$, on tire $u = (I_n - \lambda W)^{-1}\varepsilon$, et l'on remplace dans $y$.
+:::
+
+Dans le canal y, **$\beta$ n'est donc pas l'effet de $x$**. C'est seulement l'effet de départ, la vague 0. @lesage2009 proposent de résumer la matrice par trois nombres. L'effet **direct** est la moyenne de sa diagonale : l'effet d'un territoire sur lui-même. L'effet **total** est la moyenne des sommes de ses lignes. L'effet **indirect** est leur différence.
+
+::: {#prp-total}
+## L'effet total
+
+Avec $W$ normalisée par ligne, si $x$ augmente de 1 **partout**, $y$ augmente partout de
+$$
+\frac{\beta}{1-\rho} \;\text{ (canal y)}, \qquad \beta + \theta \;\text{ (canal X)}, \qquad \beta \;\text{ (canal erreurs)} .
+$$
+:::
+
+::: {.proof}
+On a $W\mathbf 1 = \mathbf 1$, donc $W^k\mathbf 1 = \mathbf 1$. Dans le canal y, l'effet est $\beta(\mathbf 1 + \rho\mathbf 1 + \rho^2\mathbf 1 + \cdots) = \frac{\beta}{1-\rho}\mathbf 1$. Dans le canal X, c'est $(\beta + \theta)\mathbf 1$. Dans le canal erreurs, c'est $\beta\mathbf 1$.
+:::
+
+Pour les trois villes, on trouve 12, 10 et 6.
+
+::: {#prp-sans-x}
+## Sans variable explicative, y et erreurs se confondent
+
+Si $x$ est absent et si $W$ est normalisée par ligne, les canaux y et erreurs sont **le même modèle**, avec $\rho = \lambda$.
+:::
+
+::: {.proof}
+Sans $x$, le canal erreurs s'écrit $y = \mu\mathbf 1 + u$, donc $y - \mu\mathbf 1 = \lambda W(y - \mu\mathbf 1) + \varepsilon$. Comme $W\mathbf 1 = \mathbf 1$, on obtient $y = \lambda W y + (1-\lambda)\mu\mathbf 1 + \varepsilon$. C'est le canal y, avec $\alpha = (1-\lambda)\mu$.
+:::
+
+**Conséquence.** La carte de $y$ seule ne dira jamais si l'influence passe par y ou par les erreurs. Seules les variables explicatives peuvent les séparer : leur effet se transmet dans un cas, pas dans l'autre.
+
+::: {#prp-facteur}
+## Les erreurs sont un cas particulier
+
+Le canal erreurs s'écrit aussi
+$$
+y = \lambda W y + (1-\lambda)\alpha\mathbf 1 + \beta x - \lambda\beta\, W x + \varepsilon .
+$$
+C'est un modèle à deux canaux, y et X, avec la contrainte $\theta = -\lambda\beta$.
+:::
+
+::: {.proof}
+On multiplie $y = \alpha\mathbf 1 + \beta x + u$ par $I_n - \lambda W$. À droite, $(I_n - \lambda W)u = \varepsilon$. On développe et l'on utilise $W\mathbf 1 = \mathbf 1$.
+:::
+
+Le modèle à deux canaux, sans contrainte, s'appelle le modèle de **Durbin spatial** (*spatial Durbin model*, **SDM**). Il contient les trois autres. Il sert donc à les tester.
+
+## Application : que ferait une hausse de l'urbanisation ?
+
+Reprenons l'analphabétisme et l'urbanisation des 48 wilayas en 2008. Nous estimons chaque canal par maximum de vraisemblance. La méthode est expliquée dans le volume ECO3 ; ici, nous lisons les résultats.
+
+| Modèle | AIC | $\rho$ ou $\lambda$ | Pente $\hat\beta$ | $\hat\theta$ | Effet total |
+|:------|---:|---:|---:|---:|---:|
+| Aucun canal (MCO) | 292,6 | | −0,196 | | −0,196 |
+| X (SLX) | 294,5 | | −0,195 | −0,023 | −0,217 |
+| y (SAR) | 286,3 | 0,491 | −0,183 | | **−0,361** |
+| Erreurs (SEM) | 286,5 | 0,496 | −0,181 | | **−0,181** |
+| y et X (SDM) | 288,2 | 0,505 | −0,185 | 0,038 | −0,296 |
+
+: Cinq modèles pour les mêmes données {#tbl-modeles}
+
+L'**AIC** mesure la qualité de l'ajustement, avec une pénalité pour chaque coefficient en plus. Le plus petit est le meilleur, mais un écart de moins de 2 est considéré comme faible.
+
+**Il faut un canal.** Les tests du rapport de vraisemblance rejettent le modèle sans interaction, face au canal y ($p = 0{,}004$) comme face au canal erreurs ($p = 0{,}005$).
+
+**Le canal X n'apporte rien ici.** Le coefficient $\hat\theta$ vaut −0,023, avec un écart-type de 0,104. Rien ne montre que l'urbanisation des voisines compte directement.
+
+**Entre y et erreurs, les données ne tranchent pas.** Leurs AIC sont presque égaux : 286,3 et 286,5. Le modèle à deux canaux ne rejette ni l'un ($p = 0{,}68$) ni l'autre ($p = 0{,}55$).
+
+**Pourtant, la réponse change du simple au double.** Si l'influence passe par y, dix points d'urbanisation en plus partout vont avec 3,6 points d'analphabétisme en moins. Si elle passe par les erreurs, avec 1,8 point seulement.
+
+### Un changement à Djelfa
+
+Imaginons dix points d'urbanisation en plus dans la seule wilaya de Djelfa.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Baisse prévue de l’analphabétisme, en points, si l’urbanisation de Djelfa augmentait de dix points. Calculs à partir des données ONS, RGPH 2008.](../../images/eco1-djelfa.svg){#fig-djelfa fig-alt="Trois cartes. Canal y : Djelfa, ses voisines, puis un effet qui s’efface avec la distance. Canal X : Djelfa et un effet faible chez les huit voisines. Canal erreurs : Djelfa seule."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Baisse prévue de l’analphabétisme, en points, si l’urbanisation de Djelfa augmentait de dix points. Calculs à partir des données ONS, RGPH 2008.](../../images/eco1-djelfa.pdf){#fig-djelfa width=100%}
+:::
+
+| Canal | Djelfa | Huit voisines, en moyenne | Autres wilayas, en moyenne |
+|:---|--:|--:|--:|
+| y | −1,94 | −0,21 | −0,02 |
+| X | −1,95 | −0,04 | 0 |
+| Erreurs | −1,81 | 0 | 0 |
+
+: Effet prévu sur l'analphabétisme, en points {#tbl-djelfa}
+
+Pour Djelfa elle-même, les trois modèles disent presque la même chose. **Ils ne se séparent que chez les voisines.** Or c'est justement ce que veut savoir celui qui décide d'une politique régionale.
+
+Ces calculs décrivent le modèle, pas l'avenir. Rien ne prouve que l'urbanisation **cause** la baisse.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez un canal, un type de choc et une wilaya. Jusqu'où va l'effet ?
+
+```{=html}
+<section class="atelier" aria-label="Propagation d’un choc selon le canal">
+<div class="at-reg">
+<div><label for="ca-canal">Canal</label><select id="ca-canal"><option value="y">y : le résultat</option><option value="x">X : les caractéristiques</option><option value="e">Erreurs : le non observé</option></select></div>
+<div><label for="ca-choc">Choc</label><select id="ca-choc"><option value="x">La variable x augmente</option><option value="e">Événement imprévu</option></select></div>
+<div><label for="ca-wil">Wilaya touchée</label><select id="ca-wil"></select></div>
+<div><label for="ca-int">Intensité : <output id="ca-out" for="ca-int">0,50</output></label><input type="range" id="ca-int" min="0" max="0.9" step="0.05" value="0.5"></div>
+</div>
+<svg id="ca-svg" role="img" aria-label="Carte des 48 wilayas colorée selon l’effet reçu."></svg>
+<ul class="no-leg"><li><i style="background:var(--c0)"></i>moins de 0,1</li><li><i style="background:var(--c1)"></i>0,1 à 1</li><li><i style="background:var(--c2)"></i>1 à 5</li><li><i style="background:var(--c3)"></i>5 à 15</li><li><i style="background:var(--c4)"></i>15 et plus</li><li><i style="background:var(--choc)"></i>wilaya touchée</li></ul>
+<p class="at-dit" id="ca-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco1-03.js" defer></script>
+```
+
+L'effet propre de départ vaut 100. Vous pouvez aussi cliquer sur une wilaya. Pour le canal X, l'intensité est le rapport $\theta/\beta$.
+:::
+
+## Le piège : laisser l'ajustement choisir
+
+On choisit souvent le modèle qui a le meilleur AIC. Est-ce sûr ? Fabriquons 2 000 cartes pour chaque canal, sur les 48 wilayas, avec l'urbanisation réelle (centrée et réduite) comme variable $x$. L'effet propre vaut 1, l'intensité 0,5 pour y et erreurs, et $\theta = 1$ pour X. Puis on garde le meilleur ajustement. Le tableau donne les choix, en %.
+
+| Vrai canal | Choisit y | Choisit X | Choisit erreurs |
+|:---|--:|--:|--:|
+| y | **66** | 19 | 15 |
+| X | 4 | **94** | 2 |
+| Erreurs | 24 | 14 | **61** |
+
+: Le meilleur ajustement désigne-t-il le vrai canal ? Données simulées {#tbl-choix}
+
+Quand l'influence passe par y ou par les erreurs, **on se trompe plus d'une fois sur trois**. Le canal X est bien reconnu ici, mais parce que nous lui avons donné un effet fort.
+
+Et cette expérience est favorable : le vrai modèle est dans la liste, et $W$ est la bonne. Dans la réalité, ni l'un ni l'autre n'est garanti.
+
+**Que faire ?** On part de la question économique.
+
+| Question à se poser | Si oui |
+|:--------------|:------|
+| Les acteurs réagissent-ils aux **décisions** ou aux **résultats** des voisins ? | canal y |
+| Une ressource du voisin est-elle utilisable **chez moi** ? | canal X |
+| Une cause commune, absente des données, touche-t-elle toute la région ? | canal erreurs |
+
+: Choisir un canal par le raisonnement {#tbl-choisir}
+
+Plusieurs réponses peuvent être « oui ». On présente alors les effets sous chaque hypothèse, comme dans le @tbl-djelfa, au lieu d'en cacher une.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les trois villes, les cinq modèles, le changement à Djelfa, puis la simulation.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco1-03-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco1-03-r.qmd >}}
+
+:::
+
+En R, `spatialreg::lagsarlm` estime le canal y, `spatialreg::errorsarlm` le canal erreurs, et `spatialreg::impacts` donne les effets direct, indirect et total. La simulation n'est faite qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Les données demandent une interaction. Elles ne disent pas laquelle. Une intensité de 0,49 pour y et de 0,50 pour les erreurs décrivent presque la même carte.
+
+**Sens économique.** Dans le canal y, l'effet moyen se décompose en −0,196 pour la wilaya elle-même et −0,165 venu des autres. Ce second nombre serait un argument pour coordonner les politiques entre wilayas. Dans le canal erreurs, cet argument disparaît. **On ne peut donc pas l'avancer sur la seule foi de l'ajustement.**
+
+Le raisonnement aide-t-il ? L'analphabétisme d'un adulte agit peu, directement, sur celui de la wilaya voisine. Une histoire scolaire commune, absente de nos données, paraît plus plausible. Cela penche vers les erreurs, mais c'est un argument, pas un résultat.
+
+**Ce que l'on ne peut pas conclure.** Un $\rho$ significatif ne prouve pas une contagion.
+
+```{=latex}
+\needspace{7\baselineskip}
+```
+
+**Limites.**
+
+- Avec une constante par zone, l'intensité du canal y descend à 0,31, et celle des erreurs à 0,43. Une partie de l'« interaction » venait des zones (chapitre 2). Les deux canaux restent à égalité.
+- Nous n'avons pas donné la marge d'erreur des effets totaux. Le volume ECO3 apprendra à la calculer.
+- Tout dépend de $W$.
+
+## Exercices
+
+{{< include exercices/_03.qmd >}}
+
+## Pour aller plus loin
+
+@anselin1996 proposent des tests simples pour choisir entre y et erreurs à partir des résidus ordinaires. @halleckvega2015 conseillent de partir du canal X, plus facile à estimer et à interpréter. @lesage2014 répondent à une crainte fréquente : bien calculés, les effets dépendraient moins de $W$ qu'on ne le croit. @gibbons2012 sont plus sévères : sans expérience ou source de variation claire, ces modèles séparent mal les canaux.
+
+Une question reste ouverte : peut-on trouver des données où un seul canal est possible ? C'est la voie des expériences naturelles, au volume ECO10.
+
+## À retenir
+
+1. L'influence peut passer par le **résultat**, les **caractéristiques** ou les **erreurs**.
+2. Canal y : tout se transmet, de proche en proche. Canal X : seulement les voisins directs. Canal erreurs : seulement l'imprévu.
+3. Dans le canal y, $\beta$ n'est pas l'effet de $x$. L'effet total est $\beta/(1-\rho)$.
+4. Deux canaux peuvent s'ajuster aussi bien et donner des conseils opposés.
+5. On choisit d'abord par le raisonnement, puis on vérifie avec les données.
+6. Quand on ne peut pas trancher, on montre les deux réponses.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

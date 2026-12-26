@@ -1,0 +1,89 @@
+### Exercices fondamentaux {.unnumbered}
+
+**Exercice 1.** Reprenez les trois villes, avec $\beta = 6$, $\theta = 4$ et une intensité de 0,5. On augmente $x$ de 1 dans la ville **B** seulement. Calculez l'effet dans chaque ville, pour les trois canaux. On donne
+$$
+(I_3 - 0{,}5\,W)^{-1} = \frac16 \begin{pmatrix} 7 & 4 & 1 \\ 2 & 8 & 2 \\ 1 & 4 & 7 \end{pmatrix} .
+$$
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+On lit la colonne de B.
+
+Canal y : $6 \times (4 ;\; 8 ;\; 4)/6 = (4 ;\; 8 ;\; 4)$. Canal X : A et C ont B pour seule voisine, donc chacune gagne 4 : $(4 ;\; 6 ;\; 4)$. Canal erreurs : $(0 ;\; 6 ;\; 0)$.
+
+La somme vaut 16 dans le canal y, contre 10 pour un choc en A. **Une ville centrale transmet plus** : B est la seule voisine de A et de C.
+:::
+
+**Exercice 2.** Quel canal chaque phrase décrit-elle ?
+
+(a) Une université ouvre dans une wilaya ; les étudiants des wilayas voisines s'y inscrivent.
+(b) Les prix des logements d'un quartier montent, et les vendeurs du quartier voisin s'alignent.
+(c) Une maladie du palmier, non mesurée, réduit les récoltes de plusieurs oasis proches.
+(d) Une commune améliore ses écoles pour ne pas perdre d'habitants au profit de sa voisine, qui a amélioré les siennes.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+(a) **Canal X** : une caractéristique du voisin sert chez moi.
+
+(b) **Canal y** : un prix réagit à un prix.
+
+(c) **Canal erreurs**, tant que la maladie n'est pas mesurée. Si on la mesurait, elle deviendrait une variable $x$.
+
+(d) **Canal y** si la qualité des écoles est la variable expliquée. Le canal dépend donc de ce que l'on cherche à expliquer.
+:::
+
+**Exercice 3.** Avec $\hat\beta = -0{,}183$ et $\hat\rho = 0{,}491$, calculez l'effet total dans le canal y. Quelle part de cet effet vient de la vague 0 ? Combien valent ensemble les vagues 0 et 1 ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+L'effet total est $-0{,}183/0{,}509 = -0{,}360$ (le programme, sans arrondi, donne $-0{,}361$). La vague 0, $-0{,}183$, en fait $1 - 0{,}491 = 51$ %.
+
+Chaque vague est la précédente multipliée par 0,491. Les vagues 0 et 1 valent ensemble $-0{,}183 \times 1{,}491 = -0{,}273$, soit $1 - 0{,}491^2 = 76$ % du total.
+:::
+
+### Exercices intermédiaires {.unnumbered}
+
+**Exercice 4.** Dans les trois villes, on suppose maintenant une **concurrence** : $\rho = -0{,}5$. L'inverse vaut alors $I_3 - \tfrac23 W + \tfrac13 W^2$. Calculez l'effet d'une hausse de $x$ de 1 en A, avec $\beta = 6$, puis l'effet total si $x$ augmente partout. Interprétez.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+La colonne de A dans $W$ est $(0 ;\; 0{,}5 ;\; 0)$, et dans $W^2$ elle est $(0{,}5 ;\; 0 ;\; 0{,}5)$. L'effet est $6 \times (1 + \tfrac16 ;\; -\tfrac13 ;\; \tfrac16) = (7 ;\; -2 ;\; 1)$.
+
+B **perd** 2 : elle est concurrente de A. C gagne 1 : la concurrente de ma concurrente m'avantage. Si $x$ augmente partout, l'effet est $6/1{,}5 = 4$, moins que l'effet propre de 6. Les gains des unes se font en partie aux dépens des autres.
+:::
+
+**Exercice 5.** Les log-vraisemblances sont −143,28 (MCO), −143,26 (canal X), −139,17 (canal y), −139,27 (canal erreurs) et −139,08 (y et X). Le rapport de vraisemblance est le double de l'écart entre deux modèles emboîtés ; ici, une seule contrainte les sépare et le seuil à 5 % est 3,84. Quels modèles sont rejetés ? Pourquoi ne peut-on pas comparer ainsi les canaux y et erreurs ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 5"}
+MCO contre y : $2 \times 4{,}11 = 8{,}2$, rejeté. MCO contre erreurs : $2 \times 4{,}01 = 8{,}0$, rejeté. MCO contre X : $0{,}04$, non rejeté. Canal X contre y et X : $2 \times 4{,}18 = 8{,}4$, rejeté. Canal y contre y et X : $0{,}2$, non rejeté. Erreurs contre y et X : $0{,}4$, non rejeté.
+
+Les canaux y et erreurs ne sont pas emboîtés : aucun n'est un cas particulier de l'autre. On compare leurs AIC. L'écart est de 0,2 : rien à conclure.
+:::
+
+**Exercice 6 (démonstration).** Dans le modèle à deux canaux $y = \rho Wy + \alpha\mathbf 1 + \beta x + \theta Wx + \varepsilon$, montrez que l'effet total de $x$ est $(\beta+\theta)/(1-\rho)$. Vérifiez que la contrainte de la @prp-facteur redonne bien $\beta$.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 6"}
+On a $y = (I_n - \rho W)^{-1}(\alpha\mathbf 1 + \beta x + \theta Wx + \varepsilon)$. Si $x$ augmente de $\mathbf 1$, le terme entre parenthèses augmente de $(\beta+\theta)\mathbf 1$, car $W\mathbf 1 = \mathbf 1$. L'inverse multiplie $\mathbf 1$ par $1/(1-\rho)$.
+
+Avec $\rho = \lambda$ et $\theta = -\lambda\beta$ : $\dfrac{\beta - \lambda\beta}{1-\lambda} = \beta$. Le modèle semble avoir des effets de voisinage, mais ils s'annulent exactement.
+:::
+
+### Exercices avancés {.unnumbered}
+
+**Exercice 7.** Dans les canaux y et X, l'effet **direct** moyen de $x$ n'a pas la même forme. Montrez qu'il vaut $\beta$ dans le canal X, et qu'il dépasse $\beta$ en valeur absolue dans le canal y si $0 < \rho < 1$, $\beta \neq 0$ et si $W$ est normalisée par ligne, avec des voisinages réciproques. Vérifiez sur les 48 wilayas.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 7"}
+Canal X : la diagonale de $\beta I_n + \theta W$ est $\beta$, car $w_{ii} = 0$.
+
+Canal y : la diagonale de l'inverse est $1 + \rho w_{ii} + \rho^2 (W^2)_{ii} + \cdots$. Le deuxième terme est nul. Le suivant est $\rho^2\sum_j w_{ij}w_{ji}$, strictement positif si $i$ a un voisin et si le voisinage est réciproque. Les autres sont positifs ou nuls. La diagonale dépasse donc 1.
+
+Pour les wilayas : $-0{,}196$ contre $\hat\beta = -0{,}183$, soit 7 % de plus. C'est l'effet qui revient vers son point de départ.
+:::
+
+**Exercice 8 (recherche).** Un rapport affirme : « Le coefficient $\rho$ est significatif, donc un dinar investi dans une wilaya profite à ses voisines. » Donnez deux objections, puis proposez une étude plus convaincante.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 8"}
+**Première objection.** Le canal erreurs peut donner le même ajustement, sans aucun effet sur les voisines (@tbl-modeles). Un $\rho$ significatif montre une dépendance, pas son canal.
+
+**Seconde objection.** Même si le canal y est le bon, l'effet de l'investissement suppose que son coefficient $\beta$ soit causal. Or on investit souvent là où les besoins, ou les chances de succès, sont plus grands.
+
+**Une étude plus convaincante.** On cherche un investissement dont la date ou le lieu ne dépend pas de la situation locale. On suit les voisines **avant et après**, et on les compare à des wilayas éloignées mais semblables. Si seules les voisines changent après l'investissement, l'effet de voisinage devient plus crédible. On vérifie aussi qu'avant, les deux groupes évoluaient de la même façon.
+:::
+
+**Vérifier les corrigés.** Le fichier `volumes/ECO1/code/03-exercices.py` refait tous ces calculs.
