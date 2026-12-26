@@ -1,0 +1,355 @@
+---
+title: "Qui est voisin de qui ?"
+subtitle: "Matrices de pondération spatiale, chapitre 1"
+description: "Tour, reine et ordres supérieurs : définir le voisinage avant tout calcul."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO2-01-qui-est-voisin.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez décider qui est voisin de qui, compter les voisins, trouver les voisins des voisins et repérer une carte défectueuse.
+
+**Il faut savoir** compter et lire une carte. Aucune matrice dans ce chapitre : elles arrivent au suivant.
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO2-01-qui-est-voisin.pdf) et [le diaporama](../../telechargements/ECO2-01-diaporama.pdf).
+:::
+:::
+
+## L'intuition : jusqu'où va une nouvelle ?
+
+Une usine ferme à Béjaïa. Des salariés de Tizi Ouzou, de Bouira ou de Jijel y travaillaient peut-être. Leurs wilayas sont touchées les premières. Puis leurs voisines, par les achats qui baissent. Puis les voisines des voisines.
+
+Pour suivre cette nouvelle sur une carte, il faut répondre à deux questions :
+
+1. quels territoires sont **directement** voisins ?
+2. en combien de **pas** va-t-on d'un territoire à un autre ?
+
+Ces questions semblent simples. Pourtant, deux chercheurs avec la même carte peuvent répondre différemment. Ce chapitre fixe les règles.
+
+## Les définitions
+
+On étudie $n$ territoires, dont les frontières sont connues.
+
+::: {#def-tour}
+## Contiguïté de la tour
+
+Deux territoires distincts sont voisins au sens de la **tour** (*rook contiguity*) s'ils partagent un morceau de frontière de longueur non nulle.
+:::
+
+::: {#def-reine}
+## Contiguïté de la reine
+
+Deux territoires distincts sont voisins au sens de la **reine** (*queen contiguity*) s'ils ont au moins un point de frontière en commun.
+:::
+
+Un morceau de frontière contient des points. Deux voisins selon la tour le sont donc aussi selon la reine. La réciproque est fausse : deux cases d'un échiquier qui se touchent par un coin sont voisines pour la reine, pas pour la tour.
+
+Dans les deux cas, la relation est **réciproque** : si $i$ est voisin de $j$, alors $j$ est voisin de $i$.
+
+::: {#def-graphe}
+## Graphe de contiguïté
+
+Le **graphe de contiguïté** (*contiguity graph*) a un point par territoire et un trait, appelé **lien**, entre deux voisins. On note $L$ le nombre de liens et $d_i$ le nombre de voisins de $i$.
+:::
+
+Le graphe oublie la forme et la taille des territoires. Il ne garde que ce qui compte ici : qui touche qui.
+
+::: {#def-ordre}
+## Ordre de contiguïté
+
+L'**ordre** $\delta(i,j)$ (*contiguity order*) est le plus petit nombre de liens à suivre pour aller de $i$ à $j$. On pose $\delta(i,i) = 0$. Si $\delta(i,j) = k$, on dit que $j$ est **voisin d'ordre** $k$ de $i$.
+:::
+
+Un voisin direct est d'ordre 1. Un voisin de voisin est d'ordre 2, **à condition** de ne pas être déjà voisin direct, ni le territoire de départ lui-même. Le mot important est « plus petit ».
+
+## Une grille de neuf cases
+
+Prenons une grille de trois lignes et trois colonnes. Comptons les voisins de chaque case, à la main.
+
+| Position | Nombre de cases | Voisins, tour | Voisins, reine |
+|:--|--:|--:|--:|
+| Coin | 4 | 2 | 3 |
+| Milieu d'un bord | 4 | 3 | 5 |
+| Centre | 1 | 4 | 8 |
+
+: Voisins dans une grille 3 × 3 {#tbl-neuf}
+
+On additionne les voisins de toutes les cases :
+
+$$
+\text{tour : } 4 \times 2 + 4 \times 3 + 1 \times 4 = 24, \qquad
+\text{reine : } 4 \times 3 + 4 \times 5 + 1 \times 8 = 40 .
+$$
+
+Chaque lien a été compté deux fois, une fois à chaque bout. Il y a donc $L = 12$ liens selon la tour et $L = 20$ selon la reine. Le nombre moyen de voisins est $24/9 = 2{,}67$ dans un cas, $40/9 = 4{,}44$ dans l'autre.
+
+Remarquez les bords : une case du coin a deux fois moins de voisins que le centre selon la tour, et presque trois fois moins selon la reine.
+
+## Les ordres supérieurs
+
+La @fig-grille montre les ordres 1, 2 et 3 autour d'une case.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Ordres 1 à 3 autour de la case orange. La tour dessine des losanges, la reine des carrés.](../../images/eco2-ordres-grille.svg){#fig-grille fig-alt="Deux grilles de 7 cases sur 7. À gauche, les ordres forment des losanges ; à droite, des carrés."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Ordres 1 à 3 autour de la case orange. La tour dessine des losanges, la reine des carrés.](../../images/eco2-ordres-grille.pdf){#fig-grille width=78%}
+:::
+
+Comptons. Selon la tour : 4 cases d'ordre 1, 8 d'ordre 2, 12 d'ordre 3. Selon la reine : 8, 16, 24. Une règle apparaît.
+
+::: {#prp-anneaux}
+## La taille des anneaux
+
+Dans une grille assez grande pour que le bord ne gêne pas, une case a exactement $4k$ voisins d'ordre $k$ selon la tour, et $8k$ selon la reine.
+:::
+
+::: {.proof}
+Repérons une case par son décalage $(a,b)$, en lignes et en colonnes, à partir de la case de départ.
+
+**Tour.** Chaque pas change une seule coordonnée de 1. Il faut donc au moins $|a|+|b|$ pas, et ce nombre suffit. On cherche les couples d'entiers tels que $|a|+|b| = k$. Pour $a = k$ ou $a = -k$, on a $b = 0$ : 2 couples. Pour chacune des $2k-1$ autres valeurs de $a$, $b$ vaut $\pm(k-|a|)$ : 2 couples. Total : $2 + 2(2k-1) = 4k$.
+
+**Reine.** Chaque pas change les deux coordonnées d'au plus 1. L'ordre est donc $\max(|a|,|b|)$. Les cases d'ordre au plus $k$ forment un carré de côté $2k+1$. Celles d'ordre exactement $k$ sont au nombre de $(2k+1)^2 - (2k-1)^2 = 8k$.
+:::
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Déplacez la case de départ vers le bord, puis vers un coin : les anneaux sont coupés.
+
+```{=html}
+<section class="atelier" aria-label="Ordres de contiguïté sur une grille">
+<div class="at-reg">
+<div><label for="gr-regle">Règle</label><select id="gr-regle"><option value="tour">Tour</option><option value="reine">Reine</option></select></div>
+<div><label for="gr-pos">Départ</label><select id="gr-pos"><option value="centre">Au centre</option><option value="bord">Au bord</option><option value="coin">Dans un coin</option></select></div>
+<div><label for="gr-max">Jusqu'à l'ordre <output id="gr-maxv">2</output></label><input type="range" id="gr-max" min="1" max="8" value="2"></div>
+</div>
+<svg id="gr-svg" role="img" aria-label="Grille de 9 cases sur 9, colorée selon l'ordre de contiguïté."></svg>
+<p class="at-dit" id="gr-texte" aria-live="polite"></p>
+</section>
+```
+:::
+
+## Six wilayas, pas à pas
+
+Une vraie carte n'est pas une grille. Prenons Béjaïa et ses cinq voisines. Leurs frontières donnent neuf liens :
+
+| Wilaya | Voisines, dans ce groupe | $d_i$ |
+|:---|:--------|--:|
+| Béjaïa | Bouira, Tizi Ouzou, Jijel, Sétif, B. B. Arreridj | 5 |
+| Bouira | Béjaïa, Tizi Ouzou, B. B. Arreridj | 3 |
+| Tizi Ouzou | Béjaïa, Bouira | 2 |
+| Jijel | Béjaïa, Sétif | 2 |
+| Sétif | Béjaïa, Jijel, B. B. Arreridj | 3 |
+| B. B. Arreridj | Béjaïa, Bouira, Sétif | 3 |
+
+: Listes de voisines {#tbl-six}
+
+**Contrôle.** $5+3+2+2+3+3 = 18 = 2 \times 9$. Le compte est bon.
+
+Cherchons l'ordre de chaque wilaya vu de **Tizi Ouzou**. On avance par vagues.
+
+- **Départ.** Tizi Ouzou : ordre 0.
+- **Vague 1.** Ses voisines : Béjaïa et Bouira. Ordre 1.
+- **Vague 2.** Les voisines de Béjaïa : Bouira et Tizi Ouzou sont déjà vues ; Jijel, Sétif et Bordj Bou Arreridj sont nouvelles. Ordre 2. Les voisines de Bouira n'ajoutent rien.
+- **Vague 3.** Plus personne. On s'arrête.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Six wilayas, neuf liens, et leur ordre vu de Tizi Ouzou.](../../images/eco2-six.svg){#fig-six fig-alt="Carte de six wilayas reliées par neuf traits. Béjaïa et Bouira sont d'ordre 1, les trois autres d'ordre 2."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Six wilayas, neuf liens, et leur ordre vu de Tizi Ouzou.](../../images/eco2-six.pdf){#fig-six width=72%}
+:::
+
+Cette méthode s'appelle le **parcours en largeur** (*breadth-first search*). Sa règle tient en une phrase : on n'écrit jamais un ordre par-dessus un ordre déjà écrit. C'est elle qui garantit le plus petit nombre de pas.
+
+::: {.callout-warning title="Deux erreurs fréquentes"}
+**Compter deux fois.** Bouira est voisine de Béjaïa, donc « voisine d'une voisine » de Tizi Ouzou. Elle n'est pourtant pas d'ordre 2, car elle est déjà d'ordre 1.
+
+**Se compter soi-même.** Tizi Ouzou est aussi voisine de ses voisines. Elle reste d'ordre 0.
+:::
+
+## Ce qui est toujours vrai
+
+::: {#prp-distance}
+## L'ordre est une distance
+
+Si l'on peut aller de tout territoire à tout autre, alors pour tous $i$, $j$, $k$ : $\delta(i,j) = 0$ si et seulement si $i = j$ ; $\delta(i,j) = \delta(j,i)$ ; et $\delta(i,k) \leq \delta(i,j) + \delta(j,k)$.
+:::
+
+La démonstration est l'objet de l'exercice 6.
+
+::: {#prp-partition}
+## Tout le monde a un ordre
+
+Si l'on peut aller de tout territoire à tout autre, et si $N_k(i)$ est le nombre de voisins d'ordre $k$ de $i$, alors $\sum_{k \geq 1} N_k(i) = n - 1$.
+:::
+
+::: {.proof}
+Chaque territoire autre que $i$ a un ordre et un seul, puisque c'est un minimum. La somme compte donc une fois chacun des $n-1$ autres.
+:::
+
+::: {#prp-six}
+## Moins de six voisins en moyenne
+
+Supposons que chaque territoire est d'un seul tenant, que $n \geq 3$, et que l'on emploie la tour. Alors $L \leq 3n - 6$, et le nombre moyen de voisins est strictement inférieur à 6.
+:::
+
+::: {.proof}
+Plaçons un point dans chaque territoire. Relions deux voisins par un trait qui traverse leur frontière commune. On peut tracer ces traits sans qu'ils se croisent, puisque chacun reste dans ses deux territoires : le graphe est **planaire**.
+
+Supposons d'abord que l'on peut aller de tout point à tout autre. Soit $F$ le nombre de régions que le dessin découpe dans le plan, région extérieure comprise. La formule d'Euler, admise ici, donne $n - L + F = 2$. Faisons le tour de chaque région en comptant les traits longés. Chaque tour en compte au moins trois, et chaque trait est longé deux fois en tout, une fois de chaque côté : $3F \leq 2L$. En remplaçant $F = 2 - n + L$, on obtient $6 - 3n + 3L \leq 2L$, soit $L \leq 3n - 6$.
+
+Si le graphe est en plusieurs morceaux, on peut ajouter des traits sans croisement pour les relier ; il en avait donc encore moins.
+
+Enfin, le nombre moyen de voisins est $2L/n \leq 6 - 12/n < 6$.
+:::
+
+Ce résultat surprend. Aussi compliquée que soit la carte, la moyenne n'atteint jamais six. Une valeur supérieure signale presque toujours une erreur, ou une autre règle : selon la reine, une grande grille s'approche de huit.
+
+## Application : les 48 wilayas
+
+Le fichier du site donne 117 frontières communes. Tour et reine coïncident.
+
+- **Moyenne** : $2 \times 117/48 = 4{,}875$ voisines. La borne de la @prp-six est $3 \times 48 - 6 = 138$ liens ; on est en dessous.
+- **Minimum** : 2 voisines, pour Tindouf et Illizi, toutes deux au bord du pays.
+- **Maximum** : 8 voisines, pour Djelfa et El Bayadh, au milieu de la carte.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Ordre de contiguïté vu de Béjaïa. Limites de 2017.](../../images/eco2-ordres-wilayas.svg){#fig-ordres fig-alt="Les 48 wilayas, du vert foncé près de Béjaïa au vert très pâle à l'extrême sud-ouest."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Ordre de contiguïté vu de Béjaïa. Limites de 2017.](../../images/eco2-ordres-wilayas.pdf){#fig-ordres width=80%}
+:::
+
+Depuis Béjaïa, il faut sept pas pour atteindre tout le pays : $5 + 7 + 11 + 10 + 7 + 5 + 2 = 47$. Le plus grand ordre du pays est 9 ; il sépare Annaba de Tlemcen et d'Aïn Témouchent.
+
+::: {.content-visible when-format="html"}
+**Choisissez une wilaya** dans la liste ou sur la carte, puis avancez d'un ordre à la fois.
+
+```{=html}
+<section class="atelier" aria-label="Ordres de contiguïté des 48 wilayas">
+<div class="at-reg">
+<div><label for="ca-dep">Départ</label><select id="ca-dep"></select></div>
+<div><label for="ca-max">Jusqu'à l'ordre <output id="ca-maxv">2</output></label><input type="range" id="ca-max" min="1" max="9" value="2"></div>
+</div>
+<svg id="ca-svg" role="img" aria-label="Carte des 48 wilayas, colorée selon l'ordre de contiguïté."></svg>
+<p class="at-dit" id="ca-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco2-01.js" defer></script>
+```
+:::
+
+**L'ordre a-t-il un sens économique ?** Comparons, pour toutes les paires de wilayas, l'écart entre leurs taux d'analphabétisme en 2008.
+
+| Ordre | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|:---|--:|--:|--:|--:|--:|--:|--:|
+| Paires | 117 | 203 | 236 | 225 | 176 | 104 | 49 |
+| Écart moyen (points) | 5,30 | 6,63 | 7,08 | 6,44 | 6,05 | 6,45 | 5,99 |
+
+: Écart moyen selon l'ordre. ONS, RGPH 2008 {#tbl-ecart}
+
+Les voisines directes se ressemblent le plus : 5,3 points d'écart, contre 6 à 7 ensuite. Après l'ordre 1, l'écart ne grandit plus régulièrement. Ici, l'essentiel de la ressemblance s'arrête à la première frontière. Les ordres 8 et 9 ne comptent que 18 paires et ne permettent pas de conclure.
+
+## Le piège : une carte qui ne ferme pas
+
+Sur le papier, deux wilayas voisines partagent la même ligne. Dans un fichier, chacune a sa propre ligne. Si les deux tracés ne coïncident pas exactement, l'ordinateur ne voit aucun contact.
+
+Faisons l'expérience. Reculons chaque limite de 50 mètres : un vide de 100 mètres sépare maintenant toutes les wilayas. Personne ne le verrait à l'écran. On demande ensuite à l'ordinateur d'accepter comme voisins deux territoires séparés de moins d'une certaine distance, la **tolérance** (*snap*).
+
+| Tolérance | Liens trouvés | Vrais liens perdus | Faux liens |
+|--:|--:|--:|--:|
+| 0 m | 0 | 117 | 0 |
+| 50 m | 0 | 117 | 0 |
+| 110 m | 117 | 0 | 0 |
+| 1 000 m | 117 | 0 | 0 |
+| 5 000 m | 118 | 0 | 1 |
+| 20 000 m | 128 | 0 | 11 |
+
+: Voisinage retrouvé sur une carte abîmée {#tbl-tolerance}
+
+Trop petite, la tolérance perd tout. Trop grande, elle invente : à 20 km, Béjaïa devient voisine de M'Sila. Entre les deux, le résultat ne bouge pas. **On cherche ce palier**, et on indique la tolérance retenue.
+
+## Programmer la même chose
+
+Le programme suit les vagues du calcul à la main. Chaque territoire garde la liste de ses voisins ; aucune matrice n'est nécessaire.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco2-01-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco2-01-r.qmd >}}
+
+:::
+
+R confirme les effectifs avec la fonction `nblag` du package `spdep`, pour les neuf ordres. L'expérience de la carte abîmée est dans [`01-tolerance.py`](https://github.com/kebhic/spatial/blob/main/volumes/ECO2/code/01-tolerance.py).
+
+## Interpréter
+
+**Sens statistique.** Le nombre de voisins varie de 2 à 8. Les territoires du bord en ont moins, en partie parce que la carte s'arrête : Tlemcen a aussi des voisins au Maroc, que le fichier ignore.
+
+**Sens économique.** Choisir la contiguïté, c'est supposer que l'influence passe par les frontières. C'est crédible pour des déplacements quotidiens. C'est douteux pour des échanges entre Alger et Oran, qui ne se touchent pas.
+
+**Limites.**
+
+- Une frontière de 500 mètres compte autant qu'une frontière de 500 kilomètres.
+- Un ordre n'est pas une distance en kilomètres. Traverser Tamanrasset compte pour un pas, comme traverser Alger.
+- Une île n'a aucun voisin. Le chapitre 7 traite ce cas.
+- Le découpage décide du voisinage : passer de 48 à 69 wilayas change les listes et les ordres.
+
+## Exercices
+
+{{< include exercices/_01.qmd >}}
+
+## Pour aller plus loin
+
+@geary1954 nomme déjà son indice « rapport de contiguïté ». @anselinsmirnov1996 expliquent comment construire les ordres supérieurs sans compter deux fois le même territoire. Pour la place du voisinage dans les modèles, voir @anselin1988. Pour la pratique et les questions de tolérance, voir @bivand2013 et @pebesma2023.
+
+Une question à garder en tête : à partir de quel ordre deux territoires cessent-ils de s'influencer ? La théorie économique donne rarement la réponse. Le volume STA1 la cherchera dans les données, avec les corrélogrammes spatiaux.
+
+Le [chapitre 2](02-construire-w.qmd) transforme ces listes de voisins en matrice.
+
+## À retenir
+
+1. **Tour** : un morceau de frontière. **Reine** : un point suffit.
+2. Le voisinage est toujours réciproque.
+3. L'**ordre** est le plus petit nombre de pas. On n'efface jamais un ordre déjà écrit.
+4. La somme des nombres de voisins est le double du nombre de liens.
+5. Selon la tour, la moyenne reste sous six.
+6. Une carte mal ajustée perd ses voisins : on vérifie, et on donne la tolérance.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

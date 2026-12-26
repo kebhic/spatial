@@ -22,7 +22,7 @@ ET = [("Licence", ["L1", "L2", "L3"], "Lire une carte, construire une matrice de
       ("Doctorat", ["D"], "Identifier un effet spatial, traiter panels et réseaux, publier un travail reproductible."),
       ("Postdoctorat", ["PD"], "Concevoir un estimateur, écrire un package, étendre un résultat publié.")]
 par = "".join(f'<div><h3>{t}</h3><p>{d}</p><p><a href="parcours.html#{t.lower()}">{pl(sum(bool(set(v["niveaux"]) & set(ns)) for v in V.values()), "volume")}</a></p></div>' for t, ns, d in ET)
-lus = "".join(f'<li><strong>Un chapitre à lire</strong> : <a href="{p}.html">{V[c]["chapitres"][k - 1]}</a> ({V[c]["titre"]}, chapitre {k}). Première version, en attente de relecture.</li>\n' for c, k, p in LUS)
+lus = (f'<li><strong>{pl(len(LUS), "chapitre")} à lire</strong>, en première version : ' + " ; ".join(f'<a href="{p}.html">{V[c]["chapitres"][k - 1]}</a>' for c, k, p in LUS) + ".</li>\n") if LUS else ""
 ecrire("accueil.qmd", html(f"""
 <section class="bande"><h2>Ce que vous pouvez utiliser aujourd'hui</h2>
 <p>La bibliothèque vient d'ouvrir. {"Aucun manuel n'est encore paru." if not dispo else pl(len(dispo), "manuel") + " paru" + ("s" if len(dispo) > 1 else "") + "."} Sont disponibles :</p>

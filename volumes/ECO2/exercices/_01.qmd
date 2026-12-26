@@ -1,0 +1,93 @@
+### Exercices fondamentaux {.unnumbered}
+
+**Exercice 1.** Dans une grille de quatre lignes et quatre colonnes, comptez les cases de coin, de bord et d'intérieur, puis leurs voisins selon la tour et selon la reine. Déduisez-en le nombre de liens.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+Il y a 4 coins, 8 cases de bord et 4 cases intérieures.
+
+**Tour** : 2, 3 et 4 voisins. Total : $4 \times 2 + 8 \times 3 + 4 \times 4 = 48$, donc 24 liens.
+
+**Reine** : 3, 5 et 8 voisins. Total : $4 \times 3 + 8 \times 5 + 4 \times 8 = 84$, donc 42 liens.
+:::
+
+**Exercice 2.** Avec la @tbl-six, trouvez l'ordre des cinq autres wilayas vu de Jijel.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+**Vague 1** : Béjaïa et Sétif, ordre 1. **Vague 2** : les voisines de Béjaïa pas encore vues sont Bouira, Tizi Ouzou et Bordj Bou Arreridj, ordre 2. Celles de Sétif n'ajoutent rien. Tout le groupe est atteint.
+:::
+
+**Exercice 3.** Vrai ou faux ? Justifiez.
+
+(a) Si $i$ est voisin de $j$ et $j$ voisin de $k$, alors $i$ est voisin de $k$.
+(b) Deux voisins selon la reine sont voisins selon la tour.
+(c) Un voisin d'ordre 2 est toujours voisin d'un voisin d'ordre 1.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+(a) **Faux.** Tizi Ouzou touche Béjaïa, Béjaïa touche Jijel, mais Tizi Ouzou ne touche pas Jijel.
+
+(b) **Faux.** Deux cases d'échiquier en diagonale ont un point commun, mais aucun morceau de frontière.
+
+(c) **Vrai.** Un chemin de deux pas passe par un territoire intermédiaire. Celui-ci est voisin direct du départ, donc d'ordre 1.
+:::
+
+### Exercices intermédiaires {.unnumbered}
+
+**Exercice 4.** Des communes hexagonales pavent une plaine, comme les alvéoles d'une ruche. Comparez la tour et la reine. Combien de voisins d'ordre 1, puis d'ordre 2, a une commune loin du bord ? Le résultat contredit-il la @prp-six ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+Trois hexagones se rencontrent à chaque sommet, et deux hexagones qui ont un sommet commun ont toujours un côté commun. Tour et reine coïncident. Une commune a 6 voisins d'ordre 1. L'anneau suivant en compte 12, car il faut deux hexagones le long de chacun des six côtés.
+
+Aucune contradiction. La proposition porte sur une carte **finie** : les communes du bord ont moins de six voisins, et la moyenne reste sous six.
+:::
+
+**Exercice 5.** Dans un couloir, $n$ communes se suivent, chacune touchant la suivante. Donnez le nombre de liens, le nombre moyen de voisins et le plus grand ordre.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 5"}
+Il y a $n-1$ liens. Le nombre moyen de voisins est $2(n-1)/n = 2 - 2/n$. Le plus grand ordre sépare les deux bouts : $n-1$. Une forme allongée éloigne donc beaucoup les territoires, à nombre égal.
+:::
+
+**Exercice 6.** Démontrez la @prp-distance.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 6"}
+**Séparation.** $\delta(i,i) = 0$ par définition. Si $i \neq j$, il faut au moins un pas, donc $\delta(i,j) \geq 1$.
+
+**Symétrie.** Le voisinage est réciproque : un chemin de $i$ à $j$, parcouru à l'envers, est un chemin de $j$ à $i$ de même longueur. Les deux minimums sont égaux.
+
+**Inégalité triangulaire.** Mettons bout à bout un plus court chemin de $i$ à $j$ et un plus court chemin de $j$ à $k$. On obtient un chemin de $i$ à $k$ qui compte $\delta(i,j) + \delta(j,k)$ pas. Le plus court chemin de $i$ à $k$ ne peut pas être plus long.
+:::
+
+### Problèmes et recherche {.unnumbered}
+
+**Exercice 7 (données réelles).** Voici le nombre de wilayas par ordre, vu de trois départs.
+
+| Départ | Ordres 1, 2, 3, … |
+|:--|:------|
+| Djelfa | 8, 16, 15, 6, 2 |
+| Tizi Ouzou | 3, 7, 8, 12, 10, 5, 2 |
+| Annaba | 3, 5, 5, 6, 5, 9, 6, 6, 2 |
+
+Vérifiez la @prp-partition, puis calculez l'ordre moyen depuis chaque départ. Qu'en concluez-vous, et avec quelle prudence ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 7"}
+Chaque ligne a pour somme 47, soit $48 - 1$.
+
+- **Djelfa** : $(8 \times 1 + 16 \times 2 + 15 \times 3 + 6 \times 4 + 2 \times 5)/47 = 119/47 = 2{,}53$.
+- **Tizi Ouzou** : $(3 + 14 + 24 + 48 + 50 + 30 + 14)/47 = 183/47 = 3{,}89$.
+- **Annaba** : $(3 + 10 + 15 + 24 + 25 + 54 + 42 + 48 + 18)/47 = 239/47 = 5{,}09$.
+
+Djelfa est au centre du réseau des wilayas, Annaba à son extrémité. Prudence : cette centralité vient du découpage. Elle ne dit rien des routes, des ports ni du poids économique, et Annaba a une frontière maritime que le calcul ignore.
+:::
+
+**Exercice 8 (démonstration).** Trois territoires peuvent se toucher tous deux à deux. Quatre aussi : dessinez-les. Montrez que cinq territoires d'un seul tenant ne peuvent jamais être tous voisins deux à deux, au sens de la tour.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 8"}
+**Quatre.** Placez un territoire rond au centre et partagez la couronne qui l'entoure en trois. Chacun des quatre touche les trois autres. On a $L = 6$, et la borne $3 \times 4 - 6 = 6$ est atteinte.
+
+**Cinq.** Si tous étaient voisins deux à deux, il y aurait $5 \times 4/2 = 10$ liens. Or la @prp-six donne $L \leq 3 \times 5 - 6 = 9$. C'est impossible, quelle que soit la forme des territoires.
+
+La condition « d'un seul tenant » est nécessaire : avec une enclave éloignée, le cinquième territoire pourrait toucher tous les autres.
+:::
+
+### Vérifier les corrigés {.unnumbered}
+
+Le programme [`code/01-exercices.py`](https://github.com/kebhic/spatial/blob/main/volumes/ECO2/code/01-exercices.py) recalcule les nombres des corrigés et s'arrête au premier désaccord.
