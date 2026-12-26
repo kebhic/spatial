@@ -3,7 +3,7 @@
 Bibliothèque de sciences spatiales et d'économétrie spatiale, de la licence à la recherche.
 Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.
 
-**État, 26 décembre 2026.** L'architecture, le registre, le site, les premières données et les huit chapitres du volume ECO2 existent, ainsi que leur manuel (`telechargements/ECO2.pdf`), et les quatre premiers chapitres du volume ECO1. Ils attendent une relecture.
+**État, 26 décembre 2026.** Un atlas des PME par wilaya, de 2003 à 2022, est en ligne avec ses données (`donnees/pme`). L'architecture, le registre, le site, les premières données et les huit chapitres du volume ECO2 existent, ainsi que leur manuel (`telechargements/ECO2.pdf`), et les quatre premiers chapitres du volume ECO1. Ils attendent une relecture.
 
 ## Construire
 

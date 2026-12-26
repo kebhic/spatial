@@ -1,0 +1,131 @@
+---
+title: "Atlas des PME algériennes"
+description: "Vingt ans d'entreprises, 48 wilayas, de 2003 à 2022 : une carte qui bouge, des données contrôlées et des questions ouvertes."
+---
+
+Où naissent les entreprises en Algérie ? Les bulletins statistiques de la PME donnent la réponse par wilaya depuis 2003, mais dans 39 documents séparés. Nous les avons réunis en un seul fichier.
+
+## La carte qui bouge
+
+Choisissez une mesure, puis faites défiler les années. Cliquez sur une wilaya pour suivre son histoire.
+
+```{=html}
+<section class="atelier" aria-label="Atlas des PME par wilaya, 2003 à 2022">
+<div class="at-reg">
+<div><label for="pm-mes">Mesure</label><select id="pm-mes"><option value="d">PME pour 1 000 habitants</option><option value="r">Rapport à la moyenne nationale</option><option value="g">Croissance par an depuis 2003</option><option value="v">Industrie 2014 : valeur ajoutée par habitant</option><option value="e">Industrie 2014 : emplois pour 1 000 habitants</option></select></div>
+<div><label for="pm-wil">Wilaya</label><select id="pm-wil"></select></div>
+<div id="pm-temps"><label for="pm-an">Fin de l'année : <output id="pm-out" for="pm-an">2022</output></label><input type="range" id="pm-an" min="0" max="19" step="1" value="19"></div>
+</div>
+<div class="at-boutons"><button type="button" id="pm-jouer">Faire défiler</button></div>
+<svg id="pm-svg" role="img" aria-label="Carte des 48 wilayas colorée selon la mesure choisie."></svg>
+<ul class="no-leg" id="pm-leg"></ul>
+<p class="at-dit" id="pm-texte" aria-live="polite"></p>
+<svg id="pm-courbe" viewBox="0 0 640 230" role="img" aria-label="Nombre de PME pour 1 000 habitants : wilaya choisie et moyenne nationale."></svg>
+<ul class="no-leg"><li><i style="background:var(--choc)"></i><span id="pm-nom"></span></li><li><i style="background:var(--c4)"></i>Algérie</li></ul>
+</section>
+<script src="js/pme.js" defer></script>
+```
+
+Les PME comptées ici sont les entreprises privées ayant la forme d'une société (personnes morales), déclarées à la CNAS. La population est celle du recensement de 2008 pour toutes les années : **une wilaya dont la population a beaucoup augmenté paraît donc mieux dotée qu'elle ne l'est.**
+
+## Ce que l'on voit
+
+::: {.figure-carte}
+![Densité de PME en 2003 et en 2022, et croissance annuelle moyenne. Données : bulletins de la PME (CNAS) ; population ONS, RGPH 2008.](images/atlas-pme.svg){fig-alt="Trois cartes. La densité augmente partout. La croissance est la plus forte dans une zone du centre et de l’est du pays, ainsi qu’à El Oued et Illizi."}
+:::
+
+| | Fin 2003 | Fin 2022 |
+|:---|--:|--:|
+| PME privées, 48 wilayas | 207 949 | 762 378 |
+| Pour 1 000 habitants de 2008 | 6,1 | 22,4 |
+| Part d'Alger | 12,2 % | 11,0 % |
+| Indice de Moran de la densité | 0,17 | 0,20 |
+
+- **Tout le pays monte.** Le nombre de PME a été multiplié par 3,7.
+- **Les écarts ne se réduisent pas.** Les wilayas peu dotées en 2003 n'ont pas clairement rattrapé les autres.
+- **La croissance forme des taches.** Son indice de Moran est de 0,29 ($p = 0{,}001$), plus fort que celui de la densité. Tipaza, Bouira et Bordj Bou Arreridj dépassent 8,5 % par an ; Naâma et Saïda restent sous 3,5 %.
+
+Pourquoi une wilaya grandit-elle quand ses voisines grandissent ? Les chapitres [2](volumes/ECO1/02-dependance-heterogeneite.qmd) et [3](volumes/ECO1/03-trois-canaux.qmd) des Fondements donnent les outils pour poser la question. La carte seule n'y répond pas.
+
+## Les fichiers
+
+| Fichier | Contenu | Dates |
+|:-----|:--------|:---|
+| [pme_48.csv](donnees/pme/pme_48.csv) | PME, créations, radiations, réactivations | 39 dates, 2003 à 2022 |
+| [industrie_2014.csv](donnees/pme/industrie_2014.csv) | Production, valeur ajoutée, investissement, emploi | 2014 |
+| [ansej_48.csv](donnees/pme/ansej_48.csv) | Projets de jeunes, investissement, emplois | 11 dates, 2007 à 2015 |
+| [cnac_48.csv](donnees/pme/cnac_48.csv) | Projets et emplois de chômeurs créateurs | 2012 et 2013 |
+| [angem_48.csv](donnees/pme/angem_48.csv) | Microcrédits, par secteur | 2013, 2014 et 2019 |
+
+**Source.** Bulletins d'information statistique de la PME, ministère chargé de l'industrie. Chiffres d'origine : CNAS, ANSEJ, CNAC, ANGEM.
+
+**Contrôle.** Dans 1 584 cas, le nombre de fin de période est exactement égal au nombre de départ, plus les créations et les réactivations, moins les radiations. Les totaux nationaux sont retrouvés. Le programme `donnees/pme/controler.py` refait ces vérifications, et le fichier [LISEZMOI](donnees/pme/LISEZMOI.md) décrit chaque colonne.
+
+## Les pièges trouvés dans les bulletins
+
+Lire une statistique, c'est aussi la contrôler. Voici ce que nous avons trouvé.
+
+**Des populations échangées.** Dans plusieurs bulletins, la population de six wilayas est attribuée à la mauvaise. Le nombre de PME par habitant devient faux.
+
+| Wilaya | Population imprimée | Population au RGPH 2008 | Densité 2021 imprimée | Densité corrigée |
+|:---|--:|--:|--:|--:|
+| Tlemcen | 604 744 | 949 135 | 28 | 18 |
+| Sidi Bel Abbès | 949 135 | 604 744 | 12 | 18 |
+| Relizane | 371 239 | 726 180 | 26 | 13 |
+| Aïn Témouchent | 726 180 | 371 239 | 10 | 20 |
+
+Les populations d'Illizi et de Tindouf sont échangées elles aussi, avec peu d'effet car elles sont proches. **Sur une carte, une telle erreur crée de fausses taches ou en efface de vraies.**
+
+**Un semestre incohérent.** En juin 2022, les créations du semestre dépassent celles de l'année entière dans 14 wilayas, ce qui est impossible. Ces lignes sont marquées `incoherent`.
+
+**Des tableaux décalés.** Fin 2013 et en juin 2014, les tableaux de densité déplacent les valeurs de cinq wilayas du Sud et des Hauts Plateaux. Nous avons utilisé les tableaux de mouvements, qui sont cohérents d'un bulletin à l'autre.
+
+**Deux baisses sans explication.** Entre juin et décembre 2015, Tamanrasset et Naâma perdent chacune plus de 350 PME, alors que toutes les autres augmentent.
+
+**Un bulletin manquant.** Le second semestre 2018 n'est pas dans la collection. La valeur de fin 2018 est celle que le bulletin suivant donne comme point de départ.
+
+## À quoi servent ces données
+
+Les mêmes fichiers serviront dans toute la bibliothèque. Les volumes ci-dessous sont **prévus** ; ils ne sont pas encore écrits, sauf mention contraire.
+
+| Domaine | Question posée aux données | Volume |
+|:---|:----------|:--|
+| Mathématiques | La carte de la croissance se lit-elle sur les vecteurs propres de $W$ ? | MAT1, MAT2 |
+| Statistique spatiale | Où sont les grappes de forte densité, une fois les tests multiples corrigés ? | STA1 |
+| Cartographie et SIG | La même carte, cinq découpages en classes : que change la légende ? | SIG1 |
+| Économie géographique | Les PME et l'industrie sont-elles concentrées aux mêmes endroits ? | GEO1 |
+| Économie régionale | Les wilayas pauvres en entreprises rattrapent-elles les autres ? | FON3, GEO2 |
+| Économétrie spatiale | La croissance d'une wilaya dépend-elle de celle de ses voisines ? | ECO1 (en cours), ECO3 à ECO6 |
+| Panels spatiaux | Que change le suivi des mêmes wilayas pendant vingt ans ? | ECO7 |
+| Causalité | Les projets de l'ANSEJ ont-ils créé des PME, ou suivi celles qui naissaient ? | ECO10 |
+| Prévision | Peut-on prévoir 2022 à partir de 2003–2018, et avec quelle erreur ? | FLU2, APP1 |
+
+: Une base, neuf questions
+
+## Quatre exercices pour commencer
+
+**Exercice 1.** Fin 2003, Tipaza compte 6 261 PME pour 591 010 habitants ; fin 2022, 36 774. Calculez les deux densités et la croissance annuelle moyenne, $\frac{1}{19}\ln\frac{y_{2022}}{y_{2003}}$.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+Les densités sont 10,6 et 62,2 PME pour 1 000 habitants. La croissance est $\ln(5{,}873)/19 = 1{,}770/19 = 9{,}3$ % par an, la plus forte du pays. La seconde densité est exagérée : la population de Tipaza a augmenté depuis 2008.
+:::
+
+**Exercice 2.** Avec les populations imprimées, un étudiant classe Tlemcen parmi les wilayas denses et Aïn Témouchent parmi les moins denses. Refaites le classement avec les bonnes populations. Que devient sa conclusion ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+Tlemcen passe de 28 à 18 : elle est sous la moyenne nationale de 21. Aïn Témouchent passe de 10 à 20 : elle est proche de la moyenne. Les deux conclusions s'effondrent. On vérifie toujours une donnée de base avec une seconde source.
+:::
+
+**Exercice 3.** Un bulletin annonce : 14 586 PME au départ, 636 créations, 107 radiations, 183 réactivations, 15 298 PME à la fin (Chlef, 2022). Contrôlez.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+$14\,586 + 636 - 107 + 183 = 15\,298$. La ligne est cohérente. Ce contrôle ne prouve pas que les créations sont bien mesurées ; il montre seulement qu'aucun chiffre n'a été mal recopié.
+:::
+
+**Exercice 4 (recherche).** L'indice de Moran de la croissance est de 0,29. Donnez trois explications possibles, une par canal du [chapitre 3](volumes/ECO1/03-trois-canaux.qmd), et dites quelle donnée permettrait de les départager.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+**Par y :** une entreprise qui naît à Bouira crée des clients et des fournisseurs à Tizi Ouzou. **Par X :** une autoroute ou un port sert plusieurs wilayas. **Par les erreurs :** un même mouvement d'installation autour d'Alger touche toute la région, sans que nous l'ayons mesuré.
+
+Pour les départager, il faudrait la date et le lieu de mise en service des routes, et suivre les wilayas voisines avant et après. Le panel donne le « avant et après » ; les routes datées restent à réunir.
+:::
