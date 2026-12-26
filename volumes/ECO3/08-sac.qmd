@@ -1,0 +1,345 @@
+---
+title: "SAC : décalage et erreurs ensemble"
+subtitle: "Modèles spatiaux en coupe transversale, chapitre 8"
+description: "Une vague et une pluie à la fois. Quand peut-on les séparer, et quand est-ce une illusion ?"
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO3-08-sac.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez lire un SAC, voir si ses deux dépendances sont vraiment séparées, et reconnaître le cas où il **imite** un autre modèle.
+
+**Il faut savoir** ce que sont le SAR ([chapitre 3](03-sar.qmd)), le SEM ([chapitre 4](04-sem.qmd)), et l'échange de $\rho$ et $\lambda$ ([chapitre 1](01-famille.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO3-08-sac.pdf) et [le diaporama](../../telechargements/ECO3-08-diaporama.pdf).
+:::
+:::
+
+## L'intuition : deux mains sur un volant
+
+Une voiture roule tout droit. Vous regardez de loin. Qui conduit ?
+
+Peut-être une seule main, posée légèrement sur le volant. Peut-être deux mains, qui tirent très fort, **l'une à gauche et l'autre à droite**. La voiture va tout droit dans les deux cas. De loin, on ne voit pas la différence.
+
+Le SAC a deux mains. La première est $\rho$, la **vague** : le résultat des voisins agit sur le mien. La seconde est $\lambda$, la **pluie** : nous partageons quelque chose que l'on n'observe pas.
+
+Quand elles travaillent ensemble, tout va bien. Mais elles peuvent aussi se combattre. Un logiciel vous donnera alors deux nombres forts, de signes opposés, et très « significatifs ». Il ne vous dira pas que c'est peut-être une **illusion**.
+
+## Les définitions
+
+On observe $n$ territoires. La matrice $W$ est normalisée par ligne, sans territoire isolé.
+
+::: {#def-sac}
+## Le modèle SAC
+
+Le modèle **SAC**, aussi appelé **SARAR**, est
+$$
+y = \rho Wy + \alpha\mathbf 1 + X\beta + u , \qquad u = \lambda Wu + \varepsilon ,
+$$
+où $\varepsilon$ contient des chocs indépendants, de variance $\sigma^2$, sans lien avec $X$.
+:::
+
+**Quelles valeurs sont permises ?** Il faut que $I_n - \rho W$ et $I_n - \lambda W$ s'inversent. Notons $\omega_{\min}$ la plus petite valeur propre de $W$. Entre $1/\omega_{\min}$ et 1, c'est toujours vrai. Pour nos 48 wilayas, $1/\omega_{\min} = -1{,}76$. Une valeur comme $-1{,}04$ est donc permise.
+
+Si $\lambda = 0$, on retrouve le SAR. Si $\rho = 0$, on retrouve le SEM.
+
+## Quatre villages, à la main
+
+Reprenons les quatre villages autour du lac, avec $\beta = 6$. Les données sont **inventées**. On fait deux expériences en A : $x$ augmente de 1, puis un choc inconnu de 6 arrive.
+
+| $\rho$ | $\lambda$ | $x$ augmente : A, B, C, D | Choc inconnu : A, B, C, D |
+|--:|--:|:--|:--|
+| 0,5 | 0 | 7 ; 2 ; 1 ; 2 | 7 ; 2 ; 1 ; 2 |
+| 0 | 0,5 | 6 ; 0 ; 0 ; 0 | 7 ; 2 ; 1 ; 2 |
+| 0,5 | 0,5 | 7 ; 2 ; 1 ; 2 | 9,67 ; 5,33 ; 3,67 ; 5,33 |
+| 0,5 | **−0,5** | 7 ; 2 ; 1 ; 2 | 7 ; **0** ; 1 ; **0** |
+
+: Une vague, une pluie, ou les deux {#tbl-lac8}
+
+Regardez la dernière ligne. La variable $x$ déborde chez les voisins. Mais le choc inconnu, lui, **ne touche plus** B ni D. La pluie négative a effacé la vague, juste là où on la verrait le mieux.
+
+Vérifions-le. On cherche $y$ tel que $y = 0{,}5\,Wy + u$, avec $u = -0{,}5\,Wu + \varepsilon$. Quand $\lambda = -\rho$, les deux filtres se combinent en un seul, $I_n - 0{,}25\,W^2$. Autour du lac, $W^2$ fait la moyenne d'un village et de celui d'en face. Donc
+$$
+y_A = 6 + 0{,}25\,\frac{y_A + y_C}{2} , \qquad y_C = 0{,}25\,\frac{y_A + y_C}{2} .
+$$
+La somme $y_A + y_C$ vaut $6/0{,}75 = 8$, d'où $y_C = 1$ et $y_A = 7$.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## Ce qui est toujours vrai
+
+::: {#prp-effets8}
+## Les effets sont ceux d'un SAR
+
+Dans un SAC, l'effet de $x_k$ est $\beta_kV$, avec $V = (I_n - \rho W)^{-1}$. L'effet total est $\beta_k/(1 - \rho)$. Le rapport entre effet indirect et effet direct est **le même pour toutes les variables**.
+:::
+
+::: {.proof}
+On a $y = V(\alpha\mathbf 1 + X\beta + u)$, et $u$ ne dépend pas de $X$. $\lambda$ n'entre donc pas dans l'effet. Le direct est $\beta_k$ fois la moyenne de la diagonale de $V$, le total est $\beta_k/(1 - \rho)$ : dans le rapport, $\beta_k$ disparaît.
+:::
+
+Le SAC hérite ainsi du défaut du SAR, vu au [chapitre 3](03-sar.qmd) : une même proportion pour tout le monde.
+
+::: {#prp-compense}
+## Les deux dépendances se compensent
+
+La part inconnue de $y$ est $V(I_n - \lambda W)^{-1}\varepsilon$, et
+$$
+V(I_n - \lambda W)^{-1} = I_n + (\rho + \lambda)W + (\rho^2 + \rho\lambda + \lambda^2)W^2 + \dots
+$$
+Si $\lambda = -\rho$, le terme en $W$ disparaît, et il reste $(I_n - \rho^2W^2)^{-1}$.
+:::
+
+::: {.proof}
+On multiplie les deux séries $\sum_a \rho^aW^a$ et $\sum_b \lambda^bW^b$, et l'on range par puissance. Si $\lambda = -\rho$, on a $(I_n + \rho W)(I_n - \rho W) = I_n - \rho^2W^2$.
+:::
+
+**Conséquence.** Entre voisins directs, les erreurs ne montrent presque que la **somme** $\rho + \lambda$. Deux grands nombres opposés ont la même somme que deux petits. Pour les séparer, il ne reste que $X$ : c'est la leçon du [chapitre 1](01-famille.qmd#prp-echange), vue de l'autre côté.
+
+### Comment un SAC imite un SLX
+
+Supposons que la vérité soit un **SLX** : les caractéristiques des voisins comptent, et c'est tout. Les erreurs sont indépendantes. On estime un SAC, qui n'a pas de terme $WX$. Que peut-il faire ?
+
+1. Il a besoin d'un effet de $x$ chez les voisins. Son seul moyen est la vague : il prend $\rho > 0$.
+2. Mais cette vague rend aussi les **erreurs** dépendantes, et elles ne le sont pas.
+3. Il corrige alors avec une pluie contraire : $\lambda < 0$, proche de $-\rho$.
+
+Le résultat a l'air riche : une forte influence entre voisins, et une forte dépendance négative des erreurs. En réalité, **aucune des deux n'existe**. C'est un $WX$ déguisé.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Application : une étrange réponse
+
+Expliquons la densité de PME de 2022, en ajoutant les variables une à une.
+
+| Variables | $\hat\rho$ | $\hat\lambda$ | AIC |
+|:-----|--:|--:|--:|
+| Aucune | 0,72 ou −0,42 | −0,42 ou 0,72 | 50,1 |
+| Urbanisation | **−0,49** | **0,79** | 46,2 |
+| Urbanisation et analphabétisme | **0,66** | **−1,04** | 29,5 |
+
+: Le SAC et la densité de PME {#tbl-signes}
+
+**Lisez les deux dernières lignes comme un article.** Avec une variable : « les wilayas voisines se repoussent, sous des chocs communs ». Avec deux : « les wilayas voisines s'entraînent, sous des chocs opposés ». Une seule variable de plus, et l'histoire est **renversée**.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Densité de PME : les couples de ρ et λ compatibles avec les données.](../../images/eco3-collines.svg){#fig-collines fig-alt="Trois carrés. Sans variable, deux taches symétriques par rapport à la diagonale. Avec l’urbanisation, une longue bande oblique, et le sommet en haut à gauche. Avec les deux variables, une petite tache ovale en bas à droite, avec ρ positif et λ négatif."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Densité de PME : les couples de ρ et λ compatibles avec les données.](../../images/eco3-collines.pdf){#fig-collines width=98%}
+:::
+
+Dans les deux premiers carrés, les couples compatibles forment de longues **bandes obliques** : quand $\rho$ monte, $\lambda$ descend. Le meilleur couple n'est qu'un point sur une crête presque plate. Avec l'urbanisation seule, on ne sait donc presque rien.
+
+Le troisième carré est plus troublant. La tache est petite, loin de zéro, et loin du sommet précédent. **Le modèle est maintenant sûr de lui.** Faut-il le croire ? Notre raisonnement dit de se méfier : une vague positive et une pluie contraire, c'est exactement le déguisement d'un $WX$.
+
+Sans variable, il y a même **deux** sommets, exactement aussi hauts. Un logiciel vous en montrera un seul, selon son point de départ. En R, avec quatre départs, nous avons obtenu trois réponses : $(0{,}72 ;\, -0{,}42)$, $(-0{,}42 ;\, 0{,}72)$ et $(0{,}24 ;\, 0{,}24)$. La dernière n'est même pas un sommet : c'est un **col**, entre les deux.
+
+### Est-ce un déguisement ?
+
+Notre raisonnement donne un test simple : **ajoutons $WX$**, et voyons si le SAC en avait besoin. Le modèle obtenu s'appelle le GNS. C'est le sujet du chapitre 9.
+
+| | Densité de PME | Emploi industriel |
+|:-----|--:|--:|
+| $\hat\rho$ et $\hat\lambda$ du SAC | 0,66 et −1,04 | 0,70 et −0,41 |
+| Ajouter $WX$ : $LR$ (2 contraintes) | 10,56 | 5,92 |
+| Probabilité simulée | **0,02** | 0,11 |
+| AIC du SAC | 29,5 | 74,8 |
+| AIC du SLX, sans aucune dépendance | **21,2** | **73,1** |
+
+: Le SAC avait-il besoin des caractéristiques des voisines ? {#tbl-gns}
+
+Pour les PME, la réponse est nette : le SAC est **refusé**, et le simple SLX fait bien mieux. Pour l'industrie, on ne peut pas trancher, mais le SLX garde un meilleur AIC.
+
+Les effets le montrent aussi. Le SAC impose un rapport de 1,57 entre indirect et direct, pour les deux variables. Le [SDEM](07-sdem.qmd) trouvait 1,7 pour l'analphabétisme, ce qui va bien. Mais pour l'urbanisation, presque tout l'effet était indirect (−0,25 contre −0,01). Le SAC le répartit autrement : −0,07 et −0,10.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+### Deux cartes qui se combattent
+
+Pour l'industrie, dessinons ce que le SAC croit voir : la part de la vague, et celle de la pluie.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Emploi industriel de 2014 : la vague et la pluie, selon le SAC. Facteurs par rapport à la wilaya typique.](../../images/eco3-opposes.svg){#fig-opposes fig-alt="Deux cartes. La vague est forte sur la côte centrale et faible au Sud. La pluie est faible à Alger, et forte à Tindouf et dans plusieurs wilayas du Sud."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Emploi industriel de 2014 : la vague et la pluie, selon le SAC. Facteurs par rapport à la wilaya typique.](../../images/eco3-opposes.pdf){#fig-opposes width=96%}
+:::
+
+Les deux cartes vont souvent en sens contraire : leur corrélation est de **−0,63**. À Alger, la vague multiplie par 2,71, et la pluie par 0,77. Au Sud, la vague retire, et la pluie ajoute. Voilà nos deux mains sur le volant.
+
+## L'illusion est-elle fréquente ?
+
+Fabriquons des mondes connus. Dans chacun, comptons les cartes où le SAC donne la **signature** suspecte : $\hat\rho > 0{,}3$ et $\hat\lambda < -0{,}3$.
+
+| Monde vrai | 48 wilayas | Damier de 484 cases |
+|:-----|--:|--:|
+| **SLX** : aucune dépendance | **83 %** | **100 %** |
+| SAR : $\rho = 0{,}5$ | 24 % | 0 % |
+| SEM : $\lambda = 0{,}5$ | 5 % | 0 % |
+| SAC : $\rho = 0{,}5$ et $\lambda = 0{,}3$ | 8 % | 0 % |
+
+: Fréquence de la signature suspecte. Données simulées {#tbl-signature}
+
+**Dans un monde sans vague ni pluie, le SAC trouve les deux dans 83 % des cartes.** Et plus on a de données, plus il en est sûr : 100 % avec 484 cases. Ce n'est pas un hasard de petit échantillon. C'est la réponse d'un modèle à qui il manque un outil.
+
+La signature n'est pas une preuve. Avec 48 wilayas, un vrai SAR la donne aussi une fois sur quatre. C'est une **alarme** : elle dit d'essayer $WX$.
+
+**Une bonne nouvelle.** L'effet **total** de l'analphabétisme résiste. Dans le monde du SLX, il vaut −0,86, et le SAC trouve −0,91 au milieu de ses réponses. L'illusion porte sur le **mécanisme**, plus que sur la somme.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+### Quand les deux mains se séparent-elles ?
+
+Prenons maintenant un **vrai** SAC, avec $\rho = 0{,}5$ et $\lambda = 0{,}3$, sur 48 wilayas. Faisons varier la force de $x$.
+
+| Force de $x$ | Dispersion de $\hat\rho$ | Dispersion de $\hat\lambda$ | Signes opposés |
+|:--|--:|--:|--:|
+| Nulle | 0,30 | 0,37 | 33 % |
+| Celle d'un $\beta$ de −0,6 | 0,21 | 0,33 | 27 % |
+| Double | 0,12 | 0,27 | 23 % |
+| Quadruple | 0,06 | 0,25 | 21 % |
+
+: Un vrai SAC, avec une variable de plus en plus forte. Données simulées {#tbl-force}
+
+Une variable forte fixe bien $\rho$. Mais $\lambda$ reste vague, même avec une variable très forte : pour lui, il faut des **territoires**. Avec 484 cases, sa dispersion tombe à 0,09.
+
+## Faut-il employer un SAC ?
+
+Rarement seul. Voici une règle de travail.
+
+1. **Jamais sans variable explicative.** Les deux nombres seraient interchangeables.
+2. **Partir de plusieurs points**, et montrer toutes les arrivées.
+3. **Dessiner la bande** des couples compatibles, pas seulement le sommet.
+4. **Ajouter $WX$.** Si le modèle s'améliore nettement, le SAC était un déguisement.
+5. **Signes opposés : alarme.** On n'écrit pas « les voisins s'entraînent » avant d'avoir fait le point 4.
+
+Il reste de bons usages. Si la théorie exclut $WX$, et si les territoires sont nombreux, le SAC a du sens. Un impôt local, par exemple : les communes s'imitent ($\rho$), et subissent les mêmes chocs régionaux ($\lambda$).
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez un couple sur la colline, ou avec les curseurs. Regardez la vague et la pluie sur la carte.
+
+```{=html}
+<section class="atelier" aria-label="Chercher rho et lambda dans un SAC">
+<div class="at-reg">
+<div><label for="mu-y">Ce que l'on explique</label><select id="mu-y"><option value="pme">Densité de PME</option><option value="ind">Emploi industriel</option></select></div>
+<div><label for="mu-x">Variables</label><select id="mu-x"><option value="0">Aucune</option><option value="1">Urbanisation</option><option value="2" selected>Les deux variables</option></select></div>
+<div><label for="mu-r">Vague ρ : <output id="mu-ro" for="mu-r">0,00</output></label><input type="range" id="mu-r" min="-1.36" max="0.96" step="0.04" value="0"></div>
+<div><label for="mu-l">Pluie λ : <output id="mu-lo" for="mu-l">0,00</output></label><input type="range" id="mu-l" min="-1.36" max="0.96" step="0.04" value="0"></div>
+<div><label for="mu-c">Carte</label><select id="mu-c"><option value="v">La vague</option><option value="p">La pluie</option><option value="s">Les deux ensemble</option></select></div>
+</div>
+<div class="at-boutons"><button type="button" id="mu-best">Aller au sommet</button></div>
+<div class="mu-deux"><svg id="mu-col" viewBox="0 0 300 300" role="img" aria-label="Couples de rho et lambda ; plus la couleur est foncée, meilleur est l’ajustement."></svg><svg id="mu-svg" role="img" aria-label="Carte des 48 wilayas selon la vague ou la pluie."></svg></div>
+<ul class="no-leg"><li><i class="mt0"></i>moins de × 0,80</li><li><i class="mt1"></i>× 0,80 à 0,95</li><li><i class="mt2"></i>× 0,95 à 1,05</li><li><i class="mt3"></i>× 1,05 à 1,25</li><li><i class="mt4"></i>× 1,25 et plus</li></ul>
+<p class="at-dit" id="mu-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco3-08.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les quatre villages, les trois jeux de variables, le test de $WX$, puis les simulations.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco3-08-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco3-08-r.qmd >}}
+
+:::
+
+En R, `sacsarlm` part d'un point que l'on choisit avec `control = list(pars = ...)`. Il affiche parfois des avertissements : la matrice d'information ne s'inverse pas. **Ce n'est pas un détail technique.** C'est le logiciel qui vous dit que les deux dépendances ne sont pas séparées. Le programme les masque pour rester lisible. Dans votre travail, lisez-les.
+
+Les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Pour nos deux études, le SAC trouve deux dépendances opposées. Les caractéristiques des voisines, qu'il ne contient pas, l'expliquent bien pour les PME, et peut-être pour l'industrie.
+
+**Sens économique.** Rien, ici, ne permet de dire que les PME d'une wilaya en attirent chez ses voisines, ni que des chocs opposés les séparent. L'histoire la plus simple reste celle des chapitres 2 et 7 : l'environnement des voisines compte.
+
+**Ce que l'on ne peut pas conclure.** Qu'il n'y a **aucune** vague. Une petite vague pourrait exister, cachée derrière $WX$. Avec 48 wilayas, nous ne pouvons pas la voir.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- Les probabilités simulées supposent que le SAC estimé est vrai, avec des chocs normaux.
+- La signature utilise un seuil choisi par nous, 0,3. Un autre seuil donnerait d'autres pourcentages.
+- Le monde du SLX imite nos PME, avec les mêmes variables. Avec un débordement plus faible, l'illusion serait plus rare.
+- Nous utilisons la même matrice $W$ pour la vague et pour la pluie. Deux matrices différentes aident parfois (exercice 7), mais il faut une raison de les choisir.
+- Le nombre de PME est de 2022, l'emploi de 2014, et les autres variables de 2008.
+
+## Exercices
+
+{{< include exercices/_08.qmd >}}
+
+## Pour aller plus loin
+
+@kelejian1998 proposent une méthode d'estimation de ce modèle sans vraisemblance, avec des instruments. @kelejian2010 l'étendent à des chocs de variances inégales. @lesage2009 présentent ce modèle parmi les autres. @elhorst2010 explique pourquoi oublier $WX$ est souvent plus grave qu'oublier $\lambda$.
+
+Nous avons ajouté $WX$ au SAC pour le mettre à l'épreuve. On obtient alors le modèle qui contient **tous** les autres. Est-il le meilleur ? C'est le **GNS**, au chapitre 9.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. Le SAC a deux dépendances : la vague $\rho$ et la pluie $\lambda$. Ses effets sont ceux d'un SAR.
+2. Les données voient bien la **somme** $\rho + \lambda$, et mal chacune.
+3. Sans variable explicative, on peut les échanger.
+4. Deux nombres forts et **opposés** sont une alarme.
+5. Souvent, c'est un $WX$ oublié. On l'ajoute, et l'on regarde.
+6. L'effet total résiste mieux que le mécanisme.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
