@@ -2,7 +2,7 @@
 Les sources se déposent à part, sur main."""
 import shutil, subprocess, sys
 from registre import R
-D = R / "_travail_pages"
+D = R.parent / f"{R.name}-pages"     # hors du projet : dedans, Quarto recopierait le site dans le site
 def git(*a, ou=D): return subprocess.run(["git", *a], cwd=ou, check=True, capture_output=True, text=True, encoding="utf8").stdout.strip()
 def main():
     q = shutil.which("quarto") or sys.exit("Quarto est introuvable.")

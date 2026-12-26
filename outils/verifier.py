@@ -24,6 +24,7 @@ for f, p in pages.items():
         if not d.is_file(): erreurs.append(f"{f.name} : {l} n'existe pas")
         elif u.fragment and d in pages and urllib.parse.unquote(u.fragment) not in pages[d].ids: erreurs.append(f"{f.name} : ancre {l} absente")
 mo = sum(f.stat().st_size for f in S.rglob("*") if f.is_file()) / 1e6
+if len(list(S.rglob("404.html"))) > 1: erreurs.append("le site contient une copie de lui-même")
 if mo > 600: erreurs.append(f"site de {mo:.0f} Mo, plafond 600")
 if "--web" in sys.argv:
     n = lambda s: re.sub(r"\W", "", s).lower()

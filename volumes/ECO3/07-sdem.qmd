@@ -1,0 +1,359 @@
+---
+title: "SDEM : Durbin et erreurs"
+subtitle: "Modèles spatiaux en coupe transversale, chapitre 7"
+description: "Des voisins que l'on voit, une pluie que l'on ne voit pas, et des effets qui se lisent directement."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO3-07-sdem.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez lire un SDEM, le tester face au SDM, choisir entre les deux selon la **question** posée, et décomposer la situation d'un territoire.
+
+**Il faut savoir** ce que sont le SLX ([chapitre 2](02-slx.qmd)), le SEM ([chapitre 4](04-sem.qmd)) et le SDM ([chapitre 6](06-sdm.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO3-07-sdem.pdf) et [le diaporama](../../telechargements/ECO3-07-diaporama.pdf).
+:::
+:::
+
+## L'intuition : les livres et la pluie
+
+Au chapitre 6, une élève profitait des **livres** de sa voisine, et aussi de sa **réussite**. Changeons l'histoire.
+
+Elle profite toujours des livres de sa voisine. Mais la réussite de la voisine ne l'influence plus. En revanche, elles sont dans la **même salle**. Il y fait froid, et cela les gêne toutes les deux. Personne n'a noté la température.
+
+Les livres se voient. Le froid ne se voit pas. Le **SDEM** garde les deux : les caractéristiques des voisins, que l'on observe, et une « pluie » commune, que l'on n'observe pas.
+
+L'avantage est grand. Si une élève reçoit un livre de plus, seule sa voisine de table en profite. L'histoire **s'arrête là**. Pas de vague, pas de retour, pas de calcul compliqué.
+
+## Les définitions
+
+On observe $n$ territoires. La matrice $W$ est normalisée par ligne, sans territoire isolé.
+
+::: {#def-sdem}
+## Le modèle SDEM
+
+Le modèle **SDEM** (*spatial Durbin error model*) est
+$$
+y = \alpha\mathbf 1 + X\beta + WX\theta + u , \qquad u = \lambda Wu + \varepsilon , \qquad |\lambda| < 1 ,
+$$
+où $\varepsilon$ contient des chocs indépendants, de variance $\sigma^2$, sans lien avec $X$.
+:::
+
+C'est un SLX dont les erreurs suivent un SEM. Si $\lambda = 0$, on retrouve le SLX. Si $\theta = 0$, on retrouve le SEM.
+
+::: {#def-local}
+## Débordement local, débordement global
+
+Un débordement est **local** s'il s'arrête aux voisins définis par $W$. Il est **global** s'il atteint, de proche en proche, tous les territoires reliés.
+:::
+
+Dans le SLX et le SDEM, $x$ déborde localement. Dans le SAR et le SDM, il déborde globalement. @lesage2014b fait de cette distinction la première question à se poser.
+
+## Quatre villages, à la main
+
+Reprenons les quatre villages autour du lac, avec $\beta = 6$, $\theta = 2$ et une dépendance de 0,5. Les données sont **inventées**.
+
+**La variable $x$ augmente de 1 en A.** Dans le SDEM, A reçoit 6. Ses voisins B et D reçoivent chacun $2 \times 0{,}5 = 1$. C ne reçoit rien. **C'est fini.**
+
+| | A | B | C | D | Total |
+|:--|--:|--:|--:|--:|--:|
+| SDEM | 6 | 1 | 0 | 1 | 8 |
+| SDM | 7,67 | 3,33 | 1,67 | 3,33 | 16 |
+
+: Une hausse de $x$ en A, avec les mêmes coefficients {#tbl-lac7}
+
+**Mais un choc inconnu de 6 en A** donne 7, 2, 1 et 2. Il fait le tour du lac, comme dans le SEM.
+
+Dans un SDEM, il y a donc **deux voyageurs** : $x$ s'arrête chez les voisins, et la pluie continue.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## Ce qui est toujours vrai
+
+::: {#prp-lecture}
+## Des effets qui se lisent
+
+Dans un SDEM, pour la variable $x_k$ : l'effet direct est $\beta_k$, l'effet indirect est $\theta_k$, et l'effet total est $\beta_k + \theta_k$.
+:::
+
+::: {.proof}
+$u$ ne dépend pas de $X$. L'effet de $x_k$ est donc $S_k = \beta_kI_n + \theta_kW$. La diagonale de $W$ est nulle, d'où l'effet direct. Et $W\mathbf 1 = \mathbf 1$ donne le total.
+:::
+
+Les écarts-types sont directs, eux aussi. Pour l'effet indirect, c'est celui de $\hat\theta_k$. Avec le SDM, il fallait des tirages.
+
+::: {#prp-slx7}
+## Le SLX vise juste, mais se croit trop précis
+
+Si le SDEM est vrai, les moindres carrés du SLX sont **sans biais** pour $\beta$ et $\theta$. Mais leurs écarts-types habituels sont faux dès que $\lambda \neq 0$.
+:::
+
+::: {.proof}
+Notons $Z = (\mathbf 1, X, WX)$ et $H = (Z'Z)^{-1}Z'$. L'estimateur est $H y = (\alpha, \beta', \theta')' + Hu$, et l'espérance de $Hu$ est nulle. Sa variance est $\sigma^2HVV'H'$, avec $V = (I_n - \lambda W)^{-1}$. La formule habituelle suppose $VV' = I_n$.
+:::
+
+### Le modèle qui contient les deux
+
+Le SDEM et le SDM ont le même nombre de paramètres, et aucun ne contient l'autre ([chapitre 1](01-famille.qmd)). Comment les tester ? En trouvant leur **parent commun**.
+
+::: {#prp-parent}
+## Le second cercle les sépare
+
+Considérons le grand modèle
+$$
+y = \rho Wy + a\mathbf 1 + X\beta + WX\theta_1 + W^2X\theta_2 + \varepsilon .
+$$
+
+- Si $\theta_2 = 0$, c'est un SDM.
+- Si $\theta_2 = -\rho(\theta_1 + \rho\beta)$, c'est un SDEM, avec $\lambda = \rho$.
+:::
+
+::: {.proof}
+Le premier point est évident. Pour le second, multiplions le SDEM par $I_n - \lambda W$ :
+$$
+y = \lambda Wy + (1 - \lambda)\alpha\mathbf 1 + X\beta + WX(\theta - \lambda\beta) + W^2X(-\lambda\theta) + \varepsilon .
+$$
+On lit $\rho = \lambda$, $\theta_1 = \theta - \lambda\beta$ et $\theta_2 = -\lambda\theta$. Or $\theta = \theta_1 + \lambda\beta$, d'où la contrainte.
+:::
+
+**Voilà ce qui distingue les deux modèles : ce qui arrive au second cercle.** Le SDM laisse la vague y passer. Le SDEM la bloque, avec un $\theta_2$ choisi exactement pour cela. Chaque modèle impose une contrainte par variable, et chacune se teste.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Application : deux études, deux SDEM
+
+Reprenons la densité de PME de 2022 et l'emploi industriel de 2014. Voici l'effet de dix points d'analphabétisme de plus.
+
+| | SLX | SDEM | SDM |
+|:-----|--:|--:|--:|
+| **Densité de PME** | | | |
+| Direct | −0,32 (0,10) | −0,32 (0,10) | −0,33 |
+| Indirect | −0,54 (0,16) | −0,53 (0,16) | −0,48 |
+| Total | −0,86 (0,14) | **−0,85 (0,11)** | −0,81 |
+| AIC | 21,2 | **21,0** | 21,4 |
+| **Emploi industriel** | | | |
+| Direct | −0,69 (0,17) | −0,66 (0,15) | −0,65 |
+| Indirect | −0,68 (0,27) | −0,77 (0,27) | −0,92 |
+| Total | −1,38 (0,24) | **−1,44 (0,29)** | −1,57 |
+| AIC | 73,1 | 71,8 | **71,2** |
+
+: Effets de l'analphabétisme, sur le logarithme. Écarts-types entre parenthèses {#tbl-effets7}
+
+**Trois modèles, presque la même réponse.** Pour les PME, le total va de −0,81 à −0,86. Pour l'industrie, de −1,38 à −1,57. Le choix du modèle change la deuxième décimale, ou un peu la première. Il ne change pas l'histoire.
+
+Le SDEM trouve $\hat\lambda = -0{,}35$ pour les PME, et $0{,}36$ pour l'industrie. Mais on ne peut pas exclure $\lambda = 0$ : $LR = 2{,}22$ et $3{,}29$, sous le seuil de 3,84.
+
+### SDEM ou SDM ?
+
+Testons-les face à leur parent commun.
+
+| Le grand modèle se réduit… | PME : $LR$ et $p$ | Industrie : $LR$ et $p$ |
+|:--|--:|--:|
+| …en SDM | 1,16 ; $p = 0{,}62$ | 6,44 ; $p = 0{,}09$ |
+| …en SDEM | 0,68 ; $p = 0{,}76$ | 7,04 ; $p = 0{,}07$ |
+
+: Deux contraintes par test. Probabilités simulées, 5 000 cartes {#tbl-parent}
+
+**On accepte les deux.** Nos données ne disent pas lequel est vrai. Pour les PME, elles sont même très à l'aise avec chacun. Pour l'industrie, les deux passent de justesse, ce qui invite à la prudence : peut-être qu'aucun des deux n'est tout à fait bon.
+
+Pouvait-on espérer mieux ? Fabriquons des cartes, et choisissons à chaque fois le meilleur ajustement.
+
+| Territoires | Si le SDEM est vrai | Si le SDM est vrai |
+|--:|--:|--:|
+| 48 (nos wilayas) | 54 % | 67 % |
+| 225 | 84 % | 91 % |
+| 625 | 95 % | 99 % |
+
+: Bon modèle choisi, dépendance de 0,5. Données simulées {#tbl-choix7}
+
+Avec 48 wilayas et un SDEM vrai, **choisir par l'ajustement vaut à peine mieux que pile ou face.**
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+### Et si l'on se trompe ?
+
+Voici l'erreur typique sur l'effet **total**.
+
+| Territoires | Monde vrai | SLX | SDM | SDEM |
+|--:|:--|--:|--:|--:|
+| 48 | SDEM (total −1,20) | 0,35 | 0,46 | **0,33** |
+| 48 | SDM (total −1,80) | **0,45** | 0,47 | 0,48 |
+| 625 | SDEM (total −1,20) | 0,09 | 0,18 | **0,08** |
+| 625 | SDM (total −1,80) | 0,24 | **0,11** | 0,36 |
+
+: Se tromper de modèle, petite et grande carte. Données simulées {#tbl-erreurs7}
+
+- **Avec 48 territoires**, le mauvais modèle ne coûte presque rien. Dans le monde du SDM, le SDEM fait aussi bien que le SDM lui-même.
+- **Avec 625 territoires**, l'erreur devient visible. Un SDEM employé à la place d'un SDM se trompe trois fois plus.
+
+Un dernier point sur le SLX. Il vise juste dans le monde du SDEM. Mais son intervalle « à 95 % » pour le total ne contient la vérité que dans **83 %** des cartes à 48 territoires. Avec le SDEM, c'est 90 %. À 625 cases : 84 % contre 95 %. **Le SDEM répare l'intervalle. Le SLX, jamais.**
+
+## Que conseiller à un étudiant ?
+
+La statistique ne tranche pas. **La question, elle, peut trancher.**
+
+| Demandez-vous… | Si oui |
+|:----------|:---|
+| Le résultat du voisin peut-il **agir** sur le mien ? Les prix, les impôts, une épidémie. | SDM |
+| Seules ses **caractéristiques** comptent, et l'effet s'arrête près de lui ? Une école, une route, un marché. | SDEM |
+| Je n'ai pas de théorie. | Les deux, côte à côte |
+
+: Trois questions avant de choisir {#tbl-guide}
+
+Pour l'instruction et les PME, quelle histoire est la plus simple ? Des entrepreneurs qui recrutent, vendent ou s'installent dans la wilaya d'à côté : c'est un débordement **local**. Le SDEM lui va bien. C'est un argument économique, pas une preuve.
+
+**La règle pratique.** Montrez le total des trois modèles. S'ils sont proches, dites-le, et votre conclusion est plus forte. S'ils sont éloignés, dites-le aussi : votre conclusion dépend d'une hypothèse que vous ne pouvez pas vérifier.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## Décomposer une wilaya
+
+Comme rien ne tourne en rond, un SDEM permet une chose simple et rare : dire **d'où vient** la situation de chaque territoire. On écrit $y$ comme une somme de quatre parts, puis on mesure chacune par rapport à la moyenne des wilayas.
+$$
+y_i = \underbrace{x_i\hat\beta}_{\text{elle-même}} + \underbrace{(Wx)_i\hat\theta}_{\text{ses voisines}} + \underbrace{\hat\lambda(W\hat u)_i}_{\text{la pluie}} + \underbrace{\hat\varepsilon_i}_{\text{elle seule}} + \text{constante}
+$$
+
+Comme $y$ est un logarithme, les parts deviennent des **facteurs** qui se multiplient.
+
+| Wilaya | Densité, face à la wilaya typique | Elle-même | Ses voisines | La pluie | Elle seule |
+|:--|--:|--:|--:|--:|--:|
+| Béjaïa | × 2,07 | 0,98 | **1,44** | 1,00 | 1,47 |
+| Tipaza | × 3,04 | 1,09 | 1,08 | 1,08 | **2,39** |
+| Djelfa | × 0,50 | **0,67** | 0,83 | 0,99 | 0,91 |
+| Tiaret | × 0,59 | 0,80 | **0,72** | 0,98 | 1,03 |
+
+: Quatre histoires différentes. La wilaya typique est la moyenne géométrique {#tbl-dec}
+
+**Béjaïa** a deux fois plus de PME que la wilaya typique. Ses propres caractéristiques, telles que nous les mesurons, n'y sont pour rien. La moitié de l'écart est associée à ses voisines, et l'autre moitié reste sans explication. **Tipaza** est une exception que le modèle ne comprend pas. **Djelfa** est surtout freinée par elle-même, et **Tiaret** par ses voisines.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![D’où vient la densité de PME de chaque wilaya, selon le SDEM. Facteurs par rapport à la wilaya typique.](../../images/eco3-parts.svg){#fig-parts fig-alt="Trois cartes. La part propre est forte dans plusieurs wilayas du Sud et faible dans les Hauts Plateaux de l’Ouest. La part des voisines est forte sur la côte centrale, à Tindouf et à Tamanrasset. Le reste est dispersé."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![D’où vient la densité de PME de chaque wilaya, selon le SDEM. Facteurs par rapport à la wilaya typique.](../../images/eco3-parts.pdf){#fig-parts width=97%}
+:::
+
+Dans tout le pays, 25 % des différences de densité sont associées aux wilayas elles-mêmes, et **31 % à leurs voisines**. La pluie n'en explique que 2 %. Et 42 % restent propres à chaque wilaya.
+
+**Attention.** « Associée à » ne veut pas dire « causée par ». Cette décomposition dépend du modèle, et des deux variables que nous avons choisies.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez une wilaya, et lisez son histoire.
+
+```{=html}
+<section class="atelier" aria-label="Décomposer la densité de PME d'une wilaya">
+<div class="at-reg">
+<div><label for="mt-w">Wilaya</label><select id="mt-w"></select></div>
+<div><label for="mt-p">Part montrée sur la carte</label><select id="mt-p"><option value="-1">La densité elle-même</option><option value="0">Elle-même</option><option value="1" selected>Ses voisines</option><option value="2">La pluie</option><option value="3">Elle seule</option></select></div>
+</div>
+<svg id="mt-svg" role="img" aria-label="Carte des 48 wilayas colorée selon la part choisie."></svg>
+<ul class="no-leg"><li><i class="mt0"></i>moins de × 0,80</li><li><i class="mt1"></i>× 0,80 à 0,95</li><li><i class="mt2"></i>× 0,95 à 1,05</li><li><i class="mt3"></i>× 1,05 à 1,25</li><li><i class="mt4"></i>× 1,25 et plus</li></ul>
+<svg id="mt-axe" viewBox="0 0 560 190" role="img" aria-label="Les quatre facteurs de la wilaya choisie."></svg>
+<p class="at-dit" id="mt-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco3-07.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les quatre villages, les deux études, le test du parent commun, les simulations, puis la décomposition.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco3-07-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco3-07-r.qmd >}}
+
+:::
+
+En R, le SDEM s'obtient avec `errorsarlm(..., Durbin = TRUE)`. Le grand modèle est un `lagsarlm` ordinaire, auquel on ajoute $WX$ et $W^2X$ comme des variables. Les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Le SDEM et le SDM décrivent nos données aussi bien l'un que l'autre. Le total, lui, ne dépend presque pas de ce choix.
+
+**Sens économique.** Pour la densité de PME, l'environnement d'une wilaya compte autant que ses propres caractéristiques. Une politique pensée wilaya par wilaya laisse donc de côté une grande part de l'image.
+
+**Ce que l'on ne peut pas conclure.** Que le débordement est local. Nous l'avons choisi pour sa simplicité et sa vraisemblance économique, pas parce que les données l'ont montré.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- Comme le SDM, le SDEM ne protège pas d'une variable oubliée liée à $x$ ([chapitre 6](06-sdm.qmd)). Une région qui a peu d'instruction et peu de PME, pour une troisième raison, donnerait le même tableau.
+- « Local » dépend de $W$. Avec les frontières, une wilaya du Sud a des voisines à des centaines de kilomètres.
+- Un $\hat\lambda$ négatif, comme pour les PME, est difficile à raconter. Il n'est pas net.
+- Les mondes simulés utilisent une seule force de dépendance, 0,5.
+- Le nombre de PME est de 2022, l'emploi de 2014, et les autres variables de 2008.
+
+## Exercices
+
+{{< include exercices/_07.qmd >}}
+
+## Pour aller plus loin
+
+@lesage2014b recommande de commencer par la question « local ou global ? », puis de comparer le SDEM et le SDM. @lesage2009 présentent les deux modèles. @halleckvega2015 défendent les débordements locaux, plus simples à lire et à discuter. @elhorst2014 donne une vue d'ensemble de la famille.
+
+Il reste un cas que nous n'avons pas ouvert : la vague de $y$ **et** la pluie, sans les caractéristiques des voisins. C'est le **SAC**, au chapitre 8.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. Un SDEM, c'est un SLX sous la pluie. L'effet direct est $\beta$, l'indirect est $\theta$, et tout se lit directement.
+2. Le SDEM est **local** : $x$ s'arrête aux voisins. Le SDM est **global**.
+3. Ils ont un parent commun, avec $W^2X$. C'est le **second cercle** qui les sépare.
+4. Avec 48 wilayas, on ne peut pas les distinguer. Avec des centaines de territoires, oui.
+5. On choisit d'abord par la **question économique**. Et on montre les deux.
+6. Le SDEM permet de **décomposer** la situation d'un territoire.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
