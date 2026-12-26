@@ -1,0 +1,28 @@
+```{.r}
+# ECO3, chapitre 10 : quatre theories face aux donnees. Demande spdep et spatialreg.
+# Depuis la racine du depot :  Rscript volumes/ECO3/code/10.R
+suppressPackageStartupMessages({library(spdep); library(spatialreg)})
+lire <- function(f) read.csv(file.path("donnees", f), colClasses = c(code = "character"))
+w <- lire("algerie/wilayas_2008.csv"); f <- read.csv("donnees/algerie/contiguite_48.csv", colClasses = c(code_i = "character", code_j = "character"))
+C <- matrix(0, 48, 48); ij <- cbind(match(f$code_i, w$code), match(f$code_j, w$code)); C[ij] <- 1; C[ij[, 2:1]] <- 1; l <- mat2listw(C / rowSums(C), style = "W")
+p <- lire("pme/pme_48.csv"); p <- p[p$periode == "2022-12", ]; a <- lire("pme/ansej_48.csv"); a <- a[a$periode == "2015-12", ]; i <- lire("pme/industrie_2014.csv"); e <- tapply(lire("eau/credits_48.csv")$consommation_kda, lire("eau/credits_48.csv")$code, sum)
+v <- function(x, k) log(1000 * x[[k]][match(w$code, x$code)] / w$population)
+d <- data.frame(pme = v(p, "pme"), ind = v(i, "emploi"), ansej = v(a, "projets"), eau = log(as.numeric(e[w$code]) / w$population), urb = w$urbanisation / 10, anal = w$analphabetisme / 10, lpop = log(w$population))
+essais <- function(F, ...) { q <- lapply(list(c(-.5, .5), c(.5, -.5), c(.3, .3)), function(z) suppressWarnings(sacsarlm(F, d, l, control = list(pars = z), ...))); q[[which.max(sapply(q, logLik))]] }
+corrige <- function(m) { k <- attr(logLik(m), "df"); AIC(m) + 2 * k * (k + 1) / (48 - k - 1) }
+for (F in list(pme ~ urb + anal, ind ~ urb + anal, ansej ~ urb + anal, eau ~ urb + lpop, eau ~ urb + anal)) {
+  M <- list(lineaire = lm(F, d), SLX = lmSLX(F, d, l), SAR = lagsarlm(F, d, l), SEM = errorsarlm(F, d, l), SDM = lagsarlm(F, d, l, Durbin = TRUE), SDEM = errorsarlm(F, d, l, Durbin = TRUE), SAC = essais(F), GNS = essais(F, Durbin = TRUE))
+  z <- sapply(M, corrige); q <- exp(-(z - min(z)) / 2); q <- 100 * q / sum(q)
+  cat(sprintf("%-20s SAR : rho %.2f ; poids : %s\n", deparse(F), M$SAR$rho, paste(names(M), sprintf("%.0f", q), collapse = ", ")))
+}
+```
+
+Sortie :
+
+```{.default}
+pme ~ urb + anal     SAR : rho 0.25 ; poids : lineaire 0, SLX 39, SAR 0, SEM 0, SDM 23, SDEM 30, SAC 1, GNS 7
+ind ~ urb + anal     SAR : rho 0.52 ; poids : lineaire 0, SLX 17, SAR 14, SEM 2, SDM 30, SDEM 22, SAC 7, GNS 8
+ansej ~ urb + anal   SAR : rho 0.13 ; poids : lineaire 37, SLX 22, SAR 12, SEM 11, SDM 6, SDEM 6, SAC 3, GNS 1
+eau ~ urb + lpop     SAR : rho 0.04 ; poids : lineaire 53, SLX 6, SAR 16, SEM 16, SDM 2, SDEM 2, SAC 5, GNS 0
+eau ~ urb + anal     SAR : rho 0.41 ; poids : lineaire 9, SLX 4, SAR 31, SEM 30, SDM 8, SDEM 6, SAC 10, GNS 2
+```

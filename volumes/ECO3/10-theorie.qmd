@@ -1,0 +1,342 @@
+---
+title: "Choisir un modèle par la théorie"
+subtitle: "Modèles spatiaux en coupe transversale, chapitre 10"
+description: "Trois questions économiques avant d'ouvrir le logiciel, et un garde-fou pour quand la théorie se trompe."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO3-10-theorie.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez partir d'une question économique, en déduire un modèle, dire ce que les données devraient montrer si la théorie est vraie, et reconnaître quand elle se trompe.
+
+**Il faut savoir** lire les huit modèles de la famille. Le [chapitre 9](09-gns.qmd) explique pourquoi les données seules ne suffisent pas à les départager.
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO3-10-theorie.pdf), [le diaporama](../../telechargements/ECO3-10-diaporama.pdf), et [**la fiche de décision d'une page**](../../telechargements/ECO3-fiche.pdf).
+:::
+:::
+
+## L'intuition : le médecin et la machine
+
+Un malade arrive. Un mauvais médecin l'envoie dans toutes les machines, puis choisit la maladie qui ressemble le plus aux images. Un bon médecin **pose d'abord des questions**. Il pense à une maladie. Puis il demande l'examen qui pourrait lui donner **tort**.
+
+Nous avons passé neuf chapitres à étudier les machines. Le chapitre 9 a montré leur limite : avec 48 wilayas, plusieurs modèles s'ajustent aussi bien.
+
+Il faut donc commencer par les questions. Qui influence qui ? Par quel chemin ? **La réponse est dans l'économie, pas dans la matrice.**
+
+## Les définitions
+
+On observe $n$ territoires. La matrice $W$ est normalisée par ligne, sans territoire isolé.
+
+::: {#def-mecanisme}
+## Mécanisme et signature
+
+Un **mécanisme** est une histoire économique qui dit pourquoi un territoire dépend d'un autre. Sa **signature** est ce que l'on doit voir dans les données si l'histoire est vraie, et que l'on ne verrait pas si elle était fausse.
+:::
+
+Une histoire sans signature ne peut pas être contredite. On ne peut donc pas la tester.
+
+## Deux communes, à la main
+
+Deux communes voisines fixent le taux d'une taxe. La première préfère 10, la seconde 20. Mais un maire n'aime pas trop s'écarter de l'autre : ses habitants comparent. Les données sont **inventées**.
+
+Chaque maire cherche un compromis à égalité entre sa préférence et le taux du voisin :
+$$
+y_1 = \frac{10 + y_2}{2} , \qquad y_2 = \frac{20 + y_1}{2} .
+$$
+On remplace : $y_1 = 5 + 0{,}5\,(10 + 0{,}5\,y_1) = 10 + 0{,}25\,y_1$. Donc $y_1 = 13{,}33$, et $y_2 = 16{,}67$.
+
+**Personne n'obtient ce qu'il préfère. Et nous venons d'écrire un SAR**, avec $\rho = 0{,}5$, sans parler de statistique.
+
+Cette histoire a une signature. Si la première commune veut soudain 6 de plus, elle monte de 4, et la seconde de **2**, alors que rien n'a changé chez elle.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## Du mécanisme au modèle
+
+::: {#prp-imitation}
+## L'imitation donne un SAR
+
+Chaque territoire choisit $y_i$ pour minimiser $\tfrac12(y_i - a_i)^2 + \tfrac c2\bigl(y_i - (Wy)_i\bigr)^2$, où $a_i = x_i\beta + \varepsilon_i$ est ce qu'il préfère, et $c > 0$ le coût de s'écarter des voisins. Les choix sont simultanés. Alors
+$$
+y = \rho Wy + \frac{1}{1 + c}(X\beta + \varepsilon) , \qquad \rho = \frac{c}{1 + c} .
+$$
+:::
+
+::: {.proof}
+Chacun prend le choix des autres comme donné. La dérivée est nulle quand $(y_i - a_i) + c\,\bigl(y_i - (Wy)_i\bigr) = 0$, donc $(1 + c)\,y_i = a_i + c\,(Wy)_i$. On divise par $1 + c$.
+:::
+
+Donc $0 < \rho < 1$, et $\theta = 0$ : les caractéristiques des voisins ne comptent que **par leurs choix**. Dans l'exemple, $c = 1$. @brueckner2003 passe en revue des études de ce type sur les gouvernements locaux.
+
+::: {#prp-diffusion}
+## La diffusion d'une technique donne un SDM
+
+La production par travailleur suit $\ln y = \ln A + \alpha\ln k$, où $k$ est le capital et $A$ la technique. La technique vient du capital local et de celle des voisins : $\ln A = \varphi\ln k + \gamma W\ln A$, avec $0 < \gamma < 1$. Alors
+$$
+\ln y = \gamma W\ln y + (\alpha + \varphi)\ln k - \alpha\gamma\,W\ln k .
+$$
+:::
+
+::: {.proof}
+On a $(I_n - \gamma W)\ln A = \varphi\ln k$. On multiplie $\ln y = \ln A + \alpha\ln k$ par $I_n - \gamma W$ :
+$$
+(I_n - \gamma W)\ln y = \varphi\ln k + \alpha\ln k - \alpha\gamma W\ln k .
+$$
+:::
+
+C'est une version simple du modèle de @ertur2007. Sa signature est **précise** : $\rho > 0$, et $\theta$ de signe **opposé** à $\beta$. Il faut vérifier ce signe avant de citer cette théorie.
+
+Les autres mécanismes sont plus directs. Voici le tableau complet.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+| Mécanisme | Exemple | Modèle | Signature |
+|:-------|:--------|:--|:---------|
+| Aucun lien | L'État répartit un budget selon les besoins | Linéaire | Plus de dépendance, une fois les **bonnes** variables mises |
+| Débordement local | Un lycée sert les communes proches | SLX, SDEM | $\theta$ du signe de $\beta$, et rien au second cercle |
+| Concurrence | Une zone industrielle attire les entreprises d'à côté | SLX, SDEM | $\theta$ de signe **opposé** à $\beta$ |
+| Imitation | Les communes copient un taux d'impôt | SAR | $\rho > 0$ et $\theta = 0$ |
+| Diffusion | Une technique passe d'une région à l'autre | SDM | $\rho > 0$ et $\theta$ opposé à $\beta$ |
+| Cause cachée | Une sécheresse frappe plusieurs wilayas | SEM | Mêmes pentes par moindres carrés et par SEM |
+
+: Six mécanismes, leur modèle et leur signature {#tbl-meca}
+
+On peut résumer le choix en **trois questions**.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Trois questions, huit modèles.](../../images/eco3-arbre.svg){#fig-arbre fig-alt="Un arbre. Première question : le résultat des voisins agit-il sur le mien ? Deuxième : et leurs caractéristiques ? Troisième : une cause cachée ? Les huit réponses mènent à GNS, SDM, SAC, SAR, SDEM, SLX, SEM et linéaire. GNS et SAC sont en orange."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Trois questions, huit modèles.](../../images/eco3-arbre.pdf){#fig-arbre width=98%}
+:::
+
+## Application : quatre illustrations
+
+Voici quatre variables algériennes. Pour chacune, prenons un mécanisme possible, et regardons si sa signature est dans les données.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Quatre variables par habitant, en cinq groupes de wilayas : PME (2022), emploi industriel (2014), projets ANSEJ (2015), crédits d’eau dépensés (2006 à 2017).](../../images/eco3-questions.svg){#fig-questions fig-alt="Quatre petites cartes des 48 wilayas, avec cinq nuances de vert, des plus faibles aux plus fortes valeurs par habitant."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Quatre variables par habitant, en cinq groupes de wilayas : PME (2022), emploi industriel (2014), projets ANSEJ (2015), crédits d’eau dépensés (2006 à 2017).](../../images/eco3-questions.pdf){#fig-questions width=99%}
+:::
+
+**Ce sont des illustrations, pas des tests.** Ces données ont déjà servi dans SPATIAL, et plusieurs de ces résultats étaient connus. Un vrai test demanderait une signature écrite et déposée **avant** de voir les données. Le [chapitre 8 d'ECO1](../ECO1/08-premiere-etude.qmd) montre comment faire.
+
+| Variable | Mécanisme | Signature | Ce que l'on trouve |
+|:----|:------|:-----|:------|
+| Densité de PME | Débordement local | $\theta$ du signe de $\beta$, $\rho$ inutile | Compatible. SLX en tête, 39 % |
+| Emploi industriel | Diffusion d'une technique | $\rho > 0$, $\theta$ opposé à $\beta$ | **Non soutenue.** $\rho = 0{,}34$, mais $\theta$ a le même signe |
+| Projets ANSEJ | Imitation entre voisins | $\rho > 0$, $\theta = 0$ | **Non soutenue.** SAR à 12 %, linéaire à 37 % |
+| Crédits d'eau | Décision de l'État | Aucun lien | Compatible. Linéaire à 53 % |
+
+: Quatre mécanismes face aux données. Les pourcentages sont les poids définis au chapitre 9 {#tbl-quatre}
+
+### Une signature contredite : l'industrie
+
+Le SDM a un bon ajustement, et $\hat\rho$ est positif. On pourrait s'arrêter là, et citer la diffusion des techniques. Mais la signature demande un $\theta$ **opposé** à $\beta$. Pour l'analphabétisme, on trouve $\hat\beta = -0{,}60$ et $\hat\theta = -0{,}44$ : le même signe. Pour l'urbanisation aussi.
+
+L'écart-type de $\hat\theta$ est de 0,29 ([chapitre 6](06-sdm.qmd)). On ne peut donc pas **exclure** la diffusion. Mais rien ne la soutient. **Un bon ajustement n'est pas une bonne théorie.**
+
+### Une signature absente : l'ANSEJ
+
+Les jeunes entrepreneurs s'imitent-ils d'une wilaya à l'autre ? Le SAR donne $\hat\rho = 0{,}13$, et toutes les valeurs de $-0{,}34$ à $0{,}56$ sont compatibles. Le modèle linéaire suffit.
+
+Avons-nous montré qu'ils ne s'imitent pas ? **Non.** Simulons. Si $\rho$ valait vraiment 0,4, nous ne l'aurions vu que dans **31 %** des cas.
+
+| Vrai $\rho$ | Imitation détectée |
+|--:|--:|
+| 0,2 | 8 % |
+| 0,4 | 31 % |
+| 0,6 | 73 % |
+
+: Avions-nous une chance de voir l'imitation ? 48 wilayas, données simulées {#tbl-puiss}
+
+On écrit donc : « Nous n'avons pas trouvé d'imitation. Une imitation modérée nous aurait sans doute échappé. » Et peut-être regardions-nous la mauvaise échelle : on imite un voisin de quartier, pas une wilaya.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+### Une théorie qui a besoin de la bonne variable : l'eau
+
+L'État décide des crédits. Une wilaya ne devrait pas en influencer une autre. Mais un grand projet a un coût fixe, et une petite wilaya reçoit donc plus **par habitant**. La théorie demande une variable : la **population**. L'[Atlas de l'eau](../../atlas-eau.qmd) l'avait montré avec l'indice de Moran. Voici la même leçon avec les modèles.
+
+| Variables | Linéaire | SAR | SEM | Moran des résidus |
+|:-----|--:|--:|--:|--:|
+| Urbanisation et analphabétisme | 9 % | **31 %** | **30 %** | 0,21 |
+| Urbanisation et **population** | **53 %** | 16 % | 16 % | −0,02 |
+
+: Crédits d'eau par habitant, avec et sans la population {#tbl-eau}
+
+Sans la population, un étudiant écrirait : « Les wilayas voisines s'influencent, $\hat\rho = 0{,}41$. » Avec elle, cette influence disparaît. **La théorie ne choisit pas seulement le modèle. Elle choisit d'abord les variables.**
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## La théorie, ou les données ?
+
+Faut-il toujours faire confiance à la théorie ? Mesurons-le. Fabriquons cinq mondes (linéaire, SLX, SAR, SDM et SDEM), avec 48 wilayas. Comparons plusieurs façons de choisir.
+
+| Façon de choisir | Écart sur l'effet total | Écart sur l'effet indirect |
+|:------|--:|--:|
+| **Théorie juste** | **0,16** | **0,18** |
+| Meilleur AICc | 0,21 | 0,24 |
+| Moyenne des huit modèles | 0,22 | 0,23 |
+| Toujours le GNS | 0,23 | 0,22 |
+| **Théorie fausse** | **0,31** | **0,27** |
+
+: Écart courant à la vérité, moyenne de cinq mondes. Données simulées {#tbl-strat}
+
+**Une bonne théorie fait mieux que toutes les méthodes automatiques.** C'est une information que les données n'ont pas. Mais une **mauvaise** théorie fait pire qu'elles. Et quand on écrit un article, on ne sait pas dans quel cas on est.
+
+### Le garde-fou
+
+Voici une règle simple. On part de la théorie. On l'abandonne **seulement** si un autre modèle a un AICc plus petit de 4 ou plus.
+
+| | Sans garde-fou | Avec garde-fou |
+|:--|--:|--:|
+| Théorie juste | 0,16 | 0,17 |
+| Théorie fausse | 0,31 | **0,25** |
+
+: Écart courant sur l'effet total, avec et sans garde-fou. Données simulées {#tbl-garde}
+
+Le garde-fou ne coûte presque rien quand on a raison. Quand on a tort, il répare une partie de l'erreur. **La théorie propose, les données peuvent opposer leur veto.**
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+## La démarche, en sept étapes
+
+1. **La question.** Une phrase, sans aucun nom de modèle.
+2. **Le mécanisme.** Qui influence qui, et par quel chemin ?
+3. **Les variables** que la théorie demande, et celles des voisins.
+4. **La matrice $W$.** Qui est voisin, *pour ce mécanisme* ? Une route, une frontière, un bassin.
+5. **Le modèle et sa signature**, écrits et datés avant de calculer. Si l'on a déjà vu les données, on le dit.
+6. **Le garde-fou.** Les huit modèles, leurs AICc, et l'effet total de chacun.
+7. **La conclusion.** Compatible, non soutenue, ou impossible à dire. Avec la puissance, si l'on n'a rien trouvé.
+
+::: {.content-visible when-format="html"}
+Cette démarche tient sur [**une fiche d'une page**](../../telechargements/ECO3-fiche.pdf), à imprimer.
+
+**À vous de jouer.** Répondez aux trois questions pour votre sujet. La carte montre jusqu'où irait un effet.
+
+```{=html}
+<section class="atelier" aria-label="Choisir un modèle à partir de trois questions">
+<div class="at-reg">
+<div><label for="tq-s">Un sujet</label><select id="tq-s"><option value="100">Impôt communal, que les maires comparent</option><option value="010">Lycée technique et emploi des jeunes</option><option value="000">Budget réparti par l'État</option><option value="110">Diffusion d'une technique agricole</option><option value="001">Récoltes après une sécheresse</option><option value="011">Hôpital, avec une pollution non mesurée</option><option value="">Mon sujet</option></select></div>
+<fieldset class="gx-int"><legend>Mes réponses</legend><label><input type="checkbox" id="tq-r"> Le résultat des voisins agit sur le mien</label><label><input type="checkbox" id="tq-t"> Leurs caractéristiques aussi</label><label><input type="checkbox" id="tq-l"> Nous partageons une cause cachée</label></fieldset>
+<div><label for="tq-n">Nombre de territoires : <output id="tq-no" for="tq-n">48</output></label><input type="range" id="tq-n" min="0" max="4" step="1" value="0"></div>
+<div><label for="tq-w">x augmente de 1 à</label><select id="tq-w"></select></div>
+</div>
+<svg id="tq-svg" role="img" aria-label="Carte des 48 wilayas : portée d’un effet selon le modèle choisi."></svg>
+<ul class="no-leg"><li><i style="background:var(--c0)"></i>presque 0</li><li><i style="background:var(--c1)"></i>0,01 à 0,05</li><li><i style="background:var(--c2)"></i>0,05 à 0,15</li><li><i style="background:var(--c3)"></i>0,15 à 0,5</li><li><i style="background:var(--c4)"></i>0,5 et plus</li></ul>
+<p class="at-dit" id="tq-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco3-10.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les deux communes, les quatre illustrations, la puissance, puis la comparaison des façons de choisir.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco3-10-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco3-10-r.qmd >}}
+
+:::
+
+Les plages, la puissance et les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Deux mécanismes sont compatibles avec les données. Deux ne sont pas soutenus.
+
+**Sens économique.** L'exemple le plus utile est peut-être celui de l'eau : ce qui ressemble à une influence entre voisines peut n'être que la taille des wilayas.
+
+**Ce que l'on ne peut pas conclure.** « Compatible » ne veut pas dire « prouvé ». D'autres mécanismes peuvent avoir la même signature. L'économie doit alors en proposer une plus précise, ou chercher un événement extérieur ([ECO1, chapitre 7](../ECO1/07-causalite.qmd)).
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- Les quatre études sont des illustrations faites après coup. Elles montrent la méthode. Elles ne testent pas ces théories.
+- Les mondes simulés suivent exactement l'un des modèles. La réalité, non.
+- « Théorie juste » suppose que l'on a la bonne matrice $W$ et les bonnes variables. C'est beaucoup demander.
+- Le seuil de 4 du garde-fou est un choix, pas un théorème.
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet. Les montants sont en dinars courants.
+- Les variables explicatives sont de 2008, et les résultats de 2006 à 2022.
+
+## Exercices
+
+{{< include exercices/_10.qmd >}}
+
+## Pour aller plus loin
+
+@corrado2012 posent la question qui donne son esprit à ce chapitre : où est l'économie, dans l'économétrie spatiale ? @ertur2007 dérivent un modèle spatial d'une théorie de la croissance. @brueckner2003 relie les interactions entre gouvernements aux modèles spatiaux. @gibbons2012 demandent d'aller plus loin que les modèles, vers des plans de recherche.
+
+Ce volume s'arrête ici. Vous savez lire et choisir un modèle. Restent deux questions. Comment l'**estimer** sur de grandes cartes, ou sans supposer des chocs normaux ? C'est le volume ECO4. Comment le **tester** sérieusement ? C'est le volume ECO5.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. On commence par une **question** et un **mécanisme**, pas par un modèle.
+2. Trois questions suffisent : le résultat des voisins, leurs caractéristiques, une cause cachée.
+3. Une théorie que l'on peut tester a une **signature**. On l'écrit avant le calcul.
+4. La théorie choisit aussi les **variables** et la matrice $W$.
+5. Une bonne théorie bat les choix automatiques. Une mauvaise fait pire : on garde un **garde-fou**.
+6. « Je n'ai pas trouvé » n'est pas « cela n'existe pas ».
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
