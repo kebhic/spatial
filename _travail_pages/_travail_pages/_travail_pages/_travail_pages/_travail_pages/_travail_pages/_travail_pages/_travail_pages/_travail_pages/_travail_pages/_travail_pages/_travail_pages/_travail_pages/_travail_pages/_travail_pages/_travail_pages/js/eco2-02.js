@@ -14,14 +14,14 @@ function voir(){
  const pa=Math.min(e,10),di=Math.max(0,Math.min(e-10,5)),mo=Math.max(0,e-15),act=e<1?[]:e<=10?paires[e-1]:[(e-11)%5];
  P.forEach((p,i)=>p.setAttribute('class','at-w'+(act.includes(i)?' on':'')+(e>10&&act.length&&voisins(act[0]).includes(i)?' vo':'')));
  L.forEach((l,k)=>l.setAttribute('class','at-l'+(k<pa&&lie(...paires[k])?' oui':'')+(k===e-1&&!lie(...paires[k])?' non':'')));
- let h='<caption>'+(di?'W, normalisée ligne par ligne':'C, la contiguïté')+'</caption><thead><tr><td></td>'+court.map(c=>`<th scope="col">${c}</th>`).join('')+(e>=10?`<th scope="col">${mo?'Wy':'dᵢ'}</th>`:'')+'</tr></thead><tbody>';
+ let h='<caption>'+(di?'W, normalisée ligne par ligne':'C, la contiguïté')+'</caption><thead><tr><td></td>'+court.map(c=>`<th scope="col">${c}</th>`).join('')+(e>=10?`<th scope="col">${mo?'Wy':'sᵢ'}</th>`:'')+'</tr></thead><tbody>';
  for(let i=0;i<n;i++){const v=voisins(i);h+=`<tr class="${e>10&&act[0]===i?'on':''}"><th scope="row">${court[i]}</th>`;
   for(let j=0;j<n;j++){const k=paires.findIndex(p=>p[0]===Math.min(i,j)&&p[1]===Math.max(i,j)),vu=i===j||k<pa,o=lie(i,j)&&i!==j;
    h+=`<td class="${o&&vu?'un ':''}${e<=10&&k===e-1&&i!==j?'on':''}">${!vu?'·':o?(i<di?'1/'+v.length:'1'):'0'}</td>`}
   h+=(e>=10?`<td class="som">${i<mo?fr(v.reduce((s,j)=>s+T[j].v,0)/v.length,3):mo?'·':v.length}</td>`:'')+'</tr>'}
  $('at-mat').innerHTML=h+'</tbody>';
  let t='Dix paires à examiner. La diagonale est déjà remplie : personne n\'est son propre voisin.';
- if(e>0&&e<=10){const[i,j]=paires[e-1];t=`${T[i].n} et ${T[j].n} `+(lie(i,j)?'se touchent : on écrit 1 deux fois, dans les deux sens.':'ne se touchent pas : on écrit 0 deux fois.');if(e===10)t+=' La colonne dᵢ compte les voisins : 14 au total, soit 2 × 7 frontières.'}
+ if(e>0&&e<=10){const[i,j]=paires[e-1];t=`${T[i].n} et ${T[j].n} `+(lie(i,j)?'se touchent : on écrit 1 deux fois, dans les deux sens.':'ne se touchent pas : on écrit 0 deux fois.');if(e===10)t+=' La colonne sᵢ compte les voisins : 14 au total, soit 2 × 7 frontières.'}
  else if(e>10&&e<=15){const i=e-11,d=voisins(i).length;t=`${T[i].n} a ${d} voisines. On divise sa ligne par ${d} : la somme de la ligne vaut 1.`}
  else if(e>15){const i=e-16,v=voisins(i),m=v.reduce((s,j)=>s+T[j].v,0)/v.length;t=`${T[i].n} : (${v.map(j=>fr(T[j].v,1)).join(' + ')}) / ${v.length} = ${fr(m,3)}. Sa propre valeur, ${fr(T[i].v,1)}, est ${T[i].v>m?'au-dessus':'au-dessous'} de ses voisines.`}
  $('at-texte').textContent=t;$('at-pos').textContent=`Étape ${e} sur ${N}`;$('at-prec').disabled=e===0;$('at-suiv').textContent=e===N?'Recommencer':'Suivant'}
