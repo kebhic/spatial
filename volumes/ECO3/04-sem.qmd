@@ -1,0 +1,333 @@
+---
+title: "SEM : les voisins par les erreurs"
+subtitle: "Modèles spatiaux en coupe transversale, chapitre 4"
+description: "Quand la ressemblance vient de ce que l'on n'observe pas : l'estimer, la tester, s'en servir pour prévoir."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO3-04-sem.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez lire un SEM, le comparer aux moindres carrés avec le test de Hausman, prévoir un territoire manquant, et vous demander **ce qui se cache derrière $\lambda$**.
+
+**Il faut savoir** pourquoi le SEM est contenu dans le SDM ([chapitre 1](01-famille.qmd)) et ce que la dépendance fait aux écarts-types ([ECO1, chapitre 5](../ECO1/05-effets-dependance.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO3-04-sem.pdf) et [le diaporama](../../telechargements/ECO3-04-diaporama.pdf).
+:::
+:::
+
+## L'intuition : la pluie sur la fête
+
+Deux villages voisins organisent chacun une fête. Les deux sont ratées. Les habitants de l'un ont-ils copié les autres ? Non : **il a plu sur la région**.
+
+La pluie n'est pas dans notre tableau de données. Elle est donc dans l'**erreur** du modèle. Et comme elle tombe sur les deux villages, leurs erreurs se ressemblent.
+
+Le SEM décrit cette situation. Les voisins ne s'influencent pas. Ils partagent quelque chose que l'on n'a **pas mesuré**.
+
+C'est utile, mais c'est aussi un aveu. Un SEM dit : « il manque quelque chose, et je ne sais pas quoi ». **La bonne réaction n'est pas de s'arrêter là. C'est de chercher la pluie.**
+
+## Les définitions
+
+On observe $n$ territoires. La matrice $W$ est normalisée par ligne, sans territoire isolé.
+
+::: {#def-sem}
+## Le modèle SEM
+
+Le modèle **SEM** (*spatial error model*) est
+$$
+y = \alpha\mathbf 1 + X\beta + u , \qquad u = \lambda Wu + \varepsilon , \qquad |\lambda| < 1 ,
+$$
+où $\varepsilon$ contient des chocs indépendants, de variance $\sigma^2$, sans lien avec $X$.
+:::
+
+**Les effets sont simples.** Quand $x$ augmente chez moi, mon $y$ varie de $\beta$. Chez les voisins, il ne se passe rien. L'effet direct est $\beta$, l'effet indirect est 0.
+
+::: {#def-filtre}
+## Le filtre spatial
+
+Multiplier par $I_n - \lambda W$, c'est retirer à chaque valeur une fraction $\lambda$ de la moyenne de ses voisines. Après ce **filtre**, il ne reste que des chocs indépendants. On peut alors appliquer les moindres carrés. Ce sont les **moindres carrés généralisés**, ou MCG.
+:::
+
+## Trois villages, à la main
+
+Trois villages A, B et C se suivent sur une route. A et C n'ont qu'un voisin, B. Les données sont **inventées**, avec $\lambda = 0{,}5$.
+
+**Un orage sur A.** Le choc $\varepsilon$ vaut 3 en A, et 0 ailleurs. Que valent les erreurs $u$ ?
+$$
+u_A = 3 + 0{,}5\,u_B , \qquad u_B = 0{,}25\,(u_A + u_C) , \qquad u_C = 0{,}5\,u_B .
+$$
+On remplace : $u_B = 0{,}25\,(3 + u_B)$, donc $u_B = 1$. Alors $u_A = 3{,}5$ et $u_C = 0{,}5$. L'orage mouille un peu tout le monde.
+
+**Deviner B.** Supposons maintenant que l'on connaisse $y$ en A et en C, mais pas en B. Le modèle prévoit 20 partout. On observe 24 en A et 22 en C. Leurs erreurs sont donc 4 et 2.
+
+Avec ce $\lambda$, on montre plus bas que la meilleure prévision de $u_B$ donne un poids de 0,5 à chacun : $0{,}5 \times 4 + 0{,}5 \times 2 = 3$. On prévoit donc $20 + 3 = 23$ en B.
+
+**Une régression ordinaire aurait dit 20.** Elle ne sait pas se servir des voisins. C'est la grande force du SEM : il **prévoit mieux**, sans rien savoir de la cause.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## Ce qui est toujours vrai
+
+::: {#prp-variance}
+## Des erreurs dépendantes, et inégales
+
+Dans un SEM, $\operatorname{Var}(u) = \sigma^2VV'$, avec $V = (I_n - \lambda W)^{-1}$. Même si tous les chocs ont la même variance, les erreurs $u_i$ n'ont pas toutes la même.
+:::
+
+::: {.proof}
+On a $u = V\varepsilon$, donc $\operatorname{Var}(u) = V\operatorname{Var}(\varepsilon)V' = \sigma^2VV'$. Pour les trois villages, la diagonale de $VV'$ vaut 1,83 ; 2 et 1,83 : le village du milieu reçoit plus.
+:::
+
+::: {#prp-hausman}
+## Deux méthodes qui doivent s'accorder
+
+Si le SEM est vrai et $\lambda$ connu, les moindres carrés ordinaires $\hat b$ et les MCG $\hat\beta$ sont tous deux sans biais. De plus,
+$$
+\operatorname{Var}(\hat b - \hat\beta) = \operatorname{Var}(\hat b) - \operatorname{Var}(\hat\beta) .
+$$
+:::
+
+::: {.proof}
+Notons $\Sigma = \operatorname{Var}(u)$, $\hat b = Hy$ et $\hat\beta = Gy$, avec $G = (X'\Sigma^{-1}X)^{-1}X'\Sigma^{-1}$ (la constante est ici dans $X$). Comme $HX = GX = I$, les deux sont sans biais. Leur covariance est $G\Sigma H' = (X'\Sigma^{-1}X)^{-1}(HX)' = (X'\Sigma^{-1}X)^{-1}$, c'est-à-dire $\operatorname{Var}(\hat\beta)$. On développe la variance de la différence.
+:::
+
+Voilà l'idée du **test de Hausman** [@hausman1978], adapté à l'espace par @pace2008. Si les deux méthodes donnent des pentes très différentes, **le SEM est faux** : quelque chose, dans l'erreur, est lié à $X$. On compare
+$$
+H = \frac{(\hat b - \hat\beta)^2}{\operatorname{Var}(\hat b) - \operatorname{Var}(\hat\beta)}
+$$
+à 3,84 pour une pente. Pour deux pentes, on utilise la version matricielle et le seuil 5,99.
+
+::: {#prp-prevision}
+## Prévoir un territoire manquant
+
+On suppose les chocs normaux. On note $q_{ij}$ les éléments de $Q = (I_n - \lambda W)'(I_n - \lambda W)$. Si l'on connaît toutes les erreurs sauf $u_i$, la meilleure prévision est
+$$
+\hat u_i = -\sum_{j \neq i} \frac{q_{ij}}{q_{ii}}\,u_j .
+$$
+:::
+
+::: {.proof}
+La densité de $u$ est proportionnelle à $\exp\bigl(-u'Qu/(2\sigma^2)\bigr)$. Vue comme fonction de $u_i$ seul, elle est maximale quand la dérivée de $u'Qu$ est nulle : $2q_{ii}u_i + 2\sum_{j\neq i}q_{ij}u_j = 0$. Pour une loi normale, ce maximum est aussi la moyenne.
+:::
+
+Pour B, $q_{BB} = 1{,}5$ et $q_{BA} = q_{BC} = -0{,}75$ : les deux poids sont 0,5. L'idée d'utiliser les erreurs corrélées pour prévoir vient de @goldberger1962.
+
+::: {#prp-oubli}
+## Une variable oubliée devient un $\lambda$
+
+Supposons $y = \alpha\mathbf 1 + X\beta + \gamma z + \varepsilon$, et que l'on oublie $z$. L'erreur du modèle devient $u = \gamma z + \varepsilon$, et
+$$
+\operatorname{Cov}(u_i, u_j) = \gamma^2\operatorname{Cov}(z_i, z_j) \quad \text{pour } i \neq j .
+$$
+Si $z$ forme des taches, les erreurs en forment aussi, **sans aucune interaction**.
+:::
+
+::: {.proof}
+Les $\varepsilon_i$ sont indépendants entre eux et de $z$. Seul le terme en $z$ reste dans la covariance.
+:::
+
+## Application : quand le SEM est refusé
+
+Reprenons l'emploi industriel, expliqué par l'urbanisation et l'analphabétisme. Le SEM donne $\hat\lambda = 0{,}53$. Comparons les pentes.
+
+| | Moindres carrés | SEM |
+|:----|--:|--:|
+| Analphabétisme | −0,89 (0,20) | −0,60 (0,16) |
+| Urbanisation | −0,11 (0,07) | 0,00 (0,06) |
+
+: Emploi industriel, deux méthodes. Écarts-types valables si le SEM est vrai {#tbl-ind4}
+
+La pente de l'analphabétisme perd un tiers. Le test de Hausman vaut 8,58, au-dessus de 5,99 : $p = 0{,}014$, et 0,007 par simulation. Le test du facteur commun du [chapitre 1](01-famille.qmd) refuse aussi ($p = 0{,}012$ par simulation).
+
+**Que nous apprend ce refus ?** Que l'erreur contient quelque chose de **lié à $X$**. Nous savons quoi : les caractéristiques des voisines, que le SLX et le SDM trouvent importantes. Le SEM les a mises dans l'erreur, où elles n'ont rien à faire.
+
+```{=latex}
+\needspace{8\baselineskip}
+```
+
+## Le piège : un SEM qui passe tous les tests
+
+Changeons de question. La **densité de PME** fin 2022 dépend-elle de l'urbanisation ? Un étudiant estime un SEM.
+
+| Test | Résultat | Verdict |
+|:-----|:-----|:--|
+| Faut-il $\lambda$ ? | $\hat\lambda = 0{,}55$, $LR = 9{,}86$, $p = 0{,}002$ | Oui |
+| Hausman | $H = 1{,}44$, $p = 0{,}27$ | SEM accepté |
+| Facteur commun, face au SDM | $LR = 1{,}53$, $p = 0{,}26$ | SEM accepté |
+| Pente de l'urbanisation | 0,083 (0,035) | Nette et positive |
+
+: Densité de PME et urbanisation. Probabilités simulées {#tbl-parfait}
+
+Tout est vert. L'étudiant écrit : « Dix points d'urbanisation vont avec 9 % de PME en plus. Les wilayas voisines partagent des chocs communs. » L'article est prêt.
+
+**Une seule question l'arrête : quelle est cette pluie ?** Essayons une variable qu'il avait oubliée, l'analphabétisme.
+
+| | Sans | Avec l'analphabétisme |
+|:----|--:|--:|
+| $\hat\lambda$ | **0,55** ($p = 0{,}002$) | **−0,14** ($p = 0{,}77$) |
+| Pente de l'urbanisation (SEM) | **+0,083** (0,035) | **−0,059** (0,038) |
+| $R^2$ des moindres carrés | 0,04 | 0,36 |
+| Meilleur AIC de la famille | 45,3 (SEM) | 21,4 (SDM) |
+
+: Une variable de plus, et tout change {#tbl-oubli}
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Ce que la régression n’explique pas dans la densité de PME de 2022, sans puis avec l’analphabétisme.](../../images/eco3-oubli.svg){#fig-oubli fig-alt="Deux cartes de résidus. Sans l’analphabétisme, les écarts positifs se regroupent sur la côte centrale et dans une partie du Sud, les négatifs dans les Hauts Plateaux. Avec l’analphabétisme, les couleurs se mélangent."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Ce que la régression n’explique pas dans la densité de PME de 2022, sans puis avec l’analphabétisme.](../../images/eco3-oubli.pdf){#fig-oubli width=96%}
+:::
+
+**Le $\lambda$ a disparu.** La dépendance des erreurs n'était pas une loi de la nature : c'était l'empreinte de variables oubliées. Et l'effet de l'urbanisation a changé de **signe**.
+
+Aucun test n'avait prévenu. Le test de Hausman ne voit que les oublis liés à $X$ d'une façon qui sépare les deux méthodes. **Un modèle qui passe tous les tests peut être mal posé.**
+
+### L'oubli suffit-il à créer un tel $\lambda$ ?
+
+Vérifions. Fabriquons 5 000 cartes où les erreurs sont **indépendantes**. Un chercheur oublie l'analphabétisme.
+
+| L'analphabétisme agit… | $\hat\lambda$ moyen | Déclaré net |
+|:-----|--:|--:|
+| chez soi seulement | 0,16 | 14 % |
+| chez soi **et** chez les voisines | **0,60** | **96 %** |
+
+: Un $\lambda$ sans aucune dépendance des erreurs. Données simulées {#tbl-lambda}
+
+Le premier oubli ne suffit pas, en moyenne. Le second, oui : dans 70 % des cartes, le $\hat\lambda$ est au moins aussi grand que le nôtre. **Un $\lambda$ fort est donc souvent le signe d'un débordement oublié.** Prendre un SEM revient alors à cacher ce débordement dans l'erreur.
+
+## À quoi sert un SEM ? À prévoir
+
+Un bulletin perd la page d'une wilaya. Peut-on deviner sa valeur ? Cachons chaque wilaya à son tour, et prévoyons-la avec les 47 autres.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Erreur typique quand on devine une wilaya cachée. Plus la barre est basse, mieux c’est.](../../images/eco3-prevoir.svg){#fig-prevoir fig-alt="Trois groupes de quatre barres. Pour les PME avec l’urbanisation seule, le SEM et la moyenne des voisines font mieux que la régression. Avec l’analphabétisme, la régression fait mieux que le SEM. Pour l’industrie, le SEM est légèrement meilleur."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Erreur typique quand on devine une wilaya cachée. Plus la barre est basse, mieux c’est.](../../images/eco3-prevoir.pdf){#fig-prevoir width=92%}
+:::
+
+- **Avec un modèle pauvre**, le SEM aide beaucoup : l'erreur typique passe de 51 % à 45 %. Mais la simple **moyenne des voisines** fait aussi bien, avec 44 %.
+- **Avec la bonne variable**, la régression ordinaire devient la meilleure, avec 42 %, et le SEM fait moins bien, avec 51 %. Il croit encore à une dépendance qui n'existe plus.
+- **Pour l'industrie**, le SEM gagne de peu : 67 %, contre 69 % pour la moyenne des voisines et 76 % pour la régression.
+
+Prévoir et expliquer sont deux métiers. Un SEM peut bien prévoir en cachant une cause. Il ne l'explique pas.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Cachez une wilaya, et devinez-la.
+
+```{=html}
+<section class="atelier" aria-label="Deviner une wilaya manquante">
+<div class="at-reg">
+<div><label for="mq-y">Ce que l'on devine</label><select id="mq-y"><option value="pu">PME, avec l'urbanisation seule</option><option value="pa">PME, avec aussi l'analphabétisme</option><option value="i">Emploi industriel</option></select></div>
+<div><label for="mq-w">Wilaya cachée</label><select id="mq-w"></select></div>
+</div>
+<svg id="mq-svg" role="img" aria-label="Carte des 48 wilayas ; la wilaya cachée est en blanc avec un contour orange."></svg>
+<ul class="no-leg" id="mq-leg"></ul>
+<svg id="mq-axe" viewBox="0 0 560 190" role="img" aria-label="Valeur réelle et trois prévisions de la wilaya cachée."></svg>
+<p class="at-dit" id="mq-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco3-04.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les trois villages, les trois études avec leurs tests, les prévisions, puis les simulations.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco3-04-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco3-04-r.qmd >}}
+
+:::
+
+**Attention à un résultat de logiciel.** En R, `spatialreg::Hausman.test` (version 1.4.3) donne $H = 91$ pour les PME, là où notre calcul, avec la constante, donne 6,08. En lisant le code, nous avons vu que la matrice $VV'$ y est calculée comme $VV$. Les deux ne sont égales que si $W$ est symétrique, ce qui n'est pas le cas après normalisation par ligne. Un indice le montre : la « covariance » renvoyée n'est même pas symétrique. Nous refaisons donc le calcul. **On vérifie un logiciel comme on vérifie une donnée.**
+
+Les valeurs $p$ simulées, les prévisions et la dernière simulation ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Un $\hat\lambda$ net dit que les erreurs se ressemblent entre voisins. Il ne dit pas pourquoi.
+
+**Sens économique.** Pour les PME, la ressemblance entre voisines venait surtout de l'instruction de la **région**. Un décideur qui lirait « chocs communs » n'aurait rien à faire. Un décideur qui lit « instruction régionale » a une piste à étudier.
+
+**Ce que l'on ne peut pas conclure.** Que $\hat\lambda$ disparaisse ne prouve pas que l'analphabétisme **cause** la faible densité de PME. Une autre variable, liée à lui, pourrait jouer ce rôle.
+
+```{=latex}
+\needspace{9\baselineskip}
+```
+
+**Limites.**
+
+- Notre test de Hausman porte sur les pentes. Si l'on y ajoute la constante, il vaut 6,08 pour les PME, juste au-dessus du seuil de 5,99. Le cas est donc limite.
+- Nous avons ajouté l'analphabétisme parce que nous le connaissions. Avec d'autres variables, l'histoire pourrait encore changer.
+- L'erreur de prévision est grande pour toutes les méthodes.
+- Le nombre de PME est de 2022, les autres variables de 2008.
+- Tout dépend de $W$, ici la frontière commune.
+
+## Exercices
+
+{{< include exercices/_04.qmd >}}
+
+## Pour aller plus loin
+
+@anselin1988 donne l'étude classique de ce modèle. @hausman1978 présente le test, et @pace2008 l'adaptent au SEM. @goldberger1962 montre comment prévoir quand les erreurs sont liées. @lesage2009 défendent le SDM, justement parce qu'il protège contre les variables oubliées.
+
+Une question reste ouverte : comment savoir que l'on a trouvé **toute** la pluie ? On ne le sait jamais. On peut seulement dire ce que l'on a cherché.
+
+Dans le SEM, un choc fait le tour de la carte. Et s'il s'arrêtait aux voisins directs ? C'est le SMA, au chapitre 5.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. Dans un SEM, les voisins partagent ce que l'on **n'observe pas**. L'effet indirect de $x$ est nul.
+2. Moindres carrés et SEM doivent donner des pentes proches. Sinon, le SEM est faux : c'est le test de **Hausman**.
+3. Un $\hat\lambda$ net est une **question** : quelle variable manque ?
+4. Un SEM peut passer tous les tests et être mal posé.
+5. Un SEM sert à **prévoir**. On le compare toujours à la moyenne des voisins.
+6. On vérifie les logiciels.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

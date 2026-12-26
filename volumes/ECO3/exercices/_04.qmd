@@ -1,0 +1,94 @@
+### Exercices fondamentaux {.unnumbered}
+
+**Exercice 1.** Trois villages A, B et C sur une route, avec $\lambda = 0{,}5$. L'orage tombe maintenant sur **B** : le choc vaut 3 en B, et 0 ailleurs. Calculez les trois erreurs. Comparez avec l'orage sur A.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+On a $u_A = 0{,}5\,u_B$, $u_C = 0{,}5\,u_B$ et $u_B = 3 + 0{,}25\,(u_A + u_C) = 3 + 0{,}25\,u_B$. Donc $u_B = 4$, et $u_A = u_C = 2$.
+
+La somme est 8, contre 5 quand l'orage tombe sur A. Au milieu, un choc touche plus de monde.
+:::
+
+**Exercice 2.** Vrai ou faux ? Justifiez.
+
+(a) Dans un SEM, si $x$ augmente chez mon voisin, mon $y$ change.
+(b) Si le SEM est vrai, les moindres carrés ordinaires sont biaisés.
+(c) Si le test de Hausman ne rejette pas, le SEM est vrai.
+(d) Un $\hat\lambda$ net prouve que les voisins s'influencent.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+(a) **Faux.** Rien de $x$ ne voyage. Seul ce que l'on n'observe pas est partagé.
+
+(b) **Faux.** Ils sont sans biais. Ils sont seulement moins précis, et leurs écarts-types habituels sont trompeurs.
+
+(c) **Faux.** Il n'a pas trouvé de contradiction. Notre étude des PME le montre.
+
+(d) **Faux.** Il montre une ressemblance des erreurs. Une variable oubliée suffit à la créer.
+:::
+
+**Exercice 3.** Pour les PME, la pente de l'urbanisation est de 0,055 par moindres carrés (écart-type 0,042, si le SEM est vrai) et de 0,083 par le SEM (0,035). Calculez $H$ et concluez.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+La différence est $0{,}055 - 0{,}083 = -0{,}028$, et la variance de la différence est $0{,}042^2 - 0{,}035^2 = 0{,}00054$. Donc $H = 0{,}028^2/0{,}00054 = 1{,}45$.
+
+C'est inférieur à 3,84 : on ne rejette pas le SEM. Le programme donne 1,44, car il garde plus de décimales.
+:::
+
+### Exercices intermédiaires {.unnumbered}
+
+**Exercice 4 (démonstration).** (a) Montrez que, dans un SEM, la meilleure prévision de $u_i$ utilise aussi les voisins des voisins. (b) Vérifiez-le pour A, dans l'exemple des trois villages.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+(a) $Q = I_n - \lambda(W + W') + \lambda^2W'W$. L'élément $(W'W)_{ij} = \sum_k w_{ki}w_{kj}$ est positif dès que $i$ et $j$ ont un voisin commun $k$. Donc $q_{ij} \neq 0$ même si $i$ et $j$ ne se touchent pas.
+
+(b) Avec $\lambda = 0{,}5$, $q_{AA} = 1 + 0{,}25^2 = 1{,}0625$, $q_{AB} = -0{,}75$ et $q_{AC} = 0{,}25^2 = 0{,}0625$. La prévision est $\hat u_A = 0{,}706\,u_B - 0{,}059\,u_C$.
+
+Le poids de C est **négatif**. C'est logique : si C est haut, une partie de la hauteur de B vient de C, et non de A.
+:::
+
+**Exercice 5.** Dans la simulation où l'analphabétisme agit aussi chez les voisines, oublier cette variable donne un $\hat\lambda$ net dans 96 % des cas. (a) Que ferait un chercheur qui suit la règle « $\lambda$ net, donc SEM » ? (b) Que lui conseiller ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 5"}
+(a) Il conclurait à des chocs communs, dans un monde où il n'y en a aucun. Il donnerait un effet indirect nul, alors que le débordement existe.
+
+(b) Avant de choisir un SEM, essayer les variables que la théorie suggère, **et leurs moyennes chez les voisins**. Le SDM est une protection : il contient le SEM, et il laisse les caractéristiques des voisines s'exprimer.
+:::
+
+**Exercice 6.** Un bulletin perd la valeur de Béjaïa. Pour la densité de PME, la régression sur l'urbanisation prévoit 18,3, le SEM 26,6, et la vraie valeur est 42,4. Pour Tipaza, 19,1 et 18,1, contre 62,2. (a) Laquelle des deux méthodes aide le plus ? (b) Pourquoi le SEM échoue-t-il à Tipaza ? (c) Faut-il publier une valeur ainsi devinée ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 6"}
+(a) À Béjaïa, le SEM réduit l'erreur : il voit que les voisines ont beaucoup de PME. À Tipaza, il ne change presque rien.
+
+(b) Tipaza est très différente de ses voisines. Aucune méthode fondée sur la ressemblance ne peut deviner une exception.
+
+(c) Seulement en la signalant comme **estimée**, avec sa marge d'erreur et la méthode. Une valeur devinée ne doit jamais ressembler à une donnée observée. Et on ne l'utilise pas ensuite pour étudier la ressemblance entre voisines : on l'a fabriquée avec elle.
+:::
+
+### Exercices avancés {.unnumbered}
+
+**Exercice 7 (démonstration).** On suppose que la variable oubliée suit $z = \lambda Wz + \eta$, où $\eta$ contient des chocs indépendants, sans lien avec $X$. (a) Si $\varepsilon = 0$, montrez que l'on obtient exactement un SEM. (b) Que se passe-t-il si $z$ est **lié** à $X$ ? (c) Quel test peut alors réagir ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 7"}
+(a) L'erreur est $u = \gamma z$. Elle vérifie $u = \lambda Wu + \gamma\eta$, avec des chocs $\gamma\eta$ indépendants. C'est la définition du SEM.
+
+(b) L'erreur est liée à $X$. Les moindres carrés et les MCG sont tous deux biaisés, mais pas de la même façon, car ils ne donnent pas les mêmes poids aux territoires.
+
+(c) Le test de Hausman, si cette différence est assez grande. S'ils se trompent **de la même quantité**, il ne voit rien.
+:::
+
+**Exercice 8 (recherche).** L'analphabétisme a fait disparaître le $\hat\lambda$ des PME. Un collègue répond : « Avec 48 wilayas et beaucoup de variables, on finit toujours par en trouver une. » (a) A-t-il raison ? (b) Comment vérifier que ce résultat n'est pas un hasard ? Écrivez le plan avant de calculer.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 8"}
+(a) Le risque est réel : c'est le jardin des chemins du [chapitre 8 d'ECO1](../ECO1/08-premiere-etude.qmd). Une variable choisie parmi beaucoup peut effacer un $\hat\lambda$ par chance.
+
+(b) Plusieurs vérifications, écrites à l'avance :
+
+**D'autres années.** Le nombre de PME est connu de 2003 à 2022. On prédit que $\hat\lambda$ est net sans l'analphabétisme et s'efface avec lui, à chaque date.
+
+**Un résultat voisin.** Le même test sur l'emploi industriel ou sur les projets de l'ANSEJ, sans changer la liste des variables.
+
+**Des variables témoins.** On tire au hasard 1 000 cartes ayant le même regroupement que l'analphabétisme. Combien effacent le $\hat\lambda$ ? Si c'est fréquent, le collègue a raison.
+
+**La règle.** On conclut que l'instruction explique la ressemblance si les trois vérifications vont dans le même sens. Sinon, on dit que la cause reste inconnue.
+:::
+
+**Vérifier les corrigés.** Le fichier `volumes/ECO3/code/04-exercices.py` refait tous ces calculs.
