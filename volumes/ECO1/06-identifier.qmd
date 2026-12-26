@@ -1,0 +1,347 @@
+---
+title: "Identifier un effet de voisinage"
+subtitle: "Fondements de l'économétrie spatiale, chapitre 6"
+description: "Mes voisins m'influencent-ils, ou nous ressemblons-nous ? Quand les données peuvent répondre, et quand elles se taisent."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO1-06-identifier.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez dire si une question a une réponse dans vos données, fabriquer de fausses cartes pour vous tester, et reconnaître un test qui paraît malin mais qui trompe.
+
+**Il faut savoir** distinguer les trois canaux ([chapitre 3](03-trois-canaux.qmd)) et la simultanéité ([chapitre 4](04-simultaneite.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO1-06-identifier.pdf) et [le diaporama](../../telechargements/ECO1-06-diaporama.pdf).
+:::
+:::
+
+## L'intuition : l'homme et son miroir
+
+Vous arrivez d'une autre planète. Vous voyez un homme devant un miroir. Il lève la main, l'image lève la main. Il recule, l'image recule. **Qui commande ?**
+
+Regarder plus longtemps ne sert à rien. Mille observations de plus donnent la même chose. Il manque une information d'une autre nature : couvrir le miroir, ou voir l'homme bouger dans le noir.
+
+Un effet de voisinage pose le même problème. Ma wilaya et ses voisines bougent ensemble. Est-ce que je les suis ? Est-ce qu'elles me suivent ? Ou est-ce que nous suivons toutes une même chose, que je ne vois pas ?
+
+@manski1993 a appelé cela le **problème de réflexion** (*reflection problem*). Ce chapitre montre quand on peut le résoudre, et quand il faut avoir l'honnêteté de dire « ces données ne le disent pas ».
+
+## Les définitions
+
+::: {#def-identifie}
+## Paramètre identifié
+
+Un paramètre est **identifié** (*identified*) si deux valeurs différentes de ce paramètre donnent toujours des lois différentes pour les données. Sinon, aucune quantité de données ne permet de le connaître.
+:::
+
+**Estimer et identifier sont deux choses.** Estimer, c'est réduire l'incertitude avec plus de données. Identifier, c'est savoir si l'incertitude peut disparaître.
+
+::: {#def-placebo}
+## Test placebo
+
+Un **test placebo** (*placebo test*) répète l'analyse là où l'effet ne peut pas exister. Si l'on trouve quand même un effet, la méthode est en cause.
+:::
+
+Dans tout le chapitre, le modèle est celui des canaux y et X réunis :
+$$
+y = \rho Wy + \alpha\mathbf 1 + \beta x + \theta Wx + \varepsilon , \qquad |\rho| < 1 .
+$$
+Le vecteur $y$ contient les résultats de $n$ territoires, $x$ une caractéristique fixe, $\varepsilon$ des chocs de moyenne nulle, et chaque ligne de $W$ a pour somme 1. On veut séparer $\rho$, l'influence du **résultat** des voisins, de $\theta$, l'influence de leurs **caractéristiques**.
+
+## Trois amies ou trois villes, à la main
+
+**Premier cas : trois amies.** Elles forment un groupe. Chacune est influencée par la **moyenne du groupe**, elle-même comprise : tous les éléments de $W$ valent $1/3$. L'effet propre est $\beta = 6$. On augmente $x$ de 1 chez A seulement.
+
+*Histoire 1 :* $\theta = 3$ et $\rho = 0{,}5$. La moyenne de $x$ monte de $1/3$. La moyenne de $y$ monte de $m$, avec $m = 0{,}5\,m + (6+3)/3$, donc $m = 6$. A gagne $6 + 0{,}5 \times 6 + 3 \times \tfrac13 = 10$. B et C gagnent $3 + 1 = 4$.
+
+*Histoire 2 :* $\theta = 12$ et $\rho = 0$. A gagne $6 + 12 \times \tfrac13 = 10$. B et C gagnent $4$.
+
+**Les deux histoires donnent (10 ; 4 ; 4).** Dans la première, les amies s'imitent. Dans la seconde, personne n'imite personne.
+
+**Second cas : trois villes sur une route**, A–B–C. Chacune regarde seulement ses voisines, comme au chapitre 3.
+
+*Histoire 1 :* l'effet est $(8 ;\; 4 ;\; 2)$. La ville C est touchée **à travers B**.
+
+*Histoire 2 :* l'effet est $(6 ;\; 6 ;\; 0)$. La ville C ne sent rien.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Effet d’une hausse de x en A, selon trois histoires. Données inventées.](../../images/eco1-miroir.svg){#fig-miroir fig-alt="En haut, dans un groupe de trois amies, les trois histoires donnent 10, 4 et 4. En bas, sur une route, elles donnent 8, 4, 2, puis 6, 6, 0, puis 7,2, 4,8 et 1,2."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Effet d’une hausse de x en A, selon trois histoires. Données inventées.](../../images/eco1-miroir.pdf){#fig-miroir width=92%}
+:::
+
+**La route parle, le groupe se tait.** Sur la route, il existe une ville qui n'est pas ma voisine, mais qui est la voisine de ma voisine. Si elle me touche, c'est que l'influence se transmet de proche en proche.
+
+On peut même lire $\rho$ directement : dans l'histoire 1, l'effet passe de 4 à 2 quand on avance d'une ville. C'est la moitié, et $\rho = 0{,}5$. Dans l'histoire 3, $1{,}2/4{,}8 = 0{,}25 = \rho$.
+
+## Ce qui est toujours vrai
+
+::: {#prp-miroir}
+## Le groupe ne dit rien
+
+Si tous les éléments de $W$ valent $1/n$, les données ne dépendent de $\rho$ et de $\theta$, en moyenne, que par le nombre
+$$
+c = \frac{\rho\beta + \theta}{1-\rho} .
+$$
+On ne peut donc pas les séparer avec l'effet de $x$ seul.
+:::
+
+::: {.proof}
+On note $\bar x$ et $\bar y$ les moyennes du groupe : $(Wx)_i = \bar x$ et $(Wy)_i = \bar y$. En moyenne sur les chocs, $\bar y = \rho\bar y + \alpha + (\beta+\theta)\bar x$, donc $\bar y = \frac{\alpha + (\beta+\theta)\bar x}{1-\rho}$. On remplace dans l'équation de $y_i$ :
+$$
+\operatorname{E}(y_i) = \frac{\alpha}{1-\rho} + \beta x_i + \Bigl(\frac{\rho(\beta+\theta)}{1-\rho} + \theta\Bigr)\bar x = \frac{\alpha}{1-\rho} + \beta x_i + c\,\bar x .
+$$
+:::
+
+Tous les couples $(\rho, \theta)$ qui donnent le même $c$ sont indiscernables. **Il y a trois inconnues, et les données ne donnent que deux nombres**, $\beta$ et $c$.
+
+Une bonne nouvelle, pourtant : l'effet **total** est $\beta + c = \frac{\beta+\theta}{1-\rho}$. Il est identifié. On sait ce qui arrive si $x$ augmente partout, sans savoir par quel canal.
+
+::: {#prp-route}
+## Le voisin de mon voisin
+
+Si les matrices $I_n$, $W$ et $W^2$ sont linéairement indépendantes et si $\rho\beta + \theta \neq 0$, alors la matrice des effets de $x$ détermine $\rho$, $\beta$ et $\theta$.
+:::
+
+::: {.proof}
+La matrice des effets est $(I_n - \rho W)^{-1}(\beta I_n + \theta W)$. Supposons que $(\rho', \beta', \theta')$ donne la même. Ces matrices sont toutes des combinaisons de puissances de $W$ : elles commutent. On multiplie donc par $(I_n - \rho W)(I_n - \rho'W)$ :
+$$
+(\beta I_n + \theta W)(I_n - \rho'W) = (\beta'I_n + \theta'W)(I_n - \rho W) .
+$$
+On compare les termes en $I_n$, $W$ et $W^2$ : $\beta = \beta'$, puis $\theta - \rho'\beta = \theta' - \rho\beta$, puis $\rho'\theta = \rho\theta'$. La deuxième égalité donne $\theta' = \theta + (\rho-\rho')\beta$. On reporte dans la troisième : $(\rho-\rho')(\theta + \rho\beta) = 0$. Donc $\rho = \rho'$, puis $\theta = \theta'$.
+:::
+
+C'est l'idée de @bramoulle2009. Dans un groupe fermé, $W^2 = W$ : la condition tombe. Sur une carte, elle est presque toujours remplie. Mais attention : la proposition suppose que $x$ est **fixe** et que rien d'oublié ne l'accompagne.
+
+::: {#prp-commun}
+## Retirer un choc commun
+
+On suit les territoires dans le temps. Si $y_{it} = \delta_t + z_{it}$, où $\delta_t$ est un choc qui touche tout le pays l'année $t$, et si l'on retire à chaque valeur la moyenne de l'année, alors $\delta_t$ disparaît de $y$ **et** de la moyenne des voisins.
+:::
+
+::: {.proof}
+La moyenne de l'année est $\bar y_t = \delta_t + \bar z_t$, donc $y_{it} - \bar y_t = z_{it} - \bar z_t$. Pour les voisins, $\sum_j w_{ij}y_{jt} = \delta_t + \sum_j w_{ij}z_{jt}$, car la ligne a pour somme 1. Sa moyenne sur les territoires contient aussi $\delta_t$, qui s'en va par différence.
+:::
+
+Cette opération s'appelle **ajouter des effets d'année**. De même, des **effets de wilaya** retirent tout ce qui est propre à une wilaya et ne change pas dans le temps.
+
+::: {#prp-futur}
+## Le futur de mes voisines dépend de moi
+
+Deux communes s'influencent avec un an de retard : $y_{A,t} = \varphi\, y_{B,t-1} + \varepsilon_{A,t}$ et $y_{B,t} = \varphi\, y_{A,t-1} + \varepsilon_{B,t}$, avec $|\varphi| < 1$, des chocs indépendants de même variance et un régime stable. Alors la pente de $y_{A,t}$ sur le **passé** $y_{B,t-1}$ et sa pente sur le **futur** $y_{B,t+1}$ sont **toutes deux égales à $\varphi$**.
+:::
+
+::: {.proof}
+Les deux communes ont la même variance $v$. Pour le passé, $\operatorname{Cov}(y_{A,t}, y_{B,t-1}) = \varphi v$. Pour le futur, $y_{B,t+1} = \varphi y_{A,t} + \varepsilon_{B,t+1}$, donc $\operatorname{Cov}(y_{A,t}, y_{B,t+1}) = \varphi v$. On divise par $v$.
+:::
+
+On croit souvent que « le futur ne peut pas influencer le présent », et qu'une pente non nulle sur le futur prouve une erreur de méthode. **C'est faux entre voisins**, car mes voisines de demain réagissent à moi.
+
+## Application : les PME se propagent-elles ?
+
+Au chapitre 5, la croissance des PME formait des taches. Nous avons maintenant 19 années de croissance pour 48 wilayas, de 2004 à 2022. Une question simple : **quand mes voisines croissent vite, est-ce que je croîs vite l'année suivante ?**
+
+On note $g_{it}$ la croissance de la wilaya $i$ l'année $t$, en % (100 fois l'écart des logarithmes), et l'on régresse $g_{it}$ sur la moyenne des voisines l'année d'avant, $\sum_j w_{ij}\,g_{j,t-1}$.
+
+### Une influence énorme ?
+
+Sans précaution, la pente est de **0,59**, avec un écart-type de 0,05. Un point de plus chez les voisines irait avec 0,59 point de plus chez moi. Un rapport pressé conclurait à une forte contagion.
+
+**Passons le test des fausses voisines.** On mélange les wilayas sur la carte : Alger prend la place d'Adrar, Béjaïa celle d'Oran, et ainsi de suite. Les « voisines » sont alors tirées au hasard. Aucune influence n'est possible entre elles.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![La croissance des PME en 2018, puis les mêmes valeurs mélangées. Données : bulletins de la PME (CNAS).](../../images/eco1-fausses.svg){#fig-fausses fig-alt="Deux cartes. À gauche, les valeurs fortes se touchent au centre et à l’est. À droite, elles sont dispersées."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![La croissance des PME en 2018, puis les mêmes valeurs mélangées. Données : bulletins de la PME (CNAS).](../../images/eco1-fausses.pdf){#fig-fausses width=94%}
+:::
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Pente trouvée avec les vraies voisines, et avec 4 999 fausses cartes.](../../images/eco1-placebos.svg){#fig-placebos fig-alt="Trois histogrammes. Sans effets, les fausses cartes donnent environ 0,47 et la vraie 0,59. Avec effets d’année, les fausses sont centrées près de 0 et la vraie vaut 0,33. Avec effets d’année et de wilaya, la vraie vaut 0,18."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Pente trouvée avec les vraies voisines, et avec 4 999 fausses cartes.](../../images/eco1-placebos.pdf){#fig-placebos width=88%}
+:::
+
+| On retire… | Vraies voisines | Fausses voisines, en moyenne | $p$ |
+|:-----|--:|--:|--:|
+| rien | 0,59 | **0,47** | 0,010 |
+| les effets d'année | 0,33 | −0,03 | 0,001 |
+| les effets d'année et de wilaya | 0,18 | −0,02 | 0,017 |
+
+: Le test des fausses voisines {#tbl-fausses}
+
+**De fausses voisines « influencent » presque autant que les vraies.** L'explication est la @prp-commun : certaines années sont bonnes pour tout le pays, d'autres mauvaises. Des wilayas sans aucun lien bougent ensemble.
+
+Quand on retire les effets d'année, les fausses voisines ne disent plus rien, et les vraies disent encore 0,33. Quand on retire aussi ce qui est propre à chaque wilaya, il reste **0,18**. La vraie carte fait mieux que 98 fausses cartes sur 100.
+
+**Il y a donc bien quelque chose sur la carte.** Est-ce de l'influence ?
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Fabriquez de fausses cartes, et voyez si la vraie se distingue.
+
+```{=html}
+<section class="atelier" aria-label="Vraies et fausses voisines">
+<div class="at-reg">
+<div><label for="vf-eff">On retire</label><select id="vf-eff"><option value="">rien</option><option value="a">les effets d'année</option><option value="aw">les effets d'année et de wilaya</option></select></div>
+<div><label for="vf-an">Année montrée : <output id="vf-out" for="vf-an">2018</output></label><input type="range" id="vf-an" min="0" max="18" step="1" value="14"></div>
+</div>
+<div class="at-boutons"><button type="button" id="vf-vrai">Vraie carte</button><button type="button" id="vf-un">Une fausse carte</button><button type="button" id="vf-cent">100 fausses cartes</button></div>
+<svg id="vf-svg" role="img" aria-label="Carte de la croissance des PME par wilaya, vraie ou mélangée."></svg>
+<ul class="no-leg"><li><i style="background:var(--c0)"></i>moins de 2 %</li><li><i style="background:var(--c1)"></i>2 à 4</li><li><i style="background:var(--c2)"></i>4 à 6</li><li><i style="background:var(--c3)"></i>6 à 8</li><li><i style="background:var(--c4)"></i>8 % et plus</li></ul>
+<svg id="vf-his" viewBox="0 0 560 170" role="img" aria-label="Pentes obtenues avec les fausses cartes, et pente de la vraie carte."></svg>
+<p class="at-dit" id="vf-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco1-06.js" defer></script>
+```
+:::
+
+### Le test du futur
+
+Ajoutons la croissance des voisines **l'année suivante**. Avec les effets d'année et de wilaya, le passé des voisines a une pente de 0,15 et leur futur une pente de 0,15 aussi, chacune avec un écart-type d'environ 0,09.
+
+La tentation est grande de conclure : « le futur explique autant que le passé, donc il n'y a pas d'influence ». La @prp-futur l'interdit. **Une influence réelle donne exactement ce résultat.** Le test du futur ne prouve rien ici.
+
+Il serait valable si l'influence allait dans un seul sens, comme de l'amont vers l'aval d'un fleuve.
+
+## Le piège : croire qu'un test tranche
+
+Puisque les tests isolés trompent, comparons des mondes entiers. On fabrique 2 000 panels dans chacun, avec notre carte et 19 années. Dans chaque panel, on calcule quatre pentes, avec effets d'année et de wilaya.
+
+- **Monde avec influence.** Chaque wilaya reprend 0,2 fois la croissance passée de ses voisines, et 0,2 fois la sienne.
+- **Monde sans influence, bien mesuré.** Des chocs touchent des régions entières et durent plusieurs années.
+- **Monde sans influence, mal mesuré.** Les mêmes, plus durables, avec du bruit : déclarations tardives, radiations faites en bloc.
+
+| Croissance des voisines… | l'an dernier | la même année | l'an prochain | l'an dernier, à passé égal |
+|:------|--:|--:|--:|--:|
+| **Les 48 wilayas** | **0,18** | **0,02** | **0,15** | **0,18** |
+| Avec influence | 0,18 (0,08) | −0,05 (0,11) | 0,16 (0,08) | 0,19 (0,08) |
+| Sans influence, bien mesuré | 0,30 (0,10) | 0,76 (0,07) | 0,30 (0,10) | −0,01 (0,08) |
+| Sans influence, mal mesuré | 0,13 (0,10) | 0,10 (0,12) | 0,13 (0,10) | 0,12 (0,09) |
+
+: Pentes moyennes, dispersion entre parenthèses. « À passé égal » signifie que l'on tient compte de ma propre croissance passée {#tbl-mondes6}
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Les quatre pentes des 48 wilayas, et deux mondes simulés opposés. Les traits montrent une dispersion de part et d’autre.](../../images/eco1-mondes.svg){#fig-mondes fig-alt="Pour chacune des quatre pentes, le losange orange des données tombe dans les intervalles des deux mondes, celui avec influence et celui sans influence."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Les quatre pentes des 48 wilayas, et deux mondes simulés opposés. Les traits montrent une dispersion de part et d’autre.](../../images/eco1-mondes.pdf){#fig-mondes width=88%}
+:::
+
+**Un monde est écarté.** Des chocs régionaux bien mesurés donneraient une pente très forte la même année (0,76). Nous trouvons 0,02.
+
+**Deux mondes opposés restent possibles.** Dans l'un, les voisines s'influencent. Dans l'autre, jamais. Tous deux donnent des nombres proches des nôtres. Le premier est un peu plus proche, mais l'écart est bien plus petit que la dispersion.
+
+**Réponse honnête : ces données ne permettent pas de trancher.** Ce n'est pas un échec du calcul. C'est une information sur les données.
+
+### Qu'est-ce qui permettrait de trancher ?
+
+| Il nous faut… | Pourquoi | Exemple |
+|:-------|:--------|:--------|
+| Un choc venu **de l'extérieur**, sur certaines wilayas | On sait qui a bougé en premier | Une zone industrielle ouverte à une date fixée par un tirage ou une règle |
+| Une influence **à sens unique** | Le test du futur redevient valable | De l'amont vers l'aval |
+| Une caractéristique $x$ **crédible** chez les voisins des voisins | La @prp-route s'applique | Le relief, la géologie |
+| Des données plus **fines** | On voit qui imite qui | L'adresse et la date de chaque création |
+
+: Des sources d'identification {#tbl-sources}
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les trois amies, les fausses voisines, le test du futur, puis les quatre mondes.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco1-06-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco1-06-r.qmd >}}
+
+:::
+
+En R, `lm(y ~ passe + an + w)` ajoute les effets d'année et de wilaya. Les fausses cartes utilisent des tirages différents dans les deux langages : les valeurs $p$ sont proches, sans être identiques. Les quatre mondes ne sont simulés qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Il y a une structure spatiale dans la croissance annuelle des PME, au-delà des bonnes et mauvaises années du pays. Le hasard la produit environ 2 fois sur 100.
+
+**Elle est fragile.** Onze observations s'écartent de plus de 12 points de la médiane de leur année. Ce sont des sauts brusques, sans doute administratifs : une chute de 23 % à Saïda en 2010, par exemple. Sans elles, la pente du passé tombe de 0,18 à 0,10 (écart-type 0,08).
+
+**Sens économique.** Un responsable veut savoir si aider les entreprises de Bouira profitera à Béjaïa. Nous ne pouvons pas lui répondre avec ces données. Lui annoncer « 0,59 » serait une faute.
+
+**Ce que l'on ne peut pas conclure.** « Nous n'avons pas pu montrer une influence » n'est pas « il n'y a pas d'influence ».
+
+```{=latex}
+\needspace{8\baselineskip}
+```
+
+**Limites.**
+
+- Dix-neuf années, c'est court. Retirer des effets de wilaya déforme alors un peu les pentes des modèles avec passé [@nickell1981].
+- Nous avons choisi les réglages des mondes simulés. D'autres mondes sans influence donneraient d'autres nombres. Il en suffit d'un, compatible avec les données, pour empêcher de conclure.
+- Tout dépend de $W$.
+
+## Exercices
+
+{{< include exercices/_06.qmd >}}
+
+## Pour aller plus loin
+
+@manski1993 a posé le problème. @bramoulle2009 ont montré comment un réseau peut le résoudre. @gibbons2012 rappellent que cette solution demande de connaître $W$ et de croire à l'absence d'effet direct des voisins lointains, deux choses difficiles à défendre.
+
+Une question reste ouverte : que faire quand on ne connaît pas la vraie matrice $W$ ? Des travaux cherchent à l'estimer en même temps que l'influence. Le volume ECO12 en parlera.
+
+```{=latex}
+\needspace{10\baselineskip}
+```
+
+## À retenir
+
+1. **Identifier** n'est pas estimer : plus de données ne répondent pas à une question sans réponse.
+2. Dans un groupe fermé, on ne sépare pas l'influence des résultats et celle des caractéristiques. Sur un réseau, le voisin de mon voisin peut aider.
+3. On teste toujours avec de **fausses voisines**. Des chocs communs imitent très bien la contagion.
+4. Le test du futur **trompe** quand les voisins s'influencent dans les deux sens.
+5. Avant de conclure, on cherche un monde **sans** influence qui donnerait les mêmes nombres.
+6. « Ces données ne le disent pas » est un résultat.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
