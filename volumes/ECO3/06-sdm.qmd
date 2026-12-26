@@ -1,0 +1,420 @@
+---
+title: "SDM : le modèle de Durbin spatial"
+subtitle: "Modèles spatiaux en coupe transversale, chapitre 6"
+description: "Le modèle que l'on dit le plus prudent. De quoi protège-t-il vraiment, et à quel prix ?"
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO3-06-sdm.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez calculer et lire les effets d'un SDM, décider s'il se simplifie, et dire **de quoi il protège et de quoi il ne protège pas**.
+
+**Il faut savoir** ce que sont le SLX ([chapitre 2](02-slx.qmd)), le SAR ([chapitre 3](03-sar.qmd)) et le SEM ([chapitre 4](04-sem.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO3-06-sdm.pdf) et [le diaporama](../../telechargements/ECO3-06-diaporama.pdf).
+:::
+:::
+
+## L'intuition : deux raisons de regarder chez le voisin
+
+Une élève réussit mieux quand elle travaille avec sa voisine de table. Pourquoi ?
+
+Première raison : la voisine a de **bons livres**, et elle les prête. C'est une caractéristique de la voisine. C'est le canal du SLX.
+
+Seconde raison : la voisine **réussit**, et sa réussite donne envie de réussir. C'est son résultat. C'est le canal du SAR.
+
+Le SDM ouvre les deux canaux en même temps. Il ne demande pas de choisir à l'avance. Pour cela, on le dit **prudent**, et beaucoup le conseillent comme point de départ.
+
+Mais une question reste. Si la voisine a de bons livres **et** réussit, comment savoir lequel des deux m'a aidée ?
+
+## Les définitions
+
+On observe $n$ territoires. La matrice $W$ est normalisée par ligne, sans territoire isolé.
+
+::: {#def-sdm}
+## Le modèle SDM
+
+Le modèle **SDM** (*spatial Durbin model*) est
+$$
+y = \rho Wy + \alpha\mathbf 1 + X\beta + WX\theta + \varepsilon , \qquad |\rho| < 1 ,
+$$
+où $\varepsilon$ contient des chocs indépendants, de variance $\sigma^2$. Le coefficient $\rho$ mesure l'influence du **résultat** des voisins, et $\theta$ celle de leurs **caractéristiques**.
+:::
+
+Il contient trois modèles déjà étudiés.
+
+| Si… | …le SDM devient | Contraintes |
+|:--|:--|--:|
+| $\rho = 0$ | le SLX | 1 |
+| $\theta = 0$ | le SAR | une par variable |
+| $\theta = -\rho\beta$ | le SEM ([chapitre 1](01-famille.qmd)) | une par variable |
+
+: Les trois simplifications du SDM {#tbl-contraintes}
+
+::: {#def-effets-sdm}
+## Les effets, dans un SDM
+
+Posons $V = (I_n - \rho W)^{-1}$. Quand la variable $x_k$ augmente de 1 dans le territoire $j$, le résultat du territoire $i$ varie de l'élément $(i,j)$ de
+$$
+S_k = V(\beta_kI_n + \theta_kW) .
+$$
+L'effet **direct** est la moyenne de la diagonale. L'effet **total** est la somme de tous les éléments, divisée par $n$. L'effet **indirect** est la différence.
+:::
+
+## Quatre villages, à la main
+
+Reprenons les quatre villages du chapitre 3, autour d'un lac. Chacun a deux voisins. Les données sont **inventées** : $\rho = 0{,}5$ et $\beta = 6$. On ajoute $\theta = 2$.
+
+La variable $x$ augmente de 1 en A. Avant toute vague, A reçoit 6. Ses voisins B et D reçoivent chacun $2 \times 0{,}5 = 1$, car A est l'un de leurs deux voisins. C, en face, ne reçoit rien.
+
+Puis la vague tourne. À la fin, les nombres doivent vérifier
+$$
+y_A = 6 + 0{,}5\,\frac{y_B + y_D}{2} , \qquad y_B = y_D = 1 + 0{,}5\,\frac{y_A + y_C}{2} , \qquad y_C = 0{,}5\,\frac{y_B + y_D}{2} .
+$$
+La solution est $y_A = 7{,}67$, $y_B = y_D = 3{,}33$ et $y_C = 1{,}67$.
+
+Changeons maintenant $\theta$, et lui seul.
+
+| $\theta$ | Effet direct | Effet indirect | Total | C'est… |
+|--:|--:|--:|--:|:--|
+| 2 | 7,67 | 8,33 | 16 | un SDM |
+| 0 | 7 | 5 | 12 | un SAR |
+| −3 | 6 | 0 | 6 | un SEM |
+
+: Le même $\rho$, trois mondes {#tbl-lac}
+
+**Regardez la dernière ligne.** L'influence $\rho$ vaut 0,5, elle est forte. Pourtant, rien ne sort de A. Le coefficient $\theta = -3$ annule exactement la vague. **Un $\rho$ net ne prouve donc pas qu'un effet voyage.**
+
+Et la deuxième ligne dit l'inverse : $\theta = 0$, et pourtant l'effet indirect est de 5. **Ni $\rho$ ni $\theta$, lu seul, ne dit si $x$ déborde.** Il faut calculer l'effet.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## Ce qui est toujours vrai
+
+::: {#prp-total6}
+## L'effet total
+
+Dans un SDM, l'effet total est
+$$
+\frac{\beta_k + \theta_k}{1 - \rho} .
+$$
+:::
+
+::: {.proof}
+On a $W\mathbf 1 = \mathbf 1$, donc $(\beta_kI_n + \theta_kW)\mathbf 1 = (\beta_k + \theta_k)\mathbf 1$, et $V\mathbf 1 = \mathbf 1/(1 - \rho)$. La somme des éléments de $S_k$ est $\mathbf 1'S_k\mathbf 1 = n(\beta_k + \theta_k)/(1 - \rho)$.
+:::
+
+::: {#prp-partage}
+## Deux canaux qui se ressemblent
+
+En développant $V = I_n + \rho W + \rho^2W^2 + \dots$, on obtient
+$$
+S_k = \beta_kI_n + (\theta_k + \rho\beta_k)\,W + \rho(\theta_k + \rho\beta_k)\,W^2 + \rho^2(\theta_k + \rho\beta_k)\,W^3 + \dots
+$$
+:::
+
+::: {.proof}
+Le terme en $W^m$ reçoit $\rho^m\beta_k$ de $\beta_kV$, et $\rho^{m-1}\theta_k$ de $\theta_kVW$. La somme est $\rho^{m-1}(\theta_k + \rho\beta_k)$, pour $m \geq 1$.
+:::
+
+Cette formule dit deux choses.
+
+- **Tout passe par $\theta_k + \rho\beta_k$.** S'il est nul, rien ne déborde : c'est le SEM. Son **signe** est celui de ce que reçoivent les voisines directes, au premier passage.
+- **Chez les voisines directes, on ne voit que cette somme.** Un $\theta$ fort avec un $\rho$ faible, ou l'inverse, donnent presque la même chose. Pour les séparer, il faut regarder le second cercle, où l'effet est déjà petit.
+
+### D'où vient sa réputation
+
+::: {#prp-oubli6}
+## Une variable oubliée devient un SDM
+
+Supposons que le vrai modèle soit $y = X\beta + z$, où $z$ est oublié. Supposons que $z$ forme des taches, et soit **lié** à $X$ :
+$$
+z = \rho Wz + X\gamma + v ,
+$$
+où $v$ contient des chocs indépendants. (La constante est omise pour alléger.) Alors
+$$
+y = \rho Wy + X(\beta + \gamma) + WX(-\rho\beta) + v .
+$$
+C'est un SDM.
+:::
+
+::: {.proof}
+On a $z = y - X\beta$. On remplace des deux côtés de l'équation de $z$ : $y - X\beta = \rho W(y - X\beta) + X\gamma + v$. On range les termes.
+:::
+
+Cet argument est donné par @lesage2009. Oublier une variable n'empêche donc pas de trouver la **bonne forme**. D'où la réputation du SDM.
+
+**Mais lisons la formule jusqu'au bout.** Si $\gamma = 0$, l'oubli n'est pas lié à $X$ : on retrouve $\theta = -\rho\beta$, un SEM, et les effets sont justes. Si $\gamma \neq 0$, le SDM estime $\beta + \gamma$ au lieu de $\beta$. Et comme $\theta + \rho(\beta + \gamma) = \rho\gamma$, il annonce un **effet indirect** qui n'existe pas. $X$ n'agit sur personne d'autre : c'est $z$ qui s'étend.
+
+**Le SDM donne la bonne équation. Il ne donne pas la bonne cause.**
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Application : deux études, deux SDM
+
+Expliquons la densité de PME de 2022, puis l'emploi industriel de 2014, par l'urbanisation et l'analphabétisme de 2008. Voici les coefficients.
+
+| | Densité de PME | Emploi industriel |
+|:-----|--:|--:|
+| $\hat\rho$ | −0,30 (0,22) | 0,34 (0,17) |
+| Urbanisation | −0,03 (0,03) | −0,04 (0,05) |
+| Urbanisation des voisines | −0,27 (0,06) | −0,27 (0,10) |
+| Analphabétisme | −0,36 (0,10) | −0,60 (0,16) |
+| Analphabétisme des voisines | −0,68 (0,18) | −0,43 (0,29) |
+
+: Coefficients du SDM. Écarts-types entre parenthèses {#tbl-coef6}
+
+Ne les interprétons pas encore. Calculons les **effets**, pour dix points de plus.
+
+| | Direct | Indirect | Total |
+|:-----|--:|--:|--:|
+| **Densité de PME** | | | |
+| Urbanisation | −0,01 | −0,22 | −0,23 [−0,34 ; −0,14] |
+| Analphabétisme | −0,33 | −0,48 | −0,81 [−1,04 ; −0,61] |
+| **Emploi industriel** | | | |
+| Urbanisation | −0,06 | −0,41 | −0,47 [−0,92 ; −0,15] |
+| Analphabétisme | −0,65 | −0,92 | −1,57 [−2,53 ; −0,92] |
+
+: Effets moyens du SDM, sur le logarithme. Intervalles à 95 % par tirages {#tbl-effets6}
+
+**Un coefficient peut tromper.** Pour l'industrie, l'analphabétisme des voisines a un coefficient de −0,43, avec un écart-type de 0,29. On dirait : « pas net ». Mais son effet indirect est de −0,92, et son intervalle est [−1,85 ; −0,28]. Il ne contient pas zéro.
+
+### Le SDM se simplifie-t-il ?
+
+| Vers… | PME : $LR$ et $p$ | Industrie : $LR$ et $p$ |
+|:--|--:|--:|
+| SLX ($\rho = 0$) | 1,75 ; $p = 0{,}23$ | 3,90 ; $p = 0{,}08$ |
+| SAR ($\theta = 0$) | 18,63 ; $p = 0{,}001$ | 6,84 ; $p = 0{,}06$ |
+| SEM ($\theta = -\rho\beta$) | 20,19 ; $p < 0{,}001$ | 10,83 ; $p = 0{,}01$ |
+
+: Peut-on fermer un canal ? Probabilités simulées, 4 000 cartes {#tbl-lr6}
+
+Pour les PME, le SAR et le SEM sont refusés, et le **SLX suffit**. Le critère AIC dit la même chose, à sa façon : 21,0 pour le SDEM, 21,2 pour le SLX, 21,4 pour le SDM. Des écarts aussi petits ne désignent personne.
+
+Pour l'industrie, le SEM est refusé. Le SLX et le SAR restent possibles, comme au chapitre 1.
+
+### Le total est solide, le partage est fragile
+
+La @prp-partage annonçait que $\rho$ et $\theta$ se remplacent. Vérifions. On **impose** une valeur à $\rho$, on réestime tout le reste, et on recommence.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Effets de l’analphabétisme quand on impose la valeur de ρ. La zone claire contient les valeurs compatibles avec les données à 95 %.](../../images/eco3-profil.svg){#fig-profil fig-alt="Deux graphiques. Dans la zone compatible, l’effet total et l’effet indirect varient peu pour les PME, davantage pour l’industrie. L’effet direct est presque plat."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Effets de l’analphabétisme quand on impose la valeur de ρ. La zone claire contient les valeurs compatibles avec les données à 95 %.](../../images/eco3-profil.pdf){#fig-profil width=96%}
+:::
+
+Pour les PME, toutes les valeurs de $\rho$ entre −0,70 et 0,10 sont compatibles. Le coefficient $\theta$ va alors de −0,87 à −0,49. **Et l'effet total ? Il reste entre −0,89 et −0,76.**
+
+On sait donc à peu près **combien**. On ne sait pas **comment** : par les caractéristiques des voisines, ou par leurs résultats ?
+
+Pour l'industrie, le total bouge plus, de −1,93 à −1,40, mais il reste toujours nettement négatif.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## Le modèle prudent est-il prudent ?
+
+Mettons sa réputation à l'épreuve. Fabriquons des mondes où l'on connaît la vérité, avec nos vraies variables explicatives et 48 wilayas. Dans chaque monde, on cherche l'effet **indirect** de l'analphabétisme.
+
+| Monde vrai | Vrai effet | SLX | SAR | SDM |
+|:-----|--:|--:|--:|--:|
+| Rien ne déborde | 0 | −0,01 | 0,03 | 0,00 |
+| SLX | −0,60 | −0,59 | **−0,23** | −0,57 |
+| SAR | −0,56 | **−0,40** | −0,48 | −0,52 |
+| SEM | 0 | 0,00 | **−0,29** | 0,00 |
+| SDM | −1,12 | **−0,78** | **−0,85** | −1,01 |
+
+: Effet indirect trouvé **en moyenne**, 5 000 cartes par monde. En gras, les fortes erreurs. Données simulées {#tbl-moyennes}
+
+**La réputation est méritée.** Dans ces cinq mondes, le SDM ne se trompe jamais beaucoup en moyenne. Le SAR, lui, invente un effet dans le monde du SEM, et il en perd plus de la moitié dans celui du SLX.
+
+### Le prix à payer
+
+Être juste en moyenne ne suffit pas. Vous n'avez qu'**une** carte. De combien se trompe-t-on d'habitude ?
+
+| Monde vrai | SLX | SAR | SDM | Meilleur AIC |
+|:-----|--:|--:|--:|--:|
+| Rien ne déborde | 0,25 | 0,12 | 0,25 | 0,17 |
+| SLX | 0,25 | 0,40 | 0,26 | 0,28 |
+| SAR | 0,33 | 0,29 | 0,39 | 0,39 |
+| SEM | 0,30 | 0,36 | 0,39 | 0,31 |
+| SDM | 0,45 | 0,47 | 0,44 | 0,46 |
+| *La pire des cinq* | *0,45* | *0,47* | *0,44* | *0,46* |
+
+: Erreur typique sur l'effet indirect, **48 wilayas**. Données simulées {#tbl-erreurs48}
+
+**Avec 48 wilayas, la prudence ne rapporte presque rien.** La pire erreur est la même pour toutes les méthodes. Le SDM ne se trompe pas de direction, mais il hésite beaucoup. Et le SLX, plus simple, fait aussi bien.
+
+Refaisons l'expérience sur un damier de 625 cases.
+
+| Monde vrai | SLX | SAR | SDM | Meilleur AIC |
+|:-----|--:|--:|--:|--:|
+| Rien ne déborde | 0,06 | 0,03 | 0,06 | 0,04 |
+| SLX | 0,06 | 0,27 | 0,07 | 0,06 |
+| SAR | 0,15 | 0,07 | 0,10 | 0,08 |
+| SEM | 0,08 | 0,32 | 0,10 | 0,06 |
+| SDM | 0,25 | 0,10 | 0,11 | 0,11 |
+| *La pire des cinq* | *0,25* | *0,32* | *0,11* | *0,11* |
+
+: Erreur typique sur l'effet indirect, **625 cases**. Données simulées {#tbl-erreurs625}
+
+Tout change. L'hésitation a fondu, et il ne reste que les erreurs de modèle. **La prudence du SDM est un investissement : elle rapporte quand les territoires sont nombreux.**
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+### Ce dont il ne protège pas
+
+Il manque un sixième monde : celui de la @prp-oubli6. Une variable oubliée s'étend sur la carte, et elle est **liée** à l'analphabétisme. Le vrai effet direct est de −0,30. Le vrai effet indirect est nul.
+
+| | Vérité | SDM, 48 wilayas | SDM, 625 cases |
+|:--|--:|--:|--:|
+| Effet direct | −0,30 | −0,62 | −0,62 |
+| Effet indirect | 0 | −0,25 | −0,28 |
+
+: Le SDM face à un oubli lié à $x$. Données simulées {#tbl-oubli6}
+
+Le SDM double l'effet direct, et invente un débordement. **Avec plus de territoires, il ne se corrige pas : il devient seulement plus sûr de son erreur.**
+
+Aucun modèle de la famille ne protège de cet oubli. @gibbons2012 insistent sur ce point : pour parler de cause, il faut un plan de recherche, et pas seulement une matrice $W$.
+
+## Une question de politique publique
+
+Supposons que l'analphabétisme ait été plus bas de cinq points dans les dix wilayas les plus touchées. Quel écart de densité de PME le SDM associe-t-il à cette différence ?
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Écart de densité de PME associé, selon le SDM, à cinq points d’analphabétisme en moins dans dix wilayas.](../../images/eco3-politique.svg){#fig-politique fig-alt="Carte des 48 wilayas. Les dix wilayas aidées ont un contour orange et les couleurs les plus foncées. Plusieurs de leurs voisines, comme Chlef, Laghouat et Mascara, sont aussi colorées."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Écart de densité de PME associé, selon le SDM, à cinq points d’analphabétisme en moins dans dix wilayas.](../../images/eco3-politique.pdf){#fig-politique width=84%}
+:::
+
+- **Dans les dix wilayas** : +30 % en moyenne.
+- **Ailleurs** : +4,3 % en moyenne. Mais Chlef, qui n'est pas aidée, atteint 23 %, Laghouat 21 % et Mascara 18 %.
+
+Le SLX dit presque la même chose : +30 % et +5,0 %. C'est normal : le total est solide, quel que soit le partage.
+
+**Cette carte n'est pas une promesse.** Elle prolonge une association observée. Si l'analphabétisme porte l'empreinte d'une autre variable, comme l'enclavement ou l'histoire industrielle, le faire baisser ne donnerait pas ces chiffres.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** L'effet propre est fixé à $\beta = 1$. Réglez $\rho$ et $\theta$, et cherchez comment **annuler** la vague.
+
+```{=html}
+<section class="atelier" aria-label="Les deux canaux du modèle SDM">
+<div class="at-reg">
+<div><label for="ms-w">x augmente de 1 à</label><select id="ms-w"></select></div>
+<div><label for="ms-r">Résultat des voisines ρ : <output id="ms-ro" for="ms-r">0,50</output></label><input type="range" id="ms-r" min="-0.5" max="0.9" step="0.05" value="0.5"></div>
+<div><label for="ms-t">Caractéristiques des voisines θ : <output id="ms-to" for="ms-t">0,30</output></label><input type="range" id="ms-t" min="-1" max="1" step="0.05" value="0.3"></div>
+</div>
+<div class="at-boutons"><button type="button" id="ms-nul">Annuler la vague</button><button type="button" id="ms-sar">SAR (θ = 0)</button><button type="button" id="ms-slx">SLX (ρ = 0)</button></div>
+<svg id="ms-svg" role="img" aria-label="Carte des 48 wilayas colorée selon l’effet reçu."></svg>
+<ul class="no-leg"><li><i class="ms-i"></i>négatif</li><li><i style="background:var(--c0)"></i>presque 0</li><li><i style="background:var(--c1)"></i>0,01 à 0,05</li><li><i style="background:var(--c2)"></i>0,05 à 0,15</li><li><i style="background:var(--c3)"></i>0,15 à 0,5</li><li><i style="background:var(--c4)"></i>0,5 et plus</li></ul>
+<p class="at-dit" id="ms-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco3-06.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les quatre villages, les deux études, les profils, puis les mondes simulés.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco3-06-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco3-06-r.qmd >}}
+
+:::
+
+En R, le SDM s'obtient avec `lagsarlm(..., Durbin = TRUE)`, et ses effets avec `impacts`. Les simulations et les intervalles ne sont faits qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Pour les PME, les caractéristiques des voisines comptent nettement, et leur résultat n'ajoute rien de visible. Le SDM se simplifie en SLX.
+
+**Sens économique.** Une wilaya entourée de wilayas peu instruites a moins de PME, à instruction propre égale. L'association avec les voisines (−0,48) est au moins aussi forte que l'association directe (−0,33). Regarder une wilaya seule, c'est manquer la moitié de l'image.
+
+**Ce que l'on ne peut pas conclure.** Que l'instruction des voisines **cause** les PME d'ici. Une variable régionale oubliée, liée à l'instruction, donnerait le même tableau.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- L'intervalle à 95 % du total contient en réalité la vérité dans 90 à 91 % des cartes simulées. Il est donc un peu trop étroit.
+- La zone compatible de $\rho$ utilise le seuil habituel, qui n'est qu'approché avec 48 wilayas.
+- Le nombre de PME est de 2022, et l'emploi de 2014. Les autres variables sont de 2008.
+- Un $\hat\rho$ négatif, comme celui des PME, est difficile à raconter. Il peut venir du hasard, ou d'un mauvais choix de $W$.
+- Les mondes simulés utilisent une seule force de dépendance, 0,5. D'autres valeurs donneraient d'autres erreurs.
+
+## Exercices
+
+{{< include exercices/_06.qmd >}}
+
+## Pour aller plus loin
+
+@lesage2009 défendent le SDM et définissent ces effets moyens. @elhorst2010 recommande de passer par le SDM, puis de tester s'il se simplifie. @halleckvega2015 préfèrent partir du SLX, plus simple à lire. @gibbons2012 critiquent toute la démarche quand elle prétend trouver des causes. @lesage2014 rappellent que les effets changent moins que les coefficients d'une matrice $W$ à l'autre.
+
+Le SDM met les voisins dans $X$ et dans $y$. Et si l'on gardait $X$, mais que l'on plaçait la dépendance dans l'erreur ? C'est le **SDEM**, au chapitre 7. C'est aussi lui qui a, de très peu, le meilleur AIC pour nos PME.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. Le SDM ouvre deux canaux : le résultat des voisins ($\rho$) et leurs caractéristiques ($\theta$).
+2. On ne lit ni $\rho$ ni $\theta$ seuls. On calcule les **effets**. Le total vaut $(\beta + \theta)/(1 - \rho)$.
+3. Si $\theta = -\rho\beta$, rien ne déborde, même avec un $\rho$ fort.
+4. Les données montrent bien le **total**, et mal le **partage** entre les deux canaux.
+5. Le SDM se trompe peu en moyenne, mais il hésite. Sa prudence rapporte quand les territoires sont **nombreux**.
+6. Il ne protège **pas** d'une variable oubliée liée à $x$.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
