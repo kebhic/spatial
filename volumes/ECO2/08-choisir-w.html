@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Hicham Kebieche">
+<meta name="description" content="Quatorze matrices, deux variables : que peut-on conclure honnêtement ?">
+
+<title>Choisir W et mesurer la sensibilité au choix – SPATIAL</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../images/symbole.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-1545843945699ccc577926c259db3942.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-586b502943f346d5b42b933ce0f3d056.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-1545843945699ccc577926c259db3942.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-1e9647d38535e53c2e09fe2abbedacaa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-9a4209b93660b8e4954c2a6558c02dfa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-1e9647d38535e53c2e09fe2abbedacaa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../theme/site.css">
+</head>
+
+<body class="floating nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../images/symbole.svg" alt="Accueil de SPATIAL" class="navbar-logo light-content">
+    <img src="../../images/symbole.svg" alt="Accueil de SPATIAL" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">SPATIAL</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../catalogue.html"> 
+<span class="menu-text">Bibliothèques</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../econometrie-spatiale.html"> 
+<span class="menu-text">Économétrie spatiale</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../donnees.html"> 
+<span class="menu-text">Données</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../bibliographie.html"> 
+<span class="menu-text">Bibliographie</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../architecture.html"> 
+<span class="menu-text">Architecture</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#lintuition-la-photo-que-lon-choisit" id="toc-lintuition-la-photo-que-lon-choisit" class="nav-link active" data-scroll-target="#lintuition-la-photo-que-lon-choisit"><span class="header-section-number">1</span> L’intuition : la photo que l’on choisit</a></li>
+  <li><a href="#les-définitions" id="toc-les-définitions" class="nav-link" data-scroll-target="#les-définitions"><span class="header-section-number">2</span> Les définitions</a></li>
+  <li><a href="#quatre-villes-à-la-main" id="toc-quatre-villes-à-la-main" class="nav-link" data-scroll-target="#quatre-villes-à-la-main"><span class="header-section-number">3</span> Quatre villes, à la main</a></li>
+  <li><a href="#ce-qui-est-toujours-vrai" id="toc-ce-qui-est-toujours-vrai" class="nav-link" data-scroll-target="#ce-qui-est-toujours-vrai"><span class="header-section-number">4</span> Ce qui est toujours vrai</a></li>
+  <li><a href="#application-quatorze-matrices-deux-variables" id="toc-application-quatorze-matrices-deux-variables" class="nav-link" data-scroll-target="#application-quatorze-matrices-deux-variables"><span class="header-section-number">5</span> Application : quatorze matrices, deux variables</a></li>
+  <li><a href="#peut-on-laisser-les-données-choisir" id="toc-peut-on-laisser-les-données-choisir" class="nav-link" data-scroll-target="#peut-on-laisser-les-données-choisir"><span class="header-section-number">6</span> Peut-on laisser les données choisir ?</a></li>
+  <li><a href="#une-méthode-en-six-étapes" id="toc-une-méthode-en-six-étapes" class="nav-link" data-scroll-target="#une-méthode-en-six-étapes"><span class="header-section-number">7</span> Une méthode en six étapes</a></li>
+  <li><a href="#programmer-la-même-chose" id="toc-programmer-la-même-chose" class="nav-link" data-scroll-target="#programmer-la-même-chose"><span class="header-section-number">8</span> Programmer la même chose</a></li>
+  <li><a href="#interpréter" id="toc-interpréter" class="nav-link" data-scroll-target="#interpréter"><span class="header-section-number">9</span> Interpréter</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices"><span class="header-section-number">10</span> Exercices</a></li>
+  <li><a href="#pour-aller-plus-loin" id="toc-pour-aller-plus-loin" class="nav-link" data-scroll-target="#pour-aller-plus-loin"><span class="header-section-number">11</span> Pour aller plus loin</a></li>
+  <li><a href="#le-volume-en-une-page" id="toc-le-volume-en-une-page" class="nav-link" data-scroll-target="#le-volume-en-une-page"><span class="header-section-number">12</span> Le volume en une page</a></li>
+  <li><a href="#à-retenir" id="toc-à-retenir" class="nav-link" data-scroll-target="#à-retenir"><span class="header-section-number">13</span> À retenir</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Autres formats</h2><ul><li><a href="ECO2-08-choisir-w.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Choisir W et mesurer la sensibilité au choix</h1>
+<p class="subtitle lead">Matrices de pondération spatiale, chapitre 8</p>
+</div>
+
+<div>
+  <div class="description">
+    Quatorze matrices, deux variables : que peut-on conclure honnêtement ?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Auteur</div>
+    <div class="quarto-title-meta-contents">
+             <p>Hicham Kebieche </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Date</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">26 décembre 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled" title="Avant de commencer">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Avant de commencer
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Objectif.</strong> À la fin, vous savez choisir une matrice avant de voir le résultat, refaire l’étude avec d’autres matrices, corriger une probabilité critique du nombre d’essais, et rédiger une conclusion honnête.</p>
+<p><strong>Il faut savoir</strong> ce que sont les matrices des chapitres <a href="../../volumes/ECO2/02-construire-w.html">2</a> à <a href="../../volumes/ECO2/07-isoles-connexite.html">7</a>, et ce qu’est un test statistique.</p>
+<p><strong>État.</strong> Première version, en attente de relecture.</p>
+<p><strong>À télécharger.</strong> <a href="ECO2-08-choisir-w.pdf">Le chapitre en PDF</a> et <a href="../../telechargements/ECO2-08-diaporama.pdf">le diaporama</a>.</p>
+</div>
+</div>
+<section id="lintuition-la-photo-que-lon-choisit" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="lintuition-la-photo-que-lon-choisit"><span class="header-section-number">1</span> L’intuition : la photo que l’on choisit</h2>
+<p>Vous prenez quatorze photos de la même personne. Vous n’en montrez qu’une, la plus belle. La photo est vraie. Mais celui qui la regarde se trompe, car il ne sait pas que treize autres existent.</p>
+<p>Avec la matrice <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>, c’est pareil. Nous savons maintenant en construire beaucoup : contiguïté, seuil, distance inverse, plus proches voisins, routes. Chacune donne un indice de Moran et un coefficient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math> différents. Si l’on garde celle qui « marche », on montre une vraie photo, et l’on trompe le lecteur.</p>
+<p>Il n’existe pas de matrice parfaite. On peut en revanche travailler de façon honnête : <strong>choisir avant</strong>, <strong>essayer d’autres matrices</strong>, et <strong>tout montrer</strong>.</p>
+</section>
+<section id="les-définitions" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="les-définitions"><span class="header-section-number">2</span> Les définitions</h2>
+<div id="def-reference" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 1 (Matrice de référence)</strong></span> La <strong>matrice de référence</strong> est celle que l’on choisit <strong>avant</strong> de calculer, parce qu’elle décrit le mieux le mécanisme étudié.</p>
+</div>
+<div id="def-famille" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 2 (Famille de matrices)</strong></span> La <strong>famille</strong> est la liste des autres matrices raisonnables, fixée elle aussi avant de calculer. On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>W</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">W_1, \dots, W_m</annotation></semantics></math> ses éléments, référence comprise.</p>
+</div>
+<div id="def-sensibilite" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 3 (Analyse de sensibilité)</strong></span> L’<strong>analyse de sensibilité</strong> (<em>sensitivity analysis</em>) consiste à refaire l’étude avec chaque matrice de la famille, et à présenter <strong>tous</strong> les résultats. Le graphique qui les montre côte à côte s’appelle une <strong>courbe de spécification</strong> (<em>specification curve</em>).</p>
+</div>
+<div id="def-robuste" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 4 (Résultat robuste)</strong></span> Un résultat est <strong>robuste</strong> à la famille si la conclusion reste la même pour toutes ses matrices, ou si l’on sait expliquer les exceptions.</p>
+</div>
+<p>Le mot « robuste » dépend donc de la famille. Une petite liste de matrices presque identiques ne prouve rien.</p>
+</section>
+<section id="quatre-villes-à-la-main" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="quatre-villes-à-la-main"><span class="header-section-number">3</span> Quatre villes, à la main</h2>
+<p>Quatre villes <strong>inventées</strong> sont sur une ligne : A–B–C–D. Leurs valeurs sont 2, 4, 8 et 10. La moyenne est 6. Les écarts sont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>4</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>2</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>2</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>4</mn><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">z = (-4 ;\; -2 ;\; 2 ;\; 4)'</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>z</mi><mo>′</mo></msup><mi>z</mi><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">z'z = 40</annotation></semantics></math>.</p>
+<p><strong>Première matrice : les voisines immédiates.</strong> La moyenne des écarts voisins est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mn>1</mn></msub><mi>z</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo>;</mo><mspace width="0.278em"></mspace><mstyle displaystyle="false"><mfrac><mrow><mi>−</mi><mn>4</mn><mo>+</mo><mn>2</mn></mrow><mn>2</mn></mfrac></mstyle><mo>;</mo><mspace width="0.278em"></mspace><mstyle displaystyle="false"><mfrac><mrow><mi>−</mi><mn>2</mn><mo>+</mo><mn>4</mn></mrow><mn>2</mn></mfrac></mstyle><mo>;</mo><mspace width="0.278em"></mspace><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>′</mo></msup><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+W_1 z = \left(-2 ;\; \tfrac{-4+2}{2} ;\; \tfrac{-2+4}{2} ;\; 2\right)' = (-2 ;\; -1 ;\; 1 ;\; 2)' .
+</annotation></semantics></math> On calcule <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>z</mi><mo>′</mo></msup><msub><mi>W</mi><mn>1</mn></msub><mi>z</mi><mo>=</mo><mn>8</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>8</mn><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">z'W_1z = 8 + 2 + 2 + 8 = 20</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>1</mn></msub><mo>=</mo><mn>20</mn><mi>/</mi><mn>40</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">I_1 = 20/40 = 0{,}5</annotation></semantics></math>.</p>
+<p><strong>Deuxième matrice : toutes les autres villes.</strong> Pour A, les trois autres écarts font <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">-2 + 2 + 4 = 4</annotation></semantics></math>, soit une moyenne de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">4/3</annotation></semantics></math>. De même pour les autres : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mn>2</mn></msub><mi>z</mi><mo>=</mo><mi>−</mi><mi>z</mi><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">W_2 z = -z/3</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>2</mn></msub><mo>=</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">I_2 = -1/3</annotation></semantics></math>.</p>
+<p><strong>Mêmes villes, mêmes valeurs, deux réponses opposées.</strong> La première dit : « les voisines se ressemblent ». La seconde semble dire le contraire. En réalité, la seconde ne dit rien du tout : on va le démontrer.</p>
+</section>
+<section id="ce-qui-est-toujours-vrai" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="ce-qui-est-toujours-vrai"><span class="header-section-number">4</span> Ce qui est toujours vrai</h2>
+<div id="prp-dense" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (Une matrice trop dense ne voit rien)</strong></span> Si chaque territoire a tous les autres pour voisins, avec le même poids <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(n-1)</annotation></semantics></math>, alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mi>−</mi><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">I = -1/(n-1)</annotation></semantics></math>, <strong>quelles que soient les données</strong>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>Les écarts à la moyenne ont pour somme 0. La somme des écarts des autres territoires vaut donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>z</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">-z_i</annotation></semantics></math>, et leur moyenne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>z</mi><mi>i</mi></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-z_i/(n-1)</annotation></semantics></math>. Ainsi <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>z</mi><mo>=</mo><mi>−</mi><mi>z</mi><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Wz = -z/(n-1)</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><msup><mi>z</mi><mo>′</mo></msup><mi>W</mi><mi>z</mi><mi>/</mi><msup><mi>z</mi><mo>′</mo></msup><mi>z</mi><mo>=</mo><mi>−</mi><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">I = z'Wz/z'z = -1/(n-1)</annotation></semantics></math>.</p>
+</div>
+<p>Plus une matrice relie de monde, plus elle ressemble à celle-là. C’est pourquoi l’indice de Moran baissait quand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> augmentait, au chapitre 4.</p>
+<div id="prp-melange" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (Mélanger deux matrices)</strong></span> Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mi>λ</mi><msub><mi>W</mi><mn>1</mn></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>W</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">W = \lambda W_1 + (1-\lambda) W_2</annotation></semantics></math>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>λ</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0 \leq \lambda \leq 1</annotation></semantics></math>, où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mn>1</mn></msub><annotation encoding="application/x-tex">W_1</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mn>2</mn></msub><annotation encoding="application/x-tex">W_2</annotation></semantics></math> sont normalisées par ligne, sans isolé. Alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mi>λ</mi><msub><mi>I</mi><mn>1</mn></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><msub><mi>I</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">I = \lambda I_1 + (1-\lambda) I_2</annotation></semantics></math>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> est aussi normalisée par ligne, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><msup><mi>z</mi><mo>′</mo></msup><mi>W</mi><mi>z</mi><mi>/</mi><msup><mi>z</mi><mo>′</mo></msup><mi>z</mi></mrow><annotation encoding="application/x-tex">I = z'Wz/z'z</annotation></semantics></math>. On développe : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>z</mi><mo>′</mo></msup><mi>W</mi><mi>z</mi><mo>=</mo><mi>λ</mi><msup><mi>z</mi><mo>′</mo></msup><msub><mi>W</mi><mn>1</mn></msub><mi>z</mi><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><msup><mi>z</mi><mo>′</mo></msup><msub><mi>W</mi><mn>2</mn></msub><mi>z</mi></mrow><annotation encoding="application/x-tex">z'Wz = \lambda z'W_1z + (1-\lambda) z'W_2z</annotation></semantics></math>.</p>
+</div>
+<p>Mélanger ne peut donc pas donner un indice plus grand que le meilleur des deux.</p>
+<div id="prp-essais" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3 (Le prix des essais)</strong></span> On fait <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> tests au seuil <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>, chacun avec une probabilité <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> de se tromper quand il n’y a rien à trouver. La probabilité d’en trouver au moins un « significatif » est comprise entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>α</mi></mrow><annotation encoding="application/x-tex">m\alpha</annotation></semantics></math>. Si les tests étaient indépendants, elle serait <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>m</mi></msup></mrow><annotation encoding="application/x-tex">1 - (1-\alpha)^m</annotation></semantics></math>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>L’événement « au moins un » contient l’événement « le premier », donc sa probabilité est au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>. La probabilité d’une réunion est au plus la somme des probabilités, soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>α</mi></mrow><annotation encoding="application/x-tex">m\alpha</annotation></semantics></math>. Si les tests sont indépendants, la probabilité de n’en avoir aucun est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>m</mi></msup></mrow><annotation encoding="application/x-tex">(1-\alpha)^m</annotation></semantics></math>.</p>
+</div>
+<p>Pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">m = 14</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>05</mn></mrow><annotation encoding="application/x-tex">\alpha = 0{,}05</annotation></semantics></math>, l’indépendance donnerait 51&nbsp;%. Nos matrices se ressemblent, donc le vrai chiffre est plus bas. On peut le <strong>calculer</strong>.</p>
+<div id="prp-corrige" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 4 (Une probabilité critique qui tient compte du choix)</strong></span> On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi mathvariant="normal">min</mi></msub><annotation encoding="application/x-tex">p_{\min}</annotation></semantics></math> la plus petite des <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> probabilités critiques. On mélange les wilayas au hasard <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> fois. À chaque mélange, on refait <strong>les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> tests</strong> et l’on garde la plus petite probabilité, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>b</mi></msub><annotation encoding="application/x-tex">q_b</annotation></semantics></math>. On pose <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mtext mathvariant="normal">corr</mtext></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mrow><mtext mathvariant="normal">nombre de mélanges avec </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>q</mi><mi>b</mi></msub><mo>≤</mo><msub><mi>p</mi><mi mathvariant="normal">min</mi></msub></mrow><mrow><mi>B</mi><mo>+</mo><mn>1</mn></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+p_{\text{corr}} = \frac{1 + \text{nombre de mélanges avec } q_b \leq p_{\min}}{B + 1} .
+</annotation></semantics></math> Si les valeurs sont réparties au hasard entre les territoires, la probabilité que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mtext mathvariant="normal">corr</mtext></msub><mo>≤</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">p_{\text{corr}} \leq \alpha</annotation></semantics></math> est au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>, quel que soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>Si la répartition est due au hasard, la carte observée et les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> cartes mélangées jouent le même rôle : toutes les permutations sont également probables. On les classe par leur plus petite probabilité critique, calculée de la même façon pour toutes. Le rang de la carte observée parmi les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">B+1</annotation></semantics></math> est alors uniforme, ou plus grand en cas d’ex æquo. Le nombre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mtext mathvariant="normal">corr</mtext></msub><annotation encoding="application/x-tex">p_{\text{corr}}</annotation></semantics></math> est ce rang divisé par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">B+1</annotation></semantics></math>. La probabilité qu’il soit au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> est donc au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>.</p>
+</div>
+<p>Dans le programme, les <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>b</mi></msub><annotation encoding="application/x-tex">q_b</annotation></semantics></math> sont calculés à partir des mélanges eux-mêmes. Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>9</mn><mspace width="0.167em"></mspace><mn>999</mn></mrow><annotation encoding="application/x-tex">B = 9\,999</annotation></semantics></math>, la différence est négligeable.</p>
+</section>
+<section id="application-quatorze-matrices-deux-variables" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="application-quatorze-matrices-deux-variables"><span class="header-section-number">5</span> Application : quatorze matrices, deux variables</h2>
+<p>La famille réunit les matrices des chapitres 1 à 5. On a écarté celles qui isolent des wilayas (chapitre 7). Toutes sont normalisées par ligne.</p>
+<div class="figure-carte">
+<div id="fig-courbe" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Deux panneaux. Analphabétisme : douze points pleins à droite de la bande grise, deux points vides. Urbanisation : quatorze points vides dans la bande grise.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-courbe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../images/eco2-courbe.svg" class="img-fluid figure-img" alt="Deux panneaux. Analphabétisme : douze points pleins à droite de la bande grise, deux points vides. Urbanisation : quatorze points vides dans la bande grise.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-courbe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Courbe de spécification : l’indice de Moran pour quatorze matrices. Données ONS, RGPH 2008.
+</figcaption>
+</figure>
+</div>
+</div>
+<p><strong>Analphabétisme : un résultat robuste.</strong> L’indice est positif et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>0</mn><mo>,</mo><mn>05</mn></mrow><annotation encoding="application/x-tex">p &lt; 0{,}05</annotation></semantics></math> pour 12 matrices sur 14. Les deux exceptions s’expliquent. Avec les ordres 1 et 2, on est à la limite (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>053</mn></mrow><annotation encoding="application/x-tex">p = 0{,}053</annotation></semantics></math>). Avec un seuil de 722 km, chaque wilaya a en moyenne 37 voisines : c’est presque la matrice de la <a href="#prp-dense" class="quarto-xref">Proposition&nbsp;1</a>, qui ne voit rien.</p>
+<p><strong>Urbanisation : rien de détectable.</strong> Aucune des 14 matrices ne donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>0</mn><mo>,</mo><mn>05</mn></mrow><annotation encoding="application/x-tex">p &lt; 0{,}05</annotation></semantics></math>.</p>
+<section id="et-si-lon-ne-gardait-que-la-plus-belle" class="level3" data-number="5.1">
+<h3 data-number="5.1" class="anchored" data-anchor-id="et-si-lon-ne-gardait-que-la-plus-belle"><span class="header-section-number">5.1</span> Et si l’on ne gardait que la plus belle ?</h3>
+<p>Mélangeons les wilayas au hasard : il n’y a alors plus rien à trouver. Si l’on essaie les 14 matrices et que l’on garde la plus petite probabilité critique, on « découvre » quelque chose <strong>18,6 fois sur 100</strong>, au lieu de 5.</p>
+<p>La probabilité corrigée de la <a href="#prp-corrige" class="quarto-xref">Proposition&nbsp;4</a> règle ce problème.</p>
+<div id="tbl-corrigee" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-corrigee-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Tenir compte des quatorze essais
+</figcaption>
+<div aria-describedby="tbl-corrigee-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: right;">Plus petite <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> corrigée</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Analphabétisme</td>
+<td style="text-align: right;">0,0005</td>
+<td style="text-align: right;"><strong>0,0025</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Urbanisation</td>
+<td style="text-align: right;">0,170</td>
+<td style="text-align: right;"><strong>0,48</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Pour l’analphabétisme, la conclusion résiste à la correction.</p>
+</section>
+<section id="leffet-dépend-il-de-la-matrice" class="level3" data-number="5.2">
+<h3 data-number="5.2" class="anchored" data-anchor-id="leffet-dépend-il-de-la-matrice"><span class="header-section-number">5.2</span> L’effet dépend-il de la matrice ?</h3>
+<p>On a vu au chapitre 6 qu’il faut comparer des effets. Avec une matrice normalisée par ligne, l’effet total d’un choc commun est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mover><mi>ρ</mi><mo accent="true">̂</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1-\hat\rho)</annotation></semantics></math>.</p>
+<div class="figure-carte">
+<div id="fig-effets" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Quatorze points entre 0,78 et 2,72. Pour la contiguïté, un trait va de 1,16 à 4,57.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-effets-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../images/eco2-effets.svg" class="img-fluid figure-img" alt="Quatorze points entre 0,78 et 2,72. Pour la contiguïté, un trait va de 1,16 à 4,57.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-effets-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Effet total estimé selon la matrice.
+</figcaption>
+</figure>
+</div>
+</div>
+<div id="tbl-effets" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-effets-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Quelques lignes du tableau complet, donné par le programme
+</figcaption>
+<div aria-describedby="tbl-effets-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Matrice</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>ρ</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat\rho</annotation></semantics></math></th>
+<th style="text-align: right;">Effet total</th>
+<th style="text-align: right;">Log-vraisemblance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Contiguïté (référence)</td>
+<td style="text-align: right;">0,490</td>
+<td style="text-align: right;">1,96</td>
+<td style="text-align: right;">−146,68</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3 plus proches</td>
+<td style="text-align: right;">0,457</td>
+<td style="text-align: right;">1,84</td>
+<td style="text-align: right;">−145,85</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">4 plus proches</td>
+<td style="text-align: right;">0,480</td>
+<td style="text-align: right;">1,92</td>
+<td style="text-align: right;">−146,53</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">10 plus proches</td>
+<td style="text-align: right;">0,386</td>
+<td style="text-align: right;">1,63</td>
+<td style="text-align: right;">−149,26</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Distance inverse</td>
+<td style="text-align: right;">0,604</td>
+<td style="text-align: right;">2,53</td>
+<td style="text-align: right;">−149,20</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Distance inverse, carré</td>
+<td style="text-align: right;">0,632</td>
+<td style="text-align: right;">2,72</td>
+<td style="text-align: right;">−147,09</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">4 plus proches, route</td>
+<td style="text-align: right;">0,388</td>
+<td style="text-align: right;">1,63</td>
+<td style="text-align: right;">−148,01</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Seuil de 722 km</td>
+<td style="text-align: right;">−0,277</td>
+<td style="text-align: right;">0,78</td>
+<td style="text-align: right;">−149,92</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Sans le seuil de 722 km, l’effet va de <strong>1,6 à 2,7</strong> selon la matrice. Est-ce beaucoup ? Comparons avec l’incertitude statistique. Pour la contiguïté seule, l’intervalle de confiance à 95&nbsp;% va de <strong>1,2 à 4,6</strong>.</p>
+<p><strong>L’incertitude due aux données est ici plus grande que l’incertitude due au choix de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>.</strong> Avec 48 wilayas et une seule année, on sait que les voisines se ressemblent. On ne sait pas mesurer précisément de combien.</p>
+<p><strong>À vous de jouer.</strong> Gardez seulement les trois plus belles matrices, puis remettez-les toutes. Que croirait un lecteur qui ne voit que les trois premières ?</p>
+<section class="atelier" aria-label="Courbe de spécification pour quatorze matrices">
+<div class="at-reg">
+<div><label for="se-var">Variable</label><select id="se-var"><option value="analphabetisme">Analphabétisme</option><option value="urbanisation">Urbanisation</option></select></div>
+<div><label for="se-mes">Mesure</label><select id="se-mes"><option value="I">Indice de Moran</option><option value="e">Effet total</option></select></div>
+</div>
+<div class="at-boutons"><button type="button" id="se-belles">Garder les 3 plus belles</button><button type="button" id="se-tout">Tout montrer</button></div>
+<svg id="se-svg" role="img" aria-label="Résultat de chaque matrice cochée. Point plein : p inférieur à 0,05."></svg>
+<p class="at-dit" id="se-texte" aria-live="polite"></p>
+<details><summary>Choisir les matrices une par une</summary><div class="se-liste" id="se-liste"></div></details>
+</section>
+<script src="../../js/eco2-08.js" defer=""></script>
+<p>Point plein : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>0</mn><mo>,</mo><mn>05</mn></mrow><annotation encoding="application/x-tex">p &lt; 0{,}05</annotation></semantics></math>. Bande grise : 95&nbsp;% des valeurs quand on mélange les wilayas au hasard.</p>
+</section>
+</section>
+<section id="peut-on-laisser-les-données-choisir" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="peut-on-laisser-les-données-choisir"><span class="header-section-number">6</span> Peut-on laisser les données choisir ?</h2>
+<p>L’idée est tentante : garder la matrice qui a la plus grande vraisemblance. Testons-la sur des <strong>données simulées</strong>, où l’on connaît la vérité. On fabrique 1 000 fois des données avec la contiguïté comme vraie matrice, puis on demande à la vraisemblance de la retrouver parmi les 14.</p>
+<div id="tbl-simulation" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-simulation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Mille jeux de données simulés, 48 wilayas
+</figcaption>
+<div aria-describedby="tbl-simulation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Vrai <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math></th>
+<th style="text-align: right;">Contiguïté retrouvée</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>ρ</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat\rho</annotation></semantics></math> moyen, bonne matrice</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>ρ</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat\rho</annotation></semantics></math> moyen, 4 plus proches</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0,3</td>
+<td style="text-align: right;">22 fois sur 100</td>
+<td style="text-align: right;">0,21</td>
+<td style="text-align: right;">0,16</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0,6</td>
+<td style="text-align: right;">57 fois sur 100</td>
+<td style="text-align: right;">0,51</td>
+<td style="text-align: right;">0,43</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Trois leçons.</p>
+<ol type="1">
+<li><strong>Quand l’influence est faible, la vraisemblance se trompe le plus souvent.</strong> Elle fait mieux que le hasard, qui donnerait 7 fois sur 100, mais pas assez pour décider seule.</li>
+<li><strong>Se tromper de matrice n’est pas toujours grave.</strong> Avec quatre plus proches voisines, le coefficient baisse, sans disparaître. Avec le seuil de 722 km, il tombe à 0,10 quand le vrai vaut 0,6.</li>
+<li><strong>Même la bonne matrice sous-estime un peu <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math></strong> avec 48 observations.</li>
+</ol>
+<p><span class="citation" data-cites="stakhovych2009">Stakhovych et Bijmolt (<a href="#ref-stakhovych2009" role="doc-biblioref">2009</a>)</span> ont étudié cette question par simulation, avec d’autres tailles et d’autres matrices.</p>
+<p>On peut aussi <strong>pondérer</strong> : chaque matrice reçoit un poids proportionnel à sa vraisemblance, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><msub><mi>L</mi><mi>k</mi></msub></msup><annotation encoding="application/x-tex">e^{L_k}</annotation></semantics></math>, et l’on fait la moyenne des effets. Ici, on trouve 2,04. Cette moyenne n’a de sens que si la famille est raisonnable.</p>
+</section>
+<section id="une-méthode-en-six-étapes" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="une-méthode-en-six-étapes"><span class="header-section-number">7</span> Une méthode en six étapes</h2>
+<ol type="1">
+<li><strong>Le mécanisme.</strong> Écrire en une phrase par où passe l’influence : frontière, route, marché, imitation.</li>
+<li><strong>La référence.</strong> Choisir la matrice qui correspond à cette phrase.</li>
+<li><strong>La famille.</strong> Fixer les autres matrices raisonnables. Noter cette liste <strong>avant</strong> de calculer.</li>
+<li><strong>Le contrôle.</strong> Compter les isolés, les morceaux et les groupes forts (chapitre 7).</li>
+<li><strong>Le calcul.</strong> Faire tourner toute la famille, et corriger <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> du nombre d’essais.</li>
+<li><strong>Le compte rendu.</strong> Donner la référence, l’étendue des résultats et les exceptions.</li>
+</ol>
+<p>Voici un modèle de phrase.</p>
+<blockquote class="blockquote">
+<p>« Le taux d’analphabétisme de 2008 est regroupé dans l’espace (contiguïté : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>265</mn></mrow><annotation encoding="application/x-tex">I = 0{,}265</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>001</mn></mrow><annotation encoding="application/x-tex">p = 0{,}001</annotation></semantics></math>). Le résultat tient pour 12 des 14 matrices essayées ; les deux exceptions relient chaque wilaya à 13 et à 37 autres en moyenne. La probabilité critique corrigée des 14 essais est de 0,0025. L’effet total estimé vaut 1,96 (intervalle de confiance de 1,2 à 4,6), et de 1,6 à 2,7 selon la matrice, hors seuil de 722 km. »</p>
+</blockquote>
+</section>
+<section id="programmer-la-même-chose" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="programmer-la-même-chose"><span class="header-section-number">8</span> Programmer la même chose</h2>
+<p>Le programme construit la famille, calcule tout, corrige <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>, puis fait la simulation.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""ECO2, chapitre 8 : choisir W et mesurer la sensibilité au choix. NumPy seul. Durée : moins d'une minute.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">   Depuis la racine du dépôt :  python volumes/ECO2/code/08.py"""</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> csv</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>np.set_printoptions(precision<span class="op">=</span><span class="dv">3</span>, suppress<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>P, n <span class="op">=</span> <span class="st">"donnees/algerie/"</span>, <span class="dv">48</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> moran(W, y): z <span class="op">=</span> y <span class="op">-</span> y.mean()<span class="op">;</span> <span class="cf">return</span> z <span class="op">@</span> W <span class="op">@</span> z <span class="op">/</span> (z <span class="op">@</span> z)          <span class="co"># W normalisée par ligne, sans isolé</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> maximum(W, y, om<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Maximum de vraisemblance de y = a + rho W y + e, sur une grille puis affiné. Rend rho, la log-vraisemblance et la fonction."""</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    om <span class="op">=</span> np.linalg.eigvals(W) <span class="cf">if</span> om <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> om<span class="op">;</span> bas, haut <span class="op">=</span> <span class="bu">max</span>(<span class="dv">1</span> <span class="op">/</span> om.real.<span class="bu">min</span>(), <span class="op">-</span><span class="dv">2</span>), <span class="dv">1</span> <span class="op">/</span> om.real.<span class="bu">max</span>()<span class="op">;</span> m <span class="op">=</span> <span class="bu">len</span>(y)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    u, v <span class="op">=</span> y <span class="op">-</span> y.mean(), W <span class="op">@</span> y<span class="op">;</span> v <span class="op">=</span> v <span class="op">-</span> v.mean()<span class="op">;</span> a, b, c <span class="op">=</span> u <span class="op">@</span> u, u <span class="op">@</span> v, v <span class="op">@</span> v</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    L <span class="op">=</span> <span class="kw">lambda</span> r: <span class="op">-</span>m <span class="op">/</span> <span class="dv">2</span> <span class="op">*</span> (np.log(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> (a <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> r <span class="op">*</span> b <span class="op">+</span> r <span class="op">*</span> r <span class="op">*</span> c) <span class="op">/</span> m) <span class="op">+</span> <span class="dv">1</span>) <span class="op">+</span> np.log(<span class="dv">1</span> <span class="op">-</span> np.multiply.outer(r, om)).real.<span class="bu">sum</span>(<span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    g <span class="op">=</span> np.linspace(bas <span class="op">+</span> <span class="fl">1e-6</span>, haut <span class="op">-</span> <span class="fl">1e-6</span>, <span class="dv">401</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>): i <span class="op">=</span> L(g).argmax()<span class="op">;</span> g <span class="op">=</span> np.linspace(g[<span class="bu">max</span>(i <span class="op">-</span> <span class="dv">1</span>, <span class="dv">0</span>)], g[<span class="bu">min</span>(i <span class="op">+</span> <span class="dv">1</span>, <span class="bu">len</span>(g) <span class="op">-</span> <span class="dv">1</span>)], <span class="dv">41</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> g[L(g).argmax()]<span class="op">;</span> <span class="cf">return</span> r, L(r), L</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"1. Quatre villes sur une ligne (exemple inventé)"</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>y4 <span class="op">=</span> np.array([<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">8</span>, <span class="fl">10.</span>])<span class="op">;</span> W1 <span class="op">=</span> np.array([[<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>], [<span class="fl">.5</span>, <span class="dv">0</span>, <span class="fl">.5</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="fl">.5</span>, <span class="dv">0</span>, <span class="fl">.5</span>], [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>]])<span class="op">;</span> W2 <span class="op">=</span> (np.ones((<span class="dv">4</span>, <span class="dv">4</span>)) <span class="op">-</span> np.eye(<span class="dv">4</span>)) <span class="op">/</span> <span class="dv">3</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Moran : voisines immédiates"</span>, <span class="bu">round</span>(moran(W1, y4), <span class="dv">3</span>), <span class="st">"; toutes les autres"</span>, <span class="bu">round</span>(moran(W2, y4), <span class="dv">3</span>), <span class="st">"; moitié-moitié"</span>, <span class="bu">round</span>(moran((W1 <span class="op">+</span> W2) <span class="op">/</span> <span class="dv">2</span>, y4), <span class="dv">3</span>))</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>pts <span class="op">=</span> <span class="bu">list</span>(csv.DictReader(<span class="bu">open</span>(P <span class="op">+</span> <span class="st">"points_48.csv"</span>, encoding<span class="op">=</span><span class="st">"utf8"</span>)))<span class="op">;</span> code <span class="op">=</span> [p[<span class="st">"code"</span>] <span class="cf">for</span> p <span class="kw">in</span> pts]</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> lire(f, col<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    M <span class="op">=</span> np.zeros((n, n))</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> r <span class="kw">in</span> csv.DictReader(<span class="bu">open</span>(P <span class="op">+</span> f, encoding<span class="op">=</span><span class="st">"utf8"</span>)): i, j <span class="op">=</span> code.index(r[<span class="st">"code_i"</span>]), code.index(r[<span class="st">"code_j"</span>])<span class="op">;</span> M[i, j] <span class="op">=</span> M[j, i] <span class="op">=</span> <span class="bu">float</span>(r[col]) <span class="cf">if</span> col <span class="cf">else</span> <span class="dv">1</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> M</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>C, vol, route <span class="op">=</span> lire(<span class="st">"contiguite_48.csv"</span>), lire(<span class="st">"routes_48.csv"</span>, <span class="st">"km_vol"</span>), lire(<span class="st">"routes_48.csv"</span>, <span class="st">"km_route"</span>)<span class="op">;</span> vol, route <span class="op">=</span> vol <span class="op">+</span> np.diag([np.inf] <span class="op">*</span> n), route <span class="op">+</span> np.diag([np.inf] <span class="op">*</span> n)</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> proches(D, k):</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    K <span class="op">=</span> np.zeros((n, n))</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, o <span class="kw">in</span> <span class="bu">enumerate</span>(np.argsort(D, axis<span class="op">=</span><span class="dv">1</span>, kind<span class="op">=</span><span class="st">"stable"</span>)): K[i, o[:k]] <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> K</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>C2 <span class="op">=</span> (C <span class="op">+</span> C <span class="op">@</span> C <span class="op">&gt;</span> <span class="dv">0</span>) <span class="op">*</span> <span class="fl">1.</span><span class="op">;</span> np.fill_diagonal(C2, <span class="dv">0</span>)</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>FAMILLE <span class="op">=</span> {<span class="st">"Contiguïté"</span>: C, <span class="st">"Contiguïté, ordres 1 et 2"</span>: C2, <span class="op">**</span>{<span class="ss">f"</span><span class="sc">{</span>k<span class="sc">}</span><span class="ss"> plus proches"</span>: proches(vol, k) <span class="cf">for</span> k <span class="kw">in</span> (<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">10</span>)}, <span class="st">"Seuil de 722 km"</span>: (vol <span class="op">&lt;=</span> <span class="dv">722</span>) <span class="op">*</span> <span class="fl">1.</span>,</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>           <span class="st">"Distance inverse"</span>: <span class="dv">1</span> <span class="op">/</span> vol, <span class="st">"Distance inverse, carré"</span>: vol <span class="op">**</span> <span class="op">-</span><span class="dv">2</span>, <span class="st">"Distance inverse, cube"</span>: vol <span class="op">**</span> <span class="op">-</span><span class="dv">3</span>, <span class="st">"4 plus proches, route"</span>: proches(route, <span class="dv">4</span>), <span class="st">"Route inverse, carré"</span>: route <span class="op">**</span> <span class="op">-</span><span class="dv">2</span>}</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>W <span class="op">=</span> {k: B <span class="op">/</span> B.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>) <span class="cf">for</span> k, B <span class="kw">in</span> FAMILLE.items()}<span class="op">;</span> A <span class="op">=</span> np.stack(<span class="bu">list</span>(W.values()))<span class="op">;</span> noms <span class="op">=</span> <span class="bu">list</span>(W)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> <span class="bu">list</span>(csv.DictReader(<span class="bu">open</span>(P <span class="op">+</span> <span class="st">"wilayas_2008.csv"</span>, encoding<span class="op">=</span><span class="st">"utf8"</span>)))<span class="op">;</span> h <span class="op">=</span> np.random.default_rng(<span class="dv">8</span>)<span class="op">;</span> B <span class="op">=</span> <span class="dv">9999</span><span class="op">;</span> RES <span class="op">=</span> {}</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> v <span class="kw">in</span> (<span class="st">"analphabetisme"</span>, <span class="st">"urbanisation"</span>):</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> np.array([<span class="bu">float</span>(r[v]) <span class="cf">for</span> r <span class="kw">in</span> t])<span class="op">;</span> z <span class="op">=</span> y <span class="op">-</span> y.mean()<span class="op">;</span> I <span class="op">=</span> np.array([moran(w, y) <span class="cf">for</span> w <span class="kw">in</span> A])</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    Z <span class="op">=</span> np.stack([h.permutation(z) <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(B)], axis<span class="op">=</span><span class="dv">1</span>)<span class="op">;</span> IP <span class="op">=</span> np.stack([(Z <span class="op">*</span> (w <span class="op">@</span> Z)).<span class="bu">sum</span>(<span class="dv">0</span>) <span class="cf">for</span> w <span class="kw">in</span> A]) <span class="op">/</span> (z <span class="op">@</span> z)    <span class="co"># les mêmes permutations pour toutes les matrices</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> ((IP <span class="op">&gt;=</span> I[:, <span class="va">None</span>] <span class="op">-</span> <span class="fl">1e-12</span>).<span class="bu">sum</span>(<span class="dv">1</span>) <span class="op">+</span> <span class="dv">1</span>) <span class="op">/</span> (B <span class="op">+</span> <span class="dv">1</span>)<span class="op">;</span> petit <span class="op">=</span> ((B <span class="op">-</span> np.argsort(np.argsort(IP, axis<span class="op">=</span><span class="dv">1</span>), axis<span class="op">=</span><span class="dv">1</span>)) <span class="op">/</span> B).<span class="bu">min</span>(<span class="dv">0</span>)       <span class="co"># plus petite p de chaque permutation</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>    M <span class="op">=</span> [maximum(w, y) <span class="cf">for</span> w <span class="kw">in</span> A]<span class="op">;</span> L <span class="op">=</span> np.array([m[<span class="dv">1</span>] <span class="cf">for</span> m <span class="kw">in</span> M])<span class="op">;</span> poids <span class="op">=</span> np.exp(L <span class="op">-</span> L.<span class="bu">max</span>())<span class="op">;</span> poids <span class="op">/=</span> poids.<span class="bu">sum</span>()<span class="op">;</span> eff <span class="op">=</span> np.array([<span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> m[<span class="dv">0</span>]) <span class="cf">for</span> m <span class="kw">in</span> M])</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="ss">2. </span><span class="sc">{</span>v<span class="sc">}</span><span class="ch">\n</span><span class="sc">{</span><span class="st">'matrice'</span><span class="sc">:&lt;27}</span><span class="ss"> liens  Moran      p    rho  effet  log-vrais.  poids"</span>)</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k, w <span class="kw">in</span> <span class="bu">enumerate</span>(A): <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>noms[k]<span class="sc">:&lt;27}</span><span class="ss"> </span><span class="sc">{</span>(w <span class="op">&gt;</span> <span class="dv">0</span>)<span class="sc">.</span><span class="bu">sum</span>() <span class="op">/</span> n<span class="sc">:5.1f}</span><span class="ss"> </span><span class="sc">{</span>I[k]<span class="sc">:6.3f}</span><span class="ss"> </span><span class="sc">{</span>p[k]<span class="sc">:6.4f}</span><span class="ss"> </span><span class="sc">{</span>M[k][<span class="dv">0</span>]<span class="sc">:6.3f}</span><span class="ss"> </span><span class="sc">{</span>eff[k]<span class="sc">:6.2f}</span><span class="ss"> </span><span class="sc">{</span>L[k]<span class="sc">:11.2f}</span><span class="ss"> </span><span class="sc">{</span>poids[k]<span class="sc">:6.3f}</span><span class="ss">"</span>)</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    pc <span class="op">=</span> (np.<span class="bu">sum</span>(petit <span class="op">&lt;=</span> p.<span class="bu">min</span>()) <span class="op">+</span> <span class="dv">1</span>) <span class="op">/</span> (B <span class="op">+</span> <span class="dv">1</span>)<span class="op">;</span> faux <span class="op">=</span> (petit <span class="op">&lt;=</span> <span class="fl">.05</span>).mean()</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"p &lt; 0,05 pour </span><span class="sc">{</span>(p <span class="op">&lt;</span> <span class="fl">.05</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> matrices sur </span><span class="sc">{</span><span class="bu">len</span>(A)<span class="sc">}</span><span class="ss"> ; plus petite p : </span><span class="sc">{</span>p<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.4f}</span><span class="ss"> ; corrigée du choix : </span><span class="sc">{</span>pc<span class="sc">:.4f}</span><span class="ss"> ; fausses découvertes si l'on garde la plus petite : </span><span class="sc">{</span>faux<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"effet total moyen, pondéré par la vraisemblance : </span><span class="sc">{</span>poids <span class="op">@</span> eff<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>    f <span class="op">=</span> M[<span class="dv">0</span>][<span class="dv">2</span>]<span class="op">;</span> g <span class="op">=</span> np.linspace(<span class="op">-</span><span class="fl">.9</span>, <span class="fl">.999</span>, <span class="dv">19001</span>)<span class="op">;</span> g <span class="op">=</span> g[f(g) <span class="op">&gt;=</span> M[<span class="dv">0</span>][<span class="dv">1</span>] <span class="op">-</span> <span class="fl">1.9207</span>]<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"contiguïté : intervalle de confiance à 95 % pour rho, de </span><span class="sc">{</span>g[<span class="dv">0</span>]<span class="sc">:.2f}</span><span class="ss"> à </span><span class="sc">{</span>g[<span class="op">-</span><span class="dv">1</span>]<span class="sc">:.2f}</span><span class="ss">, donc effet de </span><span class="sc">{</span><span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> g[<span class="dv">0</span>])<span class="sc">:.2f}</span><span class="ss"> à </span><span class="sc">{</span><span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">-</span> g[<span class="op">-</span><span class="dv">1</span>])<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    RES[v] <span class="op">=</span> <span class="bu">dict</span>(I<span class="op">=</span>I, p<span class="op">=</span>p, rho<span class="op">=</span>np.array([m[<span class="dv">0</span>] <span class="cf">for</span> m <span class="kw">in</span> M]), eff<span class="op">=</span>eff, L<span class="op">=</span>L, poids<span class="op">=</span>poids, pc<span class="op">=</span>pc, faux<span class="op">=</span>faux, ic<span class="op">=</span>(g[<span class="dv">0</span>], g[<span class="op">-</span><span class="dv">1</span>]), bande<span class="op">=</span>np.quantile(IP, [<span class="fl">.025</span>, <span class="fl">.975</span>], axis<span class="op">=</span><span class="dv">1</span>))</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">3. Données simulées : la vraie matrice est la contiguïté. La plus grande vraisemblance la retrouve-t-elle ?"</span>)</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>OM <span class="op">=</span> [np.linalg.eigvals(w) <span class="cf">for</span> w <span class="kw">in</span> A]<span class="op">;</span> SIM <span class="op">=</span> {}</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> r0 <span class="kw">in</span> (<span class="fl">.3</span>, <span class="fl">.6</span>):</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>    G <span class="op">=</span> np.linalg.inv(np.eye(n) <span class="op">-</span> r0 <span class="op">*</span> A[<span class="dv">0</span>])<span class="op">;</span> R <span class="op">=</span> np.array([[maximum(w, yy, o)[:<span class="dv">2</span>] <span class="cf">for</span> w, o <span class="kw">in</span> <span class="bu">zip</span>(A, OM)] <span class="cf">for</span> yy <span class="kw">in</span> (G <span class="op">@</span> h.normal(size<span class="op">=</span>(n, <span class="dv">1000</span>))).T])</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>    SIM[r0] <span class="op">=</span> ((R[:, :, <span class="dv">1</span>].argmax(<span class="dv">1</span>) <span class="op">==</span> <span class="dv">0</span>).mean(), R[:, :, <span class="dv">0</span>].mean(<span class="dv">0</span>))<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"rho = </span><span class="sc">{</span>r0<span class="sc">}</span><span class="ss"> : retrouvée </span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> SIM[r0][<span class="dv">0</span>]<span class="sc">:.0f}</span><span class="ss"> fois sur 100 ; rho moyen estimé avec la vraie matrice </span><span class="sc">{</span>SIM[r0][<span class="dv">1</span>][<span class="dv">0</span>]<span class="sc">:.2f}</span><span class="ss">, avec 4 plus proches </span><span class="sc">{</span>SIM[r0][<span class="dv">1</span>][<span class="dv">3</span>]<span class="sc">:.2f}</span><span class="ss">, avec le seuil de 722 km </span><span class="sc">{</span>SIM[r0][<span class="dv">1</span>][<span class="dv">8</span>]<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Sortie :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>1. Quatre villes sur une ligne (exemple inventé)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>Moran : voisines immédiates 0.5 ; toutes les autres -0.333 ; moitié-moitié 0.083</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>2. analphabetisme</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>matrice                     liens  Moran      p    rho  effet  log-vrais.  poids</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>Contiguïté                    4.9  0.265 0.0011  0.490   1.96     -146.68  0.105</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>Contiguïté, ordres 1 et 2    13.3  0.067 0.0531  0.369   1.58     -149.52  0.006</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>3 plus proches                3.0  0.348 0.0005  0.457   1.84     -145.85  0.241</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>4 plus proches                4.0  0.282 0.0007  0.480   1.92     -146.53  0.123</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>5 plus proches                5.0  0.248 0.0008  0.531   2.13     -146.57  0.117</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>6 plus proches                6.0  0.206 0.0031  0.515   2.06     -147.31  0.056</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>8 plus proches                8.0  0.124 0.0195  0.430   1.76     -148.77  0.013</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>10 plus proches              10.0  0.090 0.0343  0.386   1.63     -149.26  0.008</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>Seuil de 722 km              36.9 -0.035 0.6655 -0.277   0.78     -149.92  0.004</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>Distance inverse             47.0  0.055 0.0086  0.604   2.53     -149.20  0.008</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>Distance inverse, carré      47.0  0.175 0.0019  0.632   2.72     -147.09  0.070</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>Distance inverse, cube       47.0  0.276 0.0008  0.536   2.16     -146.14  0.180</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>4 plus proches, route         4.0  0.215 0.0065  0.388   1.63     -148.01  0.028</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>Route inverse, carré         47.0  0.157 0.0032  0.589   2.43     -147.65  0.040</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>p &lt; 0,05 pour 12 matrices sur 14 ; plus petite p : 0.0005 ; corrigée du choix : 0.0025 ; fausses découvertes si l'on garde la plus petite : 0.186</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>effet total moyen, pondéré par la vraisemblance : 2.04</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>contiguïté : intervalle de confiance à 95 % pour rho, de 0.14 à 0.78, donc effet de 1.16 à 4.57</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>2. urbanisation</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>matrice                     liens  Moran      p    rho  effet  log-vrais.  poids</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>Contiguïté                    4.9  0.047 0.2239  0.105   1.12     -194.97  0.074</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>Contiguïté, ordres 1 et 2    13.3  0.015 0.2043  0.083   1.09     -195.06  0.067</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>3 plus proches                3.0  0.031 0.3075  0.056   1.06     -195.05  0.068</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>4 plus proches                4.0  0.008 0.3551  0.020   1.02     -195.09  0.066</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>5 plus proches                5.0  0.003 0.3504  0.008   1.01     -195.09  0.065</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>6 plus proches                6.0 -0.016 0.4306 -0.058   0.94     -195.07  0.067</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>8 plus proches                8.0 -0.003 0.3310 -0.013   0.99     -195.09  0.065</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>10 plus proches              10.0  0.011 0.2293  0.058   1.06     -195.08  0.066</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>Seuil de 722 km              36.9 -0.041 0.7412 -0.392   0.72     -194.71  0.096</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>Distance inverse             47.0 -0.006 0.2466 -0.141   0.88     -195.07  0.067</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>Distance inverse, carré      47.0  0.025 0.2097  0.137   1.16     -195.01  0.071</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>Distance inverse, cube       47.0  0.065 0.1702  0.166   1.20     -194.83  0.085</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>4 plus proches, route         4.0 -0.052 0.6213 -0.121   0.89     -194.94  0.076</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>Route inverse, carré         47.0 -0.012 0.4161 -0.076   0.93     -195.07  0.067</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>p &lt; 0,05 pour 0 matrices sur 14 ; plus petite p : 0.1702 ; corrigée du choix : 0.4800 ; fausses découvertes si l'on garde la plus petite : 0.186</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>effet total moyen, pondéré par la vraisemblance : 1.00</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>contiguïté : intervalle de confiance à 95 % pour rho, de -0.32 à 0.50, donc effet de 0.75 à 2.01</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>3. Données simulées : la vraie matrice est la contiguïté. La plus grande vraisemblance la retrouve-t-elle ?</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>rho = 0.3 : retrouvée 22 fois sur 100 ; rho moyen estimé avec la vraie matrice 0.21, avec 4 plus proches 0.16, avec le seuil de 722 km -0.10</span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>rho = 0.6 : retrouvée 57 fois sur 100 ; rho moyen estimé avec la vraie matrice 0.51, avec 4 plus proches 0.43, avec le seuil de 722 km 0.10</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ECO2, chapitre 8 : choisir W et mesurer la sensibilite au choix. R de base.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Depuis la racine du dépôt :  Rscript volumes/ECO2/code/08.R</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>P <span class="ot">&lt;-</span> <span class="st">"donnees/algerie/"</span>; n <span class="ot">&lt;-</span> <span class="dv">48</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">paste0</span>(P, <span class="st">"points_48.csv"</span>), <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">code =</span> <span class="st">"character"</span>)); w08 <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">paste0</span>(P, <span class="st">"wilayas_2008.csv"</span>))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>lire <span class="ot">&lt;-</span> <span class="cf">function</span>(f, <span class="at">col =</span> <span class="cn">NULL</span>) { r <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">paste0</span>(P, f), <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">code_i =</span> <span class="st">"character"</span>, <span class="at">code_j =</span> <span class="st">"character"</span>))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  M <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, n, n); ij <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">match</span>(r<span class="sc">$</span>code_i, p<span class="sc">$</span>code), <span class="fu">match</span>(r<span class="sc">$</span>code_j, p<span class="sc">$</span>code)); x <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">is.null</span>(col)) <span class="dv">1</span> <span class="cf">else</span> r[[col]]; M[ij] <span class="ot">&lt;-</span> x; M[ij[, <span class="dv">2</span><span class="sc">:</span><span class="dv">1</span>]] <span class="ot">&lt;-</span> x; M }</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>C <span class="ot">&lt;-</span> <span class="fu">lire</span>(<span class="st">"contiguite_48.csv"</span>); vol <span class="ot">&lt;-</span> <span class="fu">lire</span>(<span class="st">"routes_48.csv"</span>, <span class="st">"km_vol"</span>); route <span class="ot">&lt;-</span> <span class="fu">lire</span>(<span class="st">"routes_48.csv"</span>, <span class="st">"km_route"</span>); <span class="fu">diag</span>(vol) <span class="ot">&lt;-</span> <span class="fu">diag</span>(route) <span class="ot">&lt;-</span> <span class="cn">Inf</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>proches <span class="ot">&lt;-</span> <span class="cf">function</span>(D, k) { K <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, n, n); <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>n) K[i, <span class="fu">order</span>(D[i, ])[<span class="dv">1</span><span class="sc">:</span>k]] <span class="ot">&lt;-</span> <span class="dv">1</span>; K }</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>C2 <span class="ot">&lt;-</span> ((C <span class="sc">+</span> C <span class="sc">%*%</span> C) <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">*</span> <span class="dv">1</span>; <span class="fu">diag</span>(C2) <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">list</span>(<span class="st">"Contiguite"</span> <span class="ot">=</span> C, <span class="st">"Contiguite, ordres 1 et 2"</span> <span class="ot">=</span> C2), <span class="fu">setNames</span>(<span class="fu">lapply</span>(<span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">10</span>), <span class="cf">function</span>(k) <span class="fu">proches</span>(vol, k)), <span class="fu">paste</span>(<span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">10</span>), <span class="st">"plus proches"</span>)),</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="st">"Seuil de 722 km"</span> <span class="ot">=</span> (vol <span class="sc">&lt;=</span> <span class="dv">722</span>) <span class="sc">*</span> <span class="dv">1</span>, <span class="st">"Distance inverse"</span> <span class="ot">=</span> <span class="dv">1</span> <span class="sc">/</span> vol, <span class="st">"Distance inverse, carre"</span> <span class="ot">=</span> vol<span class="sc">^-</span><span class="dv">2</span>, <span class="st">"Distance inverse, cube"</span> <span class="ot">=</span> vol<span class="sc">^-</span><span class="dv">3</span>, <span class="st">"4 plus proches, route"</span> <span class="ot">=</span> <span class="fu">proches</span>(route, <span class="dv">4</span>), <span class="st">"Route inverse, carre"</span> <span class="ot">=</span> route<span class="sc">^-</span><span class="dv">2</span>))</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>W <span class="ot">&lt;-</span> <span class="fu">lapply</span>(B, <span class="cf">function</span>(M) M <span class="sc">/</span> <span class="fu">rowSums</span>(M))</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>maximum <span class="ot">&lt;-</span> <span class="cf">function</span>(W, y) { om <span class="ot">&lt;-</span> <span class="fu">eigen</span>(W, <span class="at">only.values =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>values; u <span class="ot">&lt;-</span> y <span class="sc">-</span> <span class="fu">mean</span>(y); v <span class="ot">&lt;-</span> <span class="fu">c</span>(W <span class="sc">%*%</span> y); v <span class="ot">&lt;-</span> v <span class="sc">-</span> <span class="fu">mean</span>(v)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  L <span class="ot">&lt;-</span> <span class="cf">function</span>(r) <span class="sc">-</span>n <span class="sc">/</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="fu">log</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> <span class="fu">mean</span>((u <span class="sc">-</span> r <span class="sc">*</span> v)<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">+</span> <span class="fu">sum</span>(<span class="fu">Re</span>(<span class="fu">log</span>(<span class="fu">as.complex</span>(<span class="dv">1</span> <span class="sc">-</span> r <span class="sc">*</span> om))))</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  o <span class="ot">&lt;-</span> <span class="fu">optimize</span>(L, <span class="fu">c</span>(<span class="fu">max</span>(<span class="dv">1</span> <span class="sc">/</span> <span class="fu">min</span>(<span class="fu">Re</span>(om)), <span class="sc">-</span><span class="dv">2</span>) <span class="sc">+</span> <span class="fl">1e-6</span>, <span class="dv">1</span> <span class="sc">/</span> <span class="fu">max</span>(<span class="fu">Re</span>(om)) <span class="sc">-</span> <span class="fl">1e-6</span>), <span class="at">maximum =</span> <span class="cn">TRUE</span>, <span class="at">tol =</span> <span class="fl">1e-9</span>); <span class="fu">c</span>(<span class="at">rho =</span> o<span class="sc">$</span>maximum, <span class="at">logv =</span> o<span class="sc">$</span>objective) }</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">8</span>); R <span class="ot">&lt;-</span> <span class="dv">4999</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (v <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"analphabetisme"</span>, <span class="st">"urbanisation"</span>)) {</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  y <span class="ot">&lt;-</span> w08[[v]]; z <span class="ot">&lt;-</span> y <span class="sc">-</span> <span class="fu">mean</span>(y); Z <span class="ot">&lt;-</span> <span class="fu">replicate</span>(R, <span class="fu">sample</span>(z))</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  I <span class="ot">&lt;-</span> <span class="fu">sapply</span>(W, <span class="cf">function</span>(w) <span class="fu">sum</span>(z <span class="sc">*</span> (w <span class="sc">%*%</span> z)) <span class="sc">/</span> <span class="fu">sum</span>(z<span class="sc">^</span><span class="dv">2</span>)); IP <span class="ot">&lt;-</span> <span class="fu">sapply</span>(W, <span class="cf">function</span>(w) <span class="fu">colSums</span>(Z <span class="sc">*</span> (w <span class="sc">%*%</span> Z)) <span class="sc">/</span> <span class="fu">sum</span>(z<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  pv <span class="ot">&lt;-</span> (<span class="fu">colSums</span>(<span class="fu">sweep</span>(IP, <span class="dv">2</span>, I <span class="sc">-</span> <span class="fl">1e-12</span>, <span class="st">"&gt;="</span>)) <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> (R <span class="sc">+</span> <span class="dv">1</span>); petit <span class="ot">&lt;-</span> <span class="fu">apply</span>(<span class="fu">apply</span>(IP, <span class="dv">2</span>, <span class="cf">function</span>(x) (R <span class="sc">+</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">rank</span>(x)) <span class="sc">/</span> R), <span class="dv">1</span>, min)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  M <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(W, maximum, <span class="at">y =</span> y)); <span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">"</span>, v, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>); <span class="fu">print</span>(<span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">moran =</span> I, <span class="at">p =</span> pv, M, <span class="at">effet =</span> <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> M[, <span class="st">"rho"</span>])), <span class="dv">3</span>))</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"p corrigee du choix :"</span>, <span class="fu">round</span>((<span class="fu">sum</span>(petit <span class="sc">&lt;=</span> <span class="fu">min</span>(pv)) <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> (R <span class="sc">+</span> <span class="dv">1</span>), <span class="dv">3</span>), <span class="st">"  fausses decouvertes si l'on garde la plus petite :"</span>, <span class="fu">round</span>(<span class="fu">mean</span>(petit <span class="sc">&lt;=</span> .<span class="dv">05</span>), <span class="dv">3</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Sortie :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a> analphabetisme </span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                           moran     p    rho     logv effet</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>Contiguite                 0.265 0.002  0.490 -146.679 1.962</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>Contiguite, ordres 1 et 2  0.067 0.050  0.369 -149.517 1.585</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>3 plus proches             0.348 0.001  0.457 -145.847 1.843</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>4 plus proches             0.282 0.001  0.480 -146.525 1.923</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>5 plus proches             0.248 0.003  0.531 -146.568 2.131</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>6 plus proches             0.206 0.004  0.515 -147.306 2.060</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>8 plus proches             0.124 0.020  0.430 -148.770 1.755</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>10 plus proches            0.090 0.031  0.386 -149.260 1.630</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>Seuil de 722 km           -0.035 0.654 -0.277 -149.919 0.783</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>Distance inverse           0.055 0.009  0.604 -149.205 2.525</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>Distance inverse, carre    0.175 0.003  0.632 -147.085 2.718</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>Distance inverse, cube     0.276 0.001  0.536 -146.140 2.157</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>4 plus proches, route      0.215 0.006  0.388 -148.007 1.634</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>Route inverse, carre       0.157 0.004  0.589 -147.648 2.434</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>p corrigee du choix : 0.004   fausses decouvertes si l'on garde la plus petite : 0.183 </span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a> urbanisation </span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>                           moran     p    rho     logv effet</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>Contiguite                 0.047 0.221  0.105 -194.972 1.117</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>Contiguite, ordres 1 et 2  0.015 0.207  0.083 -195.063 1.091</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>3 plus proches             0.031 0.295  0.056 -195.050 1.060</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>4 plus proches             0.008 0.356  0.020 -195.088 1.020</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>5 plus proches             0.003 0.356  0.008 -195.091 1.008</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>6 plus proches            -0.016 0.435 -0.058 -195.070 0.945</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>8 plus proches            -0.003 0.337 -0.013 -195.091 0.988</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>10 plus proches            0.011 0.230  0.058 -195.077 1.062</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>Seuil de 722 km           -0.041 0.741 -0.392 -194.706 0.718</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>Distance inverse          -0.006 0.231 -0.141 -195.071 0.876</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>Distance inverse, carre    0.025 0.195  0.137 -195.009 1.159</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>Distance inverse, cube     0.065 0.157  0.166 -194.830 1.199</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>4 plus proches, route     -0.052 0.618 -0.121 -194.942 0.892</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>Route inverse, carre      -0.012 0.410 -0.076 -195.070 0.929</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>p corrigee du choix : 0.459   fausses decouvertes si l'on garde la plus petite : 0.183</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>Python et R tirent des mélanges différents. Les indices et les coefficients sont identiques. Les probabilités critiques diffèrent un peu, ce qui est normal. Pour l’analphabétisme, la version corrigée vaut 0,0025 avec Python et 0,004 avec R : la conclusion est la même.</p>
+</section>
+<section id="interpréter" class="level2" data-number="9">
+<h2 data-number="9" class="anchored" data-anchor-id="interpréter"><span class="header-section-number">9</span> Interpréter</h2>
+<p><strong>Sens statistique.</strong> Une probabilité critique répond à une question posée <strong>avant</strong>. Si l’on choisit la question après avoir vu les réponses, elle ne veut plus dire la même chose.</p>
+<p><strong>Sens économique.</strong> Les 14 matrices sont 14 histoires. Qu’elles s’accordent sur l’analphabétisme rassure sur le regroupement. Cela ne dit pas <strong>pourquoi</strong> les voisines se ressemblent : contagion, histoire commune ou pauvreté partagée donneraient la même carte.</p>
+<p><strong>Limites.</strong></p>
+<ul>
+<li>La robustesse à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> n’est pas la robustesse à tout. Une variable oubliée fausserait les 14 résultats à la fois.</li>
+<li>La correction porte sur les matrices essayées <strong>et déclarées</strong>. Elle ne peut rien contre un essai caché.</li>
+<li>L’effet total suppose que le modèle est bon. C’est l’objet des volumes suivants.</li>
+</ul>
+</section>
+<section id="exercices" class="level2" data-number="10">
+<h2 data-number="10" class="anchored" data-anchor-id="exercices"><span class="header-section-number">10</span> Exercices</h2>
+<section id="exercices-fondamentaux" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="exercices-fondamentaux">Exercices fondamentaux</h3>
+<p><strong>Exercice 1.</strong> Reprenez les quatre villes avec les valeurs 2, 10, 4 et 8, dans l’ordre A, B, C, D. Calculez l’indice de Moran avec les voisines immédiates, puis avec toutes les autres.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 1">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>4</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>4</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>2</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">z = (-4 ;\; 4 ;\; -2 ;\; 2)'</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>z</mi><mo>′</mo></msup><mi>z</mi><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">z'z = 40</annotation></semantics></math>. Les moyennes des voisines sont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>3</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>3</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">(4 ;\; -3 ;\; 3 ;\; -2)'</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>z</mi><mo>′</mo></msup><msub><mi>W</mi><mn>1</mn></msub><mi>z</mi><mo>=</mo><mi>−</mi><mn>16</mn><mo>−</mo><mn>12</mn><mo>−</mo><mn>6</mn><mo>−</mo><mn>4</mn><mo>=</mo><mi>−</mi><mn>38</mn></mrow><annotation encoding="application/x-tex">z'W_1z = -16 - 12 - 6 - 4 = -38</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>1</mn></msub><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>95</mn></mrow><annotation encoding="application/x-tex">I_1 = -0{,}95</annotation></semantics></math> : les voisines sont très différentes.</p>
+<p>Avec toutes les autres, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>2</mn></msub><mo>=</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">I_2 = -1/3</annotation></semantics></math>, comme avant. Cette matrice ne distingue pas les deux cartes.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 2.</strong> On essaie 5 matrices, avec des tests supposés indépendants au seuil de 5&nbsp;%. Quelle est la probabilité de trouver au moins un résultat « significatif » s’il n’y a rien ? Et avec 20 matrices ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 2">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Avec 5 : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>0</mn><mo>,</mo><msup><mn>95</mn><mn>5</mn></msup><mo>=</mo><mn>0</mn><mo>,</mo><mn>226</mn></mrow><annotation encoding="application/x-tex">1 - 0{,}95^5 = 0{,}226</annotation></semantics></math>. Avec 20 : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>0</mn><mo>,</mo><msup><mn>95</mn><mn>20</mn></msup><mo>=</mo><mn>0</mn><mo>,</mo><mn>642</mn></mrow><annotation encoding="application/x-tex">1 - 0{,}95^{20} = 0{,}642</annotation></semantics></math>. En pratique, les matrices se ressemblent, et la probabilité est plus faible. Elle reste supérieure à 5&nbsp;%.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 3.</strong> Un article écrit : « Nous avons retenu les 3 plus proches voisins, car cette matrice donne l’indice de Moran le plus élevé. » Que lui reprochez-vous ? Réécrivez la phrase.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 3">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>La matrice est choisie <strong>d’après le résultat</strong>. La probabilité critique affichée est donc trop petite, et le lecteur ne sait pas ce que donnent les autres.</p>
+<p>Une version honnête : « Nous retenons la contiguïté, car l’offre scolaire est organisée par wilaya et les échanges se font entre wilayas limitrophes. L’annexe donne les résultats pour 13 autres matrices ; la probabilité critique corrigée des 14 essais est de 0,0025. »</p>
+</div>
+</div>
+</div>
+</section>
+<section id="exercices-intermédiaires" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="exercices-intermédiaires">Exercices intermédiaires</h3>
+<p><strong>Exercice 4.</strong> Pour les quatre villes de la section 3, on mélange les deux matrices avec un poids <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math> pour la première. Pour quelle valeur de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math> l’indice est-il nul ? Peut-on ainsi obtenir l’indice que l’on veut ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 4">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Par la <a href="#prp-melange" class="quarto-xref">Proposition&nbsp;2</a>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>5</mn><mi>λ</mi><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">I = 0{,}5\lambda - (1-\lambda)/3</annotation></semantics></math>. Il est nul pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>5</mn><mi>λ</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">0{,}5\lambda = (1-\lambda)/3</annotation></semantics></math>, soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\lambda = 0{,}4</annotation></semantics></math>.</p>
+<p>On peut obtenir toute valeur entre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">-1/3</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">0{,}5</annotation></semantics></math>. C’est un avertissement : un paramètre libre dans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> permet de régler le résultat. Il doit donc être fixé avant, estimé et déclaré, ou étudié dans la famille.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 5.</strong> Avec quatre villes sur une ligne et des valeurs toutes différentes, on fait le test de permutation exact, avec les 24 ordres possibles. Pour les valeurs 2, 4, 8 et 10 dans cet ordre, combien d’ordres donnent un indice au moins égal à 0,5 ? Peut-on obtenir <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>0</mn><mo>,</mo><mn>05</mn></mrow><annotation encoding="application/x-tex">p &lt; 0{,}05</annotation></semantics></math> ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 5">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 5
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Deux ordres seulement : 2, 4, 8, 10 et son inverse 10, 8, 4, 2. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>2</mn><mi>/</mi><mn>24</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>083</mn></mrow><annotation encoding="application/x-tex">p = 2/24 = 0{,}083</annotation></semantics></math>.</p>
+<p>Lire la ligne de gauche à droite ou de droite à gauche donne toujours le même indice. Chaque valeur de l’indice apparaît donc au moins deux fois, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> ne peut pas descendre au-dessous de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><mn>24</mn></mrow><annotation encoding="application/x-tex">2/24</annotation></semantics></math>. <strong>Avec quatre territoires, aucun résultat ne peut être significatif à 5&nbsp;%</strong>, même parfait.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 6.</strong> Deux matrices ont les log-vraisemblances <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>145</mn><mo>,</mo><mn>85</mn></mrow><annotation encoding="application/x-tex">-145{,}85</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>146</mn><mo>,</mo><mn>68</mn></mrow><annotation encoding="application/x-tex">-146{,}68</annotation></semantics></math>. Calculez leurs poids si elles sont les seules de la famille. La première est-elle nettement meilleure ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 6">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 6
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>La différence est de 0,83. Le rapport des vraisemblances est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mn>0</mn><mo>,</mo><mn>83</mn></mrow></msup><mo>=</mo><mn>2</mn><mo>,</mo><mn>29</mn></mrow><annotation encoding="application/x-tex">e^{0{,}83} = 2{,}29</annotation></semantics></math>. Les poids sont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>29</mn><mi>/</mi><mn>3</mn><mo>,</mo><mn>29</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>70</mn></mrow><annotation encoding="application/x-tex">2{,}29/3{,}29 = 0{,}70</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">0{,}30</annotation></semantics></math>. La première est préférée, mais la seconde garde un poids important : on ne peut pas l’écarter.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="problèmes-et-recherche" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="problèmes-et-recherche">Problèmes et recherche</h3>
+<p><strong>Exercice 7 (démonstration).</strong> On suppose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> normalisée par ligne et <strong>symétrique</strong>, sans isolé. Montrez que l’indice de Moran est compris entre la plus petite et la plus grande valeur propre de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>. Que peut-on dire d’un indice de 0,3 obtenu avec deux matrices différentes ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 7">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 7
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><msup><mi>z</mi><mo>′</mo></msup><mi>W</mi><mi>z</mi><mi>/</mi><msup><mi>z</mi><mo>′</mo></msup><mi>z</mi></mrow><annotation encoding="application/x-tex">I = z'Wz/z'z</annotation></semantics></math> est un quotient de Rayleigh. Pour une matrice symétrique, il est toujours compris entre la plus petite et la plus grande valeur propre.</p>
+<p>Ces bornes dépendent de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>. Pour une matrice où chacun regarde tous les autres, les valeurs propres sont 1, pour le vecteur constant, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-1/(n-1)</annotation></semantics></math>. Comme <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> est de somme nulle, il est orthogonal au vecteur constant, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math> ne peut valoir que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-1/(n-1)</annotation></semantics></math>. Un même 0,3 peut donc être faible pour une matrice et impossible pour une autre. <strong>On ne compare pas directement deux indices de Moran de matrices différentes</strong> ; on regarde où chacun se place dans sa bande de permutation.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 8 (données réelles).</strong> Un collègue retire de la famille le seuil de 722 km et la contiguïté d’ordres 1 et 2, puis écrit : « Le résultat tient pour les 12 matrices essayées. » Est-ce exact ? Est-ce honnête ? Que doit-il écrire ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 8">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 8
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>C’est exact pour les 12 matrices restantes, mais ce n’est pas honnête : la famille a été réduite <strong>après</strong> avoir vu les résultats, en retirant justement les deux exceptions.</p>
+<p>Il peut défendre l’idée que le seuil de 722 km est une mauvaise matrice : elle donne 37 voisines en moyenne, et la <a href="#prp-dense" class="quarto-xref">Proposition&nbsp;1</a> montre qu’elle ne peut presque rien voir. Mais il doit le dire : « Sur 14 matrices, 12 donnent <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>0</mn><mo>,</mo><mn>05</mn></mrow><annotation encoding="application/x-tex">p &lt; 0{,}05</annotation></semantics></math>. Les deux autres sont… et voici pourquoi elles diffèrent. » Mieux encore, il aurait dû écarter cette matrice <strong>avant</strong> le calcul, sur la seule base du nombre de voisines.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="vérifier-les-corrigés" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="vérifier-les-corrigés">Vérifier les corrigés</h3>
+<p>Le programme <a href="https://github.com/kebhic/spatial/blob/main/volumes/ECO2/code/08-exercices.py"><code>code/08-exercices.py</code></a> recalcule les nombres du chapitre et des corrigés, et s’arrête au premier désaccord.</p>
+</section>
+</section>
+<section id="pour-aller-plus-loin" class="level2" data-number="11">
+<h2 data-number="11" class="anchored" data-anchor-id="pour-aller-plus-loin"><span class="header-section-number">11</span> Pour aller plus loin</h2>
+<p><span class="citation" data-cites="lesage2014">LeSage et Pace (<a href="#ref-lesage2014" role="doc-biblioref">2014</a>)</span> défendent l’idée que la sensibilité à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> est souvent exagérée, surtout quand on lit les effets et non les coefficients. <span class="citation" data-cites="halleckvega2015">Halleck Vega et Elhorst (<a href="#ref-halleckvega2015" role="doc-biblioref">2015</a>)</span> proposent un modèle où la distance d’influence s’estime. <span class="citation" data-cites="simonsohn2020">Simonsohn et al. (<a href="#ref-simonsohn2020" role="doc-biblioref">2020</a>)</span> présentent la courbe de spécification pour toutes les sciences sociales. <span class="citation" data-cites="elhorst2010">Elhorst (<a href="#ref-elhorst2010" role="doc-biblioref">2010</a>)</span> donne des repères pour bien conduire une étude appliquée.</p>
+<p>Une question reste ouverte : comment choisir la <strong>famille</strong> ? La correction traite les essais dans la famille, mais rien n’oblige deux chercheurs à écrire la même liste.</p>
+</section>
+<section id="le-volume-en-une-page" class="level2" data-number="12">
+<h2 data-number="12" class="anchored" data-anchor-id="le-volume-en-une-page"><span class="header-section-number">12</span> Le volume en une page</h2>
+<div id="tbl-volume" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-volume-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Les huit chapitres du volume
+</figcaption>
+<div aria-describedby="tbl-volume-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Chapitre</th>
+<th style="text-align: left;">Question</th>
+<th style="text-align: left;">Réponse courte</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="../../volumes/ECO2/01-qui-est-voisin.html">1</a></td>
+<td style="text-align: left;">Qui touche qui ?</td>
+<td style="text-align: left;">Tour, reine, ordres</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="../../volumes/ECO2/02-construire-w.html">2</a></td>
+<td style="text-align: left;">Comment écrire <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> ?</td>
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>, puis une moyenne par ligne</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="../../volumes/ECO2/03-distances.html">3</a></td>
+<td style="text-align: left;">Et la distance ?</td>
+<td style="text-align: left;">Seuil, ou poids qui décroît</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="../../volumes/ECO2/04-plus-proches-voisins.html">4</a></td>
+<td style="text-align: left;">Et le Sahara ?</td>
+<td style="text-align: left;">Le même nombre de voisins pour tous</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="../../volumes/ECO2/05-reseaux-flux.html">5</a></td>
+<td style="text-align: left;">Par où passe-t-on ?</td>
+<td style="text-align: left;">Routes, avions, échanges</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="../../volumes/ECO2/06-normaliser.html">6</a></td>
+<td style="text-align: left;">Moyenne ou somme ?</td>
+<td style="text-align: left;">Par ligne, ou un seul facteur</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="../../volumes/ECO2/07-isoles-connexite.html">7</a></td>
+<td style="text-align: left;">Tout est-il relié ?</td>
+<td style="text-align: left;">Compter avant de calculer</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">Laquelle choisir ?</td>
+<td style="text-align: left;">Le mécanisme d’abord, puis tout montrer</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="à-retenir" class="level2" data-number="13">
+<h2 data-number="13" class="anchored" data-anchor-id="à-retenir"><span class="header-section-number">13</span> À retenir</h2>
+<ol type="1">
+<li>On choisit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> <strong>avant</strong> de voir le résultat, à partir du mécanisme.</li>
+<li>On essaie une famille de matrices, et on les montre <strong>toutes</strong>.</li>
+<li>Garder la plus belle crée de fausses découvertes : ici 18,6&nbsp;% au lieu de 5&nbsp;%.</li>
+<li>Une matrice trop dense ne voit rien : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math> tend vers <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-1/(n-1)</annotation></semantics></math>.</li>
+<li>La vraisemblance aide, mais ne suffit pas à choisir.</li>
+<li>Un résultat robuste à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> n’est pas encore une cause.</li>
+</ol>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-elhorst2010" class="csl-entry" role="listitem">
+Elhorst, J. P. (2010). <span>Applied Spatial Econometrics: Raising the Bar</span>. <em>Spatial Economic Analysis</em>, <em>5</em>(1), 9‑28. <a href="https://doi.org/10.1080/17421770903541772">https://doi.org/10.1080/17421770903541772</a>
+</div>
+<div id="ref-halleckvega2015" class="csl-entry" role="listitem">
+Halleck Vega, S., et Elhorst, J. P. (2015). <span>The SLX model</span>. <em>Journal of Regional Science</em>, <em>55</em>(3), 339‑363. <a href="https://doi.org/10.1111/jors.12188">https://doi.org/10.1111/jors.12188</a>
+</div>
+<div id="ref-lesage2014" class="csl-entry" role="listitem">
+LeSage, J., et Pace, R. (2014). <span>The Biggest Myth in Spatial Econometrics</span>. <em>Econometrics</em>, <em>2</em>(4), 217‑249. <a href="https://doi.org/10.3390/econometrics2040217">https://doi.org/10.3390/econometrics2040217</a>
+</div>
+<div id="ref-simonsohn2020" class="csl-entry" role="listitem">
+Simonsohn, U., Simmons, J. P., et Nelson, L. D. (2020). <span>Specification curve analysis</span>. <em>Nature Human Behaviour</em>, <em>4</em>(11), 1208‑1214. <a href="https://doi.org/10.1038/s41562-020-0912-z">https://doi.org/10.1038/s41562-020-0912-z</a>
+</div>
+<div id="ref-stakhovych2009" class="csl-entry" role="listitem">
+Stakhovych, S., et Bijmolt, T. H. A. (2009). <span>Specification of spatial models: A simulation study on weights matrices</span>. <em>Papers in Regional Science</em>, <em>88</em>(2), 389‑409. <a href="https://doi.org/10.1111/j.1435-5957.2008.00213.x">https://doi.org/10.1111/j.1435-5957.2008.00213.x</a>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/spatial\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Textes et figures CC BY-NC-SA 4.0. Programmes MIT. Limites territoriales ODbL.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
