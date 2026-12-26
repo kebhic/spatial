@@ -1,15 +1,19 @@
-"""Couverture d'un manuel : le réseau des wilayas voisines.   python outils/couverture.py ECO2"""
-import csv, importlib.util, json, sys
+"""Couverture d'un manuel : le réseau des wilayas voisines (ECO2), la croissance des PME (ECO1).   python outils/couverture.py ECO2"""
+import csv, importlib.util, json, math, sys
 from registre import R, V
 from figures import T, INK, FOND, ORA, ecrire
 c = sys.argv[1]; s = importlib.util.spec_from_file_location("f03", R / "volumes/ECO2/figures/03.py"); f = importlib.util.module_from_spec(s); s.loader.exec_module(f)
-x0, y0, x1, y1 = f.CARTE["boite"]; k = .5; X, Y = 38 - x0 * k, 268 - y0 * k; o = [f'<rect width="595" height="842" fill="#12352B"/>']; code = [p["code"] for p in f.PTS]
+x0, y0, x1, y1 = f.CARTE["boite"]; k = .5; X, Y = 38 - x0 * k, 268 - y0 * k; NUIT, CLAIR, SOUS = {"ECO1": ("#14283A", "#A9C4D6", "Du premier indice de Moran à la première étude")}.get(c, ("#12352B", "#C6DFBD", "Construire W, la normaliser, la choisir")); o = [f'<rect width="595" height="842" fill="{NUIT}"/>']; code = [p["code"] for p in f.PTS]
 P = [(X + a * k, Y + b * k) for a, b in f.XY]; L = [(code.index(r["code_i"]), code.index(r["code_j"])) for r in csv.DictReader((R / "donnees/algerie/contiguite_48.csv").open(encoding="utf8"))]
-o.append(f'<g transform="translate({X} {Y}) scale({k})"><path d="{f.CARTE["pays"]}" fill="#1B4A3C" stroke="#8FC08E" stroke-width="1.6"/></g>')
-for a, b in L: o.append(f'<path d="M{P[a][0]:.1f} {P[a][1]:.1f}L{P[b][0]:.1f} {P[b][1]:.1f}" stroke="#C6DFBD" stroke-width="1" stroke-opacity=".75"/>')
-b = code.index("06")
-for i, p in enumerate(P): o.append(f'<circle cx="{p[0]:.1f}" cy="{p[1]:.1f}" r="{7 if i == b else 3.2}" fill="{"#F08A4B" if i == b else FOND}"/>')
+if c == "ECO1":
+    D = {(r["periode"], r["code"]): int(r["pme"]) for r in csv.DictReader((R / "donnees/pme/pme_48.csv").open(encoding="utf8"))}; g = [100 / 19 * math.log(D["2022-12", w] / D["2003-12", w]) for w in code]; r = sorted(g)
+    o.append(f'<g transform="translate({X} {Y}) scale({k})">' + "".join(f'<path d="{w["d"]}" fill="{["#24425A", "#4A6B84", "#C98A66", "#E58A57", "#F6A66F"][min(4, r.index(v) * 5 // 48)]}" stroke="{NUIT}" stroke-width="2"/>' for w, v in zip(f.CARTE["wilayas"], g)) + "</g>")
+else:
+    o.append(f'<g transform="translate({X} {Y}) scale({k})"><path d="{f.CARTE["pays"]}" fill="#1B4A3C" stroke="#8FC08E" stroke-width="1.6"/></g>')
+    for a, b in L: o.append(f'<path d="M{P[a][0]:.1f} {P[a][1]:.1f}L{P[b][0]:.1f} {P[b][1]:.1f}" stroke="#C6DFBD" stroke-width="1" stroke-opacity=".75"/>')
+    b = code.index("06")
+    for i, p in enumerate(P): o.append(f'<circle cx="{p[0]:.1f}" cy="{p[1]:.1f}" r="{7 if i == b else 3.2}" fill="{"#F08A4B" if i == b else FOND}"/>')
 t = V[c]["titre"].split(); m = " ".join(t[:-2]); q = " ".join(t[-2:])
-o += [T(48, 70, "SPATIAL", 17, "#C6DFBD", g=700, i='letter-spacing="4"'), T(46, 136, m, 40, FOND, g=700), T(46, 182, q, 40, FOND, g=700), T(48, 216, "Construire W, la normaliser, la choisir", 19, "#F3B08A"),
-      T(X + (x1 * k), 760, "", 1), T(48, 790, "Hicham Kebieche", 19, FOND, g=700), T(48, 812, "Université Abderrahmane Mira de Béjaïa", 14, "#C6DFBD")]
+o += [T(48, 70, "SPATIAL", 17, CLAIR, g=700, i='letter-spacing="4"'), T(46, 136, m, 40, FOND, g=700), T(46, 182, q, 40, FOND, g=700), T(48, 216, SOUS, 19, "#F3B08A"),
+      T(X + (x1 * k), 760, "", 1), T(48, 790, "Hicham Kebieche", 19, FOND, g=700), T(48, 812, "Université Abderrahmane Mira de Béjaïa", 14, CLAIR)]
 ecrire(f"couverture-{c.lower()}", 595, 842, o, V[c]["titre"])

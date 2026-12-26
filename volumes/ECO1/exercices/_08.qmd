@@ -1,0 +1,96 @@
+### Exercices fondamentaux {.unnumbered}
+
+**Exercice 1.** Une wilaya inventée compte 3 600 PME fin 2018 et 4 000 fin 2019. Elle enregistre 180 créations en 2019 et 100 en 2020. Calculez les deux taux de création, puis $y$. Un collègue dit : « Les créations baissent de 44 %, donc $y = -44$. » Que répondez-vous ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+Les taux sont $1\,000 \times 180/3\,600 = 50$ et $1\,000 \times 100/4\,000 = 25$. Donc $y = 25 - 50 = -25$ créations pour 1 000 PME.
+
+Le collègue calcule une autre mesure : la variation en % du **nombre** de créations, $100/180 - 1 = -44$ %. Les deux sont légitimes, mais elles ne se comparent pas. C'est pourquoi le plan doit en choisir une.
+:::
+
+**Exercice 2.** Notre étude donne une pente de 0,47, avec un intervalle de −1,44 à 2,38. Ces phrases sont-elles permises ?
+
+(a) « L'urbanisation n'a aucun effet. »
+(b) « Une baisse supplémentaire de 5 créations par tranche de 10 points est peu compatible avec nos données. »
+(c) « Les habitants des villes n'ont pas moins créé d'entreprises que les autres. »
+(d) « La crise a supprimé un tiers des créations. »
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+(a) **Non.** L'intervalle contient zéro, mais aussi −1 et +2.
+
+(b) **Oui.** C'est exactement ce que l'intervalle exclut.
+
+(c) **Non.** Nous observons des wilayas, pas des personnes.
+
+(d) **Non.** Les créations ont baissé d'un tiers **pendant** la crise. Elles baissaient déjà avant, et des dossiers ont pu être retardés.
+:::
+
+**Exercice 3.** Reprenez les cinq villages. Avec la @prp-retirer, calculez la pente sans E, puis sans C. Pourquoi C, le village le plus mal prévu, ne change-t-il rien à la pente ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+**Sans E :** $e = -0{,}6$, $h = \frac15 + \frac{4}{10} = 0{,}6$. La pente est $-0{,}7 - \frac{2}{10} \times \frac{-0{,}6}{0{,}4} = -0{,}4$.
+
+**Sans C :** l'écart de $x$ à sa moyenne est nul. La correction est $\frac{0}{10} \times \dots = 0$, et la pente reste $-0{,}7$.
+
+C est au milieu : il tire la droite vers le haut, sans la faire tourner. Il change la constante, et surtout la précision.
+:::
+
+### Exercices intermédiaires {.unnumbered}
+
+**Exercice 4.** On garde l'écart-type attendu de 1,58 avec 48 wilayas. On suppose qu'il diminue comme $1/\sqrt n$. Combien de territoires faudrait-il pour détecter un effet de 2 ? Les 1 541 communes suffiraient-elles ? Que cache ce calcul ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+Il faut $2{,}8\,s = 2$, donc $s = 0{,}714$. Or $s = 1{,}58\sqrt{48/n}$. On obtient $n = 48 \times (1{,}58/0{,}714)^2 \approx 235$ territoires.
+
+Les communes suffiraient en apparence. Mais deux problèmes se cachent. Une commune crée très peu de PME par an : son taux est beaucoup plus agité. Et les communes voisines se ressemblent : 1 541 communes ne sont pas 1 541 informations indépendantes ([chapitre 5](05-effets-dependance.qmd)).
+:::
+
+**Exercice 5.** (a) Combien de tests indépendants faut-il pour avoir plus d'une chance sur deux de trouver un faux résultat ? (b) Avec 114 tests indépendants, quelle serait cette probabilité ? (c) Pourquoi trouvons-nous seulement 66 % ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 5"}
+(a) On cherche $1 - 0{,}95^k > 0{,}5$, donc $k > \ln 0{,}5/\ln 0{,}95 = 13{,}5$. Il en faut **14**.
+
+(b) $1 - 0{,}95^{114} = 99{,}7$ %.
+
+(c) Nos 114 calculs utilisent les mêmes wilayas et presque les mêmes variables. Ils se répètent en partie. La probabilité de 66 % est celle d'environ $\ln 0{,}34/\ln 0{,}95 \approx 21$ tests indépendants.
+:::
+
+**Exercice 6 (démonstration).** On fait $k$ tests, dépendants ou non. On déclare un résultat net seulement si $p < \alpha/k$. Montrez que la probabilité de trouver au moins un faux résultat ne dépasse pas $\alpha$. Notre plus beau résultat, $t = 2{,}05$ avec $p \approx 0{,}046$, résiste-t-il ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 6"}
+Chaque test se trompe avec une probabilité $\alpha/k$. D'après la @prp-fourches, la probabilité d'au moins une erreur est inférieure ou égale à $k \times \alpha/k = \alpha$. L'indépendance ne sert pas. C'est la **correction de Bonferroni**.
+
+Ici, le seuil devient $0{,}05/114 = 0{,}0004$. Le résultat n'y résiste pas du tout. Notre simulation est plus précise, car elle tient compte de la dépendance : un $t$ aussi grand apparaît dans 64 % des mondes sans aucun lien.
+:::
+
+### Exercices avancés {.unnumbered}
+
+**Exercice 7.** El Bayadh comptait 3 477 PME fin 2019 et 23 créations en juin 2020. Le total annuel affiché est zéro, ce qui est impossible. (a) Quelle est la plus petite valeur possible de son taux de 2020 ? (b) Dans quel sens cela change-t-il $y$ ? (c) Que faire : supprimer, corriger ou garder ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 7"}
+(a) Il y a eu au moins 23 créations. Le taux est donc d'au moins $1\,000 \times 23/3\,477 = 6{,}6$.
+
+(b) $y$ passe de $-34{,}1$ à $-27{,}5$ ou plus. Avec $-27{,}5$, la pente reste à 0,47.
+
+(c) On ne remplace pas une donnée officielle par une supposition. On garde la valeur publiée dans le calcul principal, comme le plan le prévoit, on signale l'anomalie, et l'on montre le résultat sans cette wilaya, puis avec la borne. Ici, les trois donnent la même réponse.
+:::
+
+**Exercice 8 (recherche).** Le fichier `pme_48.csv` contient aussi les **radiations**, c'est-à-dire les PME effacées du fichier. Écrivez en une page le plan d'une étude : « En 2020, les radiations ont-elles augmenté davantage là où la densité de PME était forte ? » N'ouvrez pas les données de 2020 avant d'avoir fini.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 8"}
+Un plan possible, à discuter :
+
+**Résultat.** Taux de radiation de 2020 moins celui de 2019, pour 1 000 PME présentes au début de l'année.
+
+**Calcul principal.** Moindres carrés sur 48 wilayas, écarts-types HC3 ; densité de fin 2018 comme variable étudiée, urbanisation comme contrôle.
+
+**Précision.** Écart-type de la pente calculé sur 2010 à 2014 ; effet important fixé avant.
+
+**Contrôles.** Placebo de 2017 à 2019 ; Moran des résidus ; sans le Sud ; sans chaque wilaya ; sans Béchar et Mila, dont les radiations de juin dépassent celles de l'année.
+
+**Danger principal.** Une radiation est un acte administratif. Si les contrôles de la CNAS se sont arrêtés pendant le confinement, les radiations peuvent **baisser** alors que des entreprises ferment. Il faut l'écrire avant, et chercher une autre source.
+
+**Règle de conclusion.** Écrite avec des nombres, comme au @tbl-plan.
+:::
+
+**Vérifier les corrigés.** Le fichier `volumes/ECO1/code/08-exercices.py` refait tous ces calculs.

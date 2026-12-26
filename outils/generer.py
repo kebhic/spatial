@@ -25,7 +25,7 @@ par = "".join(f'<div><h3>{t}</h3><p>{d}</p><p><a href="parcours.html#{t.lower()}
 lus = (f'<li><strong>{pl(len(LUS), "chapitre")} à lire</strong>, en première version : ' + " ; ".join(f'<a href="{p}.html">{V[c]["chapitres"][k - 1]}</a>' for c, k, p in LUS) + ".</li>\n") if LUS else ""
 ecrire("accueil.qmd", html(f"""
 <section class="bande"><h2>Ce que vous pouvez utiliser aujourd'hui</h2>
-<p>La bibliothèque vient d'ouvrir. {"Aucun manuel n'est encore paru." if not dispo else pl(len(dispo), "manuel") + " paru" + ("s" if len(dispo) > 1 else "") + "."} Sont disponibles :</p>
+<p>La bibliothèque vient d'ouvrir. {"Les premiers manuels attendent une relecture." if not dispo else pl(len(dispo), "manuel") + " paru" + ("s" if len(dispo) > 1 else "") + "."} Sont disponibles :</p>
 <ul>
 {lus}
 <li><a href="donnees.html">Les limites des 48 wilayas, leur table de contiguïté et trois indicateurs du recensement de 2008</a>, avec leur documentation.</li>

@@ -1,0 +1,388 @@
+---
+title: "Conduire une première étude"
+subtitle: "Fondements de l'économétrie spatiale, chapitre 8"
+description: "Une étude complète, du plan à la rédaction : la crise de 2020 et la création de PME dans 48 wilayas."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO1-08-premiere-etude.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez poser une question, écrire un plan avant de calculer, mener l'étude, la contrôler et la rédiger en une page.
+
+**Il faut savoir** lire une régression, un indice de Moran et un placebo : ce sont les chapitres [1](01-moindres-carres.qmd), [5](05-effets-dependance.qmd) et [7](07-causalite.qmd).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO1-08-premiere-etude.pdf) et [le diaporama](../../telechargements/ECO1-08-diaporama.pdf).
+:::
+:::
+
+## L'intuition : l'archer et la cible
+
+Un archer tire une flèche dans une porte. Puis il peint une cible autour. Il a visé juste !
+
+Un autre archer peint d'abord la cible, puis il tire. S'il touche le centre, il sait vraiment tirer.
+
+Un chercheur peut faire la même chose. Il essaie vingt calculs, garde le plus beau, puis écrit : « Nous voulions tester justement cela. » **Il a peint la cible après.** Souvent, il ne ment pas : il a oublié les dix-neuf autres.
+
+Le remède est simple. **On écrit la question, les données, le calcul et la règle de conclusion avant de regarder le résultat.** C'est ce que nous allons faire, pour de vrai.
+
+## Les définitions
+
+::: {#def-plan}
+## Plan d'analyse
+
+Un **plan d'analyse** (*pre-analysis plan*) est un texte daté, écrit avant le calcul. Il fixe la question, les mesures, le calcul principal, les contrôles et la règle de conclusion.
+:::
+
+::: {#def-principal}
+## Calcul principal et contrôles
+
+Le **calcul principal** est le seul qui répond à la question. Les **contrôles** (*robustness checks*) vérifient que la réponse ne dépend pas d'un détail. On les publie tous.
+:::
+
+::: {#def-detectable}
+## Effet détectable
+
+L'**effet détectable** (*minimum detectable effect*) est le plus petit effet que l'étude a 80 % de chances de déclarer net, au seuil de 5 %, s'il existe.
+:::
+
+Si l'effet détectable est énorme, l'étude ne servira à rien. Mieux vaut le savoir avant.
+
+## Cinq villages, à la main
+
+Voici une étude minuscule, mais complète. Les données sont **inventées**. Cinq villages A, B, C, D et E se suivent sur une route. A est près de la ville, E en est loin.
+
+**La question.** Y a-t-il moins de commerces quand on s'éloigne de la ville ?
+
+| Village | A | B | C | D | E |
+|:--|--:|--:|--:|--:|--:|
+| Distance $x$ (en dizaines de km) | 1 | 2 | 3 | 4 | 5 |
+| Commerces $y$ | 4 | 3 | 5 | 2 | 1 |
+
+: Données inventées {#tbl-cinq8}
+
+**Étape 1 : la pente.** Les moyennes sont 3 et 3. La somme des carrés des écarts de $x$ est 10. La somme des produits est
+$$
+-2 + 0 + 0 - 1 - 4 = -7 .
+$$
+La pente est donc $-7/10 = -0{,}7$.
+
+**Étape 2 : la précision.** Les résidus sont $-0{,}4$ ; $-0{,}7$ ; $2$ ; $-0{,}3$ ; $-0{,}6$. La somme de leurs carrés est 5,1. L'écart-type de la pente est $\sqrt{(5{,}1/3)/10} = 0{,}41$. L'intervalle à 95 % est
+$$
+-0{,}7 \pm 3{,}18 \times 0{,}41 , \quad \text{soit de } -2{,}01 \text{ à } 0{,}61 .
+$$
+
+Le nombre 3,18 vient de la loi de Student à 3 degrés de liberté.
+
+**Étape 3 : la carte.** L'indice de Moran des résidus, le long de la route, vaut $-0{,}26$. Les résidus voisins ne se ressemblent pas. On garde les moindres carrés.
+
+**Étape 4 : un village décide-t-il de tout ?** Sans A, la pente est $-0{,}9$. Sans E, elle est $-0{,}4$. Le signe tient, la taille change beaucoup.
+
+**Étape 5 : conclure.** L'intervalle contient zéro. Il contient aussi $-2$, un effet énorme. **On ne peut pas trancher.** Dire « il n'y a pas d'effet » serait faux.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## Ce qui est toujours vrai
+
+::: {#prp-detectable}
+## La règle de 2,8
+
+Supposons que la pente estimée $\hat\beta$ suive une loi normale de moyenne $\beta$ et d'écart-type $s$ connu. On déclare l'effet net si $|\hat\beta| > 1{,}96\,s$. Alors l'étude a environ 80 % de chances de conclure dès que
+$$
+|\beta| = (1{,}96 + 0{,}84)\,s = 2{,}8\,s .
+$$
+:::
+
+::: {.proof}
+Prenons $\beta > 0$. La variable $(\hat\beta - \beta)/s$ est normale, centrée et réduite. La probabilité que $\hat\beta$ dépasse $1{,}96\,s$ est celle qu'elle dépasse $1{,}96 - \beta/s = -0{,}84$, soit 80 %. La probabilité de conclure dans le mauvais sens est négligeable.
+:::
+
+::: {#prp-fourches}
+## Le prix des essais
+
+On fait $k$ tests au seuil $\alpha$, alors qu'il n'y a aucun effet nulle part. La probabilité d'en trouver au moins un « net » est toujours inférieure ou égale à $k\alpha$. Si les tests sont indépendants, elle vaut exactement $1 - (1 - \alpha)^k$.
+:::
+
+::: {.proof}
+La probabilité qu'un événement au moins se produise ne dépasse pas la somme des probabilités. C'est le premier résultat. Si les tests sont indépendants, aucun n'est net avec la probabilité $(1-\alpha)^k$.
+:::
+
+Avec 20 essais indépendants, on trouve « quelque chose » dans 64 % des cas. **Sans aucun effet.**
+
+::: {#prp-retirer}
+## Retirer un territoire, sans tout refaire
+
+Soit $\hat\beta = (X'X)^{-1}X'y$. On note $x_i$ la colonne des variables du territoire $i$, $e_i$ son résidu, et $h_i = x_i'(X'X)^{-1}x_i$ son **levier**. Sans le territoire $i$, les pentes deviennent
+$$
+\hat\beta_{(i)} = \hat\beta - (X'X)^{-1} x_i \, \frac{e_i}{1 - h_i} .
+$$
+:::
+
+::: {.proof}
+Remplaçons $y_i$ par la prévision $x_i'\hat\beta_{(i)}$ faite sans lui. Ce point tombe alors exactement sur la droite : il n'ajoute rien à la somme des carrés, et le minimum reste $\hat\beta_{(i)}$. Seul $y_i$ a changé, d'une quantité $\delta = y_i - x_i'\hat\beta_{(i)}$. Donc $\hat\beta_{(i)} = \hat\beta - (X'X)^{-1}x_i\,\delta$. En multipliant par $x_i'$, on obtient $y_i - \delta = (y_i - e_i) - h_i\delta$, d'où $\delta = e_i/(1 - h_i)$.
+:::
+
+Un territoire pèse donc beaucoup s'il est **mal prévu** ($e_i$ grand) et **isolé dans les données** ($h_i$ proche de 1). Vérifions avec le village A : $e = -0{,}4$ et $h = \frac15 + \frac{4}{10} = 0{,}6$. La pente sans A est $-0{,}7 - \frac{-2}{10} \times \frac{-0{,}4}{0{,}4} = -0{,}9$.
+
+::: {#prp-absence}
+## Quand peut-on dire « pas d'effet important » ?
+
+On fixe d'avance un effet important $-M$. On annonce « pas d'effet important à la baisse » seulement si tout l'intervalle à 95 % est au-dessus de $-M$. Si l'effet réel est $-M$ ou plus bas encore, on se trompe au plus 2,5 fois sur 100.
+:::
+
+::: {.proof}
+Se tromper, c'est avoir $\beta \leq -M$ et une borne basse supérieure à $-M$, donc supérieure à $\beta$. Or la borne basse dépasse la vraie valeur dans 2,5 % des études.
+:::
+
+**Une pente « non significative » ne suffit donc jamais.** Il faut regarder ce que l'intervalle exclut.
+
+## Application : la crise de 2020 et les nouvelles PME
+
+### Étape 1 : une question précise
+
+En mars 2020, les commerces ferment dans toute l'Algérie, et le confinement commence à Blida et à Alger (décrets exécutifs n^os^ 20-69 et 20-70). Notre question :
+
+> En 2020, le taux de création de PME a-t-il baissé davantage dans les wilayas les plus urbaines ?
+
+Une bonne question peut recevoir la réponse « non ». Ici, deux idées s'opposent. *Oui* : les commerces et les services se concentrent en ville. *Non* : les fermetures ont touché tout le pays.
+
+### Étape 2 : le plan, écrit avant
+
+Nous avons écrit le plan le 26 décembre 2026 et nous l'avons déposé en public **avant** d'étudier les créations de 2020. La date est vérifiable : [plan déposé](https://github.com/kebhic/spatial/blob/cf618cf7f65de8e14a3dc0c6896b37011eaf088e/volumes/ECO1/code/08-plan.md).
+
+| Élément | Choix |
+|:---|:----------|
+| Résultat $y$ | Taux de création de 2020 moins celui de 2019 |
+| Taux de création | Créations de l'année pour 1 000 PME présentes au début de l'année |
+| Variable étudiée | Urbanisation de 2008, par tranche de 10 points |
+| Contrôle | Logarithme du nombre de PME par habitant, fin 2018 |
+| Calcul principal | Moindres carrés, 48 wilayas, écarts-types robustes HC3 |
+| Carte | Moran des résidus ; s'il est net, modèle à erreurs spatiales |
+| Effet important | 5 créations de moins pour 1 000 PME |
+| Contrôles | Huit, tous publiés |
+
+: Le plan en bref {#tbl-plan}
+
+**Une correction.** Le plan affirme que rien n'avait été calculé sur les créations de 2017 à 2022. En relisant nos anciens programmes, nous avons trouvé deux exceptions : un indice de Moran sur les créations de 2022, et des contrôles de saisie, dont le bouclage des comptes. Aucune ne concernait la question posée. Nous le signalons, car **un plan ne vaut que si l'on dit tout ce que l'on savait avant**.
+
+Les écarts-types **HC3** [@mackinnon1985] restent corrects quand certaines wilayas sont plus agitées que d'autres.
+
+**L'étude vaut-elle la peine ?** Sur les variations de 2010 à 2014, l'écart-type de la pente est en moyenne de 1,58. La @prp-detectable donne un effet détectable de $2{,}8 \times 1{,}58 = 4{,}4$. C'est un peu moins que l'effet jugé important. On peut y aller.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+### Étape 3 : décrire avant d'expliquer
+
+| | 2017 | 2019 | 2020 | 2021 | 2022 |
+|:--|--:|--:|--:|--:|--:|
+| Créations | 34 642 | 28 428 | **19 160** | 27 443 | 37 565 |
+| Pour 1 000 PME | 60,2 | 44,2 | **28,5** | 39,8 | 52,1 |
+
+: Créations de PME, 48 wilayas (2018 manque dans notre collection) {#tbl-annees}
+
+De 2019 à 2020, les créations baissent d'**un tiers**. Le taux baisse dans **les 48 wilayas**. Remarquez aussi qu'il baissait déjà avant la crise.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![La baisse des créations et l’urbanisation. Données : bulletins de la PME (CNAS) ; ONS, RGPH 2008.](../../images/eco1-crise.svg){#fig-crise fig-alt="Deux cartes des 48 wilayas. À gauche, les plus fortes baisses sont à Adrar, Tissemsilt, Mila, El Bayadh et Guelma. À droite, l’urbanisation est forte à Alger, à Constantine et dans une partie du Sud. Les deux cartes ne se ressemblent pas."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![La baisse des créations et l’urbanisation. Données : bulletins de la PME (CNAS) ; ONS, RGPH 2008.](../../images/eco1-crise.pdf){#fig-crise width=96%}
+:::
+
+Les plus fortes baisses sont à Adrar et à Tissemsilt (−39), à Mila (−35), à El Bayadh (−34) et à Guelma (−32). Ce ne sont pas les grandes villes. Les baisses ne forment pas de taches : l'indice de Moran de $y$ est de −0,07 ($p = 0{,}69$).
+
+### Étape 4 : le calcul principal
+
+Dix points d'urbanisation de plus vont avec **+0,47** création pour 1 000 PME (écart-type 0,95). L'intervalle à 95 % va de **−1,44 à 2,38**.
+
+L'indice de Moran des résidus est de −0,03 ($p = 0{,}49$). Le plan disait : pas de structure, donc on garde les moindres carrés. **Un modèle spatial n'est pas obligatoire.** Il faut avoir cherché la dépendance, pas l'avoir trouvée.
+
+```{=latex}
+\needspace{30\baselineskip}
+```
+
+### Étape 5 : tous les contrôles
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Le calcul principal et les contrôles annoncés. La zone colorée marque un effet jugé important.](../../images/eco1-foret.svg){#fig-foret fig-alt="Huit pentes avec leurs intervalles. Toutes sont proches de zéro. Aucune n’atteint la zone de l’effet important, à moins cinq."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Le calcul principal et les contrôles annoncés. La zone colorée marque un effet jugé important.](../../images/eco1-foret.pdf){#fig-foret width=92%}
+:::
+
+- **Le placebo**, de 2017 à 2019, donne 1,77 (1,05). Il n'est pas net.
+- **En retirant une wilaya**, la pente va de −0,14 (sans Adrar) à 0,75 (sans Mostaganem). Aucune ne décide seule.
+- **L'urbanisation des voisines** a une pente de −2,12 (2,80), très imprécise.
+- **Deux contrôles étaient inutiles.** Aucune wilaya n'avait moins de 2 000 PME, et tous les comptes se bouclaient. On le dit quand même.
+
+**Hors du plan.** En vérifiant les données, nous avons trouvé une anomalie : El Bayadh compte 23 créations en juin 2020, mais **zéro** pour l'année entière. Trois autres wilayas, Béchar, Mila et Tindouf, ont des radiations ou des réactivations qui reculent de la même façon. Sans El Bayadh, la pente est de 0,46 ; sans les quatre, de 0,57. Rien ne change. Ce contrôle n'était pas prévu : on le signale comme tel.
+
+### Étape 6 : appliquer la règle
+
+La règle écrite d'avance disait : « pas d'effet important si l'intervalle ne contient ni −5 ni une valeur plus basse ». C'est le cas.
+
+**Réponse : non.** La création de PME s'est effondrée partout, sans que les wilayas urbaines soient nettement plus touchées. Et cette réponse est informative, au contraire de celle des cinq villages.
+
+## Le piège : le jardin des chemins
+
+Et sans plan ? Avec les mêmes données, un chercheur pouvait choisir entre 3 façons de mesurer la baisse, 6 variables explicatives, 4 contrôles, avec ou sans le Sud. Cela fait **114 calculs** différents. Nous les avons tous faits.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Les 114 calculs possibles, rangés selon la taille de leur t de Student.](../../images/eco1-chemins.svg){#fig-chemins fig-alt="Un nuage de 114 points rangés en colonnes. Presque tous sont sous le seuil de 2,02. Deux le dépassent de très peu."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Les 114 calculs possibles, rangés selon la taille de leur t de Student.](../../images/eco1-chemins.pdf){#fig-chemins width=90%}
+:::
+
+**Deux** passent le seuil de 5 %. Le plus beau relie la baisse des créations à l'emploi industriel par habitant ($t = 2{,}05$). On imagine déjà le titre : « L'industrie protège les territoires de la crise. »
+
+Mélangeons maintenant les baisses au hasard entre les wilayas, 5 000 fois. Il n'y a plus aucun lien réel. Pourtant, on trouve au moins un résultat « net » **dans 66 % des cas**. **Sans plan, trouver quelque chose est la règle, pas l'exception.** @simmons2011 l'ont montré pour la psychologie.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Cherchez un résultat net. Puis mélangez la carte, et recommencez : vous en trouverez peut-être un aussi.
+
+```{=html}
+<section class="atelier" aria-label="Le jardin des chemins : choisir un calcul">
+<div class="at-reg">
+<div><label for="jc-y">Résultat</label><select id="jc-y"><option value="0">Écart des taux de création</option><option value="1">Variation des créations, en %</option><option value="2">Écart des taux de croissance</option></select></div>
+<div><label for="jc-x">Variable</label><select id="jc-x"><option value="0">Urbanisation</option><option value="1">Analphabétisme</option><option value="2">Population</option><option value="3">Densité de PME</option><option value="4">Emploi industriel par habitant</option><option value="5">Projets ANSEJ par habitant</option></select></div>
+<div><label for="jc-c">Contrôle</label><select id="jc-c"><option value="">Aucun</option><option value="3">Densité de PME</option><option value="1">Analphabétisme</option><option value="s">Sud</option></select></div>
+<div><label for="jc-e">Territoires</label><select id="jc-e"><option value="0">48 wilayas</option><option value="1">Sans le Sud</option></select></div>
+</div>
+<div class="at-boutons"><button type="button" id="jc-mel">Mélanger la carte</button><button type="button" id="jc-vrai">Revenir aux vraies données</button></div>
+<svg id="jc-axe" viewBox="0 0 560 110" role="img" aria-label="Axe des t de Student déjà obtenus, avec les seuils de 5 %."></svg>
+<svg id="jc-carte" role="img" aria-label="Carte du résultat choisi, en cinq classes de même taille."></svg>
+<ul class="no-leg"><li><i style="background:var(--c0)"></i>plus fortes baisses</li><li><i style="background:var(--c1)"></i></li><li><i style="background:var(--c2)"></i></li><li><i style="background:var(--c3)"></i></li><li><i style="background:var(--c4)"></i>plus faibles baisses</li></ul>
+<p class="at-dit" id="jc-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco1-08.js" defer></script>
+```
+:::
+
+**Peut-on explorer ?** Oui, et il le faut : beaucoup d'idées naissent ainsi. Mais on écrit « résultat exploratoire », on donne le nombre d'essais, et on teste l'idée sur **d'autres** données.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme suit les étapes de l'étude, dans le même ordre.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco1-08-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco1-08-r.qmd >}}
+
+:::
+
+Les valeurs $p$ du Moran et les 114 calculs ne sont faits qu'en Python.
+
+## Interpréter et rédiger
+
+**Sens statistique.** Les données excluent, au seuil de 5 %, une baisse supplémentaire de plus de 1,4 création pour 1 000 PME par tranche de 10 points d'urbanisation.
+
+**Sens économique.** La baisse ressemble à un choc **national**. Une aide ciblée sur les seules grandes villes ne trouverait pas d'appui dans ces chiffres.
+
+**Ce que l'on ne peut pas conclure.** On ne sait pas ce que la crise a causé, car il n'existe pas d'Algérie sans crise en 2020 pour comparer. On ne sait rien non plus des entreprises individuelles, ni des chiffres d'affaires.
+
+```{=latex}
+\needspace{9\baselineskip}
+```
+
+**Limites.**
+
+- L'urbanisation date de 2008. Elle mesure mal les villes de 2020.
+- La date de création est celle de l'enregistrement à la CNAS. Un guichet fermé retarde un dossier : une partie de la baisse peut être administrative.
+- Quatre wilayas ont des cumuls incohérents en 2020.
+- L'année 2018 manque. Le placebo compare donc deux années non consécutives.
+- L'auteur du plan connaissait déjà le nombre total de PME (chapitres 5 à 7) et avait contrôlé la saisie des créations.
+
+### L'étude en une page
+
+Un bon résumé dit la question, les données, la méthode, le résultat **avec son incertitude**, et la limite. Voici le nôtre.
+
+> **La crise de 2020 a-t-elle davantage freiné la création de PME dans les wilayas urbaines ?** Nous comparons les taux de création de 2019 et de 2020 dans les 48 wilayas d'Algérie. Le plan d'analyse a été déposé avant le calcul. Les créations baissent d'un tiers, et leur taux recule dans toutes les wilayas. Dix points d'urbanisation de plus vont avec un écart de +0,5 création pour 1 000 PME (intervalle à 95 % : −1,4 à 2,4). Un effet important, fixé d'avance à −5, est exclu. Les résidus ne montrent pas de dépendance spatiale, et sept contrôles donnent des pentes comprises entre −0,2 et 0,6. L'étude est descriptive ; une partie de la baisse peut venir de retards d'enregistrement.
+
+### La liste de contrôle
+
+| Étape | Question à se poser | Chapitre |
+|:---|:----------|:--|
+| Question | Peut-on répondre « non » ? | 8 |
+| Plan | Est-il écrit, daté, public ? | 8 |
+| Données | Les totaux se bouclent-ils ? Que manque-t-il ? | 8 |
+| Carte | Des taches ? Des groupes différents ? | [1](01-moindres-carres.qmd), [2](02-dependance-heterogeneite.qmd) |
+| Modèle | Par quel canal le voisin agit-il ? | [3](03-trois-canaux.qmd), [4](04-simultaneite.qmd) |
+| Précision | Les écarts-types tiennent-ils compte de la carte ? | [5](05-effets-dependance.qmd) |
+| Identification | Quelle autre histoire donne les mêmes chiffres ? | [6](06-identifier.qmd) |
+| Causalité | Qui a décidé, et selon quoi ? Que dit le passé ? | [7](07-causalite.qmd) |
+| Rédaction | L'intervalle et tous les contrôles sont-ils là ? | 8 |
+
+: Conduire une étude spatiale {#tbl-liste}
+
+## Exercices
+
+{{< include exercices/_08.qmd >}}
+
+## Pour aller plus loin
+
+@simmons2011 montrent comment des choix innocents fabriquent des résultats. @nosek2018 défendent le dépôt des plans d'analyse. @olken2015 en pèse les avantages et les coûts en économie. @mackinnon1985 étudient les écarts-types robustes employés ici.
+
+Une question reste ouverte : comment déposer un plan quand les données sont déjà publiques et connues ? Une solution est de réserver une partie des données, une année ou une région, que l'on n'ouvre qu'à la fin.
+
+Ce chapitre termine le volume. La suite est l'étude de chaque modèle, dans le volume ECO3.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. On peint la cible **avant** de tirer : un plan daté, un seul calcul principal.
+2. On calcule d'abord l'**effet détectable** : environ 2,8 écarts-types.
+3. « Non significatif » ne veut pas dire « pas d'effet ». On regarde ce que l'intervalle **exclut**.
+4. On publie **tous** les contrôles, même les inutiles et les imprévus.
+5. Avec 114 calculs et aucun lien réel, on trouve un résultat « net » deux fois sur trois.
+6. Un modèle spatial n'est pas une obligation. Chercher la dépendance en est une.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

@@ -1,0 +1,43 @@
+```{.r}
+# ECO1, chapitre 8 : conduire une premiere etude. R de base.
+# Depuis la racine du depot :  Rscript volumes/ECO1/code/08.R
+hc3 <- function(m) { X <- model.matrix(m); w <- if (is.null(m$weights)) 1 else m$weights; Z <- X * sqrt(w); e <- resid(m) * sqrt(w); A <- solve(crossprod(Z)); sqrt(diag(A %*% crossprod(Z * e / (1 - hatvalues(m))) %*% A)) }
+montre <- function(t, m, k = "u") cat(sprintf("%-42s %6.2f (%.2f)\n", t, coef(m)[k], hc3(m)[k]))
+cat("1. Cinq villages (exemple invente)\n"); x <- 1:5; y <- c(4, 3, 5, 2, 1); print(round(summary(lm(y ~ x))$coefficients[2, 1:3], 2)); cat("pente en retirant chaque village :", round(sapply(1:5, function(i) coef(lm(y ~ x, subset = -i))[2]), 3), "\n")
+
+w <- read.csv("donnees/algerie/wilayas_2008.csv", colClasses = c(code = "character")); p <- read.csv("donnees/pme/pme_48.csv", colClasses = c(code = "character"))
+v <- function(a, k) { d <- p[p$periode == paste0(a, "-12"), ]; d[match(w$code, d$code), k] }; taux <- function(a) 1000 * v(a, "creations") / v(a - 1, "pme"); dens <- function(a) log(1000 * v(a, "pme") / w$population)
+f <- read.csv("donnees/algerie/contiguite_48.csv", colClasses = c(code_i = "character", code_j = "character")); C <- matrix(0, 48, 48); ij <- cbind(match(f$code_i, w$code), match(f$code_j, w$code)); C[ij] <- 1; C[ij[, 2:1]] <- 1; W <- C / rowSums(C)
+d <- data.frame(nom = w$wilaya, y = taux(2020) - taux(2019), yp = taux(2019) - taux(2017), yr = taux(2021) - taux(2020), u = w$urbanisation / 10, d18 = dens(2018), d16 = dens(2016), d19 = dens(2019), n = v(2019, "pme"), sud = w$zone == "Sud"); d$wu <- as.vector(W %*% d$u)
+cat("\n2. Creations pour 1 000 PME, pays :"); for (a in c(2017, 2019:2022)) cat(sprintf("  %d : %.1f", a, 1000 * sum(v(a, "creations")) / sum(v(a - 1, "pme")))); cat("\n")
+m <- lm(y ~ u + d18, d); cat("\n3. Pente pour 10 points d'urbanisation\n"); montre("calcul principal", m); b <- coef(m)["u"]; s <- hc3(m)["u"]; cat(sprintf("intervalle : %.2f a %.2f\n", b - qt(.975, 45) * s, b + qt(.975, 45) * s)); e <- resid(m); cat(sprintf("Moran des residus : %.3f\n", sum(e * (W %*% e)) / sum(e^2)))
+montre("placebo, 2019 moins 2017", lm(yp ~ u + d16, d)); montre("pondere par le nombre de PME", lm(y ~ u + d18, d, weights = n)); montre("sans le Sud", lm(y ~ u + d18, d, subset = !sud)); montre("avec l'urbanisation des voisines", lm(y ~ u + d18 + wu, d)); montre("  effet de l'urbanisation des voisines", lm(y ~ u + d18 + wu, d), "wu"); montre("rebond, 2021 moins 2020", lm(yr ~ u + d19, d)); montre("hors du plan : sans El Bayadh", lm(y ~ u + d18, d, subset = nom != "El Bayadh")); montre("hors du plan : sans les quatre wilayas", lm(y ~ u + d18, d, subset = !(w$code %in% c("08", "32", "37", "43"))))
+S <- sapply(1:48, function(i) coef(lm(y ~ u + d18, d[-i, ]))["u"]); cat(sprintf("en retirant une wilaya : de %.2f (sans %s) a %.2f (sans %s)\n", min(S), d$nom[which.min(S)], max(S), d$nom[which.max(S)]))
+if (requireNamespace("spatialreg", quietly = TRUE)) { l <- spdep::mat2listw(W, style = "W"); q <- spatialreg::errorsarlm(y ~ u + d18, d, listw = l); cat(sprintf("erreurs spatiales, spatialreg : %.2f (%.2f), lambda = %.2f\n", coef(q)["u"], q$rest.se[2], q$lambda)) }
+```
+
+Sortie :
+
+```{.default}
+1. Cinq villages (exemple invente)
+  Estimate Std. Error    t value 
+     -0.70       0.41      -1.70 
+pente en retirant chaque village : -0.9 -0.8 -0.7 -0.657 -0.4 
+
+2. Creations pour 1 000 PME, pays :  2017 : 60.2  2019 : 44.2  2020 : 28.5  2021 : 39.8  2022 : 52.1
+
+3. Pente pour 10 points d'urbanisation
+calcul principal                             0.47 (0.95)
+intervalle : -1.44 a 2.38
+Moran des residus : -0.025
+placebo, 2019 moins 2017                     1.77 (1.05)
+pondere par le nombre de PME                -0.24 (0.76)
+sans le Sud                                 -0.01 (0.81)
+avec l'urbanisation des voisines             0.63 (1.08)
+  effet de l'urbanisation des voisines      -2.12 (2.80)
+rebond, 2021 moins 2020                      0.19 (0.97)
+hors du plan : sans El Bayadh                0.46 (0.96)
+hors du plan : sans les quatre wilayas       0.57 (1.03)
+en retirant une wilaya : de -0.14 (sans Adrar) a 0.75 (sans Mostaganem)
+erreurs spatiales, spatialreg : 0.38 (0.88), lambda = -0.07
+```

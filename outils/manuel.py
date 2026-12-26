@@ -27,12 +27,13 @@ def renvois(t, k):
     t = re.sub(r"([Ee]xercice) (\d)(?!\.?\d)", rf"\1 {k}.\2", t)
     t = re.sub(r"\b(section) (\d)(?!\.?\d)", rf"\1 {k}.\2", t)
     t = re.sub(r"\]\(0(\d)-[\w-]+\.qmd\)", r"](#sec-c\1)", t)
+    t = re.sub(r"\]\(\.\./\.\./([\w/-]+)\.qmd\)", rf"]({site}\1.html)", t)
     return re.sub(r"\]\(\.\./(\w+)/([\w-]+)\.qmd\)", rf"]({site}volumes/\1/\2.html)", t)          # vers un autre volume : le site
 
 corr, prog, noms = [], [], []
 for n, (k, p) in enumerate(sorted(v["pages"].items(), key=lambda x: int(x[0]))):
     k = int(k); f = R / f"{p}.qmd"; t = f.read_text(encoding="utf8"); _, y, t = t.split("---\n", 2); titre = re.search(r'^title: "(.*)"', y, re.M)[1]
-    x = (S / f"exercices/_{k:02}.qmd").read_text(encoding="utf8"); x = x[:x.index("### Vérifier les corrigés")]
+    x = (S / f"exercices/_{k:02}.qmd").read_text(encoding="utf8"); x = x[:re.search(r"^(### |\*\*)Vérifier les corrigés", x, re.M).start()]
     sol = re.compile(r'^::: \{\.callout-tip[^}]*title="Corrigé de l\'exercice (\d)"\}\n(.*?)\n:::[ ]*$', re.M | re.S); s = sol.findall(x)
     if [int(a) for a, _ in s] != list(range(1, len(s) + 1)): sys.exit(f"chapitre {k} : corrigés mal lus")
     x = re.sub(r"\n{3,}", "\n\n", sol.sub("", x)); assert "callout" not in x

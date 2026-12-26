@@ -49,3 +49,7 @@ Question secondaire, annoncée comme telle : le rebond, t(2021) - t(2020).
 - Sinon : « les données ne permettent pas de trancher ».
 
 Aucune conclusion causale : l'urbanisation n'est pas tirée au sort.
+
+---
+
+**Correction du 26 décembre 2026, après le calcul.** Le texte ci-dessus est inchangé. L'affirmation « avant d'avoir calculé quoi que ce soit sur les créations de 2017 à 2022 » est trop forte : un indice de Moran avait été calculé sur le taux de création de 2022 pendant la préparation de l'Atlas, et les colonnes avaient servi à des contrôles de saisie, dont le bouclage des comptes (contrôle 8) et l'incohérence de juin 2022. Le lien entre les créations de 2020 et l'urbanisation n'avait pas été examiné.
