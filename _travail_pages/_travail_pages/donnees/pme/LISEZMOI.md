@@ -14,5 +14,6 @@ Colonne `qualite` de `pme_48.csv`
 - `provisoire` (juin 2016) : le total dépasse celui de fin 2016, révisé ensuite.
 - `recalcule` (fin 2016 et fin 2018) : valeur d'ouverture du bulletin suivant.
 - `incoherent` (juin 2022) : créations du semestre supérieures à celles de l'année entière dans 14 wilayas. À ne pas utiliser.
+- Fin 2020, colonne laissée vide : le bulletin donne des cumuls annuels inférieurs à ceux de juin dans quatre wilayas (El Bayadh, 23 créations en juin et 0 sur l'année ; Béchar, Mila et Tindouf pour les radiations ou les réactivations). Les nombres sont reproduits tels quels.
 
 Contrôle : `python donnees/pme/controler.py`
