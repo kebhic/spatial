@@ -1,0 +1,328 @@
+---
+title: "Choisir W et mesurer la sensibilité au choix"
+subtitle: "Matrices de pondération spatiale, chapitre 8"
+description: "Quatorze matrices, deux variables : que peut-on conclure honnêtement ?"
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO2-08-choisir-w.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez choisir une matrice avant de voir le résultat, refaire l'étude avec d'autres matrices, corriger une probabilité critique du nombre d'essais, et rédiger une conclusion honnête.
+
+**Il faut savoir** ce que sont les matrices des chapitres [2](02-construire-w.qmd) à [7](07-isoles-connexite.qmd), et ce qu'est un test statistique.
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO2-08-choisir-w.pdf) et [le diaporama](../../telechargements/ECO2-08-diaporama.pdf).
+:::
+:::
+
+## L'intuition : la photo que l'on choisit
+
+Vous prenez quatorze photos de la même personne. Vous n'en montrez qu'une, la plus belle. La photo est vraie. Mais celui qui la regarde se trompe, car il ne sait pas que treize autres existent.
+
+Avec la matrice $W$, c'est pareil. Nous savons maintenant en construire beaucoup : contiguïté, seuil, distance inverse, plus proches voisins, routes. Chacune donne un indice de Moran et un coefficient $\rho$ différents. Si l'on garde celle qui « marche », on montre une vraie photo, et l'on trompe le lecteur.
+
+Il n'existe pas de matrice parfaite. On peut en revanche travailler de façon honnête : **choisir avant**, **essayer d'autres matrices**, et **tout montrer**.
+
+## Les définitions
+
+::: {#def-reference}
+## Matrice de référence
+
+La **matrice de référence** est celle que l'on choisit **avant** de calculer, parce qu'elle décrit le mieux le mécanisme étudié.
+:::
+
+::: {#def-famille}
+## Famille de matrices
+
+La **famille** est la liste des autres matrices raisonnables, fixée elle aussi avant de calculer. On note $W_1, \dots, W_m$ ses éléments, référence comprise.
+:::
+
+::: {#def-sensibilite}
+## Analyse de sensibilité
+
+L'**analyse de sensibilité** (*sensitivity analysis*) consiste à refaire l'étude avec chaque matrice de la famille, et à présenter **tous** les résultats. Le graphique qui les montre côte à côte s'appelle une **courbe de spécification** (*specification curve*).
+:::
+
+::: {#def-robuste}
+## Résultat robuste
+
+Un résultat est **robuste** à la famille si la conclusion reste la même pour toutes ses matrices, ou si l'on sait expliquer les exceptions.
+:::
+
+Le mot « robuste » dépend donc de la famille. Une petite liste de matrices presque identiques ne prouve rien.
+
+## Quatre villes, à la main
+
+Quatre villes **inventées** sont sur une ligne : A–B–C–D. Leurs valeurs sont 2, 4, 8 et 10. La moyenne est 6. Les écarts sont $z = (-4 ;\; -2 ;\; 2 ;\; 4)'$ et $z'z = 40$.
+
+**Première matrice : les voisines immédiates.** La moyenne des écarts voisins est
+$$
+W_1 z = \left(-2 ;\; \tfrac{-4+2}{2} ;\; \tfrac{-2+4}{2} ;\; 2\right)' = (-2 ;\; -1 ;\; 1 ;\; 2)' .
+$$
+On calcule $z'W_1z = 8 + 2 + 2 + 8 = 20$. Donc $I_1 = 20/40 = 0{,}5$.
+
+**Deuxième matrice : toutes les autres villes.** Pour A, les trois autres écarts font $-2 + 2 + 4 = 4$, soit une moyenne de $4/3$. De même pour les autres : $W_2 z = -z/3$. Donc $I_2 = -1/3$.
+
+**Mêmes villes, mêmes valeurs, deux réponses opposées.** La première dit : « les voisines se ressemblent ». La seconde semble dire le contraire. En réalité, la seconde ne dit rien du tout : on va le démontrer.
+
+## Ce qui est toujours vrai
+
+::: {#prp-dense}
+## Une matrice trop dense ne voit rien
+
+Si chaque territoire a tous les autres pour voisins, avec le même poids $1/(n-1)$, alors $I = -1/(n-1)$, **quelles que soient les données**.
+:::
+
+::: {.proof}
+Les écarts à la moyenne ont pour somme 0. La somme des écarts des autres territoires vaut donc $-z_i$, et leur moyenne $-z_i/(n-1)$. Ainsi $Wz = -z/(n-1)$ et $I = z'Wz/z'z = -1/(n-1)$.
+:::
+
+Plus une matrice relie de monde, plus elle ressemble à celle-là. C'est pourquoi l'indice de Moran baissait quand $k$ augmentait, au chapitre 4.
+
+::: {#prp-melange}
+## Mélanger deux matrices
+
+Soit $W = \lambda W_1 + (1-\lambda) W_2$, avec $0 \leq \lambda \leq 1$, où $W_1$ et $W_2$ sont normalisées par ligne, sans isolé. Alors $I = \lambda I_1 + (1-\lambda) I_2$.
+:::
+
+::: {.proof}
+$W$ est aussi normalisée par ligne, donc $I = z'Wz/z'z$. On développe : $z'Wz = \lambda z'W_1z + (1-\lambda) z'W_2z$.
+:::
+
+Mélanger ne peut donc pas donner un indice plus grand que le meilleur des deux.
+
+::: {#prp-essais}
+## Le prix des essais
+
+On fait $m$ tests au seuil $\alpha$, chacun avec une probabilité $\alpha$ de se tromper quand il n'y a rien à trouver. La probabilité d'en trouver au moins un « significatif » est comprise entre $\alpha$ et $m\alpha$. Si les tests étaient indépendants, elle serait $1 - (1-\alpha)^m$.
+:::
+
+::: {.proof}
+L'événement « au moins un » contient l'événement « le premier », donc sa probabilité est au moins $\alpha$. La probabilité d'une réunion est au plus la somme des probabilités, soit $m\alpha$. Si les tests sont indépendants, la probabilité de n'en avoir aucun est $(1-\alpha)^m$.
+:::
+
+Pour $m = 14$ et $\alpha = 0{,}05$, l'indépendance donnerait 51 %. Nos matrices se ressemblent, donc le vrai chiffre est plus bas. On peut le **calculer**.
+
+::: {#prp-corrige}
+## Une probabilité critique qui tient compte du choix
+
+On note $p_{\min}$ la plus petite des $m$ probabilités critiques. On mélange les wilayas au hasard $B$ fois. À chaque mélange, on refait **les $m$ tests** et l'on garde la plus petite probabilité, $q_b$. On pose
+$$
+p_{\text{corr}} = \frac{1 + \text{nombre de mélanges avec } q_b \leq p_{\min}}{B + 1} .
+$$
+Si les valeurs sont réparties au hasard entre les territoires, la probabilité que $p_{\text{corr}} \leq \alpha$ est au plus $\alpha$, quel que soit $m$.
+:::
+
+::: {.proof}
+Si la répartition est due au hasard, la carte observée et les $B$ cartes mélangées jouent le même rôle : toutes les permutations sont également probables. On les classe par leur plus petite probabilité critique, calculée de la même façon pour toutes. Le rang de la carte observée parmi les $B+1$ est alors uniforme, ou plus grand en cas d'ex æquo. Le nombre $p_{\text{corr}}$ est ce rang divisé par $B+1$. La probabilité qu'il soit au plus $\alpha$ est donc au plus $\alpha$.
+:::
+
+Dans le programme, les $q_b$ sont calculés à partir des mélanges eux-mêmes. Avec $B = 9\,999$, la différence est négligeable.
+
+## Application : quatorze matrices, deux variables
+
+La famille réunit les matrices des chapitres 1 à 5. On a écarté celles qui isolent des wilayas (chapitre 7). Toutes sont normalisées par ligne.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Courbe de spécification : l’indice de Moran pour quatorze matrices. Données ONS, RGPH 2008.](../../images/eco2-courbe.svg){#fig-courbe fig-alt="Deux panneaux. Analphabétisme : douze points pleins à droite de la bande grise, deux points vides. Urbanisation : quatorze points vides dans la bande grise."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Courbe de spécification : l’indice de Moran pour quatorze matrices. Données ONS, RGPH 2008.](../../images/eco2-courbe.pdf){#fig-courbe width=100%}
+:::
+
+**Analphabétisme : un résultat robuste.** L'indice est positif et $p < 0{,}05$ pour 12 matrices sur 14. Les deux exceptions s'expliquent. Avec les ordres 1 et 2, on est à la limite ($p = 0{,}053$). Avec un seuil de 722 km, chaque wilaya a en moyenne 37 voisines : c'est presque la matrice de la @prp-dense, qui ne voit rien.
+
+**Urbanisation : rien de détectable.** Aucune des 14 matrices ne donne $p < 0{,}05$.
+
+### Et si l'on ne gardait que la plus belle ?
+
+Mélangeons les wilayas au hasard : il n'y a alors plus rien à trouver. Si l'on essaie les 14 matrices et que l'on garde la plus petite probabilité critique, on « découvre » quelque chose **18,6 fois sur 100**, au lieu de 5.
+
+La probabilité corrigée de la @prp-corrige règle ce problème.
+
+| Variable | Plus petite $p$ | $p$ corrigée |
+|:--|--:|--:|
+| Analphabétisme | 0,0005 | **0,0025** |
+| Urbanisation | 0,170 | **0,48** |
+
+: Tenir compte des quatorze essais {#tbl-corrigee}
+
+Pour l'analphabétisme, la conclusion résiste à la correction.
+
+### L'effet dépend-il de la matrice ?
+
+On a vu au chapitre 6 qu'il faut comparer des effets. Avec une matrice normalisée par ligne, l'effet total d'un choc commun est $1/(1-\hat\rho)$.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Effet total estimé selon la matrice.](../../images/eco2-effets.svg){#fig-effets fig-alt="Quatorze points entre 0,78 et 2,72. Pour la contiguïté, un trait va de 1,16 à 4,57."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Effet total estimé selon la matrice.](../../images/eco2-effets.pdf){#fig-effets width=88%}
+:::
+
+| Matrice | $\hat\rho$ | Effet total | Log-vraisemblance |
+|:---|--:|--:|--:|
+| Contiguïté (référence) | 0,490 | 1,96 | −146,68 |
+| 3 plus proches | 0,457 | 1,84 | −145,85 |
+| 4 plus proches | 0,480 | 1,92 | −146,53 |
+| 10 plus proches | 0,386 | 1,63 | −149,26 |
+| Distance inverse | 0,604 | 2,53 | −149,20 |
+| Distance inverse, carré | 0,632 | 2,72 | −147,09 |
+| 4 plus proches, route | 0,388 | 1,63 | −148,01 |
+| Seuil de 722 km | −0,277 | 0,78 | −149,92 |
+
+: Quelques lignes du tableau complet, donné par le programme {#tbl-effets}
+
+Sans le seuil de 722 km, l'effet va de **1,6 à 2,7** selon la matrice. Est-ce beaucoup ? Comparons avec l'incertitude statistique. Pour la contiguïté seule, l'intervalle de confiance à 95 % va de **1,2 à 4,6**.
+
+**L'incertitude due aux données est ici plus grande que l'incertitude due au choix de $W$.** Avec 48 wilayas et une seule année, on sait que les voisines se ressemblent. On ne sait pas mesurer précisément de combien.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Gardez seulement les trois plus belles matrices, puis remettez-les toutes. Que croirait un lecteur qui ne voit que les trois premières ?
+
+```{=html}
+<section class="atelier" aria-label="Courbe de spécification pour quatorze matrices">
+<div class="at-reg">
+<div><label for="se-var">Variable</label><select id="se-var"><option value="analphabetisme">Analphabétisme</option><option value="urbanisation">Urbanisation</option></select></div>
+<div><label for="se-mes">Mesure</label><select id="se-mes"><option value="I">Indice de Moran</option><option value="e">Effet total</option></select></div>
+</div>
+<div class="at-boutons"><button type="button" id="se-belles">Garder les 3 plus belles</button><button type="button" id="se-tout">Tout montrer</button></div>
+<svg id="se-svg" role="img" aria-label="Résultat de chaque matrice cochée. Point plein : p inférieur à 0,05."></svg>
+<p class="at-dit" id="se-texte" aria-live="polite"></p>
+<details><summary>Choisir les matrices une par une</summary><div class="se-liste" id="se-liste"></div></details>
+</section>
+<script src="../../js/eco2-08.js" defer></script>
+```
+
+Point plein : $p < 0{,}05$. Bande grise : 95 % des valeurs quand on mélange les wilayas au hasard.
+:::
+
+## Peut-on laisser les données choisir ?
+
+L'idée est tentante : garder la matrice qui a la plus grande vraisemblance. Testons-la sur des **données simulées**, où l'on connaît la vérité. On fabrique 1 000 fois des données avec la contiguïté comme vraie matrice, puis on demande à la vraisemblance de la retrouver parmi les 14.
+
+| Vrai $\rho$ | Contiguïté retrouvée | $\hat\rho$ moyen, bonne matrice | $\hat\rho$ moyen, 4 plus proches |
+|--:|--:|--:|--:|
+| 0,3 | 22 fois sur 100 | 0,21 | 0,16 |
+| 0,6 | 57 fois sur 100 | 0,51 | 0,43 |
+
+: Mille jeux de données simulés, 48 wilayas {#tbl-simulation}
+
+Trois leçons.
+
+1. **Quand l'influence est faible, la vraisemblance se trompe le plus souvent.** Elle fait mieux que le hasard, qui donnerait 7 fois sur 100, mais pas assez pour décider seule.
+2. **Se tromper de matrice n'est pas toujours grave.** Avec quatre plus proches voisines, le coefficient baisse, sans disparaître. Avec le seuil de 722 km, il tombe à 0,10 quand le vrai vaut 0,6.
+3. **Même la bonne matrice sous-estime un peu $\rho$** avec 48 observations.
+
+@stakhovych2009 ont étudié cette question par simulation, avec d'autres tailles et d'autres matrices.
+
+On peut aussi **pondérer** : chaque matrice reçoit un poids proportionnel à sa vraisemblance, $e^{L_k}$, et l'on fait la moyenne des effets. Ici, on trouve 2,04. Cette moyenne n'a de sens que si la famille est raisonnable.
+
+## Une méthode en six étapes
+
+1. **Le mécanisme.** Écrire en une phrase par où passe l'influence : frontière, route, marché, imitation.
+2. **La référence.** Choisir la matrice qui correspond à cette phrase.
+3. **La famille.** Fixer les autres matrices raisonnables. Noter cette liste **avant** de calculer.
+4. **Le contrôle.** Compter les isolés, les morceaux et les groupes forts (chapitre 7).
+5. **Le calcul.** Faire tourner toute la famille, et corriger $p$ du nombre d'essais.
+6. **Le compte rendu.** Donner la référence, l'étendue des résultats et les exceptions.
+
+Voici un modèle de phrase.
+
+> « Le taux d'analphabétisme de 2008 est regroupé dans l'espace (contiguïté : $I = 0{,}265$, $p = 0{,}001$). Le résultat tient pour 12 des 14 matrices essayées ; les deux exceptions relient chaque wilaya à 13 et à 37 autres en moyenne. La probabilité critique corrigée des 14 essais est de 0,0025. L'effet total estimé vaut 1,96 (intervalle de confiance de 1,2 à 4,6), et de 1,6 à 2,7 selon la matrice, hors seuil de 722 km. »
+
+## Programmer la même chose
+
+Le programme construit la famille, calcule tout, corrige $p$, puis fait la simulation.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco2-08-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco2-08-r.qmd >}}
+
+:::
+
+Python et R tirent des mélanges différents. Les indices et les coefficients sont identiques. Les probabilités critiques diffèrent un peu, ce qui est normal. Pour l'analphabétisme, la version corrigée vaut 0,0025 avec Python et 0,004 avec R : la conclusion est la même.
+
+## Interpréter
+
+**Sens statistique.** Une probabilité critique répond à une question posée **avant**. Si l'on choisit la question après avoir vu les réponses, elle ne veut plus dire la même chose.
+
+**Sens économique.** Les 14 matrices sont 14 histoires. Qu'elles s'accordent sur l'analphabétisme rassure sur le regroupement. Cela ne dit pas **pourquoi** les voisines se ressemblent : contagion, histoire commune ou pauvreté partagée donneraient la même carte.
+
+**Limites.**
+
+- La robustesse à $W$ n'est pas la robustesse à tout. Une variable oubliée fausserait les 14 résultats à la fois.
+- La correction porte sur les matrices essayées **et déclarées**. Elle ne peut rien contre un essai caché.
+- L'effet total suppose que le modèle est bon. C'est l'objet des volumes suivants.
+
+## Exercices
+
+{{< include exercices/_08.qmd >}}
+
+## Pour aller plus loin
+
+@lesage2014 défendent l'idée que la sensibilité à $W$ est souvent exagérée, surtout quand on lit les effets et non les coefficients. @halleckvega2015 proposent un modèle où la distance d'influence s'estime. @simonsohn2020 présentent la courbe de spécification pour toutes les sciences sociales. @elhorst2010 donne des repères pour bien conduire une étude appliquée.
+
+Une question reste ouverte : comment choisir la **famille** ? La correction traite les essais dans la famille, mais rien n'oblige deux chercheurs à écrire la même liste.
+
+## Le volume en une page
+
+| Chapitre | Question | Réponse courte |
+|:--|:----|:-----|
+| [1](01-qui-est-voisin.qmd) | Qui touche qui ? | Tour, reine, ordres |
+| [2](02-construire-w.qmd) | Comment écrire $W$ ? | $C$, puis une moyenne par ligne |
+| [3](03-distances.qmd) | Et la distance ? | Seuil, ou poids qui décroît |
+| [4](04-plus-proches-voisins.qmd) | Et le Sahara ? | Le même nombre de voisins pour tous |
+| [5](05-reseaux-flux.qmd) | Par où passe-t-on ? | Routes, avions, échanges |
+| [6](06-normaliser.qmd) | Moyenne ou somme ? | Par ligne, ou un seul facteur |
+| [7](07-isoles-connexite.qmd) | Tout est-il relié ? | Compter avant de calculer |
+| 8 | Laquelle choisir ? | Le mécanisme d'abord, puis tout montrer |
+
+: Les huit chapitres du volume {#tbl-volume}
+
+## À retenir
+
+1. On choisit $W$ **avant** de voir le résultat, à partir du mécanisme.
+2. On essaie une famille de matrices, et on les montre **toutes**.
+3. Garder la plus belle crée de fausses découvertes : ici 18,6 % au lieu de 5 %.
+4. Une matrice trop dense ne voit rien : $I$ tend vers $-1/(n-1)$.
+5. La vraisemblance aide, mais ne suffit pas à choisir.
+6. Un résultat robuste à $W$ n'est pas encore une cause.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

@@ -1,0 +1,69 @@
+### Exercices fondamentaux {.unnumbered}
+
+**Exercice 1.** Reprenez les quatre villes avec les valeurs 2, 10, 4 et 8, dans l'ordre A, B, C, D. Calculez l'indice de Moran avec les voisines immédiates, puis avec toutes les autres.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+$z = (-4 ;\; 4 ;\; -2 ;\; 2)'$ et $z'z = 40$. Les moyennes des voisines sont $(4 ;\; -3 ;\; 3 ;\; -2)'$. Donc $z'W_1z = -16 - 12 - 6 - 4 = -38$ et $I_1 = -0{,}95$ : les voisines sont très différentes.
+
+Avec toutes les autres, $I_2 = -1/3$, comme avant. Cette matrice ne distingue pas les deux cartes.
+:::
+
+**Exercice 2.** On essaie 5 matrices, avec des tests supposés indépendants au seuil de 5 %. Quelle est la probabilité de trouver au moins un résultat « significatif » s'il n'y a rien ? Et avec 20 matrices ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+Avec 5 : $1 - 0{,}95^5 = 0{,}226$. Avec 20 : $1 - 0{,}95^{20} = 0{,}642$. En pratique, les matrices se ressemblent, et la probabilité est plus faible. Elle reste supérieure à 5 %.
+:::
+
+**Exercice 3.** Un article écrit : « Nous avons retenu les 3 plus proches voisins, car cette matrice donne l'indice de Moran le plus élevé. » Que lui reprochez-vous ? Réécrivez la phrase.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+La matrice est choisie **d'après le résultat**. La probabilité critique affichée est donc trop petite, et le lecteur ne sait pas ce que donnent les autres.
+
+Une version honnête : « Nous retenons la contiguïté, car l'offre scolaire est organisée par wilaya et les échanges se font entre wilayas limitrophes. L'annexe donne les résultats pour 13 autres matrices ; la probabilité critique corrigée des 14 essais est de 0,0025. »
+:::
+
+### Exercices intermédiaires {.unnumbered}
+
+**Exercice 4.** Pour les quatre villes de la section 3, on mélange les deux matrices avec un poids $\lambda$ pour la première. Pour quelle valeur de $\lambda$ l'indice est-il nul ? Peut-on ainsi obtenir l'indice que l'on veut ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+Par la @prp-melange, $I = 0{,}5\lambda - (1-\lambda)/3$. Il est nul pour $0{,}5\lambda = (1-\lambda)/3$, soit $\lambda = 0{,}4$.
+
+On peut obtenir toute valeur entre $-1/3$ et $0{,}5$. C'est un avertissement : un paramètre libre dans $W$ permet de régler le résultat. Il doit donc être fixé avant, estimé et déclaré, ou étudié dans la famille.
+:::
+
+**Exercice 5.** Avec quatre villes sur une ligne et des valeurs toutes différentes, on fait le test de permutation exact, avec les 24 ordres possibles. Pour les valeurs 2, 4, 8 et 10 dans cet ordre, combien d'ordres donnent un indice au moins égal à 0,5 ? Peut-on obtenir $p < 0{,}05$ ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 5"}
+Deux ordres seulement : 2, 4, 8, 10 et son inverse 10, 8, 4, 2. Donc $p = 2/24 = 0{,}083$.
+
+Lire la ligne de gauche à droite ou de droite à gauche donne toujours le même indice. Chaque valeur de l'indice apparaît donc au moins deux fois, et $p$ ne peut pas descendre au-dessous de $2/24$. **Avec quatre territoires, aucun résultat ne peut être significatif à 5 %**, même parfait.
+:::
+
+**Exercice 6.** Deux matrices ont les log-vraisemblances $-145{,}85$ et $-146{,}68$. Calculez leurs poids si elles sont les seules de la famille. La première est-elle nettement meilleure ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 6"}
+La différence est de 0,83. Le rapport des vraisemblances est $e^{0{,}83} = 2{,}29$. Les poids sont $2{,}29/3{,}29 = 0{,}70$ et $0{,}30$. La première est préférée, mais la seconde garde un poids important : on ne peut pas l'écarter.
+:::
+
+### Problèmes et recherche {.unnumbered}
+
+**Exercice 7 (démonstration).** On suppose $W$ normalisée par ligne et **symétrique**, sans isolé. Montrez que l'indice de Moran est compris entre la plus petite et la plus grande valeur propre de $W$. Que peut-on dire d'un indice de 0,3 obtenu avec deux matrices différentes ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 7"}
+$I = z'Wz/z'z$ est un quotient de Rayleigh. Pour une matrice symétrique, il est toujours compris entre la plus petite et la plus grande valeur propre.
+
+Ces bornes dépendent de $W$. Pour une matrice où chacun regarde tous les autres, les valeurs propres sont 1, pour le vecteur constant, et $-1/(n-1)$. Comme $z$ est de somme nulle, il est orthogonal au vecteur constant, et $I$ ne peut valoir que $-1/(n-1)$. Un même 0,3 peut donc être faible pour une matrice et impossible pour une autre. **On ne compare pas directement deux indices de Moran de matrices différentes** ; on regarde où chacun se place dans sa bande de permutation.
+:::
+
+**Exercice 8 (données réelles).** Un collègue retire de la famille le seuil de 722 km et la contiguïté d'ordres 1 et 2, puis écrit : « Le résultat tient pour les 12 matrices essayées. » Est-ce exact ? Est-ce honnête ? Que doit-il écrire ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 8"}
+C'est exact pour les 12 matrices restantes, mais ce n'est pas honnête : la famille a été réduite **après** avoir vu les résultats, en retirant justement les deux exceptions.
+
+Il peut défendre l'idée que le seuil de 722 km est une mauvaise matrice : elle donne 37 voisines en moyenne, et la @prp-dense montre qu'elle ne peut presque rien voir. Mais il doit le dire : « Sur 14 matrices, 12 donnent $p < 0{,}05$. Les deux autres sont… et voici pourquoi elles diffèrent. » Mieux encore, il aurait dû écarter cette matrice **avant** le calcul, sur la seule base du nombre de voisines.
+:::
+
+### Vérifier les corrigés {.unnumbered}
+
+Le programme [`code/08-exercices.py`](https://github.com/kebhic/spatial/blob/main/volumes/ECO2/code/08-exercices.py) recalcule les nombres du chapitre et des corrigés, et s'arrête au premier désaccord.
