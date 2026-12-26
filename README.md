@@ -1,2 +1,43 @@
-# spatial
-Spatial 
+# SPATIAL
+
+Bibliothèque de sciences spatiales et d'économétrie spatiale, de la licence à la recherche.
+Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.
+
+**État, 26 décembre 2026 : phase 1.** L'architecture, le registre, le site et les premières données existent. Aucun manuel n'est encore écrit.
+
+## Construire
+
+Il faut [Quarto](https://quarto.org) 1.9 ou plus récent et Python 3.11 ou plus récent, sans module à installer. Le PDF demande LuaLaTeX.
+
+| Pour | Commande |
+|:--|:--|
+| contrôler le registre | `python outils/registre.py` |
+| construire le site et le PDF | `quarto render` |
+| construire le site seul | `quarto render --to html` |
+| contrôler les liens | `python outils/verifier.py` |
+| publier sur `gh-pages` | `python outils/publier.py "message"` |
+
+Refaire les données, les figures ou l'étude 00 demande aussi des modules :
+
+| Pour | Commande | Modules |
+|:--|:--|:--|
+| limites et contiguïté | `python donnees/algerie/preparer.py FICHIER.geojson` | geopandas, libpysal |
+| carte de l'accueil | `python outils/carte.py land.geojson` | geopandas, topojson |
+| étude 00 | `python etudes/00-chaine/chaine.py`, puis `Rscript etudes/00-chaine/chaine.R` | numpy, pandas, libpysal, esda ; sf, spdep, spatialreg, jsonlite |
+| figures | `python outils/figures.py` | aucun ; `rsvg-convert` pour les versions PDF |
+
+## Où modifier quoi
+
+| Fichier | Contenu |
+|:--|:--|
+| `registre/volumes.toml` | volumes : niveau, vague, prérequis, chapitres, état |
+| `registre/bibliotheques.toml` | les douze bibliothèques |
+| `registre/externes.toml` | volumes des autres sites servant de prérequis |
+| `bibliographie/references.bib` | références contrôlées |
+| `theme/site.css` | couleurs, dont les contrastes sont mesurés à chaque construction |
+
+Un cycle dans les prérequis, un volume prévu avant ses prérequis ou un contraste trop faible arrête la construction. `_gen/` et `_site/` sont fabriqués : ne pas les modifier.
+
+## Licences
+
+Voir [LICENSE.md](LICENSE.md).

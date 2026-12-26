@@ -1,0 +1,76 @@
+---
+title: "Données"
+description: "Des fichiers prêts à l'emploi, chacun avec sa source, sa licence et ses limites. Aucune valeur manquante n'est inventée."
+---
+
+## Algérie, 48 wilayas
+
+| Fichier | Contenu | Licence |
+|:----|:---------|:---|
+| [wilayas_48.geojson](donnees/algerie/wilayas_48.geojson) | Limites, code et nom | ODbL 1.0 |
+| [contiguite_48.csv](donnees/algerie/contiguite_48.csv) | 117 frontières communes et leur longueur | ODbL 1.0 |
+| [wilayas_2008.csv](donnees/algerie/wilayas_2008.csv) | Population, urbanisation, analphabétisme | Statistique publique, ONS |
+| [nomenclature_wilayas.csv](donnees/algerie/nomenclature_wilayas.csv) | Passage de 48 à 58 puis 69 wilayas | CC BY-NC-SA 4.0 |
+
+### Limites et contiguïté
+
+- **Source.** geoBoundaries, Algérie, niveau ADM1, version simplifiée, identifiant DZA-ADM1-43142294 [@runfola2020]. Origine : contributeurs d'OpenStreetMap.
+- **Période.** Limites de 2017, avant les créations de 2019 et de 2026. Fichier construit le 12 décembre 2023, extrait le 26 décembre 2026.
+- **Unité.** La wilaya, 48 observations.
+- **Coordonnées.** WGS 84 (EPSG:4326). Surfaces et longueurs calculées en projection équivalente centrée sur l'Algérie.
+- **Traitement.** Ajout du code et du nom, arrondi à cinq décimales. Le script est `donnees/algerie/preparer.py`.
+- **Contiguïté.** Reine et tour donnent la même table : aucune paire de wilayas ne se touche en un seul point. Le graphe est connexe, avec 2 à 8 voisines par wilaya et 4,875 en moyenne.
+- **Précautions.** Limites non officielles, à ne pas utiliser pour un usage cadastral ou juridique. La somme des surfaces donne 2 309 998 km², environ 3 % sous la superficie officielle de 2 381 741 km² ; l'écart n'est pas encore expliqué. La frontière entre Oran et Mostaganem ne mesure que 0,5 km dans ce fichier : une autre source pourrait la supprimer.
+
+### Indicateurs de 2008
+
+- **Source.** ONS, Recensement général de la population et de l'habitat (RGPH) 2008, d'après le fichier de la [bibliothèque d'économétrie](https://kebhic.github.io/econometrics/donnees.html).
+- **Variables.** `population`, en habitants ; `urbanisation`, part de la population urbaine en % ; `analphabetisme`, taux d'analphabétisme en % ; `zone`, regroupement en trois zones propre au cours, non officiel.
+- **Précautions.** Les limites datent de 2017 et les mesures de 2008. Le découpage en 48 wilayas était le même aux deux dates.
+
+### De 48 à 69 wilayas
+
+L'Algérie comptait 48 wilayas jusqu'en 2019, puis 58. Elle en compte [69, pour 1 541 communes, depuis la loi n° 26-06 du 4 avril 2026](https://www.algerie360.com/direction-education-nouvelles-wilayas-algerie/). Une série longue ne peut donc pas comparer directement deux années. La table de passage donne, pour chaque nouvelle wilaya, la wilaya dont elle est principalement issue.
+
+::: {.callout-warning title="Table à confirmer"}
+Les numéros 59 à 69 viennent de la presse et de Wikipédia, concordantes. Les wilayas d'origine sont celles du chef-lieu ; elles restent à confirmer au Journal officiel. Le passage exact se fera par la liste des communes, qui n'est pas encore au dépôt.
+:::
+
+## Étude 00 : de la carte à l'indice de Moran
+
+Cette étude vérifie que toute la chaîne fonctionne : lire la carte, construire $W$, calculer, contrôler. L'indice de Moran s'écrit
+
+$$
+I = \frac{n}{\sum_{i}\sum_{j} w_{ij}} \; \frac{\sum_i \sum_j w_{ij}\,(y_i-\bar y)(y_j-\bar y)}{\sum_i (y_i-\bar y)^2},
+$$
+
+où $n = 48$, $y_i$ est la valeur de la wilaya $i$, $\bar y$ la moyenne et $w_{ij}$ le poids de $j$ pour $i$. Avec des poids normalisés par ligne, le premier facteur vaut 1 : $I$ est alors la pente de la droite qui relie chaque wilaya à la moyenne de ses voisines [@moran1950].
+
+::: {.figure-carte}
+![Taux d'analphabétisme en 2008 et diagramme de Moran. Données réelles, ONS, RGPH 2008.](images/analphabetisme.svg){fig-alt="Carte des 48 wilayas : taux de 30 % et plus de Mostaganem et Relizane à Djelfa et El Bayadh, et à Khenchela. À droite, nuage de points de pente 0,265."}
+:::
+
+| Variable | $I$ | $z$, sous normalité | $p$, 9 999 permutations |
+|:--|--:|--:|--:|
+| Analphabétisme | 0,265 | 3,17 | 0,002 |
+| Urbanisation | 0,047 | 0,76 | 0,218 |
+
+En l'absence de dépendance, on attendrait $I = -1/47 = -0{,}021$. Le taux d'analphabétisme est donc regroupé dans l'espace : les wilayas voisines se ressemblent plus que le hasard ne le ferait. Pour l'urbanisation, ces données ne permettent pas de le dire.
+
+Cela ne montre pas que l'analphabétisme se transmet d'une wilaya à l'autre. Pauvreté, ruralité et histoire scolaire partagées suffiraient à produire la même carte.
+
+L'indice est programmé à la main avec NumPy, puis comparé à PySAL. R refait le calcul de son côté, depuis la carte, avec `sf` et `spdep`. L'écart maximal entre les deux langages est de $4 \times 10^{-15}$. Les codes : [`chaine.py`](https://github.com/kebhic/spatial/blob/main/etudes/00-chaine/chaine.py) et [`chaine.R`](https://github.com/kebhic/spatial/blob/main/etudes/00-chaine/chaine.R).
+
+## Sources retenues
+
+| Source | Pour quoi | Peut-on recopier ici ? |
+|:---|:------|:------|
+| geoBoundaries | Limites administratives | Oui, selon la licence de chaque pays |
+| OpenStreetMap | Routes, équipements | Oui, sous ODbL |
+| Natural Earth | Fonds de carte mondiaux | Oui, domaine public |
+| Banque mondiale, WDI | Indicateurs nationaux | Oui, CC BY 4.0 |
+| Copernicus, Landsat | Images satellitaires | Extraits seulement, vu leur taille |
+| ONS | Recensements, enquêtes | Cas par cas, source citée |
+| GADM | Limites administratives | [Non : redistribution soumise à autorisation](https://gadm.org/license.html) |
+
+Eurostat, OCDE, FAOSTAT, ONU-Habitat, NASA et les autres sources prévues recevront la même ligne quand un premier fichier en sera extrait, licence lue à cette date.

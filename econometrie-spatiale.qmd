@@ -1,0 +1,81 @@
+---
+title: "Économétrie spatiale"
+description: "Le pilier de la bibliothèque : douze volumes, du premier voisinage à la recherche."
+---
+
+Une wilaya qui construit une route change aussi la vie de ses voisines. La régression ordinaire suppose le contraire : chaque observation y est seule au monde. L'économétrie spatiale remplace cette hypothèse par une matrice, $W$, qui dit qui est voisin de qui.
+
+## Trois façons de dépendre de ses voisins
+
+Le modèle général réunit les trois canaux possibles :
+
+$$
+y = \rho W y + X\beta + W X\theta + u, \qquad u = \lambda W u + \varepsilon .
+$$
+
+- $y$ est le vecteur des $n$ résultats observés, par exemple le taux de chômage de chaque wilaya.
+- $X$ contient les variables explicatives, et $\beta$ leurs coefficients.
+- $W$ est la matrice $n \times n$ des poids : $w_{ij} > 0$ si $j$ est voisin de $i$, et $w_{ii} = 0$.
+- $\rho$ mesure l'influence du **résultat** des voisins.
+- $\theta$ mesure l'influence de leurs **caractéristiques**.
+- $\lambda$ mesure la dépendance des **erreurs** : ce que le modèle n'observe pas et qui déborde les frontières.
+- $\varepsilon$ est une erreur sans dépendance spatiale.
+
+## La famille des modèles
+
+Chaque modèle s'obtient en annulant un ou plusieurs de ces paramètres.
+
+::: {.figure-carte}
+![Emboîtement des modèles. Chaque trait porte la restriction qui mène du modèle du haut à celui du bas.](images/modeles.svg){fig-alt="Le modèle GNS mène à SAC, SDM et SDEM ; ceux-ci mènent à SAR, SEM et SLX, puis au modèle linéaire."}
+:::
+
+::: {.tableau}
+| Modèle | Équation | Effet de $x_k$ sur $y$ |
+|:--|:----------------|:------------|
+| Linéaire | $y = X\beta + \varepsilon$ | $\beta_k I$ |
+| SLX | $y = X\beta + WX\theta + \varepsilon$ | $\beta_k I + \theta_k W$ |
+| SAR | $y = \rho Wy + X\beta + \varepsilon$ | $(I-\rho W)^{-1}\beta_k$ |
+| SEM | $y = X\beta + u,\; u = \lambda Wu + \varepsilon$ | $\beta_k I$ |
+| SMA | $y = X\beta + u,\; u = \varepsilon + \lambda W\varepsilon$ | $\beta_k I$ |
+| SDM | $y = \rho Wy + X\beta + WX\theta + \varepsilon$ | $(I-\rho W)^{-1}(\beta_k I + \theta_k W)$ |
+| SDEM | $y = X\beta + WX\theta + u,\; u = \lambda Wu + \varepsilon$ | $\beta_k I + \theta_k W$ |
+| SAC | $y = \rho Wy + X\beta + u,\; u = \lambda Wu + \varepsilon$ | $(I-\rho W)^{-1}\beta_k$ |
+| GNS | les trois canaux | $(I-\rho W)^{-1}(\beta_k I + \theta_k W)$ |
+:::
+
+Un même modèle porte parfois plusieurs noms. SAR et *spatial lag model* désignent la même équation dès qu'elle contient $X$ ; SLX et *spatial cross-regressive model* aussi. SPATIAL emploie un seul nom et signale les autres.
+
+## Pourquoi le coefficient n'est pas l'effet
+
+Dans un modèle avec $\rho \neq 0$, on isole $y$ :
+
+$$
+y = (I-\rho W)^{-1}(X\beta + \varepsilon), \qquad (I-\rho W)^{-1} = I + \rho W + \rho^2 W^2 + \cdots
+$$
+
+Le terme $I$ est l'effet sur place, $\rho W$ l'effet sur les voisins, $\rho^2 W^2$ l'effet sur les voisins des voisins, *dont soi-même*. Une hausse de $x_k$ dans une wilaya revient donc en partie chez elle. L'effet direct moyen est la moyenne de la diagonale, l'effet total la moyenne des sommes de lignes, l'effet indirect leur différence [@lesage2009].
+
+::: {.callout-note title="Un calcul exact sur les 48 wilayas"}
+Avec la contiguïté de 2017 normalisée par ligne et $\rho = 0{,}5$, un coefficient $\beta = 1$ donne un effet direct moyen de 1,070, un effet total de 2 et donc un effet indirect moyen de 0,930. L'effet total se retrouve de tête : $1/(1-\rho) = 2$. La valeur de $\rho$ est choisie, non estimée.
+:::
+
+## Jusqu'où peut aller ρ ?
+
+La matrice $I-\rho W$ doit être inversible. Pour une contiguïté symétrique normalisée par ligne, les valeurs propres de $W$ sont réelles, la plus grande vaut 1, et l'intervalle continu autour de zéro est $1/\omega_{\min} < \rho < 1$ [@ord1975]. Pour nos 48 wilayas, $\omega_{\min} = -0{,}568$, donc
+
+$$
+-1{,}760 < \rho < 1 .
+$$
+
+La condition $|\rho| < 1$, souvent énoncée seule, garantit la convergence de la série ci-dessus. Elle suffit ; elle n'est pas nécessaire à l'inversibilité.
+
+## Ce que ces modèles ne disent pas seuls
+
+- **Une autocorrélation n'est pas une contagion.** Deux wilayas voisines se ressemblent aussi parce qu'elles partagent un climat, une histoire ou un marché.
+- **Les trois canaux se confondent facilement.** Le modèle général est difficile à identifier en pratique [@manski1993; @elhorst2010]. Une partie de la profession doute que ces modèles identifient un effet causal sans variation exogène [@gibbons2012].
+- **Tout dépend de $W$, qui est choisie et non observée.** Son effet sur les conclusions fait débat [@lesage2014] ; chaque étude de SPATIAL refera ses calculs avec plusieurs matrices.
+- **Le SAR impose une contrainte forte :** le rapport entre effet indirect et effet direct y est le même pour toutes les variables. C'est un argument pour commencer par SLX ou SDM [@halleckvega2015].
+
+## Les douze volumes
+
+{{< include _gen/eco.qmd >}}

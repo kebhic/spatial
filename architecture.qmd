@@ -1,0 +1,297 @@
+---
+title: "Architecture de SPATIAL"
+subtitle: "Phase 1 : conception scientifique et technique"
+description: "Ce que la bibliothèque contiendra, dans quel ordre, avec quelles règles et sur quelle infrastructure."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 2
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: SPATIAL-architecture.pdf
+    include-in-header: theme/pdf.tex
+---
+
+SPATIAL réunit {{< var chiffres >}}, tous planifiés à ce jour. Un tiers des chapitres porte sur l'économétrie spatiale. Ce dossier fixe le plan, l'ordre et les règles. Il est écrit pour être discuté : la première section rassemble les choix à valider.
+
+## Les choix à valider {#sec-choix}
+
+1. **SPATIAL devient la seule maison du spatial.** Deux volumes sont déjà prévus ailleurs, sans être écrits : « Statistique spatiale » dans la bibliothèque de statistique et « Économétrie spatiale et des réseaux » (H-SPA) dans celle d'économétrie. Ils deviendraient de simples renvois vers SPATIAL.
+2. **Les bases générales ne sont pas réécrites.** Algèbre, analyse, probabilités, statistique et régression existent déjà, en volumes complets, dans les bibliothèques sœurs. SPATIAL y renvoie et n'écrit que le passage au cas spatial : trois volumes de mathématiques, un d'inférence.
+3. **Le volume pilote est « Matrices de pondération spatiale » (ECO2).** Tout le reste en dépend, et il ne demande qu'Algèbre I. Son chapitre 2, « Construire W à la main », servirait de modèle aux {{< var autres >}} autres.
+4. **Trois découpages de l'Algérie, et non un seul.** Les données porteront toujours leur découpage : 48, 58 ou 69 wilayas (@sec-algerie).
+5. **Huit modèles au lieu de dix.** Deux paires de la liste initiale désignent le même modèle (@sec-ajustements).
+6. **Une identité de carte topographique.** Mer, terre et végétation, avec l'orange réservé à l'origine d'un choc. Le bleu nuit reste la couleur du texte ; il ne domine pas, car c'est déjà la marque de la bibliothèque d'économétrie.
+
+## Ce que le cahier des charges demande d'ajuster {#sec-ajustements}
+
+Six points du cahier des charges ne peuvent pas être appliqués à la lettre.
+
+**Les wilayas.** Le cahier parle de 58 wilayas. La loi n° 26-06 du 4 avril 2026 en compte [69, pour 1 541 communes](https://www.algerie360.com/direction-education-nouvelles-wilayas-algerie/). Les recensements disponibles à ce niveau suivent encore le découpage en 48.
+
+**Les noms de modèles.** SAR et *Spatial Lag Model* sont la même équation dès qu'elle contient des variables explicatives. *Spatial Cross-Regressive Model* et SLX aussi. Restent huit modèles spatiaux distincts : SLX, SAR, SEM, SMA, SDM, SDEM, SAC et GNS. Chacun a son chapitre dans ECO3.
+
+**Le rayon spectral.** La stabilité ne se résume pas à $|\rho| < 1$. Pour une contiguïté symétrique normalisée par ligne, l'intervalle est $1/\omega_{\min} < \rho < 1$, où $\omega_{\min}$ est la plus petite valeur propre de $W$ [@ord1975]. Sur les 48 wilayas, il va de −1,760 à 1. MAT1 démontre les deux conditions et leur différence.
+
+**Le modèle général.** Le GNS sert de carte de la famille, pas de point de départ. Ses effets endogènes et exogènes se distinguent mal en pratique [@elhorst2010], et l'identification causale demande autre chose qu'une matrice $W$ [@gibbons2012]. Un volume entier, ECO10, traite de cette question.
+
+**Les logiciels R.** `rgdal`, `rgeos` et `maptools` ont été [retirés du CRAN en octobre 2023](https://r-spatial.org/book/sp-raster.html). Les cours reposent donc sur `sf`, `terra` et `stars`. `sp` n'est enseigné que pour lire d'anciens codes.
+
+**GADM.** Sa licence [interdit la redistribution sans autorisation](https://gadm.org/license.html). Le dépôt utilise geoBoundaries [@runfola2020], dont le fichier algérien est sous licence ODbL.
+
+## Architecture scientifique
+
+### Les bibliothèques
+
+{{< include _gen/biblio.qmd >}}
+
+Le laboratoire de langages forme une douzième bibliothèque. Ainsi, les volumes de théorie ne s'arrêtent pas pour expliquer l'installation d'un logiciel, et R, Python et SQL gardent leur propre progression.
+
+### L'ordre de production
+
+Un volume n'est jamais écrit avant ses prérequis ; le registre refuse la construction du site dans le cas contraire. La @fig-ordre montre les cinq vagues.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Ordre de production. En orange, l'économétrie spatiale et ses enchaînements ; en gris, les autres prérequis.](images/ordre.svg){#fig-ordre fig-alt="Cinq colonnes de volumes, de la vague 1 à la vague 5, reliés par leurs prérequis."}
+:::
+:::
+
+::: {.content-visible when-format="pdf"}
+![Ordre de production. En orange, l'économétrie spatiale et ses enchaînements ; en gris, les autres prérequis.](images/ordre.pdf){#fig-ordre width=100%}
+:::
+
+{{< include _gen/vagues.qmd >}}
+
+La vague 1 mène un étudiant de licence jusqu'à sa première étude : une carte, une matrice, un indice de Moran, une régression dont il sait dire ce qu'elle oublie. La vague 2 est le cœur du master. Les vagues 3 à 5 ouvrent la recherche.
+
+### Le pilier : douze volumes d'économétrie spatiale
+
+- **Entrer** : ECO2 (matrices $W$), ECO1 (fondements).
+- **Modéliser** : ECO3 (coupe transversale), ECO4 (estimation), ECO5 (tests), ECO6 (effets).
+- **Étendre** : ECO7 (panels), ECO8 (hétérogénéité), ECO9 (choix discrets), ECO11 (bayésien).
+- **Chercher** : ECO10 (causalité), ECO12 (réseaux, grande dimension, nouveaux estimateurs).
+
+ECO2 précède ECO1, malgré les numéros : on définit le voisinage avant de parler de dépendance. Les méthodes récentes d'ECO12 et d'APP2 y porteront la mention « établi », « discuté » ou « émergent ».
+
+### Les niveaux
+
+| Niveau | À la fin, l'étudiant sait… | Preuve demandée |
+|:---|:-----------|:---------|
+| Licence | lire et produire une carte, construire $W$, calculer un indice de Moran | une carte commentée et un calcul à la main |
+| Master | choisir, estimer, tester et interpréter un modèle spatial | une étude complète et reproductible |
+| Doctorat | identifier un effet, traiter panels et réseaux | la réplication d'un article, puis une extension |
+| Postdoctorat | concevoir un estimateur et le diffuser | une simulation de Monte-Carlo et un package |
+
+: Ce que chaque niveau permet {#tbl-niveaux}
+
+Ce sont des niveaux de travail. SPATIAL ne délivre ni diplôme ni certificat.
+
+## La place de SPATIAL parmi les autres bibliothèques
+
+| Domaine | Où il est traité | Ce que SPATIAL ajoute |
+|:----|:-----|:-----|
+| Algèbre, analyse | Mathématiques | matrices de voisinage, spectre, champs aléatoires |
+| Optimisation | OPTIM | maximisation d'une vraisemblance spatiale |
+| Probabilités, statistique | Statistique et probabilités | dépendance, deux asymptotiques |
+| Régression, instruments, panels | Econometrics | tout ce qui contient $W$ |
+| Entrées-sorties nationales | manuels d'analyse entrées-sorties | entrées-sorties régionales |
+
+: Partage entre les bibliothèques {#tbl-partage}
+
+Les renvois pointent vers une page existante, relevée le 26 décembre 2026. Un volume seulement prévu ailleurs ne peut pas servir de prérequis.
+
+## Un chapitre type {#sec-chapitre}
+
+Chaque chapitre suit dix étapes, toujours dans cet ordre.
+
+1. **Intuition** : une situation économique, sans symbole.
+2. **Définition** : les objets, et tous leurs éléments.
+3. **Formalisation** : équations et matrices écrites en entier.
+4. **Démonstration** : les résultats essentiels.
+5. **Exemple à la main** : trois à cinq territoires, chaque calcul visible.
+6. **Application économique** : données réelles, ou données simulées annoncées comme telles.
+7. **Programmation** : R et Python, après le calcul à la main, jamais avant.
+8. **Interprétation** : le sens statistique, puis le sens économique, puis les limites.
+9. **Exercices** : fondamentaux, intermédiaires, recherche, avec corrigés détaillés.
+10. **Pour aller plus loin** : les articles, et ce qui reste ouvert.
+
+Un chapitre de modèle (ECO3) ajoute quatre rubriques : identification, stabilité, méthodes d'estimation possibles, effets directs et indirects.
+
+| Fichier d'un volume | Contenu |
+|:------|:--------|
+| `volumes/ECO2/02-construire-w.qmd` | texte du chapitre |
+| `volumes/ECO2/diaporamas/02.qmd` | présentation Beamer |
+| `volumes/ECO2/code/02.R`, `02.py` | codes autonomes, chemins relatifs |
+| `volumes/ECO2/animation/02.py` | scène Manim |
+| `volumes/ECO2/exercices/02.qmd` | énoncés et corrigés |
+| `telechargements/ECO2.pdf` | manuel compilé |
+
+: Les fichiers d'un volume, sur l'exemple d'ECO2 {#tbl-fichiers}
+
+Une animation n'est produite que si le mouvement explique quelque chose : la construction de $W$, la propagation d'un choc, le krigeage. La carte de l'accueil est la première.
+
+## Données
+
+### L'Algérie : trois découpages {#sec-algerie}
+
+| Découpage | Période | Au dépôt |
+|:--|:-----|:-----|
+| 48 wilayas | 1984 à 2019 | limites, contiguïté, trois indicateurs de 2008 |
+| 58 wilayas | 2019 à 2026 | noms et wilayas d'origine |
+| 69 wilayas | depuis avril 2026 | noms et wilayas d'origine, à confirmer au Journal officiel |
+
+: Les découpages de l'Algérie {#tbl-decoupages}
+
+Pour comparer deux dates, on agrège toujours vers le découpage le plus ancien. Désagréger demanderait d'inventer des valeurs. Le passage exact se fera par les communes ; leur liste officielle est la première donnée à obtenir.
+
+### Ce que les études prévues demandent
+
+État au 26 décembre 2026. « À instruire » signifie que l'existence d'une série par wilaya n'a pas encore été vérifiée.
+
+| Étude | Donnée décisive | État |
+|:------|:-------|:-----|
+| Disparités, inégalités territoriales | RGPH 2008 par wilaya | réalisable en partie |
+| Urbanisation et éducation | RGPH 2008 | réalisable |
+| Routes et développement | réseau OpenStreetMap | routes accessibles, activité à approcher |
+| Développement des wilayas, convergence | PIB par wilaya | aucune série officielle connue ; lumières nocturnes à la place |
+| Chômage | enquêtes emploi de l'ONS | niveau wilaya à instruire |
+| Productivité agricole | statistiques agricoles par wilaya | à instruire |
+| Pollution et santé | satellite, puis santé par wilaya | air accessible, santé à instruire |
+| Prix immobiliers | transactions localisées | aucune source ouverte connue |
+| Investissements publics | budgets par wilaya | à instruire |
+| Pauvreté | enquêtes de consommation des ménages | niveau wilaya à instruire |
+
+: Faisabilité des études empiriques {#tbl-etudes}
+
+Les résultats par wilaya du RGPH 2022 n'ont pas été trouvés lors de cette recherche. S'ils sont accessibles, ils passent en tête de liste.
+
+### Règles
+
+- Chaque fichier a sa fiche : source, dates, unité, variables, unités de mesure, coordonnées, format, licence, limites.
+- Une donnée simulée porte ce mot dans son nom de fichier et dans la légende de chaque figure.
+- Une valeur manquante reste manquante.
+- Une statistique calculée est refaite dans un second langage avant d'être publiée.
+
+## Architecture technique
+
+### Principe
+
+Tout part d'un registre de fichiers texte. Changer l'état d'un volume dans `registre/volumes.toml` met à jour le catalogue, les parcours, l'accueil et ce dossier. Quarto construit le site ; le résultat est fait de pages statiques, sans serveur ni compte.
+
+| Dossier | Contenu |
+|:----|:--------|
+| `registre/` | bibliothèques, volumes, niveaux, renvois |
+| `outils/` | contrôle, génération, figures, publication |
+| `volumes/` | un dossier par volume, créé quand le volume commence |
+| `donnees/` | fichiers, scripts de préparation, licences |
+| `etudes/` | études reproductibles du laboratoire de recherche |
+| `bibliographie/` | `references.bib`, notices contrôlées |
+| `theme/`, `js/`, `images/` | identité du site |
+| `telechargements/` | PDF publiés |
+
+: Organisation du dépôt {#tbl-depot}
+
+L'arborescence proposée dans le cahier des charges créait d'avance une cinquantaine de dossiers vides. Ici, un dossier apparaît avec son contenu.
+
+### Choix techniques
+
+| Besoin | Choix | Raison |
+|:---|:----|:------|
+| Site et manuels | Quarto, LuaLaTeX | une source pour le web et le PDF, la chaîne des autres bibliothèques |
+| Équations | MathML natif | aucune bibliothèque à charger, lisible par un lecteur d'écran |
+| Interactivité | JavaScript simple | pas de framework à maintenir |
+| Recherche | celle de Quarto | fonctionne sans serveur |
+| Contrôles | Python, sans module | s'exécute sur un poste modeste |
+
+: Choix techniques {#tbl-technique}
+
+React, TypeScript et `package.json` sont écartés : rien, dans les pages prévues, ne les justifie.
+
+### Stockage
+
+GitHub Pages limite un site publié à [1 Go](https://docs.github.com/pages/getting-started-with-github-pages/github-pages-limits) et conseille [100 Go de trafic par mois](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). SPATIAL se fixe un plafond de 600 Mo.
+
+- **Dans le dépôt** : textes, codes, PDF, données de moins de 10 Mo.
+- **Dans un second dépôt**, `spatial_animations` : vidéos des animations, comme pour le site M2 FCI.
+- **Sur YouTube** : cours filmés.
+- **Sur Zenodo, avec DOI** : jeux de données volumineux et études publiées.
+- **Nulle part** : images satellitaires brutes ; un script les télécharge.
+
+### Déploiement
+
+La branche `main` porte les sources, la branche `gh-pages` le site construit, comme pour OPTIM. La commande `python outils/publier.py` contrôle, construit, puis publie. Une construction par GitHub Actions reste possible plus tard, mais elle n'apporte rien tant qu'une seule personne publie.
+
+## Identité et navigation
+
+La page d'accueil est une carte. Le lecteur choisit une wilaya, règle $\rho$ et voit le choc gagner les voisins : c'est l'idée centrale de la bibliothèque, calculée exactement.
+
+- **Couleurs** : mer, terre et cinq verts pour les valeurs. L'orange ne désigne que l'origine d'un choc ou l'élément étudié.
+- **Caractères** : Alegreya Sans pour le texte ; Alegreya italique pour les noms d'eau, selon l'usage des cartographes ; STIX Two pour les équations.
+- **Symbole** : quatre territoires qui se touchent, dont un orange.
+- **Modes clair et sombre**, tous deux contrôlés (@tbl-contrastes).
+
+{{< include _gen/contrastes.qmd >}}
+
+Le menu compte six entrées, contre dix dans le cahier des charges. Les entrées manquantes (SIG, laboratoire, recherche, glossaire) s'ajouteront avec leur contenu : un menu qui mène à des pages vides trompe le lecteur.
+
+## Qualité
+
+| Contrôle | Par qui | Quand |
+|:------|:----|:----|
+| Registre : états, prérequis, absence de cycle | automatique | à chaque construction |
+| Contrastes des couleurs | automatique | à chaque construction |
+| Liens et fichiers téléchargeables | automatique | avant publication |
+| Calculs refaits en R et en Python | automatique | à chaque étude ou chapitre |
+| Références : titre, auteurs, année, DOI | Crossref, puis relecture | à l'ajout |
+| Démonstrations, interprétations | relecture humaine | avant l'état « disponible » |
+
+: Les contrôles {#tbl-qualite}
+
+Le dernier contrôle ne peut pas être automatisé. Un volume ne passe à « disponible » qu'après relecture par l'auteur.
+
+## Feuille de route
+
+| Phase | Contenu | Terminée quand |
+|:--|:------|:-------|
+| 1. Conception | ce dossier, le registre, la carte d'accueil, les premières données | les choix de la @sec-choix sont validés |
+| 2. Site | fiches de volume, glossaire bilingue, laboratoire, fil d'Ariane | un lecteur trouve toute ressource en trois clics |
+| 3. Fondamentaux | vague 1, en commençant par le chapitre pilote d'ECO2 | huit volumes relus |
+| 4. Économétrie spatiale | vague 2, puis ECO7, ECO8 et ECO10 | chaque chapitre passe tous les contrôles |
+| 5. Laboratoire | études sur données réelles, table des communes | trois études reproductibles |
+| 6. Recherche | vagues 4 et 5 | une réplication d'article publiée |
+| 7. Contrôle | révision d'ensemble, guide de maintenance | aucun lien mort, aucun calcul non refait |
+
+: Les phases {#tbl-phases}
+
+Le chapitre pilote peut passer avant le reste de la phase 2 : il fixe la forme de tous les autres.
+
+## Ce qui existe au 26 décembre 2026
+
+- le registre complet et son contrôle ;
+- le site : accueil interactif, catalogue, parcours, économétrie spatiale, données, bibliographie et ce dossier ;
+- les données des 48 wilayas et leur table de contiguïté ;
+- l'étude 00, dont Python et R donnent les mêmes résultats à $4 \times 10^{-15}$ près ;
+- {{< var nref >}} références contrôlées par leur DOI.
+
+Aucun manuel, diaporama, vidéo ni glossaire n'existe encore.
+
+## Annexe : les volumes et leurs chapitres {.unnumbered}
+
+{{< include _gen/annexe.qmd >}}
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
