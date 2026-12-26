@@ -1,0 +1,337 @@
+---
+title: "GNS : tout à la fois, et pourquoi c'est fragile"
+subtitle: "Modèles spatiaux en coupe transversale, chapitre 9"
+description: "Le modèle qui contient tous les autres. Pourquoi n'est-il pas le meilleur ?"
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO3-09-gns.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez dire ce qu'un GNS peut apprendre des données et ce qu'il ne peut pas, comparer les huit modèles sans vous fier au seul ajustement, et résumer leurs réponses.
+
+**Il faut savoir** ce que sont le SDM ([chapitre 6](06-sdm.qmd)), le SDEM ([chapitre 7](07-sdem.qmd)) et le SAC ([chapitre 8](08-sac.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO3-09-gns.pdf) et [le diaporama](../../telechargements/ECO3-09-diaporama.pdf).
+:::
+:::
+
+## L'intuition : trois témoins, un seul récit
+
+Un vase est cassé. Trois enfants étaient dans la pièce. Vous demandez à chacun : « Quelle est ta part ? »
+
+S'ils ont été vus **séparément**, vous pouvez répondre. Mais s'ils ont toujours bougé **ensemble**, aucun interrogatoire ne départage leurs parts. Vous savez une chose : le vase est cassé. Vous ne saurez pas par qui.
+
+Le GNS interroge trois témoins à la fois : le **résultat** des voisins, leurs **caractéristiques**, et une **pluie** cachée. C'est le modèle le plus complet. On pourrait croire qu'il est donc le plus sûr. Ce chapitre montre le contraire.
+
+**Un modèle complet pose plus de questions. Il n'apporte pas plus de réponses.** Les réponses viennent des données.
+
+## Les définitions
+
+On observe $n$ territoires. La matrice $W$ est normalisée par ligne, sans territoire isolé.
+
+::: {#def-gns}
+## Le modèle GNS
+
+Le modèle **GNS** (*general nesting spatial model*) est
+$$
+y = \rho Wy + \alpha\mathbf 1 + X\beta + WX\theta + u , \qquad u = \lambda Wu + \varepsilon ,
+$$
+où $\varepsilon$ contient des chocs indépendants, de variance $\sigma^2$, sans lien avec $X$.
+:::
+
+Ses effets sont ceux du SDM : $S_k = V(\beta_kI_n + \theta_kW)$, avec $V = (I_n - \rho W)^{-1}$. L'effet total est $(\beta_k + \theta_k)/(1 - \rho)$. En fermant un, deux ou trois canaux, on retrouve les sept autres modèles du [chapitre 1](01-famille.qmd).
+
+::: {#def-identifie}
+## Paramètre identifié
+
+Un paramètre est **identifié** si deux valeurs différentes donnent toujours deux lois différentes aux données. Sinon, même une infinité d'observations ne permettrait pas de le connaître.
+:::
+
+## Trois villages, à la main
+
+Trois villages forment une petite **zone**. Chacun est influencé par la moyenne de **toute** la zone, lui compris. Les données sont **inventées**, sans erreur : $x = (0, 1, 2)$ et $y = (3, 9, 15)$.
+
+Les moyennes sont $\bar x = 1$ et $\bar y = 9$. Un premier économiste propose :
+$$
+y_i = 6x_i + 3\bar x . \qquad \text{Il trouve } 0 + 3 = 3 , \quad 6 + 3 = 9 , \quad 12 + 3 = 15 .
+$$
+Pour lui, tout vient des **caractéristiques** de la zone. Un deuxième propose :
+$$
+y_i = 0{,}5\,\bar y + 6x_i - 1{,}5\,\bar x . \qquad \text{Il trouve } 4{,}5 + 0 - 1{,}5 = 3 , \quad 9 , \quad 15 .
+$$
+Pour lui, le **résultat** de la zone entraîne chacun, et ses caractéristiques freinent. Un troisième propose $\rho = -0{,}5$ et $\theta = 7{,}5$. Il trouve encore $-4{,}5 + 0 + 7{,}5 = 3$, puis 9 et 15.
+
+| | $\rho$ | $\beta$ | $\theta$ | Récit |
+|:--|--:|--:|--:|:-----|
+| Premier | 0 | 6 | 3 | « Les voisins aident par leurs caractéristiques. » |
+| Deuxième | 0,5 | 6 | −1,5 | « Ils entraînent, mais freinent. » |
+| Troisième | −0,5 | 6 | 7,5 | « Ils repoussent, mais aident beaucoup. » |
+
+: Trois récits, les mêmes données {#tbl-recits}
+
+**Trois histoires opposées, un ajustement parfait à chaque fois.** Avec un million de villages dans la zone, ce serait pareil. @manski1993 a nommé cette difficulté le **problème du reflet** : quand vous bougez en même temps que votre miroir, qui suit l'autre ?
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## Ce qui est toujours vrai
+
+::: {#prp-zone}
+## Quand la carte ne permet pas de répondre
+
+Supposons que $W^2$ soit une combinaison de $I_n$ et de $W$ : $W^2 = aI_n + bW$. Alors l'effet de chaque variable s'écrit $S_k = p_kI_n + q_kW$. Les moyennes de $y$ ne dépendent que des $p_k$ et des $q_k$ (et d'une constante). Avec $K$ variables, cela fait $2K$ nombres pour $2K + 1$ inconnues : $\rho$, les $\beta_k$ et les $\theta_k$. **Ils ne sont pas identifiés par les moyennes.**
+:::
+
+::: {.proof}
+Si $W^2 = aI_n + bW$, toute puissance de $W$ est une combinaison de $I_n$ et de $W$. C'est donc vrai aussi de $V = I_n + \rho W + \rho^2W^2 + \dots$, puis de $S_k = V(\beta_kI_n + \theta_kW)$. Prenons un $\rho$ quelconque. Pour obtenir $p_kI_n + q_kW$, il suffit de choisir $\beta_k$ et $\theta_k$ tels que $\beta_kI_n + \theta_kW = (I_n - \rho W)(p_kI_n + q_kW)$. Le membre de droite est bien une combinaison de $I_n$ et de $W$. À chaque $\rho$ correspond donc une solution.
+:::
+
+C'est le cas de nos trois villages : la moyenne d'une moyenne ne change rien, donc $W^2 = W$. C'est aussi le cas des groupes **de même taille** où chacun est voisin de tous les autres (exercice 5).
+
+**Avec une vraie carte, la situation est meilleure.** Les voisins de mes voisins ne sont pas tous mes voisins. Alors $I_n$, $W$ et $W^2$ sont trois matrices différentes, et @bramoulle2009 ont montré que cela suffit, en général, pour identifier les moyennes. C'est le **second cercle** qui sépare les témoins. Nous l'avions déjà vu au [chapitre 7](07-sdem.qmd).
+
+Mais « identifié » veut dire : avec un nombre **infini** de territoires. Nous en avons 48.
+
+::: {#prp-ajuste}
+## Le plus complet s'ajuste toujours le mieux
+
+Si un modèle en contient un autre, sa vraisemblance maximale est au moins aussi grande.
+:::
+
+::: {.proof}
+Le grand modèle peut toujours choisir les paramètres du petit. Son maximum porte sur un ensemble plus large.
+:::
+
+**L'ajustement ne prouve donc rien en faveur du GNS.** Il gagne par construction. Il faut le juger autrement. L'AIC ajoute une pénalité de $2k$, où $k$ est le nombre de paramètres. Quand $n$ est petit face à $k$, @hurvich1989 proposent une pénalité plus forte :
+$$
+\mathrm{AICc} = \mathrm{AIC} + \frac{2k(k + 1)}{n - k - 1} .
+$$
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Application : huit modèles face à face
+
+Reprenons la densité de PME de 2022, avec l'urbanisation et l'analphabétisme.
+
+### Première épreuve : que disent les paramètres ?
+
+Le GNS estime $\hat\rho = 0{,}14$ et $\hat\lambda = -0{,}50$. Quelles **autres** valeurs sont compatibles avec les données ? On déplace $\rho$ et $\lambda$, et l'on garde les couples dont la vraisemblance reste proche du sommet.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Densité de PME : valeurs compatibles à 95 % pour la vague, la pluie et l’effet total de l’analphabétisme. Le point est l’estimation.](../../images/eco3-plages.svg){#fig-plages fig-alt="Trois panneaux. Pour la vague et la pluie, la barre du GNS couvre presque tout l’axe, bien plus que celles des autres modèles. Pour l’effet total, les barres sont courtes et proches, celle du GNS étant la plus longue."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Densité de PME : valeurs compatibles à 95 % pour la vague, la pluie et l’effet total de l’analphabétisme. Le point est l’estimation.](../../images/eco3-plages.pdf){#fig-plages width=97%}
+:::
+
+**Pour le GNS, $\rho$ peut aller de −1,00 à 0,70, et $\lambda$ de −1,22 à 0,62.** Autrement dit : une forte répulsion, un fort entraînement, ou rien. Le modèle a posé la question. Les données n'ont pas répondu.
+
+Regardez pourtant le panneau de droite. L'effet **total** reste entre −1,26 et −0,72. Le vase est bien cassé. On ne sait pas par qui.
+
+*Ces plages ne tiennent compte que de l'incertitude sur $\rho$ et $\lambda$. Les vraies marges sont plus larges.*
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+### Deuxième épreuve : prévoir
+
+Cachons chaque wilaya à son tour, estimons chaque modèle sur les 47 autres, et devinons la wilaya cachée.
+
+| Modèle | $k$ | AIC | AICc | Erreur, PME | Erreur, industrie |
+|:--|--:|--:|--:|--:|--:|
+| Linéaire | 4 | 35,7 | 36,7 | 42 % | 76 % |
+| **SLX** | 6 | 21,2 | **23,2** | **35 %** | 66 % |
+| SAR | 5 | 36,1 | 37,5 | 44 % | 63 % |
+| SEM | 5 | 37,6 | 39,1 | 51 % | 67 % |
+| **SDM** | 7 | 21,4 | 24,2 | 37 % | **62 %** |
+| SDEM | 7 | **21,0** | 23,8 | 38 % | 62 % |
+| SAC | 6 | 29,5 | 31,5 | 39 % | 63 % |
+| GNS | 8 | 22,9 | 26,6 | 39 % | 64 % |
+
+: Les huit modèles. AIC et AICc : densité de PME {#tbl-huit9}
+
+**Le GNS s'ajuste le mieux et ne prévoit pas le mieux.** Pour les PME, le SLX fait mieux avec deux paramètres de moins. Pour l'industrie, le SDM fait un peu mieux, avec un de moins. Les paramètres en trop ont appris le **bruit** des 47 wilayas, et ce bruit ne sert à rien pour la 48^e^.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+### Troisième épreuve : et si le GNS était vrai ?
+
+Soyons généreux. Fabriquons un monde où le GNS est **le vrai modèle**, avec $\rho = 0{,}4$, $\theta = -0{,}3$ et $\lambda = 0{,}3$. De combien se trompe-t-on d'habitude sur l'effet total ?
+
+| Modèle estimé | 48 wilayas | Damier de 484 cases |
+|:--|--:|--:|
+| SLX | **0,26** | 0,14 |
+| SAR | 0,31 | 0,17 |
+| SDM | 0,32 | 0,19 |
+| SDEM | **0,26** | 0,25 |
+| SAC | 0,40 | 0,18 |
+| **GNS** (le vrai) | 0,31 | **0,11** |
+| *Le GNS est choisi par l'AICc* | *moins de 1 %* | *59 %* |
+
+: Écart courant (médian) sur l'effet total, quand le GNS est vrai. Données simulées {#tbl-vrai9}
+
+**Avec 48 wilayas, le vrai modèle ne fait pas mieux que des modèles faux et plus simples.** Le SLX se trompe un peu à chaque fois. Le GNS vise juste, mais il tremble. Les deux erreurs se valent. Et l'AICc ne le choisit presque jamais.
+
+Avec 484 territoires, tout change : le GNS devient le meilleur, et l'on commence à le reconnaître.
+
+La question utile n'est donc pas « quel est le vrai modèle ? », mais : **« quel modèle mes données peuvent-elles porter ? »**
+
+## Où les modèles sont-ils en désaccord ?
+
+Revenons aux prévisions des huit modèles pour chaque wilaya cachée. Divisons la plus haute par la plus basse.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Densité de PME : désaccord entre les prévisions des huit modèles.](../../images/eco3-desaccord.svg){#fig-desaccord fig-alt="Carte des 48 wilayas. Le désaccord est fort à Adrar, à Laghouat et dans le Nord-Est, à Guelma et Annaba. Il est faible à Djelfa et à Mostaganem."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Densité de PME : désaccord entre les prévisions des huit modèles.](../../images/eco3-desaccord.pdf){#fig-desaccord width=84%}
+:::
+
+En médiane, ce rapport est de 1,31. À Djelfa, les modèles s'accordent (1,09). À Adrar, la plus haute prévision vaut **2,12 fois** la plus basse. À Guelma, 1,81.
+
+**Cette carte dit où votre conclusion dépend du modèle.** Un décideur d'Adrar devrait s'en méfier plus qu'un décideur de Djelfa. Elle est facile à faire, et rarement montrée.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## Résumer huit réponses
+
+Faut-il alors choisir un modèle et oublier les autres ? On peut aussi les **peser**. Avec $\Delta_m$, l'écart entre l'AICc du modèle $m$ et le plus petit AICc, son poids est
+$$
+w_m = \frac{\exp(-\Delta_m/2)}{\sum_j \exp(-\Delta_j/2)} .
+$$
+
+| | SLX | SDEM | SDM | GNS | SAR | SAC | SEM | Total moyen |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| PME | 39 % | 30 % | 23 % | 7 % | 0 % | 1 % | 0 % | **−0,85** |
+| Industrie | 17 % | 22 % | 30 % | 8 % | 14 % | 7 % | 2 % | **−1,49** |
+
+: Poids des modèles, et effet total moyen de l'analphabétisme {#tbl-poids}
+
+Pour les PME, quatre modèles se partagent 99 % du poids. **Tous contiennent $WX$.** Voilà une conclusion solide : les caractéristiques des voisines comptent, quel que soit le reste. Et le total moyen, −0,85, est presque celui de chacun.
+
+Pour l'industrie, aucun modèle ne domine. Il faut le dire.
+
+**Attention.** Un poids n'est pas la probabilité qu'un modèle soit vrai. Il compare ces huit modèles **entre eux**. S'ils oublient tous la même variable, ils se trompent tous ensemble.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Allumez les interrupteurs, et regardez ce que chaque modèle gagne et perd.
+
+```{=html}
+<section class="atelier" aria-label="Les trois interrupteurs du modèle GNS">
+<div class="at-reg">
+<div><label for="gx-y">Ce que l'on explique</label><select id="gx-y"><option value="pme">Densité de PME</option><option value="ind">Emploi industriel</option></select></div>
+<fieldset class="gx-int"><legend>Canaux allumés</legend><label><input type="checkbox" id="gx-r" checked> Résultat des voisines (ρ)</label><label><input type="checkbox" id="gx-t" checked> Caractéristiques (θ)</label><label><input type="checkbox" id="gx-l" checked> Erreurs (λ)</label></fieldset>
+</div>
+<svg id="gx-svg" role="img" aria-label="Carte des 48 wilayas : prévision du modèle divisée par la vraie valeur."></svg>
+<ul class="no-leg"><li><i class="mt0"></i>prévision trop basse, moins de × 0,75</li><li><i class="mt1"></i>× 0,75 à 0,9</li><li><i class="mt2"></i>× 0,9 à 1,11</li><li><i class="mt3"></i>× 1,11 à 1,33</li><li><i class="mt4"></i>trop haute, × 1,33 et plus</li></ul>
+<svg id="gx-axe" viewBox="0 0 560 290" role="img" aria-label="AIC corrigé des huit modèles."></svg>
+<p class="at-dit" id="gx-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco3-09.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme estime les huit modèles avec une seule fonction. Trois interrupteurs disent lesquels de $\rho$, $\theta$ et $\lambda$ sont libres.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco3-09-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco3-09-r.qmd >}}
+
+:::
+
+En R, le GNS s'obtient avec `sacsarlm(..., Durbin = TRUE)`. Les prévisions, les plages et les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Le GNS n'est pas faux. Il est **trop grand** pour 48 wilayas. Ses paramètres $\rho$ et $\lambda$ ne sont pas mesurés, et il prévoit un peu moins bien que des modèles plus simples.
+
+**Sens économique.** Écrire « $\hat\rho = 0{,}14$, donc un léger entraînement entre wilayas » serait une invention. En revanche, on peut écrire : « un environnement peu instruit va avec moins de PME, et tous les modèles bien placés s'accordent sur l'ordre de grandeur ».
+
+**Ce que l'on ne peut pas conclure.** Qu'un canal est absent. Une plage qui contient zéro contient aussi beaucoup d'autres valeurs.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- Les poids et l'AICc supposent des chocs normaux et indépendants. Avec une dépendance entre territoires, la pénalité de l'AICc n'est qu'approchée.
+- L'erreur de prévision varie peu d'un modèle à l'autre. Avec d'autres wilayas ou une autre année, l'ordre pourrait changer.
+- Le monde simulé n'a qu'un seul jeu de paramètres. Avec des dépendances plus fortes, le GNS se reconnaîtrait plus tôt.
+- Aucun de ces modèles ne protège d'une variable oubliée liée à $x$ ([chapitre 6](06-sdm.qmd)).
+- Le nombre de PME est de 2022, l'emploi de 2014, et les autres variables de 2008.
+
+## Exercices
+
+{{< include exercices/_09.qmd >}}
+
+## Pour aller plus loin
+
+@manski1993 pose le problème du reflet. @bramoulle2009 montrent quand la forme du réseau permet de le résoudre. @elhorst2010 déconseille le modèle complet comme point de départ, et @gibbons2012 vont plus loin : pour eux, sans source extérieure de variation, ces paramètres restent sans interprétation. @hurvich1989 donnent la pénalité pour petits échantillons.
+
+Les statistiques ne choisissent donc pas à notre place. Alors, qui choisit ? La **théorie**, au chapitre 10.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. Le GNS contient tous les autres. Il s'ajuste donc **toujours** le mieux. Cela ne prouve rien.
+2. Si tout le monde est voisin de tout le monde, ses paramètres ne sont **pas identifiés**.
+3. Avec une vraie carte, ils le sont en théorie. Avec 48 wilayas, ils restent presque inconnus.
+4. L'effet **total**, lui, est bien mieux connu que le mécanisme.
+5. Même vrai, le GNS ne gagne pas sur une petite carte.
+6. On montre les huit modèles, leurs poids, et **où** ils se contredisent.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

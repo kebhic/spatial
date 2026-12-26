@@ -1,0 +1,130 @@
+```{.python}
+"""ECO3, chapitre 9 : le GNS, tout à la fois. NumPy seul, une minute environ.
+   Depuis la racine du dépôt :  python volumes/ECO3/code/09.py"""
+import csv, math
+import numpy as np
+np.set_printoptions(precision=2, suppress=True)
+
+print("1. Trois villages d'une même zone, chacun voisin de toute la zone (exemple inventé)"); M3 = np.full((3, 3), 1 / 3); x3 = np.array([0., 1, 2]); ZONE = {}
+for r, t in ((0, 3), (.5, -1.5), (-.5, 7.5)): ZONE[r] = np.linalg.solve(np.eye(3) - r * M3, 6 * x3 + t * M3 @ x3); print(f"rho {r:>4}, beta 6, theta {t:>4} : y = {ZONE[r]}")
+
+D, N = "donnees/", 48
+def lire(f): return list(csv.DictReader(open(D + f, encoding="utf8")))
+T = lire("algerie/wilayas_2008.csv"); code, nom = [r["code"] for r in T], [r["wilaya"] for r in T]
+pop, urb, ana = (np.array([float(r[k]) for r in T]) for k in ("population", "urbanisation", "analphabetisme"))
+C = np.zeros((N, N))
+for r in lire("algerie/contiguite_48.csv"): i, j = code.index(r["code_i"]), code.index(r["code_j"]); C[i, j] = C[j, i] = 1
+W = C / C.sum(1, keepdims=True); I = np.eye(N); X = np.column_stack([np.ones(N), urb / 10, ana / 10])
+ind = np.log(1000 * np.array([float(r["emploi"]) for r in lire("pme/industrie_2014.csv")]) / pop)
+pme = np.log(1000 * np.array([float(r["pme"]) for r in lire("pme/pme_48.csv") if r["periode"] == "2022-12"]) / pop)
+
+# Les trois interrupteurs : rho (résultat), theta (caractéristiques), lambda (erreurs)
+FAMILLE = {"linéaire": (0, 0, 0), "SLX": (0, 1, 0), "SAR": (1, 0, 0), "SEM": (0, 0, 1), "SDM": (1, 1, 0), "SDEM": (0, 1, 1), "SAC": (1, 0, 1), "GNS": (1, 1, 1)}
+class Famille:
+    """Estime n'importe quel modèle de la famille sur une grille de rho et de lambda, pour plusieurs cartes à la fois."""
+    def __init__(s, W, X, G):
+        s.W, s.n, s.G = W, len(W), G; s.om = np.linalg.eigvals(W).real; s.d = np.log(1 - np.outer(G, s.om)).sum(1); s.Z = {0: X, 1: np.column_stack([X, W @ X[:, 1:]])}; s.z = int(np.argmin(abs(G))); s.P = {}
+        for t, Z in s.Z.items():
+            for k, l in enumerate(G): A = np.eye(s.n) - l * W; q, r = np.linalg.qr(A @ Z); s.P[t, k] = (A - q @ (q.T @ A), np.linalg.solve(r, q.T @ A))
+    def tranche(s, t, k, Y, T, R): P = s.P[t, k][0]; U, V = P @ Y, P @ T; g = s.G[R]; return s.d[k] + s.d[R][:, None] - s.n / 2 * np.log(((U * U).sum(0) - 2 * np.outer(g, (U * V).sum(0)) + np.outer(g * g, (V * V).sum(0))) / s.n)
+    def plages(s, m): r, t, l = FAMILLE[m]; tout = np.arange(len(s.G)); return (tout if r else np.array([s.z])), t, (tout if l else np.array([s.z]))
+    def ajuste(s, Y, m):
+        """Vraisemblance, rho, lambda, coefficients : une colonne par carte."""
+        Y = Y.reshape(s.n, -1); T = s.W @ Y; R, t, K = s.plages(m); j = np.arange(Y.shape[1]); b = np.full(len(j), -1e99); ir, il = np.zeros(len(j), int), np.zeros(len(j), int)
+        for k in K: L = s.tranche(t, k, Y, T, R); q = L.argmax(0); v = L[q, j]; w = v > b; b[w], ir[w], il[w] = v[w], R[q[w]], k
+        B = np.zeros((s.Z[t].shape[1], len(j)))
+        for k in np.unique(il): c = il == k; B[:, c] = s.P[t, k][1] @ (Y[:, c] - s.G[ir[c]] * T[:, c])
+        return b, s.G[ir], s.G[il], B
+    def effets(s, r, B, k=2):
+        """Effets direct, indirect et total de la variable k."""
+        b, t = B[k], B[k + 2] if len(B) > 3 else 0 * B[k]; v = 1 / (1 - np.multiply.outer(r, s.om)); d = b * v.mean(-1) + t * (s.om * v).mean(-1); T = (b + t) / (1 - r); return np.array([d, T - d, T])
+    def profil(s, y, m):
+        """Pour chaque couple (rho, lambda) : vraisemblance, theta et effet total de l'analphabétisme."""
+        R, t, K = s.plages(m); y = y[:, None]; T = s.W @ y; o = []
+        for k in K:
+            L = s.tranche(t, k, y, T, R)[:, 0]; B = s.P[t, k][1] @ (y - s.G[R] * T); e = s.effets(s.G[R], B); o += [(L[i], s.G[R[i]], s.G[k], B[4, i] if t else 0, e[1, i], e[2, i]) for i in range(len(R))]
+        return np.array(o)
+G = np.round(np.arange(-1.4, .961, .02), 2); F = Famille(W, X, G); cst = N * (math.log(2 * math.pi) + 1)
+def nbp(m): r, t, l = FAMILLE[m]; return 4 + r + 2 * t + l
+def cachee(y, m, g):
+    """Prévoit chaque wilaya avec un modèle estimé sur les 47 autres."""
+    r_, t, l_ = FAMILLE[m]; Z = F.Z[t]; best = np.full(N, -1e99); p = np.zeros(N)
+    for r in g if r_ else [0.]:
+        for l in g if l_ else [0.]:
+            H = (I - l * W) @ (I - r * W); Q = H.T @ H; ld = 2 * (np.log(1 - r * F.om).sum() + np.log(1 - l * F.om).sum()); Mz = np.linalg.solve(I - r * W, Z)
+            for i in range(N):
+                o = np.arange(N) != i; q = Q[i, i]; K = Q[np.ix_(o, o)] - np.outer(Q[o, i], Q[i, o]) / q; A = Mz[o]; KA = K @ A; b = np.linalg.solve(A.T @ KA, KA.T @ y[o]); e = y[o] - A @ b; v = .5 * (ld - math.log(q)) - 47 / 2 * math.log(e @ K @ e / 47)
+                if v > best[i]: best[i] = v; p[i] = Mz[i] @ b - Q[i, o] @ e / q
+    return p
+print("\n2. Les huit modèles : ajustement, prévision d'une wilaya cachée, effet total de l'analphabétisme"); RES, PREV = {}, {}
+for n, y in (("pme", pme), ("ind", ind)):
+    print(f"   {n}")
+    for m in FAMILLE:
+        L, r, l, B = F.ajuste(y, m); k = nbp(m); a = 2 * k - 2 * L[0] + cst; P = F.profil(y, m); ok = P[P[:, 0] > L[0] - 1.92]; e = F.effets(r, B)[:, 0]; PREV[n, m] = cachee(y, m, np.linspace(-1.2, .9, 22 if m in ("SAC", "GNS") else 85)); eqm = 100 * (math.exp(math.sqrt(((y - PREV[n, m]) ** 2).mean())) - 1)
+        RES[n, m] = dict(L=L[0], k=k, r=r[0], l=l[0], aic=a, aicc=a + 2 * k * (k + 1) / (N - k - 1), eqm=eqm, e=e, zr=(ok[:, 1].min(), ok[:, 1].max()), zl=(ok[:, 2].min(), ok[:, 2].max()), zt=(ok[:, 3].min(), ok[:, 3].max()), zi=(ok[:, 4].min(), ok[:, 4].max()), zT=(ok[:, 5].min(), ok[:, 5].max()), t=B[4, 0] if len(B) > 3 else 0); q = RES[n, m]
+        print(f"      {m:<8} {k} paramètres ; rho {q['r']:5.2f} [{q['zr'][0]:.2f} ; {q['zr'][1]:.2f}], lambda {q['l']:5.2f} [{q['zl'][0]:.2f} ; {q['zl'][1]:.2f}] ; theta {q['t']:5.2f} [{q['zt'][0]:.2f} ; {q['zt'][1]:.2f}] ; AIC {a:.1f}, corrigé {q['aicc']:.1f} ; erreur de prévision {eqm:.1f} % ; indirect {e[1]:.2f}, total {e[2]:.2f} [{q['zT'][0]:.2f} ; {q['zT'][1]:.2f}]")
+    c = np.array([RES[n, m]["aicc"] for m in FAMILLE]); w = np.exp(-(c - c.min()) / 2); w /= w.sum(); RES[n, "poids"] = w; RES[n, "moyen"] = float(w @ [RES[n, m]["e"][2] for m in FAMILLE]); print("      poids : " + ", ".join(f"{m} {100 * v:.0f} %" for m, v in zip(FAMILLE, w)) + f" ; total moyen {RES[n, 'moyen']:.2f}")
+
+Z = np.exp(np.array([PREV["pme", m] for m in FAMILLE])); ECART = Z.max(0) / Z.min(0); q = np.argsort(-ECART); print(f"   désaccord des huit prévisions (la plus haute sur la plus basse, PME) : médiane {np.median(ECART):.2f} ; " + ", ".join(f"{nom[i]} {ECART[i]:.2f}" for i in q[:4]) + " ; plus faible : " + ", ".join(f"{nom[i]} {ECART[i]:.2f}" for i in q[-2:]))
+print("\n3. Quand le GNS est vrai : rho = 0,4, theta = -0,3, lambda = 0,3"); h = np.random.default_rng(99); VRAI = {}
+def damier(c):
+    k = np.arange(c * c).reshape(c, c); K = np.zeros((c * c, c * c))
+    for a, b in ((k[:, 1:], k[:, :-1]), (k[1:], k[:-1])): K[a.ravel(), b.ravel()] = K[b.ravel(), a.ravel()] = 1
+    K /= K.sum(1, keepdims=True); x = np.linalg.solve(np.eye(c * c) - .6 * K, h.normal(size=(c * c, 2))); x = (x - x.mean(0)) / x.std(0) * X[:, 1:].std(0) + X[:, 1:].mean(0); return K, np.column_stack([np.ones(c * c), x])
+for n, Q, S in ((48, F, 2000), (484, Famille(*damier(22), np.round(np.arange(-.96, .961, .04), 2)), 500)):
+    J = np.eye(n); b = np.array([0, -.05, -.6, -.1, -.3]); vrai = Q.effets(np.array([.4]), b[:, None])[:, 0]; Y = np.linalg.solve(J - .4 * Q.W, (Q.Z[1] @ b)[:, None] + np.linalg.solve(J - .3 * Q.W, .4 * h.normal(size=(n, S)))); best = []
+    for m in FAMILLE: L, r, l, B = Q.ajuste(Y, m); e = Q.effets(r, B); k = nbp(m); best.append(2 * k - 2 * L + 2 * k * (k + 1) / (n - k - 1)); VRAI[n, m] = (np.median(e[1]), np.median(abs(e[1] - vrai[1])), np.median(e[2]), np.median(abs(e[2] - vrai[2])), r.std(), l.std()); print(f"   {n:>3} territoires, {m:<8} : indirect {VRAI[n, m][0]:.2f} (vrai {vrai[1]:.2f}), écart courant {VRAI[n, m][1]:.2f} ; total {VRAI[n, m][2]:.2f} (vrai {vrai[2]:.2f}), écart courant {VRAI[n, m][3]:.2f} ; dispersion de rho {r.std():.2f}, de lambda {l.std():.2f}")
+    j = np.array(best).argmin(0); VRAI[n, "choix"] = 100 * np.bincount(j, minlength=8) / S; VRAI[n, "vrai"] = vrai; print("       choisi par l'AIC corrigé : " + ", ".join(f"{m} {v:.0f} %" for m, v in zip(FAMILLE, VRAI[n, "choix"])))
+```
+
+Sortie :
+
+```{.default}
+1. Trois villages d'une même zone, chacun voisin de toute la zone (exemple inventé)
+rho    0, beta 6, theta    3 : y = [ 3.  9. 15.]
+rho  0.5, beta 6, theta -1.5 : y = [ 3.  9. 15.]
+rho -0.5, beta 6, theta  7.5 : y = [ 3.  9. 15.]
+
+2. Les huit modèles : ajustement, prévision d'une wilaya cachée, effet total de l'analphabétisme
+   pme
+      linéaire 4 paramètres ; rho  0.00 [0.00 ; 0.00], lambda  0.00 [0.00 ; 0.00] ; theta  0.00 [0.00 ; 0.00] ; AIC 35.7, corrigé 36.7 ; erreur de prévision 41.8 % ; indirect 0.00, total -0.48 [-0.48 ; -0.48]
+      SLX      6 paramètres ; rho  0.00 [0.00 ; 0.00], lambda  0.00 [0.00 ; 0.00] ; theta -0.54 [-0.54 ; -0.54] ; AIC 21.2, corrigé 23.2 ; erreur de prévision 35.3 % ; indirect -0.54, total -0.86 [-0.86 ; -0.86]
+      SAR      5 paramètres ; rho  0.24 [-0.12 ; 0.58], lambda  0.00 [0.00 ; 0.00] ; theta  0.00 [0.00 ; 0.00] ; AIC 36.1, corrigé 37.5 ; erreur de prévision 44.1 % ; indirect -0.12, total -0.54 [-0.74 ; -0.46]
+      SEM      5 paramètres ; rho  0.00 [0.00 ; 0.00], lambda -0.14 [-0.86 ; 0.54] ; theta  0.00 [0.00 ; 0.00] ; AIC 37.6, corrigé 39.1 ; erreur de prévision 51.4 % ; indirect 0.00, total -0.52 [-0.65 ; -0.28]
+      SDM      7 paramètres ; rho -0.30 [-0.72 ; 0.14], lambda  0.00 [0.00 ; 0.00] ; theta -0.68 [-0.88 ; -0.47] ; AIC 21.4, corrigé 24.2 ; erreur de prévision 36.8 % ; indirect -0.48, total -0.81 [-0.90 ; -0.76]
+      SDEM     7 paramètres ; rho  0.00 [0.00 ; 0.00], lambda -0.36 [-0.78 ; 0.10] ; theta -0.53 [-0.54 ; -0.50] ; AIC 21.0, corrigé 23.8 ; erreur de prévision 37.9 % ; indirect -0.53, total -0.85 [-0.86 ; -0.83]
+      SAC      6 paramètres ; rho  0.66 [0.34 ; 0.88], lambda -1.04 [-1.40 ; -0.46] ; theta  0.00 [0.00 ; 0.00] ; AIC 29.5, corrigé 31.5 ; erreur de prévision 38.6 % ; indirect -0.66, total -1.09 [-2.26 ; -0.73]
+      GNS      8 paramètres ; rho  0.14 [-1.00 ; 0.70], lambda -0.50 [-1.22 ; 0.62] ; theta -0.45 [-0.99 ; -0.08] ; AIC 22.9, corrigé 26.6 ; erreur de prévision 39.5 % ; indirect -0.56, total -0.88 [-1.26 ; -0.72]
+      poids : linéaire 0 %, SLX 39 %, SAR 0 %, SEM 0 %, SDM 23 %, SDEM 30 %, SAC 1 %, GNS 7 % ; total moyen -0.85
+   ind
+      linéaire 4 paramètres ; rho  0.00 [0.00 ; 0.00], lambda  0.00 [0.00 ; 0.00] ; theta  0.00 [0.00 ; 0.00] ; AIC 82.9, corrigé 83.8 ; erreur de prévision 76.0 % ; indirect 0.00, total -0.89 [-0.89 ; -0.89]
+      SLX      6 paramètres ; rho  0.00 [0.00 ; 0.00], lambda  0.00 [0.00 ; 0.00] ; theta -0.68 [-0.68 ; -0.68] ; AIC 73.1, corrigé 75.1 ; erreur de prévision 66.3 % ; indirect -0.68, total -1.38 [-1.38 ; -1.38]
+      SAR      5 paramètres ; rho  0.52 [0.24 ; 0.76], lambda  0.00 [0.00 ; 0.00] ; theta  0.00 [0.00 ; 0.00] ; AIC 74.0, corrigé 75.4 ; erreur de prévision 63.1 % ; indirect -0.63, total -1.32 [-2.14 ; -1.01]
+      SEM      5 paramètres ; rho  0.00 [0.00 ; 0.00], lambda  0.52 [0.16 ; 0.80] ; theta  0.00 [0.00 ; 0.00] ; AIC 78.0, corrigé 79.4 ; erreur de prévision 67.4 % ; indirect 0.00, total -0.60 [-0.81 ; -0.46]
+      SDM      7 paramètres ; rho  0.34 [0.02 ; 0.64], lambda  0.00 [0.00 ; 0.00] ; theta -0.44 [-0.67 ; -0.22] ; AIC 71.2, corrigé 74.0 ; erreur de prévision 61.7 % ; indirect -0.92, total -1.57 [-2.03 ; -1.38]
+      SDEM     7 paramètres ; rho  0.00 [0.00 ; 0.00], lambda  0.36 [-0.02 ; 0.68] ; theta -0.77 [-0.84 ; -0.68] ; AIC 71.8, corrigé 74.6 ; erreur de prévision 62.5 % ; indirect -0.77, total -1.44 [-1.48 ; -1.37]
+      SAC      6 paramètres ; rho  0.70 [0.20 ; 0.90], lambda -0.42 [-0.98 ; 0.40] ; theta  0.00 [0.00 ; 0.00] ; AIC 74.8, corrigé 76.8 ; erreur de prévision 63.2 % ; indirect -1.27, total -1.97 [-4.63 ; -0.78]
+      GNS      8 paramètres ; rho  0.54 [-0.88 ; 0.88], lambda -0.32 [-1.04 ; 0.88] ; theta -0.20 [-1.42 ; 0.28] ; AIC 72.9, corrigé 76.6 ; erreur de prévision 63.8 % ; indirect -1.04, total -1.70 [-3.23 ; -1.19]
+      poids : linéaire 0 %, SLX 17 %, SAR 14 %, SEM 2 %, SDM 30 %, SDEM 22 %, SAC 7 %, GNS 8 % ; total moyen -1.49
+   désaccord des huit prévisions (la plus haute sur la plus basse, PME) : médiane 1.31 ; Adrar 2.12, Guelma 1.81, Annaba 1.79, Laghouat 1.76 ; plus faible : Mostaganem 1.11, Djelfa 1.09
+
+3. Quand le GNS est vrai : rho = 0,4, theta = -0,3, lambda = 0,3
+    48 territoires, linéaire : indirect 0.00 (vrai -0.84), écart courant 0.84 ; total -0.88 (vrai -1.50), écart courant 0.62 ; dispersion de rho 0.00, de lambda 0.00
+    48 territoires, SLX      : indirect -0.65 (vrai -0.84), écart courant 0.25 ; total -1.34 (vrai -1.50), écart courant 0.26 ; dispersion de rho 0.00, de lambda 0.00
+    48 territoires, SAR      : indirect -0.80 (vrai -0.84), écart courant 0.26 ; total -1.49 (vrai -1.50), écart courant 0.31 ; dispersion de rho 0.12, de lambda 0.00
+    48 territoires, SEM      : indirect 0.00 (vrai -0.84), écart courant 0.84 ; total -0.59 (vrai -1.50), écart courant 0.91 ; dispersion de rho 0.00, de lambda 0.18
+    48 territoires, SDM      : indirect -0.93 (vrai -0.84), écart courant 0.29 ; total -1.61 (vrai -1.50), écart courant 0.32 ; dispersion de rho 0.17, de lambda 0.00
+    48 territoires, SDEM     : indirect -0.62 (vrai -0.84), écart courant 0.25 ; total -1.30 (vrai -1.50), écart courant 0.26 ; dispersion de rho 0.00, de lambda 0.18
+    48 territoires, SAC      : indirect -0.85 (vrai -0.84), écart courant 0.35 ; total -1.55 (vrai -1.50), écart courant 0.40 ; dispersion de rho 0.19, de lambda 0.33
+    48 territoires, GNS      : indirect -0.80 (vrai -0.84), écart courant 0.29 ; total -1.49 (vrai -1.50), écart courant 0.31 ; dispersion de rho 0.31, de lambda 0.36
+       choisi par l'AIC corrigé : linéaire 1 %, SLX 9 %, SAR 64 %, SEM 6 %, SDM 8 %, SDEM 7 %, SAC 3 %, GNS 0 %
+   484 territoires, linéaire : indirect 0.00 (vrai -0.84), écart courant 0.84 ; total -0.91 (vrai -1.50), écart courant 0.59 ; dispersion de rho 0.00, de lambda 0.00
+   484 territoires, SLX      : indirect -0.71 (vrai -0.84), écart courant 0.13 ; total -1.36 (vrai -1.50), écart courant 0.14 ; dispersion de rho 0.00, de lambda 0.00
+   484 territoires, SAR      : indirect -0.99 (vrai -0.84), écart courant 0.15 ; total -1.66 (vrai -1.50), écart courant 0.17 ; dispersion de rho 0.03, de lambda 0.00
+   484 territoires, SEM      : indirect 0.00 (vrai -0.84), écart courant 0.84 ; total -0.64 (vrai -1.50), écart courant 0.86 ; dispersion de rho 0.00, de lambda 0.04
+   484 territoires, SDM      : indirect -1.02 (vrai -0.84), écart courant 0.18 ; total -1.69 (vrai -1.50), écart courant 0.19 ; dispersion de rho 0.04, de lambda 0.00
+   484 territoires, SDEM     : indirect -0.58 (vrai -0.84), écart courant 0.25 ; total -1.25 (vrai -1.50), écart courant 0.25 ; dispersion de rho 0.00, de lambda 0.05
+   484 territoires, SAC      : indirect -1.00 (vrai -0.84), écart courant 0.17 ; total -1.68 (vrai -1.50), écart courant 0.18 ; dispersion de rho 0.04, de lambda 0.08
+   484 territoires, GNS      : indirect -0.84 (vrai -0.84), écart courant 0.11 ; total -1.50 (vrai -1.50), écart courant 0.11 ; dispersion de rho 0.14, de lambda 0.15
+       choisi par l'AIC corrigé : linéaire 0 %, SLX 0 %, SAR 6 %, SEM 0 %, SDM 23 %, SDEM 12 %, SAC 0 %, GNS 59 %
+```
