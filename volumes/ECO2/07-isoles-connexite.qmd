@@ -1,0 +1,323 @@
+---
+title: "Unités isolées, asymétrie, connexité"
+subtitle: "Matrices de pondération spatiale, chapitre 7"
+description: "Un territoire sans voisin, des liens à sens unique, une carte en morceaux : que devient le modèle ?"
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO2-07-isoles-connexite.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez compter les morceaux d'une carte, dire où un choc peut aller, et traiter un territoire sans voisin sans fausser le résultat.
+
+**Il faut savoir** construire $W$ par seuil et par plus proches voisins ([chapitre 4](04-plus-proches-voisins.qmd)), et la normaliser ([chapitre 6](06-normaliser.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO2-07-isoles-connexite.pdf) et [le diaporama](../../telechargements/ECO2-07-diaporama.pdf).
+:::
+:::
+
+## L'intuition : jusqu'où va la rumeur ?
+
+Une rumeur naît à Béjaïa. Chaque wilaya écoute ses voisines. Jusqu'où ira-t-elle ?
+
+Trois choses peuvent l'arrêter.
+
+- **Une wilaya n'écoute personne et personne ne l'écoute.** Elle est isolée.
+- **L'écoute est à sens unique.** Tindouf écoute Béchar, mais personne n'écoute Tindouf.
+- **La carte est en morceaux.** Les wilayas d'un morceau s'écoutent, mais rien ne passe d'un morceau à l'autre.
+
+Ces trois situations viennent parfois du terrain, comme une île. Souvent, elles viennent de **notre choix** de matrice. Et elles peuvent changer un résultat sans que le logiciel ne dise rien.
+
+## Les définitions
+
+Rappel : $w_{ij} > 0$ veut dire que $i$ **regarde** $j$. L'influence va donc dans l'autre sens, de $j$ vers $i$.
+
+::: {#def-isole}
+## Unité isolée
+
+Le territoire $i$ est **isolé** (*isolate*) s'il ne regarde personne et si personne ne le regarde : sa ligne et sa colonne sont nulles.
+:::
+
+::: {#def-morceau}
+## Morceau
+
+Oublions le sens des liens. Deux territoires sont dans le même **morceau** (*connected component*) s'il existe une suite de liens de l'un à l'autre. La matrice est **connexe** (*connected*) s'il n'y a qu'un seul morceau.
+:::
+
+::: {#def-fort}
+## Groupe fort
+
+Tenons compte du sens. Deux territoires sont dans le même **groupe fort** (*strongly connected component*) si l'influence peut aller du premier au second **et** revenir, directement ou par des intermédiaires.
+:::
+
+Si les liens sont réciproques, morceaux et groupes forts sont les mêmes. Avec les plus proches voisins, ils peuvent différer beaucoup.
+
+## Six villes, à la main
+
+Six villes **inventées** : A–B et B–C sont reliées, D–E aussi, et F est seule.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Trois morceaux et une matrice par blocs. Données inventées.](../../images/eco2-morceaux.svg){#fig-morceaux fig-alt="À gauche, A, B et C sont reliées, D et E aussi, F est seule. À droite, la matrice a trois blocs sur la diagonale."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Trois morceaux et une matrice par blocs. Données inventées.](../../images/eco2-morceaux.pdf){#fig-morceaux width=88%}
+:::
+
+En rangeant les villes par morceau, la matrice se découpe en **blocs**. En dehors des blocs, il n'y a que des zéros.
+
+**La moyenne des voisins.** Avec $y = (10 ;\; 20 ;\; 30 ;\; 40 ;\; 60 ;\; 50)'$ :
+$$
+Wy = (20 ;\; 20 ;\; 20 ;\; 60 ;\; 40 ;\; \mathbf{0})' .
+$$
+
+Le dernier 0 est une **convention**. F n'a pas de voisins, donc la moyenne de ses voisins n'existe pas. Le calcul écrit 0, comme si ses voisins valaient 0. Gardez ce point en tête : il est la source du piège de la section 6.
+
+**L'effet d'un choc.** Avec $\rho = 0{,}5$ :
+$$
+(I - \rho W)^{-1} = \begin{pmatrix} 7/6&2/3&1/6&0&0&0\\1/3&4/3&1/3&0&0&0\\1/6&2/3&7/6&0&0&0\\0&0&0&4/3&2/3&0\\0&0&0&2/3&4/3&0\\0&0&0&0&0&1 \end{pmatrix} .
+$$
+
+La colonne $j$ donne l'effet d'un choc né en $j$. Un choc en A atteint C, bien que A et C ne se touchent pas. Il n'atteint jamais D, E ou F. Un choc en F reste en F.
+
+## Trois villes à sens unique, à la main
+
+A regarde B, B regarde C, et C ne regarde personne (exemple inventé) :
+$$
+W = \begin{pmatrix} 0&1&0\\0&0&1\\0&0&0 \end{pmatrix}, \qquad
+(I - \rho W)^{-1} = \begin{pmatrix} 1&\rho&\rho^2\\0&1&\rho\\0&0&1 \end{pmatrix} .
+$$
+
+Un choc en C atteint B avec la force $\rho$, puis A avec la force $\rho^2$. Un choc en A n'atteint personne. Et **rien ne revient** : la diagonale reste égale à 1.
+
+## Ce qui est toujours vrai
+
+::: {#prp-chemin}
+## Où va un choc ?
+
+On suppose $W$ normalisée par ligne, avec éventuellement des lignes nulles, et $0 < \rho < 1$. Un choc né en $j \neq i$ atteint $i$ si et seulement s'il existe un chemin de liens partant de $i$ et arrivant en $j$ : $i$ regarde un territoire, qui en regarde un autre, et ainsi de suite jusqu'à $j$.
+:::
+
+::: {.proof}
+Les sommes des lignes de $\rho W$ sont au plus $\rho < 1$. La série $I + \rho W + \rho^2 W^2 + \dots$ converge donc, et sa somme est $(I - \rho W)^{-1}$. L'élément $(i,j)$ de $W^k$ est la somme, sur tous les chemins de $k$ liens de $i$ à $j$, des produits de leurs poids. Il est positif si un tel chemin existe, et nul sinon. Comme tous les termes de la série sont positifs ou nuls, la somme est positive dès qu'un chemin existe.
+:::
+
+En particulier, un choc ne sort jamais de son morceau.
+
+::: {#prp-compter}
+## Compter les morceaux avec les valeurs propres
+
+On suppose les liens réciproques et $W$ normalisée par ligne. Le nombre de morceaux d'au moins deux territoires est la dimension de l'espace des solutions de $Wv = v$.
+:::
+
+::: {.proof}
+Soit $Wv = v$. Pour un isolé, la ligne est nulle, donc $v_i = 0$.
+
+Prenons un morceau d'au moins deux territoires, et $i$ un territoire de ce morceau où $v$ est maximal. Alors $v_i$ est la moyenne pondérée de ses voisins, qui sont tous au plus égaux à $v_i$. Ils lui sont donc tous égaux. On recommence avec eux, puis avec leurs voisins : $v$ est **constant** sur le morceau.
+
+Inversement, tout vecteur constant sur chacun de ces morceaux et nul sur les isolés vérifie $Wv = v$. Il y a donc exactement un nombre libre par morceau.
+:::
+
+Dans l'exemple, les valeurs propres sont $1, 1, 0, 0, -1, -1$ : la valeur 1 apparaît deux fois, pour ABC et pour DE.
+
+::: {#prp-sansretour}
+## Sans boucle, pas de retour
+
+Si aucun chemin ne revient à son point de départ, toutes les valeurs propres de $W$ sont nulles, et $I - \rho W$ est inversible pour **tout** $\rho$.
+:::
+
+::: {.proof}
+Sans boucle, on peut ranger les territoires de sorte que chacun ne regarde que des territoires placés après lui. S'il était impossible de commencer le rangement par la fin, chaque territoire en regarderait un autre ; en suivant les regards, on finirait par repasser au même endroit, car leur nombre est fini, et ce serait une boucle. On place donc en dernier un territoire qui ne regarde personne, on le retire, et on recommence.
+
+Dans cet ordre, $W$ n'a que des zéros sur la diagonale et au-dessous. Ses valeurs propres sont nulles, et le déterminant de $I - \rho W$ vaut 1.
+:::
+
+Dans ce cas, le modèle n'est plus vraiment simultané : on calcule $y$ de proche en proche, en partant de ceux qui ne regardent personne.
+
+::: {#prp-deux}
+## Deux moyennes forcées
+
+Dans le modèle $y = a\mathbf 1 + \rho W y + \varepsilon$, avec $W$ normalisée par ligne, des liens réciproques, $|\rho| < 1$ et des erreurs de moyenne nulle, la moyenne attendue de $y_i$ est $a/(1-\rho)$ pour un territoire relié, et $a$ pour un isolé.
+:::
+
+::: {.proof}
+En moyenne, $\mu = a\mathbf 1 + \rho W\mu$, et cette équation a une seule solution. Pour un isolé, la ligne de $W$ est nulle, donc $\mu_i = a$. Pour un territoire relié, tous ceux de son morceau ont une ligne de somme 1 : la valeur constante $m$ convient si $m = a + \rho m$, soit $m = a/(1-\rho)$.
+:::
+
+Avec $\rho = 0{,}5$, le modèle **impose** aux isolés une moyenne deux fois plus faible que celle des autres. Personne n'a choisi cette hypothèse : elle vient du 0 de la convention.
+
+## Application : les 48 wilayas
+
+### Isolées, morceaux, groupes forts
+
+| Matrice | Isolées | Morceaux | Groupes forts |
+|:---|--:|--:|--:|
+| Contiguïté | 0 | 1 | 1 |
+| Seuil de 100 km | 12 | 13 | 13 |
+| Seuil de 150 km | 8 | 11 | 11 |
+| Seuil de 300 km | 4 | 5 | 5 |
+| Plus proche voisine | 0 | 15 | 33 |
+| Quatre plus proches | 0 | 1 | 6 |
+| Avions, 2014 | 26 | 27 | 27 |
+
+: La même Algérie, sept matrices {#tbl-morceaux}
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Isolées et groupes forts. Points : GeoNames.](../../images/eco2-groupes.svg){#fig-groupes fig-alt="Deux cartes. À 100 km, 36 wilayas du Nord sont reliées et douze sont isolées. Avec quatre plus proches voisines, six groupes de couleurs différentes, reliés par des traits pointillés à sens unique."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Isolées et groupes forts. Points : GeoNames.](../../images/eco2-groupes.pdf){#fig-groupes width=100%}
+:::
+
+**Personne n'est isolé, et pourtant…** Avec les quatre plus proches voisines, il n'y a aucune wilaya isolée et un seul morceau. Mais il y a **six groupes forts** : 36 wilayas du Nord ; sept wilayas, de Djelfa à Ouargla et El Oued ; Tamanrasset et Illizi ; puis Adrar, Béchar et Tindouf, chacune seule.
+
+| Un choc à… | atteint |
+|:--|--:|
+| Béjaïa | les 47 autres wilayas |
+| Djelfa | 11 |
+| Adrar | 3 |
+| Tamanrasset | 1 (Illizi) |
+| Tindouf | 0 |
+
+: Portée d'un choc avec les quatre plus proches voisines {#tbl-portee}
+
+**Le Nord influence le Sud, et jamais l'inverse.** Ce n'est pas un résultat sur l'Algérie. C'est une conséquence de la règle : au Nord, les villes sont serrées et n'ont pas besoin de regarder au Sud pour trouver quatre voisines. Avec la contiguïté, tout choc atteint tout le pays.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez une règle et le lieu du choc. En vert, les wilayas atteintes ; en blanc, celles qui ne le seront jamais.
+
+```{=html}
+<section class="atelier" aria-label="Jusqu'où va un choc selon la matrice">
+<div class="at-reg">
+<div><label for="cx-regle">Règle de voisinage</label><select id="cx-regle"><option value="knn">Plus proches voisines</option><option value="seuil">Seuil de distance</option><option value="cont">Contiguïté</option></select></div>
+<div><label for="cx-src">Lieu du choc</label><select id="cx-src"></select></div>
+<div id="cx-bloc"><label for="cx-p"><output id="cx-lab">Nombre k = 4</output></label><input type="range" id="cx-p" min="1" max="10" value="4"></div>
+</div>
+<svg id="cx-svg" role="img" aria-label="Carte des 48 chefs-lieux et des wilayas atteintes par le choc."></svg>
+<p class="at-dit" id="cx-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco2-07.js" defer></script>
+```
+:::
+
+### Le piège des lignes de zéros
+
+Avec un seuil de 100 km, douze wilayas n'ont aucune voisine. Estimons le modèle $y = a\mathbf 1 + \rho Wy + \varepsilon$ pour l'analphabétisme de 2008, de plusieurs façons.
+
+| Que fait-on des douze isolées ? | $\hat\rho$ |
+|:-----|--:|
+| On laisse leurs lignes à zéro | **0,092** |
+| On les laisse à zéro, avec une constante propre | 0,500 |
+| On les retire | 0,552 |
+| On relie chacune à sa plus proche voisine | 0,401 |
+| *Autre matrice : contiguïté* | 0,490 |
+| *Autre matrice : quatre plus proches* | 0,480 |
+
+: Un même jeu de données, six réponses {#tbl-traiter}
+
+**Avec des lignes de zéros, l'influence semble disparaître.** Pourquoi ? D'après la @prp-deux, le modèle impose aux isolées une moyenne de $a$, et aux autres $a/(1-\rho)$. Or les deux moyennes observées sont proches : 22,6 % et 23,4 %. Le seul moyen de les rendre presque égales est de prendre $\rho$ proche de 0. L'estimation basse ne vient donc pas de l'économie. **Elle vient du zéro.**
+
+Il suffit de donner aux isolées leur propre constante, avec une variable qui vaut 1 pour elles et 0 pour les autres. Le modèle peut alors ajuster les deux moyennes, et $\hat\rho$ remonte à 0,500.
+
+### Deux logiciels, deux indices de Moran
+
+Pour cette même matrice, Python (`esda`) affiche **0,294** et R (`spdep`) affiche **0,221**. Aucun des deux ne se trompe. La formule commence par $n$ divisé par la somme des poids, qui vaut ici 36. Python prend $n = 48$. R retire par défaut les isolées et prend $n = 36$.
+
+On écrit donc toujours le nombre d'isolées et la règle suivie.
+
+## Que faire ?
+
+Avant tout calcul, on compte les isolés, les morceaux et les groupes forts. Puis on se demande **d'où vient** le problème.
+
+| Situation | Réponse possible |
+|:----|:-------|
+| L'isolement vient d'un seuil trop court | Changer de matrice : contiguïté, plus proches voisins, distance inverse |
+| L'isolement est réel (une île sans échange) | Garder la ligne nulle **et** une constante propre, ou retirer l'unité et le dire |
+| Un lien existe, mais la matrice l'ignore (un avion, un bateau) | Ajouter ce lien, en le justifiant |
+| La carte a plusieurs morceaux | Une constante par morceau, ou une étude par morceau |
+| Des liens à sens unique | Les justifier, ou les rendre réciproques (chapitre 4) |
+
+: Quelques réponses, sans règle automatique {#tbl-reponses}
+
+Relier chaque isolée à sa plus proche voisine ne suffit pas toujours. Ici, il n'y a plus d'isolées, mais il reste **quatre morceaux**, de 37, 5, 4 et 2 wilayas.
+
+Retirer des unités n'est pas neutre non plus. On enlève ici presque tout le Sud et une partie des Hauts Plateaux : la conclusion ne porte plus que sur les 36 wilayas restantes.
+
+## Programmer la même chose
+
+Le programme suit les chemins possibles, compte les groupes, puis compare les traitements.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco2-07-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco2-07-r.qmd >}}
+
+:::
+
+Dans `spdep`, l'option `zero.policy = TRUE` accepte les lignes nulles. C'est commode, mais c'est elle qui ouvre le piège : le logiciel obéit, et ne corrige rien. `spatialreg` retrouve bien 0,092, puis 0,500 avec la constante propre.
+
+## Interpréter
+
+**Sens statistique.** Un isolé n'apporte aucune information sur $\rho$ : il n'a pas de voisin à qui ressembler. S'il change fortement $\hat\rho$, c'est par la constante ou par la variance.
+
+**Sens économique.** Les morceaux et les sens uniques disent **qui peut influencer qui**. C'est une hypothèse forte, écrite dans $W$ avant de voir les données. Les données ne peuvent pas révéler une influence que la matrice interdit.
+
+**Limites.**
+
+- Un seul indicateur et une seule année : l'ordre de grandeur de l'écart n'est pas général.
+- Le modèle est un aperçu, sans variables explicatives. Le volume ECO3 le reprend.
+- Les pays voisins manquent. Une wilaya frontalière peut paraître plus isolée qu'elle ne l'est.
+
+## Exercices
+
+{{< include exercices/_07.qmd >}}
+
+## Pour aller plus loin
+
+@bivandportnov2004 consacrent un chapitre entier aux observations sans voisin, avec R. @freni2018 traitent les cartes en plusieurs morceaux pour une autre famille de modèles, utilisée en épidémiologie. @tarjan1972 donne une méthode rapide pour trouver les groupes forts, même dans de très grands réseaux.
+
+Une question reste ouverte : comment comparer deux études dont les matrices n'ont pas le même nombre de morceaux ? Le chapitre 8, à venir, abordera le choix de $W$ et la sensibilité des résultats à ce choix.
+
+## À retenir
+
+1. On compte les **isolés**, les **morceaux** et les **groupes forts** avant tout calcul.
+2. Un choc ne sort pas de son morceau. À sens unique, il ne revient pas.
+3. « Aucun isolé » ne veut pas dire « tout est relié ».
+4. Une ligne de zéros n'est pas neutre : elle peut écraser $\hat\rho$.
+5. Un isolé gardé dans le modèle reçoit sa **propre constante**.
+6. On dit toujours combien d'unités sont isolées et ce que l'on en a fait.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

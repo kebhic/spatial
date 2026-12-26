@@ -1,0 +1,81 @@
+### Exercices fondamentaux {.unnumbered}
+
+**Exercice 1.** Sept villages, liens réciproques : 1–2, 2–3, 4–5, 5–6, 4–6. Le village 7 n'a pas de lien. Combien de morceaux ? D'isolés ? Combien de fois la valeur propre 1 apparaît-elle dans $W$ normalisée par ligne ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+Trois morceaux : $\{1, 2, 3\}$, $\{4, 5, 6\}$ et $\{7\}$. Il y a un isolé, le village 7. Par la @prp-compter, la valeur propre 1 apparaît deux fois, une par morceau d'au moins deux villages.
+:::
+
+**Exercice 2.** Vrai ou faux ? Justifiez.
+
+(a) Si personne n'est isolé, la matrice est connexe.
+(b) Avec des liens réciproques, morceaux et groupes forts sont les mêmes.
+(c) Avec les $k$ plus proches voisins, un choc atteint toujours tout le monde.
+(d) Écrire 0 pour la moyenne des voisins d'un isolé est sans conséquence.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+
+(a) **Faux** : A–B–C et D–E, sans F, n'ont pas d'isolé mais forment deux morceaux.
+
+(b) **Vrai** : un chemin réciproque se parcourt dans les deux sens.
+
+(c) **Faux** : avec $k = 4$, un choc à Tindouf n'atteint personne.
+
+(d) **Faux** : cela impose aux isolés une autre moyenne (@prp-deux).
+:::
+
+**Exercice 3.** Avec 48 wilayas, dont 12 isolées, $W$ normalisée par ligne et $n = 48$, l'indice de Moran vaut 0,2940. Retrouvez la valeur donnée par R, qui prend $n = 36$.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+Seul le facteur $n$ change : $0{,}2940 \times 36/48 = 0{,}2205$. C'est bien la valeur de `spdep`.
+:::
+
+### Exercices intermédiaires {.unnumbered}
+
+**Exercice 4.** Un modèle sans variable explicative a pour constante $a = 10$ et $\rho = 0{,}6$. Quelle moyenne prévoit-il pour un territoire relié ? Pour un isolé ? Quelle constante propre faut-il ajouter aux isolés pour que les deux moyennes soient égales ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+Relié : $10/(1 - 0{,}6) = 25$. Isolé : 10. Il faut ajouter $25 - 10 = 15$ aux isolés. En général, la constante à ajouter est $a/(1-\rho) - a = a\rho/(1-\rho)$.
+:::
+
+**Exercice 5.** Quatre villes : A regarde B, B regarde C, C regarde A, et D regarde A. Trouvez les groupes forts. Avec $\rho = 0{,}5$, quel est l'effet d'un choc en A sur chaque ville ? Et d'un choc en D ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 5"}
+A, B et C forment un groupe fort : on fait le tour. D est seule : elle regarde A, mais personne ne la regarde.
+
+Choc de 1 en A. On écrit $e_A = 1 + 0{,}5\,e_B$, $e_B = 0{,}5\,e_C$, $e_C = 0{,}5\,e_A$ et $e_D = 0{,}5\,e_A$. Donc $e_A = 1 + e_A/8$, soit $e_A = 8/7 = 1{,}143$. Puis $e_C = 4/7$, $e_B = 2/7$ et $e_D = 4/7$. L'effet en A dépasse 1, car le choc fait le tour et revient.
+
+Choc de 1 en D : l'effet est 1 en D et 0 ailleurs.
+:::
+
+**Exercice 6 (démonstration).** Montrez que si les liens sont réciproques, chaque morceau est un groupe fort.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 6"}
+Soient $i$ et $j$ dans le même morceau : il existe une suite de liens de $i$ à $j$. Chaque lien est réciproque, donc la suite se parcourt aussi de $j$ à $i$. L'influence peut aller et revenir : $i$ et $j$ sont dans le même groupe fort.
+
+Inversement, deux territoires d'un même groupe fort sont reliés par une suite de liens, donc dans le même morceau.
+:::
+
+### Problèmes et recherche {.unnumbered}
+
+**Exercice 7.** Dans l'exemple à sens unique, calculez $W^2$, $W^3$ et $(I - 2W)^{-1}$. Pourquoi peut-on prendre $\rho = 2$ ? Le modèle « explose »-t-il ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 7"}
+$W^2$ n'a qu'un élément non nul : 1 en ligne A, colonne C. $W^3 = 0$. La série s'arrête donc :
+$$
+(I - 2W)^{-1} = I + 2W + 4W^2 = \begin{pmatrix} 1&2&4\\0&1&2\\0&0&1 \end{pmatrix}.
+$$
+Il n'y a pas de boucle, donc le choc ne revient jamais grossir sa source (@prp-sansretour). Il s'amplifie de C à B, puis à A, et s'arrête. La condition $|\rho| < 1$ est suffisante, mais pas toujours nécessaire. Pour une très longue chaîne, un $\rho$ de 2 donnerait pourtant des effets énormes et peu crédibles.
+:::
+
+**Exercice 8 (données réelles).** Avec un seuil de 150 km, il y a 8 wilayas isolées et 11 morceaux. Combien de morceaux ont au moins deux wilayas ? Combien de fois la valeur propre 1 apparaît-elle ? Deux de ces morceaux sont Laghouat–Djelfa et El Bayadh–Naâma. Que devient la moyenne des voisins de Laghouat, et que faut-il en penser ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 8"}
+$11 - 8 = 3$ morceaux d'au moins deux wilayas : un de 36, et deux de 2. La valeur propre 1 apparaît donc trois fois.
+
+Laghouat n'a qu'une voisine, Djelfa. La moyenne de ses voisines est la valeur de Djelfa, et réciproquement. Chacune est l'unique miroir de l'autre. Un seul couple atypique peut alors peser lourd dans l'estimation. Ces deux wilayas ne sont pas isolées, donc aucun logiciel ne les signalera ; il faut regarder les morceaux soi-même.
+:::
+
+### Vérifier les corrigés {.unnumbered}
+
+Le programme [`code/07-exercices.py`](https://github.com/kebhic/spatial/blob/main/volumes/ECO2/code/07-exercices.py) recalcule les nombres du chapitre et des corrigés, et s'arrête au premier désaccord.
