@@ -1,0 +1,18 @@
+// Atelier du chapitre 2 d'ECO4 : la courbe de vraisemblance, et les wilayas qui la déplacent.
+(async function(){
+const base=document.querySelector('script[src$="eco4-02.js"]').src,NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),[C,D]=await Promise.all(['carte.json','eco4-02.json'].map(async f=>(await fetch(new URL(f,base))).json())),L=C.wilayas,n=L.length,M=$('vr-svg'),H=$('vr-h'),S=$('vr-w'),[x0,y0,x1,y1]=C.boite,K=['#0B6170','#8FC3CC','#F7F9F7','#F3B08A','#C9500F'],fr=(v,k=2)=>v.toFixed(k).replace('.',',').replace(/^-(?=0,0+$)/,'').replace('-','−');
+M.setAttribute('viewBox',`${x0-8} ${y0-8} ${x1-x0+16} ${y1-y0+16}`);const Q=L.map((w,i)=>{const e=document.createElementNS(NS,'path');e.setAttribute('d',w.d);e.setAttribute('class','w');e.appendChild(document.createElementNS(NS,'title'));e.addEventListener('click',()=>{S.value=i;dire()});M.appendChild(e);S.add(new Option(w.n,i));return e});S.value=L.findIndex(w=>w.n==='Béjaïa');
+const W=v=>D.v.map(q=>q.reduce((a,j)=>a+v[j],0)/q.length);
+function echo(r){const o=[];for(let j=0;j<n;j++){let u=Array(n).fill(0);u[j]=1;u=W(u);let s=u[j];for(let k=0;k<600;k++){u=W(u).map(q=>r*q);s+=u[j];if(Math.max(...u.map(Math.abs))<1e-6)break}o[j]=s}return o}
+const somme=(r,[a,b])=>a.reduce((s,v,i)=>s+(v-r*b[i])**2,0),l=(r,E)=>D.o.reduce((s,w)=>s+Math.log(1-r*w),0)-n/2*Math.log(somme(r,E));
+const P={};for(const q in D.e){const E=D.e[q];let a=-.9,b=.99;for(let k=0;k<80;k++){const u=a+(b-a)*.382,v=a+(b-a)*.618;l(u,E)<l(v,E)?a=u:b=v}P[q]={r:(a+b)/2,h:l((a+b)/2,E)}}
+let c;
+function calcul(){const q=$('vr-s').value,E=D.e[q],r=+$('vr-r').value,s=somme(r,E)/n,e=echo(r);c=E[0].map((v,i)=>E[1][i]*(v-r*E[1][i])/s-e[i]);dire()}
+function dire(){const q=$('vr-s').value,E=D.e[q],r=+$('vr-r').value,p=P[q],s=+S.value,X=v=>30+(v+.6)*300,Y=v=>24-v*20,g=l(r,E)-p.h,T=c.reduce((a,b)=>a+b,0);$('vr-ro').value=fr(r);
+Q.forEach((e,i)=>{e.style.fill=K[[-1,-.3,.3,1].filter(b=>c[i]>=b).length];e.setAttribute('class','w'+(i===s?' pm-sel':''));e.firstChild.textContent=`${L[i].n} : ${fr(c[i])}`});M.appendChild(Q[s]);
+H.replaceChildren();const mets=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x)e.textContent=x;H.appendChild(e)};
+let d='';for(let v=-.6;v<=.955;v+=.01){const y=l(v,E)-p.h;if(y<-8)continue;d+=(d?'L':'M')+X(v).toFixed(1)+' '+Y(y).toFixed(1)}
+mets('path',{d:'M30 184H500',stroke:'currentColor'});for(const v of[-.5,0,.5])mets('text',{x:X(v),y:204,'text-anchor':'middle','font-size':16,fill:'currentColor'},fr(v,1));mets('path',{d:`M30 ${Y(-1.92)}H500`,stroke:'#C9500F','stroke-width':1.6,'stroke-dasharray':'6 5'});mets('path',{d,fill:'none',stroke:'var(--c4)','stroke-width':3.5});mets('circle',{cx:X(r),cy:Y(Math.max(-8,g)),r:8,fill:'var(--choc)'});
+const haut=c.reduce((m,v,i)=>v>c[m]?i:m,0),bas=c.reduce((m,v,i)=>v<c[m]?i:m,0),t=Math.abs(r-p.r)<.006;$('vr-texte').textContent=(t?`Vous êtes au sommet. Les contributions s’équilibrent : leur somme est presque nulle. `:`Les contributions ont pour somme ${fr(T,1)} : la carte demande un ρ plus ${T>0?'grand':'petit'}. `)+(t?'':g>-1.92?`La valeur ${fr(r)} est ${fr(-g)} sous le sommet, donc dans l’intervalle à 95 %. `:`La valeur ${fr(r)} est ${fr(-g,1)} sous le sommet, donc hors de l’intervalle à 95 %. `)+`${L[haut].n} tire le plus vers le haut (${fr(c[haut])}), ${L[bas].n} le plus vers le bas (${fr(c[bas])}). ${L[s].n} : ${fr(c[s])}.`}
+$('vr-s').addEventListener('input',calcul);$('vr-r').addEventListener('input',calcul);S.addEventListener('input',dire);$('vr-go').addEventListener('click',()=>{$('vr-r').value=P[$('vr-s').value].r;calcul()});calcul();
+})();
