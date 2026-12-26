@@ -1,0 +1,150 @@
+```{.python}
+"""ECO2, chapitre 5 : réseaux, routes et flux. NumPy seul, puis contrôle avec SciPy s'il est installé.
+   Depuis la racine du dépôt :  python volumes/ECO2/code/05.py"""
+import csv
+import numpy as np
+np.set_printoptions(precision=3, suppress=True)
+
+def dijkstra(L, s):
+    """Distances depuis s. L[i, j] : longueur de la route directe, inf s'il n'y en a pas."""
+    d = np.full(len(L), np.inf); d[s] = 0; fixe = np.zeros(len(L), bool)
+    for _ in range(len(L)):
+        u = np.argmin(np.where(fixe, np.inf, d)); fixe[u] = True       # la plus proche des villes non fixées
+        d = np.minimum(d, d[u] + L[u])                                 # passer par u est-il plus court ?
+    return d
+
+def reseau(n, routes):
+    L = np.full((n, n), np.inf)
+    for i, j, km in routes: L[i, j] = L[j, i] = km
+    return L
+
+def normaliser(M):
+    s = M.sum(axis=1)
+    if (s == 0).any(): raise ValueError("un territoire n'a aucun voisin")
+    return M / s[:, None]
+
+def inverse(D, a=1):
+    H = D + np.diag([np.inf] * len(D)); return normaliser(H ** -float(a))
+
+def plus_proches(D, k):
+    H = D + np.diag([np.inf] * len(D)); K = np.zeros_like(D)
+    for i, o in enumerate(np.argsort(H, axis=1, kind="stable")): K[i, o[:k]] = 1
+    return K
+
+def moran(W, y):
+    z = y - y.mean(); return len(y) / W.sum() * (z @ W @ z) / (z @ z)
+
+print("1. Quatre villes A, B, C, D (exemple inventé)")
+routes = [(0, 1, 10), (1, 2, 15), (2, 3, 5), (0, 2, 40)]
+L4 = reseau(4, routes); D4 = np.array([dijkstra(L4, s) for s in range(4)]); print(D4); print("W, distance inverse :"); print(inverse(D4))
+L4b = reseau(4, routes[:3] + [(0, 2, 12)]); D4b = np.array([dijkstra(L4b, s) for s in range(4)])
+print("Avec un tunnel de 12 km entre A et C, ligne de A :", D4b[0], "poids", inverse(D4b)[0])
+
+print("\n2. Camions par semaine entre trois villes (exemple inventé)")
+F3 = np.array([[0, 30, 10], [20, 0, 20], [5, 15, 0.]]); y3 = np.array([10, 20, 40.])
+print("vers les clients :"); print(normaliser(F3)); print("Wy =", normaliser(F3) @ y3)
+print("depuis les fournisseurs :"); print(normaliser(F3.T)); print("Wy =", normaliser(F3.T) @ y3)
+
+print("\n3. Les 48 chefs-lieux, à vol d'oiseau et par la route")
+P = "donnees/algerie/"
+pts = list(csv.DictReader(open(P + "points_48.csv", encoding="utf8"))); nom = [p["wilaya"] for p in pts]; code = [p["code"] for p in pts]; n = len(pts)
+vol, route = np.zeros((n, n)), np.zeros((n, n))
+for r in csv.DictReader(open(P + "routes_48.csv", encoding="utf8")):
+    i, j = code.index(r["code_i"]), code.index(r["code_j"]); vol[i, j] = vol[j, i] = float(r["km_vol"]); route[i, j] = route[j, i] = float(r["km_route"])
+y = np.array([float(r["analphabetisme"]) for r in csv.DictReader(open(P + "wilayas_2008.csv", encoding="utf8"))])
+h = np.triu_indices(n, 1); detour = route[h] / vol[h]; print(f"détour médian : {np.median(detour):.2f}   du plus faible au plus fort : {detour.min():.2f} à {detour.max():.2f}")
+for a, b in (("Alger", "Béjaïa"), ("Béjaïa", "Jijel"), ("Béjaïa", "Sétif"), ("Tamanrasset", "Illizi"), ("Alger", "Tamanrasset"), ("Bordj Bou Arreridj", "M'Sila")):
+    i, j = nom.index(a), nom.index(b); print(f"{a} - {b} : {vol[i, j]:.0f} km à vol d'oiseau, {route[i, j]:.0f} km par la route")
+Kv, Kr = plus_proches(vol, 4), plus_proches(route, 4); print("quatre plus proches : choix communs", int((Kv * Kr).sum()), "sur", 4 * n)
+for t, f in (("4 plus proches", lambda D: plus_proches(D, 4) / 4), ("distance inverse", inverse), ("distance inverse au carré", lambda D: inverse(D, 2))):
+    print(f"Moran, {t} : vol {moran(f(vol), y):.3f}, route {moran(f(route), y):.3f}")
+
+print("\n4. Les liaisons aériennes de 2014")
+A = np.zeros((n, n))
+for r in csv.DictReader(open(P + "liaisons_aeriennes_2014.csv", encoding="utf8")): i, j = code.index(r["code_i"]), code.index(r["code_j"]); A[i, j] = A[j, i] = 1
+print(int(A.sum() / 2), "liaisons ; wilayas sans liaison :", int((A.sum(1) == 0).sum()), "; Alger en a", int(A[nom.index("Alger")].sum()))
+print("Tamanrasset :", ", ".join(nom[j] for j in np.flatnonzero(A[nom.index("Tamanrasset")])))
+
+print("\n5. Le commerce entre huit pays, 2006, en %")
+pays = ["DZA", "MAR", "TUN", "LBY", "MRT", "FRA", "ITA", "ESP"]; F = np.zeros((8, 8)); pib = np.zeros(8)
+for r in csv.DictReader(open("donnees/commerce/flux_2006.csv", encoding="utf8")):
+    i, j = pays.index(r["origine"]), pays.index(r["destination"]); F[i, j] = float(r["flux"]); pib[i] = float(r["pib_origine"])
+We, Wm = normaliser(F), normaliser(F.T); print("   ", pays); np.set_printoptions(precision=1, suppress=True)
+for t, W in (("clients", We), ("fournisseurs", Wm)):
+    print(t)
+    for i, p in enumerate(pays): print(p, 100 * W[i])
+
+try:
+    from scipy.sparse.csgraph import dijkstra as dj
+except ImportError:
+    print("SciPy absent : contrôle non fait")
+else:
+    print("mêmes distances que SciPy :", bool(np.allclose(dj(np.where(np.isinf(L4), 0, L4)), D4)))
+```
+
+Sortie :
+
+```{.default}
+1. Quatre villes A, B, C, D (exemple inventé)
+[[ 0. 10. 25. 30.]
+ [10.  0. 15. 20.]
+ [25. 15.  0.  5.]
+ [30. 20.  5.  0.]]
+W, distance inverse :
+[[0.    0.577 0.231 0.192]
+ [0.462 0.    0.308 0.231]
+ [0.13  0.217 0.    0.652]
+ [0.118 0.176 0.706 0.   ]]
+Avec un tunnel de 12 km entre A et C, ligne de A : [ 0. 10. 12. 17.] poids [0.    0.413 0.344 0.243]
+
+2. Camions par semaine entre trois villes (exemple inventé)
+vers les clients :
+[[0.   0.75 0.25]
+ [0.5  0.   0.5 ]
+ [0.25 0.75 0.  ]]
+Wy = [25.  25.  17.5]
+depuis les fournisseurs :
+[[0.    0.8   0.2  ]
+ [0.667 0.    0.333]
+ [0.333 0.667 0.   ]]
+Wy = [24.    20.    16.667]
+
+3. Les 48 chefs-lieux, à vol d'oiseau et par la route
+détour médian : 1.25   du plus faible au plus fort : 1.04 à 4.59
+Alger - Béjaïa : 178 km à vol d'oiseau, 205 km par la route
+Béjaïa - Jijel : 61 km à vol d'oiseau, 82 km par la route
+Béjaïa - Sétif : 69 km à vol d'oiseau, 96 km par la route
+Tamanrasset - Illizi : 508 km à vol d'oiseau, 645 km par la route
+Alger - Tamanrasset : 1568 km à vol d'oiseau, 1870 km par la route
+Bordj Bou Arreridj - M'Sila : 45 km à vol d'oiseau, 189 km par la route
+quatre plus proches : choix communs 156 sur 192
+Moran, 4 plus proches : vol 0.282, route 0.215
+Moran, distance inverse : vol 0.055, route 0.042
+Moran, distance inverse au carré : vol 0.175, route 0.157
+
+4. Les liaisons aériennes de 2014
+37 liaisons ; wilayas sans liaison : 26 ; Alger en a 20
+Tamanrasset : Adrar, Alger, Illizi, Ghardaïa
+
+5. Le commerce entre huit pays, 2006, en %
+    ['DZA', 'MAR', 'TUN', 'LBY', 'MRT', 'FRA', 'ITA', 'ESP']
+clients
+DZA [ 0.   2.   0.8  0.1  0.1 23.9 46.4 26.6]
+MAR [ 1.   0.   1.1  0.4  0.4 43.5  9.9 43.7]
+TUN [ 3.   1.9  0.   7.7  0.1 45.5 32.1  9.7]
+LBY [ 0.   0.4  2.8  0.   0.  10.6 69.8 16.4]
+MRT [ 2.7  0.2  0.4  0.   0.  34.9 39.  22.8]
+FRA [ 4.8  3.8  3.6  0.5  0.2  0.  41.9 45.3]
+ITA [ 2.3  1.7  3.8  2.   0.1 55.6  0.  34.5]
+ESP [ 2.1  5.   1.2  0.2  0.1 62.8 28.7  0. ]
+fournisseurs
+DZA [ 0.   0.7  2.6  0.   0.1 58.3 22.7 15.5]
+MAR [ 4.3  0.   1.5  0.9  0.  43.3 15.7 34.4]
+TUN [ 1.8  0.8  0.   6.8  0.  43.7 38.3  8.6]
+LBY [ 0.6  0.8 19.2  0.   0.  17.8 58.1  3.5]
+MRT [ 7.3  7.1  2.3  0.   0.  42.1 20.9 20.2]
+FRA [ 4.7  2.7  3.4  2.2  0.1  0.  47.4 39.5]
+ITA [10.2  0.7  2.7 16.2  0.2 49.4  0.  20.5]
+ESP [ 5.8  3.   0.8  3.8  0.1 53.2 33.2  0. ]
+mêmes distances que SciPy : True
+```

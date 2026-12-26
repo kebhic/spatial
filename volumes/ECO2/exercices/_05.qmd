@@ -1,0 +1,96 @@
+### Exercices fondamentaux {.unnumbered}
+
+**Exercice 1.** Cinq villages sont reliés ainsi : P–Q, 4 km ; Q–R, 6 km ; P–S, 3 km ; S–R, 5 km ; R–T, 2 km. Trouvez les plus courts trajets depuis P avec la méthode de Dijkstra.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+Départ : Q 4, S 3, R et T à l'infini. On fixe S (3) : R passe à $3 + 5 = 8$. On fixe Q (4) : par Q, R serait à 10 ; on garde 8. On fixe R (8) : T passe à $8 + 2 = 10$. On fixe T.
+
+Résultat : Q 4, R 8, S 3, T 10 km.
+:::
+
+**Exercice 2.** Pour ces mêmes villages, calculez la ligne de P dans $W$, avec la distance inverse et $\alpha = 1$. Puis la route P–S est coupée. Recalculez cette ligne.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+Avant : $\frac14 + \frac18 + \frac13 + \frac1{10} = \frac{30 + 15 + 40 + 12}{120} = \frac{97}{120}$. Les poids sont Q $30/97 = 0{,}309$, R $15/97 = 0{,}155$, S $40/97 = 0{,}412$, T $12/97 = 0{,}124$.
+
+Après la coupure : Q 4, R 10 (par Q), T 12, S 15 (par Q et R). La somme vaut $\frac14 + \frac1{10} + \frac1{12} + \frac1{15} = \frac{15 + 6 + 5 + 4}{60} = \frac{30}{60}$. Les poids sont Q 0,500, R 0,200, T 0,167, S 0,133.
+
+S passe du premier au dernier rang.
+:::
+
+**Exercice 3.** Une matrice de flux est $F = \begin{pmatrix} 0&8&2\\4&0&4\\6&0&0 \end{pmatrix}$. Calculez les matrices clients et fournisseurs. Que remarquez-vous pour la troisième ligne ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+Clients, sommes des lignes 10, 8 et 6 :
+$$
+W^{c} = \begin{pmatrix} 0&0{,}8&0{,}2\\0{,}5&0&0{,}5\\1&0&0 \end{pmatrix}.
+$$
+Fournisseurs, sommes des colonnes 10, 8 et 6 :
+$$
+W^{o} = \begin{pmatrix} 0&0{,}4&0{,}6\\1&0&0\\1/3&2/3&0 \end{pmatrix}.
+$$
+Le troisième territoire n'a qu'un client, le premier, mais deux fournisseurs. Il dépend donc de deux façons différentes des autres. Les sommes des lignes et des colonnes sont égales ici : les échanges sont équilibrés, mais les deux matrices restent différentes.
+:::
+
+### Exercices intermédiaires {.unnumbered}
+
+**Exercice 4.** Dans l'exemple du tunnel, A–C passe de 40 à 12 km. Calculez la nouvelle ligne de A dans $W$, puis expliquez pourquoi le poids de B baisse alors que $r_{AB}$ ne change pas. Que se passe-t-il **sans** normalisation ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+Les distances depuis A sont 10, 12 et 17. La somme des inverses vaut $0{,}1000 + 0{,}0833 + 0{,}0588 = 0{,}2422$. Les poids sont 0,413, 0,344 et 0,243.
+
+Le numérateur de B ne change pas, mais le dénominateur augmente. Sans normalisation, le poids de B reste 0,1, et ceux de C et D augmentent : aucun poids ne baisse. C'est la @prp-route.
+:::
+
+**Exercice 5 (démonstration).** Certaines rues sont à sens unique : $\ell_{ij}$ et $\ell_{ji}$ peuvent être différents. Quelles propriétés de la @prp-metrique restent vraies ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 5"}
+La **symétrie** tombe : l'aller et le retour peuvent être de longueurs différentes. L'**inégalité triangulaire** reste vraie, car mettre bout à bout un chemin de $i$ à $m$ et un chemin de $m$ à $j$ donne toujours un chemin de $i$ à $j$. La positivité et la comparaison avec le vol d'oiseau restent vraies aussi. La matrice de distance inverse n'est alors plus symétrique, même avant normalisation.
+:::
+
+**Exercice 6.** On suppose $f_{ij} = y_i\, y_j / d_{ij}$, où $y$ est le revenu. Écrivez $w^{c}_{ij}$. Le revenu de $i$ intervient-il ? La matrice est-elle pour autant indépendante des revenus ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 6"}
+Par la @prp-gravite, avec $a_i = y_i$ et $b_j = y_j$,
+$$
+w^{c}_{ij} = \frac{y_j/d_{ij}}{\sum_{m \neq i} y_m/d_{im}} .
+$$
+Le revenu $y_i$ disparaît de la ligne $i$. Mais les revenus des autres y restent. Si $y$ est aussi la variable expliquée, $W$ dépend de $y$ : elle est endogène. La normalisation ne règle pas le problème.
+:::
+
+### Problèmes et recherche {.unnumbered}
+
+**Exercice 7 (démonstration).** Soit $F$ une matrice de flux **symétrique**, dont chaque ligne a une somme $s_i > 0$. Montrez que les valeurs propres de $W^{c}$ sont réelles. Est-ce encore vrai pour des flux quelconques ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 7"}
+Soit $S$ la matrice diagonale des $s_i$. Alors $W^{c} = S^{-1}F$ et
+$$
+S^{1/2}\, W^{c}\, S^{-1/2} = S^{-1/2}\, F\, S^{-1/2} .
+$$
+Le membre de droite est symétrique réel, donc ses valeurs propres sont réelles. Les deux matrices $W^{c}$ et $S^{1/2} W^{c} S^{-1/2}$ sont semblables : elles ont les mêmes valeurs propres.
+
+Pour des flux quelconques, non. Prenons trois pays qui vendent en cercle : 1 vend à 2, 2 vend à 3, 3 vend à 1. Alors $W^{c}$ est une permutation circulaire, et ses valeurs propres sont les racines cubiques de 1, dont deux ne sont pas réelles.
+:::
+
+**Exercice 8 (données réelles).** Dans le fichier `flux_2006.csv`, calculez les poids **prédits** pour l'Algérie par la règle « PIB de la destination divisé par la distance ». Comparez-les aux poids observés. La faible part du Maghreb est-elle une anomalie ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 8"}
+
+| Destination | Prédit | Observé |
+|:--|--:|--:|
+| Maroc | 1,1 % | 2,0 % |
+| Tunisie | 0,9 % | 0,8 % |
+| Libye | 0,8 % | 0,1 % |
+| Mauritanie | 0,0 % | 0,1 % |
+| France | 35,3 % | 23,9 % |
+| Italie | 32,3 % | 46,4 % |
+| Espagne | 29,6 % | 26,6 % |
+
+Les quatre voisins reçoivent 2,8 % selon cette règle, et 3,0 % en réalité. **La taille des économies européennes suffit donc, dans ce groupe, à expliquer l'ordre de grandeur.** Le chiffre de 3 % ne prouve pas, à lui seul, que le commerce entre pays du Maghreb est anormalement bas.
+
+Trois réserves. La règle est très simple : l'exposant de la distance vaut 1 par choix. Le groupe ne compte que huit pays. Enfin, la règle ignore la frontière commune et la langue, qui devraient augmenter le commerce entre voisins ; en les ajoutant, la conclusion pourrait changer. C'est l'objet des modèles de gravité.
+:::
+
+### Vérifier les corrigés {.unnumbered}
+
+Le programme [`code/05-exercices.py`](https://github.com/kebhic/spatial/blob/main/volumes/ECO2/code/05-exercices.py) recalcule les nombres du chapitre et des corrigés, et s'arrête au premier désaccord.

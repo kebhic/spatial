@@ -1,0 +1,85 @@
+```{.r}
+# ECO2, chapitre 5 : reseaux, routes et flux. R de base. L'algorithme de Floyd remplace celui de Dijkstra : le resultat est le meme.
+# Depuis la racine du dépôt :  Rscript volumes/ECO2/code/05.R
+floyd <- function(L) { diag(L) <- 0; for (k in seq_len(nrow(L))) L <- pmin(L, outer(L[, k], L[k, ], "+")); L }
+inverse <- function(D, a = 1) { B <- D^-a; diag(B) <- 0; B / rowSums(B) }
+plus_proches <- function(D, k) { diag(D) <- Inf; K <- D * 0; K[is.nan(K)] <- 0; for (i in seq_len(nrow(D))) K[i, order(D[i, ])[1:k]] <- 1; K }
+moran <- function(W, y) { z <- y - mean(y); length(y) / sum(W) * sum(z * (W %*% z)) / sum(z^2) }
+
+cat("1. Quatre villes (exemple invente)\n")
+v <- c("A", "B", "C", "D"); L <- matrix(Inf, 4, 4, dimnames = list(v, v))
+pose <- function(L, a, b, km) { L[a, b] <- L[b, a] <- km; L }
+L <- pose(pose(pose(pose(L, "A", "B", 10), "B", "C", 15), "C", "D", 5), "A", "C", 40)
+print(floyd(L)); print(round(inverse(floyd(L)), 3))
+cat("avec le tunnel, ligne de A :", floyd(pose(L, "A", "C", 12))["A", ], " poids", round(inverse(floyd(pose(L, "A", "C", 12)))["A", ], 3), "\n")
+
+cat("\n2. Camions entre trois villes (exemple invente)\n")
+F3 <- matrix(c(0, 30, 10, 20, 0, 20, 5, 15, 0), 3, byrow = TRUE); y3 <- c(10, 20, 40)
+cat("clients :", (F3 / rowSums(F3)) %*% y3, "\n")
+G3 <- t(F3); cat("fournisseurs :", (G3 / rowSums(G3)) %*% y3, "\n")
+
+cat("\n3. Les 48 chefs-lieux\n")
+p <- read.csv("donnees/algerie/points_48.csv", colClasses = c(code = "character")); y <- read.csv("donnees/algerie/wilayas_2008.csv")$analphabetisme
+r <- read.csv("donnees/algerie/routes_48.csv", colClasses = c(code_i = "character", code_j = "character"))
+carre <- function(x) { M <- matrix(0, 48, 48); ij <- cbind(match(r$code_i, p$code), match(r$code_j, p$code)); M[ij] <- x; M[ij[, 2:1]] <- x; M }
+vol <- carre(r$km_vol); route <- carre(r$km_route)
+cat("detour median :", round(median(r$km_route / r$km_vol), 2), "\n")
+cat("choix communs, k = 4 :", sum(plus_proches(vol, 4) * plus_proches(route, 4)), "\n")
+cat("Moran, 4 plus proches :", round(c(moran(plus_proches(vol, 4) / 4, y), moran(plus_proches(route, 4) / 4, y)), 3), "\n")
+for (a in 1:2) cat("Moran, distance inverse, puissance", a, ":", round(c(moran(inverse(vol, a), y), moran(inverse(route, a), y)), 3), "\n")
+
+cat("\n4. Le commerce entre huit pays, 2006, en %\n")
+f <- read.csv("donnees/commerce/flux_2006.csv"); pays <- unique(f$origine)
+FL <- matrix(0, 8, 8, dimnames = list(pays, pays)); FL[cbind(f$origine, f$destination)] <- f$flux
+cat("clients\n"); print(round(100 * FL / rowSums(FL), 1)); G <- t(FL); cat("fournisseurs\n"); print(round(100 * G / rowSums(G), 1))
+```
+
+Sortie :
+
+```{.default}
+1. Quatre villes (exemple invente)
+   A  B  C  D
+A  0 10 25 30
+B 10  0 15 20
+C 25 15  0  5
+D 30 20  5  0
+      A     B     C     D
+A 0.000 0.577 0.231 0.192
+B 0.462 0.000 0.308 0.231
+C 0.130 0.217 0.000 0.652
+D 0.118 0.176 0.706 0.000
+avec le tunnel, ligne de A : 0 10 12 17  poids 0 0.413 0.344 0.243 
+
+2. Camions entre trois villes (exemple invente)
+clients : 25 25 17.5 
+fournisseurs : 24 20 16.66667 
+
+3. Les 48 chefs-lieux
+detour median : 1.25 
+choix communs, k = 4 : 156 
+Moran, 4 plus proches : 0.282 0.215 
+Moran, distance inverse, puissance 1 : 0.055 0.042 
+Moran, distance inverse, puissance 2 : 0.175 0.157 
+
+4. Le commerce entre huit pays, 2006, en %
+clients
+    DZA MAR TUN LBY MRT  FRA  ITA  ESP
+DZA 0.0 2.0 0.8 0.1 0.1 23.9 46.4 26.6
+MAR 1.0 0.0 1.1 0.4 0.4 43.5  9.9 43.7
+TUN 3.0 1.9 0.0 7.7 0.1 45.5 32.1  9.7
+LBY 0.0 0.4 2.8 0.0 0.0 10.6 69.8 16.4
+MRT 2.7 0.2 0.4 0.0 0.0 34.9 39.0 22.8
+FRA 4.8 3.8 3.6 0.5 0.2  0.0 41.9 45.3
+ITA 2.3 1.7 3.8 2.0 0.1 55.6  0.0 34.5
+ESP 2.1 5.0 1.2 0.2 0.1 62.8 28.7  0.0
+fournisseurs
+     DZA MAR  TUN  LBY MRT  FRA  ITA  ESP
+DZA  0.0 0.7  2.6  0.0 0.1 58.3 22.7 15.5
+MAR  4.3 0.0  1.5  0.9 0.0 43.3 15.7 34.4
+TUN  1.8 0.8  0.0  6.8 0.0 43.7 38.3  8.6
+LBY  0.6 0.8 19.2  0.0 0.0 17.8 58.1  3.5
+MRT  7.3 7.1  2.3  0.0 0.0 42.1 20.9 20.2
+FRA  4.7 2.7  3.4  2.2 0.1  0.0 47.4 39.5
+ITA 10.2 0.7  2.7 16.2 0.2 49.4  0.0 20.5
+ESP  5.8 3.0  0.8  3.8 0.1 53.2 33.2  0.0
+```

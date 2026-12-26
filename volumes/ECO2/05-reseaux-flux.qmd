@@ -1,0 +1,364 @@
+---
+title: "Réseaux, routes et flux"
+subtitle: "Matrices de pondération spatiale, chapitre 5"
+description: "Deux territoires sont proches quand on passe facilement de l'un à l'autre."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO2-05-reseaux-flux.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez calculer une distance sur un réseau, construire $W$ avec des routes, des liaisons ou des échanges, et reconnaître le danger des poids qui dépendent de l'économie.
+
+**Il faut savoir** construire une matrice de distance inverse ([chapitre 3](03-distances.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO2-05-reseaux-flux.pdf) et [le diaporama](../../telechargements/ECO2-05-diaporama.pdf).
+:::
+:::
+
+## L'intuition : proche pour qui, et par où ?
+
+Un oiseau va de Béjaïa à Sétif en 69 km. Un camion ne vole pas. Il suit la route, contourne la montagne et parcourt près de 100 km.
+
+Entre Alger et Tamanrasset, il y a 1 568 km à vol d'oiseau. Par la route, il faut compter près de 1 900 km. Par avion, il suffit d'un vol.
+
+Et deux pays éloignés peuvent échanger beaucoup, quand deux pays qui se touchent échangent peu.
+
+Les chapitres précédents regardaient la **carte**. Celui-ci regarde ce qui **circule** : les voitures, les avions, les marchandises. La question devient : par quel chemin l'influence passe-t-elle ?
+
+## Les définitions
+
+::: {#def-reseau}
+## Réseau
+
+Un **réseau** (*network*) est un ensemble de lieux, appelés **nœuds**, reliés par des **liens**. Ici, chaque lien entre $i$ et $j$ a une longueur $\ell_{ij} > 0$, en kilomètres. S'il n'y a pas de route directe, on pose $\ell_{ij} = \infty$.
+:::
+
+::: {#def-chemin}
+## Distance de réseau
+
+Un **chemin** de $i$ à $j$ est une suite de liens mis bout à bout. Sa longueur est la somme des longueurs. La **distance de réseau** $r_{ij}$ (*network distance*) est la longueur du chemin le plus court. On pose $r_{ii} = 0$, et $r_{ij} = \infty$ si aucun chemin n'existe.
+:::
+
+On remplace alors $d_{ij}$ par $r_{ij}$ dans tout ce qui précède : seuil, distance inverse ou plus proches voisins. On peut aussi remplacer les kilomètres par un **temps** ou un **coût** de transport.
+
+::: {#def-flux}
+## Matrice de flux
+
+Un **flux** (*flow*) $f_{ij} \geq 0$ mesure ce qui va de $i$ vers $j$ pendant une période : marchandises, voyageurs, appels. L'indice $i$ est l'**origine**, $j$ est la **destination**. Les flux forment la matrice $F$, avec $f_{ii} = 0$.
+:::
+
+De $F$, on tire deux matrices de poids :
+$$
+w^{c}_{ij} = \frac{f_{ij}}{\sum_{m} f_{im}}, \qquad\qquad w^{o}_{ij} = \frac{f_{ji}}{\sum_{m} f_{mi}} .
+$$
+
+La première donne à $j$ sa part parmi les **clients** de $i$. La seconde, sa part parmi les **fournisseurs** de $i$. En général, $f_{ij} \neq f_{ji}$ : les deux matrices sont différentes.
+
+## Quatre villes, à la main
+
+Quatre villes **inventées** sont reliées par quatre routes : A–B, 10 km ; B–C, 15 km ; C–D, 5 km ; et une vieille route de montagne A–C, 40 km.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Le réseau des quatre villes et les plus courts trajets. Données inventées.](../../images/eco2-reseau.svg){#fig-reseau fig-alt="Quatre villes A, B, C et D. Les routes A-B, B-C et C-D sont en vert ; la route A-C de 40 km est en pointillé. À droite, la matrice des distances."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Le réseau des quatre villes et les plus courts trajets. Données inventées.](../../images/eco2-reseau.pdf){#fig-reseau width=88%}
+:::
+
+### Trouver le plus court chemin
+
+La méthode de Dijkstra avance de proche en proche. On part de A. À chaque étape, on **fixe** la ville la plus proche parmi celles qui restent. Puis on regarde si passer par elle raccourcit le trajet vers les autres.
+
+| Étape | Ville fixée | B | C | D |
+|:--|:--|--:|--:|--:|
+| Départ | A (0) | 10 | 40 | $\infty$ |
+| 1 | B (10) | **10** | $\min(40 ;\; 10+15) = 25$ | $\infty$ |
+| 2 | C (25) | 10 | **25** | $25+5 = 30$ |
+| 3 | D (30) | 10 | 25 | **30** |
+
+: Les plus courts trajets depuis A, en km {#tbl-dijkstra}
+
+La route directe A–C existe, mais elle ne sert pas : par B, le trajet fait 25 km au lieu de 40. En recommençant depuis chaque ville, on obtient
+$$
+R = \begin{pmatrix} 0&10&25&30\\10&0&15&20\\25&15&0&5\\30&20&5&0 \end{pmatrix}.
+$$
+
+### Du chemin au poids
+
+Prenons la distance inverse, avec $\alpha = 1$. Pour A :
+$$
+\tfrac1{10} + \tfrac1{25} + \tfrac1{30} = \tfrac{15 + 6 + 5}{150} = \tfrac{26}{150},
+$$
+$$
+w_{AB} = \tfrac{15}{26} = 0{,}577, \quad w_{AC} = \tfrac{6}{26} = 0{,}231, \quad w_{AD} = \tfrac{5}{26} = 0{,}192 .
+$$
+
+### On ouvre un tunnel
+
+Un tunnel de 12 km remplace la route de montagne entre A et C. Alors $r_{AC} = 12$ et $r_{AD} = 12 + 5 = 17$. Rien ne change entre A et B : toujours 10 km. Pourtant,
+$$
+w_{AB} = \frac{1/10}{1/10 + 1/12 + 1/17} = 0{,}413 .
+$$
+
+**Le poids de B passe de 0,577 à 0,413, sans que B ait bougé.** Avec des poids normalisés, tout est relatif : C et D se sont rapprochées, donc B compte moins.
+
+## Trois villes et des camions, à la main
+
+Voici le nombre **inventé** de camions par semaine. La ligne est l'origine, la colonne la destination.
+$$
+F = \begin{pmatrix} 0&30&10\\20&0&20\\5&15&0 \end{pmatrix}
+$$
+
+**Les clients.** On divise chaque ligne par sa somme : 40, 40 et 20.
+$$
+W^{c} = \begin{pmatrix} 0&3/4&1/4\\1/2&0&1/2\\1/4&3/4&0 \end{pmatrix}
+$$
+
+**Les fournisseurs.** On lit les colonnes de $F$, de sommes 25, 45 et 30. La première ville reçoit 20 camions de la deuxième et 5 de la troisième.
+$$
+W^{o} = \begin{pmatrix} 0&4/5&1/5\\2/3&0&1/3\\1/3&2/3&0 \end{pmatrix}
+$$
+
+Avec $y = (10 ;\; 20 ;\; 40)'$, on trouve $W^{c}y = (25 ;\; 25 ;\; 17{,}5)'$ et $W^{o}y = (24 ;\; 20 ;\; 16{,}7)'$.
+
+**Laquelle choisir ?** Cela dépend du mécanisme. Si l'on étudie une baisse de la **demande**, le choc remonte des clients : on prend $W^{c}$. Si l'on étudie une pénurie ou une hausse des **coûts**, il descend des fournisseurs : on prend $W^{o}$.
+
+## Ce qui est toujours vrai
+
+::: {#prp-metrique}
+## La distance de réseau est une vraie distance
+
+On suppose que toutes les routes se prennent dans les deux sens, avec la même longueur, et que toutes les villes sont reliées. Alors $r_{ij} > 0$ si $i \neq j$, $r_{ij} = r_{ji}$, et $r_{ij} \leq r_{im} + r_{mj}$. De plus, $r_{ij}$ n'est jamais inférieure à la distance à vol d'oiseau.
+:::
+
+::: {.proof}
+Les longueurs sont positives, donc $r_{ij} > 0$. Un chemin parcouru à l'envers a la même longueur, donc $r_{ij} = r_{ji}$. Le plus court chemin de $i$ à $m$, suivi du plus court de $m$ à $j$, est un chemin de $i$ à $j$ ; le plus court ne peut pas être plus long.
+
+Enfin, aucune route n'est plus courte que le trajet à vol d'oiseau entre ses deux bouts. En additionnant, avec l'inégalité triangulaire à vol d'oiseau, on obtient le résultat.
+:::
+
+::: {#prp-dijkstra}
+## La méthode de Dijkstra est exacte
+
+Quand une ville est fixée, la distance inscrite est la plus courte possible.
+:::
+
+::: {.proof}
+Montrons-le par récurrence. C'est vrai pour le départ, à distance 0. Supposons-le vrai pour les villes déjà fixées, et soit $u$ la prochaine, avec la distance inscrite $\delta_u$.
+
+Prenons un chemin quelconque du départ à $u$. Il quitte à un moment les villes fixées. Soit $v$ la première ville non fixée rencontrée, et $p$ la ville fixée juste avant. Quand on a fixé $p$, on a inscrit pour $v$ une distance au plus égale à $r_p + \ell_{pv}$. Le début du chemin, jusqu'à $v$, mesure donc au moins $\delta_v$. Or $\delta_v \geq \delta_u$, puisque $u$ a été choisie comme la plus petite. Le reste du chemin est de longueur positive ou nulle. Le chemin entier mesure donc au moins $\delta_u$.
+:::
+
+::: {#prp-route}
+## Une route nouvelle ne rallonge aucun trajet
+
+Si l'on ajoute un lien, chaque $r_{ij}$ diminue ou reste égal.
+:::
+
+::: {.proof}
+Tous les anciens chemins existent encore. Le minimum se prend sur un ensemble plus grand : il ne peut pas augmenter.
+:::
+
+Les **poids normalisés**, eux, peuvent baisser : c'est l'exemple du tunnel.
+
+::: {#prp-gravite}
+## Des flux qui oublient la taille de l'origine
+
+Supposons que les flux suivent $f_{ij} = a_i\, b_j\, g_{ij}$ pour $i \neq j$, où $a_i > 0$ dépend de l'origine, $b_j > 0$ de la destination et $g_{ij} > 0$ de la paire. Alors
+$$
+w^{c}_{ij} = \frac{b_j\, g_{ij}}{\sum_{m \neq i} b_m\, g_{im}} .
+$$
+:::
+
+::: {.proof}
+Le facteur $a_i$ est commun au numérateur et à tous les termes du dénominateur ; il se simplifie.
+:::
+
+Cette forme est celle des modèles de **gravité**, où $a_i$ et $b_j$ représentent souvent la taille des économies et $g_{ij} = d_{ij}^{-\alpha}$ la distance. Si toutes les destinations ont la même taille, on retrouve exactement la distance inverse du chapitre 3. Les flux ajoutent donc à la distance le **poids économique de la destination**.
+
+## Application 1 : routes et avions en Algérie
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Routes principales et liaisons aériennes. Sources : Natural Earth ; OpenFlights, ODbL ; GeoNames.](../../images/eco2-routes.svg){#fig-routes fig-alt="Deux cartes. À gauche, le réseau routier principal, dense au Nord. À droite, les liaisons aériennes, qui partent surtout d’Alger."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Routes principales et liaisons aériennes. Sources : Natural Earth ; OpenFlights, ODbL ; GeoNames.](../../images/eco2-routes.pdf){#fig-routes width=100%}
+:::
+
+Le réseau routier vient de Natural Earth, un fond de carte mondial au domaine public. Il ne contient que les routes principales, au tracé simplifié. Les liaisons aériennes viennent d'OpenFlights et datent de juin 2014.
+
+| Trajet | À vol d'oiseau | Par la route | Rapport |
+|:--|--:|--:|--:|
+| Alger – Béjaïa | 178 km | 205 km | 1,15 |
+| Béjaïa – Jijel | 61 km | 82 km | 1,35 |
+| Béjaïa – Sétif | 69 km | 96 km | 1,38 |
+| Tamanrasset – Illizi | 508 km | 645 km | 1,27 |
+| Alger – Tamanrasset | 1 568 km | 1 870 km | 1,19 |
+
+: Distances calculées sur le réseau simplifié {#tbl-routes}
+
+Le rapport médian est de 1,25 : par la route, il faut un quart de chemin en plus.
+
+**Les voisins changent peu.** Avec les quatre plus proches voisins, 156 choix sur 192 sont les mêmes à vol d'oiseau et par la route.
+
+**Le résultat change davantage.** Pour l'analphabétisme en 2008 :
+
+| Matrice | Vol d'oiseau | Route |
+|:--|--:|--:|
+| Quatre plus proches | 0,282 | 0,215 |
+| Distance inverse | 0,055 | 0,042 |
+| Distance inverse au carré | 0,175 | 0,157 |
+
+: Indice de Moran selon la distance choisie {#tbl-moran}
+
+On ne peut pas en conclure que l'une des deux est meilleure. Une partie de l'écart peut aussi venir des défauts du fichier de routes (section 8).
+
+**L'avion rapproche autrement.** Par la route, Tamanrasset est à 1 870 km d'Alger. Dans le réseau aérien, elle lui est directement reliée. Le fichier contient 37 liaisons entre wilayas, dont 20 touchent Alger. Mais 26 wilayas n'en ont aucune : cette matrice ne peut pas servir seule. On peut l'ajouter à la route, par exemple en comptant un temps de trajet.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez deux villes, puis coupez la route. Le chemin se déplace, et le trajet s'allonge. Vous pouvez aussi toucher deux points de la carte.
+
+```{=html}
+<section class="atelier" aria-label="Le plus court chemin par la route entre deux chefs-lieux">
+<div class="at-reg">
+<div><label for="rt-a">Départ</label><select id="rt-a"></select></div>
+<div><label for="rt-b">Arrivée</label><select id="rt-b"></select></div>
+<div><label for="rt-zoom">Carte</label><select id="rt-zoom"><option value="tout">Tout le pays</option><option value="nord" selected>Le Nord</option></select></div>
+</div>
+<div class="at-boutons"><button type="button" id="rt-coupe">Couper la route</button><button type="button" id="rt-remet">Tout rouvrir</button></div>
+<svg id="rt-svg" role="img" aria-label="Carte des routes principales et du plus court chemin choisi."></svg>
+<p class="at-dit" id="rt-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco2-05.js" defer></script>
+```
+
+En vert, le chemin le plus court ; en pointillé, le vol d'oiseau ; en trait épais orange, les tronçons coupés. Les routes secondaires manquent : cet atelier ne remplace pas un calculateur d'itinéraire.
+:::
+
+## Application 2 : qui commerce avec qui ?
+
+Prenons huit pays : cinq du Maghreb et trois d'Europe. Les flux sont ceux de 2006, en millions de dollars [@head2010].
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Parts des clients, en %, entre huit pays, 2006. Calculs d’après Head, Mayer et Ries (2010).](../../images/eco2-commerce.svg){#fig-commerce fig-alt="Tableau de huit lignes. L’Algérie vend 46,4 % à l’Italie, 26,6 % à l’Espagne, 23,9 % à la France et 3 % à ses quatre voisins."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Parts des clients, en %, entre huit pays, 2006. Calculs d’après Head, Mayer et Ries (2010).](../../images/eco2-commerce.pdf){#fig-commerce width=90%}
+:::
+
+**La carte et le commerce ne disent pas la même chose.** L'Algérie touche le Maroc, la Tunisie, la Libye et la Mauritanie. Avec la contiguïté, ces quatre pays se partageraient tout le poids. Avec les flux, ils reçoivent ensemble **3,0 %** ; l'Italie, l'Espagne et la France en reçoivent 97,0 %.
+
+**Le sens compte.** En 2006, l'Italie est le premier client de l'Algérie dans ce groupe (46,4 %). Le premier fournisseur est la France (58,3 %). Une récession en Italie et une hausse des prix en France n'arrivent pas par la même matrice.
+
+**Attention au groupe choisi.** Les parts sont calculées entre ces huit pays seulement. Les États-Unis, la Chine et les autres partenaires sont absents. Ajouter un pays changerait toutes les lignes.
+
+## Deux pièges
+
+### Un fichier de routes peut mentir
+
+Notre premier calcul donnait 409 km de Béjaïa à Jijel. Un habitant de Béjaïa voit tout de suite que c'est faux. La cause : dans le fichier, deux bouts de route étaient séparés par 1,8 km à Béjaïa. Pour l'ordinateur, il n'y avait pas de passage. Il faisait donc un immense détour.
+
+Nous avons raccordé les bouts de route distants de moins de 3 km : sept raccords au total. Le trajet est passé à 82 km.
+
+Nous avons ensuite comparé 28 distances à la [table du Logistics Cluster](https://d10.dlca.logcluster.org/node/4914). Nos valeurs sont plus basses de 5 % en médiane, car le tracé est simplifié. Dans le pire cas, l'écart atteint 29 % (Annaba–Béjaïa).
+
+Il reste des erreurs visibles. De Bordj Bou Arreridj à M'Sila, le fichier donne 189 km pour 45 km à vol d'oiseau : une route manque. **Un rapport supérieur à 3 est un signal : on vérifie avant d'utiliser.** Pour un article, on prendra un réseau complet, comme celui d'OpenStreetMap.
+
+De même, le fichier aérien ne montre aucune liaison pour Tindouf, qui a pourtant un aéroport. **L'absence d'une donnée ne prouve pas l'absence d'un lien.**
+
+### Des poids qui dépendent de ce qu'on explique
+
+Une frontière ne change pas quand le revenu change. Un flux commercial, si. Un pays plus riche achète plus.
+
+Supposons que l'on explique le revenu $y$ par celui des partenaires, $Wy$, avec des poids tirés du commerce. Le revenu détermine alors le commerce, donc $W$. **La matrice n'est plus donnée d'avance** : on dit qu'elle est **endogène** (*endogenous*). Les méthodes habituelles supposent le contraire, et leurs estimations peuvent être faussées.
+
+Trois précautions sont courantes.
+
+1. Prendre des flux **antérieurs** à la période étudiée, en moyenne sur plusieurs années. Cela réduit le problème, sans toujours le supprimer.
+2. Utiliser la **géographie** : distance, route, temps de trajet.
+3. Modéliser les flux et $y$ **ensemble**. @qulee2015 proposent une méthode pour ce cas.
+
+La route elle-même n'est pas toujours innocente : on construit souvent les routes là où l'activité se développe.
+
+## Programmer la même chose
+
+Le programme suit exactement le @tbl-dijkstra. Python utilise la méthode de Dijkstra. R utilise celle de Floyd, qui calcule toutes les distances à la fois. Les deux donnent le même résultat.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco2-05-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco2-05-r.qmd >}}
+
+:::
+
+## Interpréter
+
+**Sens statistique.** $(Wy)_i$ est la moyenne des partenaires de $i$, pondérée par la facilité d'accès ou par l'importance des échanges. Deux matrices différentes répondent à deux questions différentes. Un indice de Moran plus élevé ne désigne pas la bonne.
+
+**Sens économique.** Le choix de $W$ énonce une hypothèse sur le **canal**. La route convient aux marchandises et aux déplacements quotidiens. L'avion convient aux décideurs et au tourisme. Les flux conviennent à la transmission des chocs entre économies.
+
+**Ce que l'on ne peut pas conclure.** Deux pays qui échangent beaucoup et dont les revenus évoluent ensemble ne s'influencent pas forcément. Un prix du pétrole commun, par exemple, peut suffire.
+
+**Limites.**
+
+- Les données de réseau sont lourdes, vieillissent vite et contiennent des coupures.
+- Normaliser par ligne efface l'**ouverture** : un pays qui échange peu et un pays qui échange beaucoup reçoivent la même influence totale.
+- Un flux mesuré n'est pas une influence mesurée.
+
+## Exercices
+
+{{< include exercices/_05.qmd >}}
+
+## Pour aller plus loin
+
+L'article de @dijkstra1959 tient en trois pages. @lesagepace2008 étudient les flux eux-mêmes : la variable expliquée devient $f_{ij}$, et chaque observation est une **paire** origine-destination. Le volume FLU1 y sera consacré. @qulee2015 traitent la matrice endogène.
+
+Une question reste ouverte : peut-on **estimer** $W$ à partir des données, au lieu de la choisir ? Avec 48 territoires, elle contient $48 \times 47 = 2\,256$ poids inconnus. Il faut donc des hypothèses supplémentaires, ou beaucoup de dates.
+
+## À retenir
+
+1. La distance utile est celle du **chemin**, pas celle de l'oiseau.
+2. Une route nouvelle change aussi les poids de ceux qui n'ont pas bougé.
+3. Les flux ont un sens : clients et fournisseurs donnent deux matrices.
+4. Normaliser les flux efface la taille de l'origine.
+5. On **contrôle** un réseau avant de l'utiliser.
+6. Des poids tirés de l'économie peuvent être endogènes.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

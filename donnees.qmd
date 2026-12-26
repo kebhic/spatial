@@ -11,6 +11,8 @@ description: "Des fichiers prêts à l'emploi, chacun avec sa source, sa licence
 | [contiguite_48.csv](donnees/algerie/contiguite_48.csv) | 117 frontières communes et leur longueur | ODbL 1.0 |
 | [wilayas_2008.csv](donnees/algerie/wilayas_2008.csv) | Population, urbanisation, analphabétisme | Statistique publique, ONS |
 | [points_48.csv](donnees/algerie/points_48.csv) | Chef-lieu et centre de gravité de chaque wilaya | CC BY 4.0 et ODbL 1.0 |
+| [routes_48.csv](donnees/algerie/routes_48.csv) | Distances par la route et à vol d'oiseau, 1 128 paires | CC BY 4.0 |
+| [liaisons_aeriennes_2014.csv](donnees/algerie/liaisons_aeriennes_2014.csv) | 37 paires de wilayas reliées par avion | ODbL 1.0 |
 | [nomenclature_wilayas.csv](donnees/algerie/nomenclature_wilayas.csv) | Passage de 48 à 58 puis 69 wilayas | CC BY-NC-SA 4.0 |
 
 ### Limites et contiguïté
@@ -30,6 +32,20 @@ description: "Des fichiers prêts à l'emploi, chacun avec sa source, sa licence
 - **Contrôle.** Chaque chef-lieu a été retrouvé par son nom et se situe dans sa wilaya, à deux centièmes de degré près. Le script est `donnees/algerie/preparer_points.py`.
 - **Précautions.** Un point par ville, sans emprise urbaine. Les distances calculées sont à vol d'oiseau.
 
+### Distances par la route
+
+- **Source.** Routes : [Natural Earth](https://www.naturalearthdata.com), échelle 1/10 000 000, domaine public, extrait le 26 décembre 2026. Chefs-lieux : GeoNames.
+- **Variables.** `km_vol`, distance à vol d'oiseau ; `km_route`, plus court chemin sur le réseau, en kilomètres.
+- **Traitement.** Routes coupées à chaque croisement. Sept bouts de route séparés de moins de 3 km ont été raccordés. Chaque chef-lieu rejoint en ligne droite la route la plus proche. Le script est `donnees/algerie/preparer_routes.py`.
+- **Contrôle.** Sur 28 trajets comparés à la [table du Logistics Cluster](https://d10.dlca.logcluster.org/node/4914), l'écart médian est de −5 % ; il va de −29 % à +2 %.
+- **Précautions.** Seules les routes principales y sont, au tracé simplifié. Mila est à 24 km de la première route du fichier, Tizi Ouzou à 17 km et El Tarf à 12 km. Certains détours sont donc exagérés, par exemple entre Bordj Bou Arreridj et M'Sila. Fichier fait pour apprendre, pas pour un article ni pour un itinéraire.
+
+### Liaisons aériennes
+
+- **Source.** [OpenFlights](https://openflights.org/data), état de juin 2014, licence ODbL 1.0.
+- **Traitement.** Aéroports rattachés à leur wilaya. Une liaison présente dans un seul sens est comptée. Les liaisons internes à une wilaya sont retirées.
+- **Précautions.** Données anciennes et incomplètes : aucune liaison pour Tindouf, par exemple. Ni fréquence, ni nombre de voyageurs.
+
 ### Indicateurs de 2008
 
 - **Source.** ONS, Recensement général de la population et de l'habitat (RGPH) 2008, d'après le fichier de la [bibliothèque d'économétrie](https://kebhic.github.io/econometrics/donnees.html).
@@ -43,6 +59,13 @@ L'Algérie comptait 48 wilayas jusqu'en 2019, puis 58. Elle en compte [69, pour 
 ::: {.callout-warning title="Table à confirmer"}
 Les numéros 59 à 69 viennent de la presse et de Wikipédia, concordantes. Les wilayas d'origine sont celles du chef-lieu ; elles restent à confirmer au Journal officiel. Le passage exact se fera par la liste des communes, qui n'est pas encore au dépôt.
 :::
+
+## Commerce entre huit pays, 2006
+
+- **Fichier.** [flux_2006.csv](donnees/commerce/flux_2006.csv), 56 flux entre l'Algérie, le Maroc, la Tunisie, la Libye, la Mauritanie, la France, l'Italie et l'Espagne.
+- **Source.** Données de @head2010, d'après le paquet R [gravity](https://github.com/pachadotdev/gravity), licence Apache 2.0.
+- **Variables.** `flux` et PIB, en millions de dollars ; `km`, distance pondérée par la population.
+- **Précautions.** Les flux nuls entre la Libye et la Mauritanie viennent du fichier d'origine : ils peuvent signaler une absence de déclaration.
 
 ## Étude 00 : de la carte à l'indice de Moran
 
@@ -75,6 +98,7 @@ L'indice est programmé à la main avec NumPy, puis comparé à PySAL. R refait 
 |:---|:------|:------|
 | geoBoundaries | Limites administratives | Oui, selon la licence de chaque pays |
 | OpenStreetMap | Routes, équipements | Oui, sous ODbL |
+| OpenFlights | Liaisons aériennes de 2014 | Oui, sous ODbL |
 | Natural Earth | Fonds de carte mondiaux | Oui, domaine public |
 | Banque mondiale, WDI | Indicateurs nationaux | Oui, CC BY 4.0 |
 | Copernicus, Landsat | Images satellitaires | Extraits seulement, vu leur taille |
