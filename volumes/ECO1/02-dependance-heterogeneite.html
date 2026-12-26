@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Hicham Kebieche">
+<meta name="description" content="Les voisins se ressemblent-ils parce qu’ils s’influencent, ou parce que les régions diffèrent ?">
+
+<title>Dépendance et hétérogénéité spatiales – SPATIAL</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../images/symbole.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-1545843945699ccc577926c259db3942.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-586b502943f346d5b42b933ce0f3d056.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-1545843945699ccc577926c259db3942.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-1e9647d38535e53c2e09fe2abbedacaa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-9a4209b93660b8e4954c2a6558c02dfa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-1e9647d38535e53c2e09fe2abbedacaa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../theme/site.css">
+</head>
+
+<body class="floating nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../images/symbole.svg" alt="Accueil de SPATIAL" class="navbar-logo light-content">
+    <img src="../../images/symbole.svg" alt="Accueil de SPATIAL" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">SPATIAL</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../catalogue.html"> 
+<span class="menu-text">Bibliothèques</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../econometrie-spatiale.html"> 
+<span class="menu-text">Économétrie spatiale</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../donnees.html"> 
+<span class="menu-text">Données</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../bibliographie.html"> 
+<span class="menu-text">Bibliographie</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../architecture.html"> 
+<span class="menu-text">Architecture</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#lintuition-la-classe-qui-a-froid" id="toc-lintuition-la-classe-qui-a-froid" class="nav-link active" data-scroll-target="#lintuition-la-classe-qui-a-froid"><span class="header-section-number">1</span> L’intuition : la classe qui a froid</a></li>
+  <li><a href="#les-définitions" id="toc-les-définitions" class="nav-link" data-scroll-target="#les-définitions"><span class="header-section-number">2</span> Les définitions</a></li>
+  <li><a href="#six-villes-à-la-main" id="toc-six-villes-à-la-main" class="nav-link" data-scroll-target="#six-villes-à-la-main"><span class="header-section-number">3</span> Six villes, à la main</a></li>
+  <li><a href="#ce-qui-est-toujours-vrai" id="toc-ce-qui-est-toujours-vrai" class="nav-link" data-scroll-target="#ce-qui-est-toujours-vrai"><span class="header-section-number">4</span> Ce qui est toujours vrai</a></li>
+  <li><a href="#application-les-hauts-plateaux-encore" id="toc-application-les-hauts-plateaux-encore" class="nav-link" data-scroll-target="#application-les-hauts-plateaux-encore"><span class="header-section-number">5</span> Application : les Hauts Plateaux, encore</a></li>
+  <li><a href="#le-piège-chaque-test-voit-lautre-maladie" id="toc-le-piège-chaque-test-voit-lautre-maladie" class="nav-link" data-scroll-target="#le-piège-chaque-test-voit-lautre-maladie"><span class="header-section-number">6</span> Le piège : chaque test voit l’autre maladie</a></li>
+  <li><a href="#programmer-la-même-chose" id="toc-programmer-la-même-chose" class="nav-link" data-scroll-target="#programmer-la-même-chose"><span class="header-section-number">7</span> Programmer la même chose</a></li>
+  <li><a href="#interpréter" id="toc-interpréter" class="nav-link" data-scroll-target="#interpréter"><span class="header-section-number">8</span> Interpréter</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices"><span class="header-section-number">9</span> Exercices</a></li>
+  <li><a href="#pour-aller-plus-loin" id="toc-pour-aller-plus-loin" class="nav-link" data-scroll-target="#pour-aller-plus-loin"><span class="header-section-number">10</span> Pour aller plus loin</a></li>
+  <li><a href="#à-retenir" id="toc-à-retenir" class="nav-link" data-scroll-target="#à-retenir"><span class="header-section-number">11</span> À retenir</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Autres formats</h2><ul><li><a href="ECO1-02-dependance-heterogeneite.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Dépendance et hétérogénéité spatiales</h1>
+<p class="subtitle lead">Fondements de l’économétrie spatiale, chapitre 2</p>
+</div>
+
+<div>
+  <div class="description">
+    Les voisins se ressemblent-ils parce qu’ils s’influencent, ou parce que les régions diffèrent ?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Auteur</div>
+    <div class="quarto-title-meta-contents">
+             <p>Hicham Kebieche </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Date</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">26 décembre 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled" title="Avant de commencer">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Avant de commencer
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Objectif.</strong> À la fin, vous savez distinguer deux raisons pour lesquelles des voisins se ressemblent, tester si une relation change d’une région à l’autre, et dire ce qu’une seule carte ne permet pas de trancher.</p>
+<p><strong>Il faut savoir</strong> calculer l’indice de Moran des résidus (<a href="../../volumes/ECO1/01-moindres-carres.html">chapitre 1</a>) et lire une régression avec des variables indicatrices.</p>
+<p><strong>État.</strong> Première version, en attente de relecture.</p>
+<p><strong>À télécharger.</strong> <a href="ECO1-02-dependance-heterogeneite.pdf">Le chapitre en PDF</a> et <a href="../../telechargements/ECO1-02-diaporama.pdf">le diaporama</a>.</p>
+</div>
+</div>
+<section id="lintuition-la-classe-qui-a-froid" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="lintuition-la-classe-qui-a-froid"><span class="header-section-number">1</span> L’intuition : la classe qui a froid</h2>
+<p>Dans une école, tous les élèves d’une même classe portent un manteau. Dans la classe d’à côté, personne n’en porte. Pourquoi ?</p>
+<p><strong>Première histoire.</strong> Un élève a gardé son manteau, son voisin l’a imité, puis le voisin du voisin. Les élèves <strong>s’influencent</strong>.</p>
+<p><strong>Seconde histoire.</strong> Le chauffage de la première classe est en panne. Chacun a froid de son côté. Personne n’imite personne. Les <strong>classes sont différentes</strong>.</p>
+<p>Sur une photo, les deux histoires donnent la même image. Pourtant, elles n’appellent pas la même action. Dans le premier cas, convaincre un élève en convainc plusieurs. Dans le second, il faut réparer le chauffage.</p>
+<p>Au chapitre 1, les Hauts Plateaux formaient une tache sur la carte des résidus. La question est la même : les wilayas voisines s’influencent-elles, ou partagent-elles des conditions communes ?</p>
+</section>
+<section id="les-définitions" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="les-définitions"><span class="header-section-number">2</span> Les définitions</h2>
+<p>On observe une valeur <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math> pour chacun des <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> territoires. On les répartit en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> <strong>zones</strong> connues d’avance. La zone <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> contient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>g</mi></msub><annotation encoding="application/x-tex">n_g</annotation></semantics></math> territoires, et sa moyenne est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>g</mi></msub><annotation encoding="application/x-tex">\bar y_g</annotation></semantics></math>. La moyenne générale est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>y</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar y</annotation></semantics></math>.</p>
+<div id="def-dependance" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 1 (Dépendance spatiale)</strong></span> Il y a <strong>dépendance spatiale</strong> (<em>spatial dependence</em>) quand les valeurs de territoires proches sont liées : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(y_i, y_j) \neq 0</annotation></semantics></math> pour des paires voisines <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>≠</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i \neq j</annotation></semantics></math>.</p>
+</div>
+<div id="def-heterogeneite" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 2 (Hétérogénéité spatiale)</strong></span> Il y a <strong>hétérogénéité spatiale</strong> (<em>spatial heterogeneity</em>) quand le modèle lui-même change avec le lieu. Trois choses peuvent changer : la <strong>moyenne</strong>, la <strong>pente</strong> d’une relation, ou la <strong>variance</strong> des erreurs.</p>
+</div>
+<p>La dépendance parle d’un lien <strong>entre</strong> les territoires. L’hétérogénéité parle d’une différence <strong>de nature</strong> entre eux.</p>
+<div id="def-regimes" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 3 (Modèle à régimes)</strong></span> Un <strong>modèle à régimes spatiaux</strong> (<em>spatial regimes</em>) donne à chaque zone sa propre droite. Si le territoire <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> est dans la zone <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>α</mi><mi>g</mi></msub><mo>+</mo><msub><mi>β</mi><mi>g</mi></msub><msub><mi>x</mi><mi>i</mi></msub><mo>+</mo><msub><mi>u</mi><mi>i</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+y_i = \alpha_g + \beta_g x_i + u_i ,
+</annotation></semantics></math> où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math> est la variable explicative, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>g</mi></msub><annotation encoding="application/x-tex">\alpha_g</annotation></semantics></math> la constante de la zone, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mi>g</mi></msub><annotation encoding="application/x-tex">\beta_g</annotation></semantics></math> sa pente et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>i</mi></msub><annotation encoding="application/x-tex">u_i</annotation></semantics></math> l’erreur.</p>
+</div>
+</section>
+<section id="six-villes-à-la-main" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="six-villes-à-la-main"><span class="header-section-number">3</span> Six villes, à la main</h2>
+<p>Six villes <strong>inventées</strong> se suivent sur une route : A–B–C–D–E–F. Les trois premières sont dans la région Ouest, les trois autres dans la région Est.</p>
+<div id="tbl-six" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-six-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Données inventées
+</figcaption>
+<div aria-describedby="tbl-six-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ville</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">D</th>
+<th style="text-align: right;">E</th>
+<th style="text-align: right;">F</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Région</td>
+<td style="text-align: right;">Ouest</td>
+<td style="text-align: right;">Ouest</td>
+<td style="text-align: right;">Ouest</td>
+<td style="text-align: right;">Est</td>
+<td style="text-align: right;">Est</td>
+<td style="text-align: right;">Est</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math></td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">11</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Étape 1 : l’indice de Moran de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>.</strong> La moyenne est 7. Les écarts <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> et les moyennes des voisins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">Wz</annotation></semantics></math> sont <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>z</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>4</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>2</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>3</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>3</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>2</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>4</mn><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mi>W</mi><mi>z</mi></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>0</mn><mo>,</mo><mn>5</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>0</mn><mo>,</mo><mn>5</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>3</mn><mo>,</mo><mn>5</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>2</mn><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+z &amp;= (-4 ;\; -2 ;\; -3 ;\; 3 ;\; 2 ;\; 4)' , \\
+Wz &amp;= (-2 ;\; -3{,}5 ;\; 0{,}5 ;\; -0{,}5 ;\; 3{,}5 ;\; 2)' .
+\end{aligned}
+</annotation></semantics></math> On a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>z</mi><mo>′</mo></msup><mi>W</mi><mi>z</mi><mo>=</mo><mn>8</mn><mo>+</mo><mn>7</mn><mo>−</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>−</mo><mn>1</mn><mo>,</mo><mn>5</mn><mo>+</mo><mn>7</mn><mo>+</mo><mn>8</mn><mo>=</mo><mn>27</mn></mrow><annotation encoding="application/x-tex">z'Wz = 8 + 7 - 1{,}5 - 1{,}5 + 7 + 8 = 27</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>z</mi><mo>′</mo></msup><mi>z</mi><mo>=</mo><mn>58</mn></mrow><annotation encoding="application/x-tex">z'z = 58</annotation></semantics></math>. Donc <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mfrac><mrow><msup><mi>z</mi><mo>′</mo></msup><mi>W</mi><mi>z</mi></mrow><mrow><msup><mi>z</mi><mo>′</mo></msup><mi>z</mi></mrow></mfrac><mo>=</mo><mfrac><mn>27</mn><mn>58</mn></mfrac><mo>=</mo><mn>0</mn><mo>,</mo><mn>47</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+I = \frac{z'Wz}{z'z} = \frac{27}{58} = 0{,}47 .
+</annotation></semantics></math> Les voisines se ressemblent.</p>
+<p><strong>Étape 2 : on retire la moyenne de chaque région.</strong> L’Ouest a pour moyenne 4, l’Est 10. Il reste <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>0</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>0</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">e = (-1 ;\; 1 ;\; 0 ;\; 0 ;\; -1 ;\; 1)'</annotation></semantics></math>.</p>
+<div class="figure-carte">
+<div id="fig-six" class="quarto-float quarto-figure quarto-figure-center anchored" alt="À gauche, trois valeurs basses puis trois valeurs hautes. À droite, après retrait des moyennes, les écarts valent moins 1, plus 1, 0, 0, moins 1, plus 1.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-six-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../images/eco1-six.svg" class="img-fluid figure-img" alt="À gauche, trois valeurs basses puis trois valeurs hautes. À droite, après retrait des moyennes, les écarts valent moins 1, plus 1, 0, 0, moins 1, plus 1.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-six-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Les mêmes villes, avant et après le retrait des moyennes de région. Données inventées.
+</figcaption>
+</figure>
+</div>
+</div>
+<p><strong>Étape 3 : on recalcule l’indice.</strong> Les moyennes des voisins sont <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>e</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>0</mn><mo>,</mo><mn>5</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>0</mn><mo>,</mo><mn>5</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>0</mn><mo>,</mo><mn>5</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>0</mn><mo>,</mo><mn>5</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mo>′</mo></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+We = (1 ;\; -0{,}5 ;\; 0{,}5 ;\; -0{,}5 ;\; 0{,}5 ;\; -1)' .
+</annotation></semantics></math> On a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mo>′</mo></msup><mi>W</mi><mi>e</mi><mo>=</mo><mi>−</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">e'We = -3</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mo>′</mo></msup><mi>e</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">e'e = 4</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mi>−</mi><mn>3</mn><mi>/</mi><mn>4</mn><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">I = -3/4 = -0{,}75</annotation></semantics></math>.</p>
+<p><strong>La ressemblance a disparu.</strong> Elle venait tout entière de l’écart entre les deux régions. À l’intérieur d’une région, les voisines ne se ressemblent pas.</p>
+<p><strong>Étape 4 : combien pèsent les régions ?</strong> La dispersion totale vaut 58. Celle qui reste à l’intérieur des régions vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">1+1+0+0+1+1 = 4</annotation></semantics></math>. L’écart entre régions en explique donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>54</mn><mi>/</mi><mn>58</mn><mo>=</mo><mn>93</mn></mrow><annotation encoding="application/x-tex">54/58 = 93</annotation></semantics></math>&nbsp;%.</p>
+<p>L’indice de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">-0{,}75</annotation></semantics></math> ne prouve pas que les villes s’opposent. Avec six villes seulement, retirer deux moyennes pousse l’indice vers le bas. L’exercice 4 le calcule.</p>
+</section>
+<section id="ce-qui-est-toujours-vrai" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="ce-qui-est-toujours-vrai"><span class="header-section-number">4</span> Ce qui est toujours vrai</h2>
+<div id="prp-jumelles" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (Deux histoires, une seule carte)</strong></span> <strong>Monde A.</strong> Chaque zone tire au hasard une moyenne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>g</mi></msub><annotation encoding="application/x-tex">m_g</annotation></semantics></math>, de variance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>τ</mi><mi>m</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\tau_m^2</annotation></semantics></math>. Chaque territoire y ajoute une erreur indépendante <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>i</mi></msub><annotation encoding="application/x-tex">v_i</annotation></semantics></math>, de variance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math> : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>μ</mi><mo>+</mo><msub><mi>m</mi><mrow><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo>+</mo><msub><mi>v</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">y_i = \mu + m_{g(i)} + v_i</annotation></semantics></math>, où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">g(i)</annotation></semantics></math> est la zone de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> une constante.</p>
+<p><strong>Monde B.</strong> Toutes les zones ont la même moyenne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>, mais les erreurs sont liées : la covariance vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>τ</mi><mi>m</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\tau_m^2</annotation></semantics></math> entre deux territoires de la même zone, 0 sinon, et la variance vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>τ</mi><mi>m</mi><mn>2</mn></msubsup><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\tau_m^2 + \sigma^2</annotation></semantics></math>.</p>
+<p>Si toutes les lois sont normales, les deux mondes donnent à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> <strong>exactement la même loi</strong>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>Dans le monde A, la moyenne de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math> est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> et sa variance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>τ</mi><mi>m</mi><mn>2</mn></msubsup><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\tau_m^2 + \sigma^2</annotation></semantics></math>. Pour deux territoires de la même zone, le terme <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>g</mi></msub><annotation encoding="application/x-tex">m_g</annotation></semantics></math> est commun : la covariance est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>τ</mi><mi>m</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\tau_m^2</annotation></semantics></math>. Pour deux zones différentes, tout est indépendant : elle est nulle. Ce sont les moyennes, variances et covariances du monde B. Or une loi normale est entièrement fixée par ces nombres.</p>
+</div>
+<p><strong>Conséquence.</strong> Aucun test, même très savant, ne peut distinguer ces deux mondes à partir d’une seule carte. <span class="citation" data-cites="feller1943">Feller (<a href="#ref-feller1943" role="doc-biblioref">1943</a>)</span> avait déjà fait cette remarque pour les accidents : une « contagion » apparente peut venir de personnes différentes, sans aucune contagion.</p>
+<p>Alors, que peut-on faire ? On peut <strong>fixer les zones d’avance</strong>, puis demander s’il reste une ressemblance entre voisins <strong>au-delà</strong> des zones. C’est une question plus modeste, mais elle a une réponse.</p>
+<div id="prp-decomposition" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (Entre les zones et dans les zones)</strong></span> La dispersion totale est la somme de la dispersion <strong>entre</strong> les zones et de la dispersion <strong>dans</strong> les zones : <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><munder><mo>∑</mo><mi>g</mi></munder><msub><mi>n</mi><mi>g</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>g</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="1.0em"></mspace><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mrow><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\sum_{i} (y_i - \bar y)^2 &amp;= \sum_{g} n_g (\bar y_g - \bar y)^2 \\
+&amp;\quad + \sum_{i} (y_i - \bar y_{g(i)})^2 .
+\end{aligned}
+</annotation></semantics></math></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>On écrit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mrow><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mrow><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y_i - \bar y = (y_i - \bar y_{g(i)}) + (\bar y_{g(i)} - \bar y)</annotation></semantics></math> et l’on élève au carré. Dans une zone, le second terme est constant et la somme des premiers est nulle. Le double produit disparaît donc.</p>
+</div>
+<div id="prp-moyenne-pentes" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3 (La pente commune est une moyenne)</strong></span> Si l’on donne à chaque zone sa constante, mais à toutes la <strong>même</strong> pente, cette pente estimée vaut <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>=</mo><munder><mo>∑</mo><mi>g</mi></munder><msub><mi>w</mi><mi>g</mi></msub><msub><mover><mi>β</mi><mo accent="true">̂</mo></mover><mi>g</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>w</mi><mi>g</mi></msub><mo>=</mo><mfrac><msub><mi>S</mi><mi>g</mi></msub><mrow><munder><mo>∑</mo><mi>h</mi></munder><msub><mi>S</mi><mi>h</mi></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>S</mi><mi>g</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>g</mi></mrow></munder><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>g</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\hat\beta = \sum_{g} w_g \hat\beta_g , \qquad w_g = \frac{S_g}{\sum_{h} S_h}, \qquad S_g = \sum_{i \in g} (x_i - \bar x_g)^2 ,
+</annotation></semantics></math> où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>β</mi><mo accent="true">̂</mo></mover><mi>g</mi></msub><annotation encoding="application/x-tex">\hat\beta_g</annotation></semantics></math> est la pente estimée dans la seule zone <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>g</mi></msub><annotation encoding="application/x-tex">\bar x_g</annotation></semantics></math> la moyenne de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> dans cette zone. On suppose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>g</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S_g &gt; 0</annotation></semantics></math>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>Avec une constante par zone, la pente se calcule sur les écarts aux moyennes de zone : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mo>∑</mo><mi>g</mi></msub><msub><mi>P</mi><mi>g</mi></msub><mi>/</mi><msub><mo>∑</mo><mi>g</mi></msub><msub><mi>S</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">\hat\beta = \sum_g P_g / \sum_g S_g</annotation></semantics></math>, où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>g</mi></msub><mo>=</mo><msub><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>g</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>g</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>g</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">P_g = \sum_{i \in g}(x_i - \bar x_g)(y_i - \bar y_g)</annotation></semantics></math>. Or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>β</mi><mo accent="true">̂</mo></mover><mi>g</mi></msub><mo>=</mo><msub><mi>P</mi><mi>g</mi></msub><mi>/</mi><msub><mi>S</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">\hat\beta_g = P_g/S_g</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>g</mi></msub><mo>=</mo><msub><mi>S</mi><mi>g</mi></msub><msub><mover><mi>β</mi><mo accent="true">̂</mo></mover><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">P_g = S_g\hat\beta_g</annotation></semantics></math>.</p>
+</div>
+<p>Une zone pèse lourd si elle a beaucoup de territoires, ou des valeurs de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> très dispersées. <strong>Une seule pente peut donc cacher des pentes très différentes.</strong></p>
+<div id="prp-chow" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 4 (Tester si la relation est la même partout)</strong></span> Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mn>0</mn></msub><annotation encoding="application/x-tex">R_0</annotation></semantics></math> la somme des carrés des résidus du modèle avec une seule droite, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mn>1</mn></msub><annotation encoding="application/x-tex">R_1</annotation></semantics></math> celle du modèle à régimes. Avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> zones et deux coefficients par zone, on calcule <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>R</mi><mn>0</mn></msub><mo>−</mo><msub><mi>R</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>G</mi><mo>−</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>R</mi><mn>1</mn></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>2</mn><mi>G</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F = \frac{(R_0 - R_1)/(2G - 2)}{R_1/(n - 2G)} .
+</annotation></semantics></math> Si la droite est la même partout et si les erreurs sont normales, <strong>indépendantes</strong> et de même variance, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> suit une loi de Fisher à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>G</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2G-2</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>2</mn><mi>G</mi></mrow><annotation encoding="application/x-tex">n-2G</annotation></semantics></math> degrés de liberté.</p>
+</div>
+<p>C’est le test de <span class="citation" data-cites="chow1960">Chow (<a href="#ref-chow1960" role="doc-biblioref">1960</a>)</span>. Le résultat est un cas particulier du test <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> de contraintes linéaires, que nous admettons. Le mot « indépendantes » est la condition fragile : <span class="citation" data-cites="anselin1990">Anselin (<a href="#ref-anselin1990" role="doc-biblioref">1990</a>)</span> montre que la dépendance spatiale trompe ce test. Nous le vérifierons plus loin.</p>
+</section>
+<section id="application-les-hauts-plateaux-encore" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="application-les-hauts-plateaux-encore"><span class="header-section-number">5</span> Application : les Hauts Plateaux, encore</h2>
+<section id="les-zones-expliquent-elles-tout" class="level3" data-number="5.1">
+<h3 data-number="5.1" class="anchored" data-anchor-id="les-zones-expliquent-elles-tout"><span class="header-section-number">5.1</span> Les zones expliquent-elles tout ?</h3>
+<p>En 2008, le taux moyen d’analphabétisme par wilaya est de 22,0&nbsp;% au Nord, 27,8&nbsp;% sur les Hauts Plateaux et 19,4&nbsp;% au Sud. Ce sont des moyennes simples : chaque wilaya compte pour un. Le découpage en trois zones est celui de ce cours. Il est fixé avant l’analyse.</p>
+<p>L’écart entre zones explique 32&nbsp;% de la dispersion (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>10</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">F = 10{,}3</annotation></semantics></math> ; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>0002</mn></mrow><annotation encoding="application/x-tex">p = 0{,}0002</annotation></semantics></math>). Il y a donc de l’<strong>hétérogénéité</strong>. Reste-t-il de la <strong>dépendance</strong> ?</p>
+<p>Sur la <a href="#fig-zones" class="quarto-xref">Figure&nbsp;2</a>, la carte de droite n’est pas mélangée au hasard. Relizane (+9,4), Mostaganem (+8,9), Aïn Defla (+6,2) et Mascara (+5,7) forment un groupe à l’ouest. Alger (−10,4) et Blida (−6,5) se touchent aussi.</p>
+<div class="figure-carte">
+<div id="fig-zones" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Deux cartes. À gauche, trois aplats : Sud clair, Nord moyen, Hauts Plateaux foncé. À droite, les écarts forment encore des taches, notamment à l’ouest d’Alger.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-zones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../images/eco1-zones.svg" class="img-fluid figure-img" alt="Deux cartes. À gauche, trois aplats : Sud clair, Nord moyen, Hauts Plateaux foncé. À droite, les écarts forment encore des taches, notamment à l’ouest d’Alger.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-zones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: À gauche, la moyenne de chaque zone. À droite, ce qui reste, en points de pourcentage. Données ONS, RGPH 2008.
+</figcaption>
+</figure>
+</div>
+</div>
+<p>On mesure cela en mélangeant les valeurs, de deux façons.</p>
+<div id="tbl-melanges" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-melanges-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Deux mélanges, deux questions. L’indice observé est 0,265
+</figcaption>
+<div aria-describedby="tbl-melanges-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 28%">
+<col style="width: 21%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">On mélange…</th>
+<th style="text-align: left;">Question posée</th>
+<th style="text-align: right;">Moran moyen des mélanges</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">dans tout le pays</td>
+<td style="text-align: left;">Y a-t-il un regroupement ?</td>
+<td style="text-align: right;">−0,021</td>
+<td style="text-align: right;">0,002</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">à l’intérieur des zones</td>
+<td style="text-align: left;">Y en a-t-il <strong>plus</strong> que les zones n’en créent ?</td>
+<td style="text-align: right;">0,068</td>
+<td style="text-align: right;">0,010</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Le second mélange respecte les zones : une wilaya du Nord n’échange qu’avec le Nord. Il montre que les zones seules créent un indice moyen de 0,07. <strong>On observe 0,265 : les zones n’expliquent qu’une partie du regroupement.</strong> Après retrait des moyennes de zone, l’indice vaut encore 0,188 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>008</mn></mrow><annotation encoding="application/x-tex">p = 0{,}008</annotation></semantics></math>).</p>
+<p><strong>À vous de jouer.</strong> L’ordinateur fabrique une carte. Soit les zones diffèrent, soit les voisines s’influencent, jamais les deux. Devinez, puis retirez les moyennes de zone pour vous aider.</p>
+<section class="atelier" aria-label="Deviner d’où vient le regroupement">
+<div class="at-boutons"><button type="button" id="dh-vrai">Vraie carte</button><button type="button" id="dh-neuf">Carte mystère</button><button type="button" id="dh-zone" aria-pressed="false">Retirer les moyennes de zone</button></div>
+<svg id="dh-svg" role="img" aria-label="Carte des 48 wilayas colorée selon l’écart à la moyenne."></svg>
+<ul class="no-leg"><li><i class="re-c0"></i>très bas</li><li><i class="re-c1"></i>bas</li><li><i class="re-c2"></i>moyen</li><li><i class="re-c3"></i>haut</li><li><i class="re-c4"></i>très haut</li></ul>
+<div class="at-boutons" id="dh-choix"><button type="button" id="dh-a">Les zones diffèrent</button><button type="button" id="dh-b">Les voisines s’influencent</button></div>
+<p class="at-dit" id="dh-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco1-02.js" defer=""></script>
+<p>Une règle simple marche bien ici : si l’indice reste au-dessus de 0,1 après retrait des zones, répondez « s’influencent ». Elle a raison environ 94 fois sur 100, mais seulement parce que l’ordinateur suit l’une des deux recettes prévues, avec les bonnes zones. La réalité ne promet rien de tel.</p>
+</section>
+<section id="la-même-relation-partout" class="level3" data-number="5.2">
+<h3 data-number="5.2" class="anchored" data-anchor-id="la-même-relation-partout"><span class="header-section-number">5.2</span> La même relation partout ?</h3>
+<p>Au chapitre 1, un point d’urbanisation en plus allait avec 0,196 point d’analphabétisme en moins. Est-ce vrai dans chaque zone ?</p>
+<div class="figure-carte">
+<div id="fig-pentes" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Nuage de points et trois droites : pente moins 0,28 au Nord, plus 0,14 sur les Hauts Plateaux, moins 0,11 au Sud.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pentes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../images/eco1-pentes.svg" class="img-fluid figure-img" alt="Nuage de points et trois droites : pente moins 0,28 au Nord, plus 0,14 sur les Hauts Plateaux, moins 0,11 au Sud.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pentes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Une droite par zone, 48 wilayas. Données ONS, RGPH 2008.
+</figcaption>
+</figure>
+</div>
+</div>
+<div id="tbl-pentes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pentes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: La pente de l’urbanisation, zone par zone
+</figcaption>
+<div aria-describedby="tbl-pentes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 26%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 13%">
+<col style="width: 23%">
+<col style="width: 13%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Zone</th>
+<th style="text-align: right;">Wilayas</th>
+<th style="text-align: right;">Pente</th>
+<th style="text-align: right;">Écart-type</th>
+<th style="text-align: left;">Intervalle à 95&nbsp;%</th>
+<th style="text-align: right;">Poids <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>g</mi></msub><annotation encoding="application/x-tex">w_g</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Nord</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">−0,281</td>
+<td style="text-align: right;">0,039</td>
+<td style="text-align: left;">de −0,36 à −0,20</td>
+<td style="text-align: right;">0,63</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Hauts Plateaux</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">+0,138</td>
+<td style="text-align: right;">0,176</td>
+<td style="text-align: left;">de −0,25 à 0,52</td>
+<td style="text-align: right;">0,06</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Sud</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">−0,108</td>
+<td style="text-align: right;">0,082</td>
+<td style="text-align: left;">de −0,30 à 0,09</td>
+<td style="text-align: right;">0,31</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>La relation est nette au Nord.</strong> Ailleurs, l’intervalle contient 0 : on ne peut pas conclure. Cela ne veut pas dire que l’effet est nul. Il y a peu de wilayas, et sur les Hauts Plateaux leurs taux d’urbanisation se ressemblent, de 53 à 75&nbsp;%.</p>
+<p>Le test de la <a href="#prp-chow" class="quarto-xref">Proposition&nbsp;4</a> rejette une droite unique : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>11</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">F = 11{,}6</annotation></semantics></math> avec 4 et 42 degrés de liberté (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>0</mn><mo>,</mo><mn>0001</mn></mrow><annotation encoding="application/x-tex">p &lt; 0{,}0001</annotation></semantics></math>). Si l’on accepte des constantes différentes et que l’on teste seulement l’égalité des <strong>pentes</strong>, on trouve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>4</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">F = 4{,}8</annotation></semantics></math> avec 2 et 42 degrés de liberté (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>013</mn></mrow><annotation encoding="application/x-tex">p = 0{,}013</annotation></semantics></math>).</p>
+<p><strong>La pente unique était surtout celle du Nord.</strong> Avec une constante par zone, la pente commune vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>202</mn></mrow><annotation encoding="application/x-tex">-0{,}202</annotation></semantics></math>. D’après la <a href="#prp-moyenne-pentes" class="quarto-xref">Proposition&nbsp;3</a>, c’est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>63</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>281</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">0{,}63 \times (-0{,}281)</annotation></semantics></math>, plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>06</mn><mo>×</mo><mn>0</mn><mo>,</mo><mn>138</mn></mrow><annotation encoding="application/x-tex">0{,}06 \times 0{,}138</annotation></semantics></math>, plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>31</mn><mo>×</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>108</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">0{,}31 \times (-0{,}108)</annotation></semantics></math>. Les Hauts Plateaux n’y pèsent que 6&nbsp;% : le résultat général ne parlait presque pas d’eux.</p>
+<p><strong>Et la variance ?</strong> On teste si elle change d’une zone à l’autre, avec la version robuste de <span class="citation" data-cites="koenker1981">Koenker (<a href="#ref-koenker1981" role="doc-biblioref">1981</a>)</span>. On obtient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>M</mi><mo>=</mo><mn>2</mn><mo>,</mo><mn>76</mn></mrow><annotation encoding="application/x-tex">LM = 2{,}76</annotation></semantics></math> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">p = 0{,}25</annotation></semantics></math>) : rien de net avec 48 wilayas.</p>
+</section>
+<section id="les-deux-à-la-fois" class="level3" data-number="5.3">
+<h3 data-number="5.3" class="anchored" data-anchor-id="les-deux-à-la-fois"><span class="header-section-number">5.3</span> Les deux à la fois</h3>
+<p>Avec une droite par zone, les résidus restent regroupés : Moran 0,204, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>2</mn><mo>,</mo><mn>84</mn></mrow><annotation encoding="application/x-tex">z = 2{,}84</annotation></semantics></math>. L’hétérogénéité est là, et elle ne suffit pas.</p>
+<p>Or le test de Chow suppose des erreurs indépendantes. Ses valeurs <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> sont donc trop optimistes. Le modèle à erreurs spatiales, avec une droite par zone, donne au Nord une pente de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>263</mn></mrow><annotation encoding="application/x-tex">-0{,}263</annotation></semantics></math> (écart-type 0,042). <strong>Le résultat du Nord résiste.</strong> L’écart entre les zones demande plus de prudence.</p>
+</section>
+</section>
+<section id="le-piège-chaque-test-voit-lautre-maladie" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="le-piège-chaque-test-voit-lautre-maladie"><span class="header-section-number">6</span> Le piège : chaque test voit l’autre maladie</h2>
+<p>Fabriquons 4 000 cartes dans quatre mondes, puis appliquons trois tests à 5&nbsp;%. Le tableau donne, en&nbsp;%, la fréquence des réponses « oui ».</p>
+<div id="tbl-mondes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mondes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Ce que répondent les tests. Données simulées
+</figcaption>
+<div aria-describedby="tbl-mondes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Monde simulé</th>
+<th style="text-align: right;">Regroupement de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> ?</th>
+<th style="text-align: right;">Zones différentes ?</th>
+<th style="text-align: right;">Regroupement après zones ?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Ni l’un ni l’autre</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Dépendance seule (0,7)</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;"><strong>29</strong></td>
+<td style="text-align: right;">95</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Zones seules</td>
+<td style="text-align: right;"><strong>53</strong></td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Zones et dépendance (0,5)</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">74</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Les deux nombres en gras sont des erreurs.</p>
+<ul>
+<li><strong>La dépendance se déguise en zones.</strong> Sans aucune différence entre zones, le test des moyennes en voit une 29 fois sur 100.</li>
+<li><strong>Les zones se déguisent en dépendance.</strong> Sans aucune influence entre voisines, l’indice de Moran de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> réagit 53 fois sur 100.</li>
+</ul>
+<p>La dernière colonne est la plus utile : elle répond « oui » presque seulement quand il y a de la dépendance. <strong>On retire d’abord les zones, puis on teste.</strong> Mais cela suppose que les zones sont les bonnes.</p>
+<section id="ne-pas-dessiner-les-zones-après-coup" class="level3" data-number="6.1">
+<h3 data-number="6.1" class="anchored" data-anchor-id="ne-pas-dessiner-les-zones-après-coup"><span class="header-section-number">6.1</span> Ne pas dessiner les zones après coup</h3>
+<p>Il est tentant de regarder la carte, puis de tracer la frontière là où l’écart est le plus grand. Essayons avec des valeurs tirées <strong>au hasard</strong>, sans aucune zone. On classe les wilayas du sud au nord et l’on cherche la meilleure coupure en deux groupes d’au moins cinq.</p>
+<div id="tbl-coupe" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-coupe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: Une frontière choisie après coup trompe le test. Données simulées
+</figcaption>
+<div aria-describedby="tbl-coupe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 40%">
+<col style="width: 30%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Frontière</th>
+<th style="text-align: right;">Fausse rupture, sans dépendance</th>
+<th style="text-align: right;">Avec une dépendance de 0,5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Fixée d’avance (24 et 24)</td>
+<td style="text-align: right;">5&nbsp;%</td>
+<td style="text-align: right;">21&nbsp;%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Choisie d’après les données</td>
+<td style="text-align: right;">37&nbsp;%</td>
+<td style="text-align: right;">66&nbsp;%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Un découpage se justifie avant de voir les résultats</strong> : par la géographie, l’histoire ou l’administration.</p>
+</section>
+</section>
+<section id="programmer-la-même-chose" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="programmer-la-même-chose"><span class="header-section-number">7</span> Programmer la même chose</h2>
+<p>Le programme refait l’exemple à la main, les deux mélanges, les régimes, puis les quatre mondes.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""ECO1, chapitre 2 : dépendance et hétérogénéité spatiales. NumPy seul.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">   Depuis la racine du dépôt :  python volumes/ECO1/code/02.py"""</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> csv, math</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>np.set_printoptions(precision<span class="op">=</span><span class="dv">3</span>, suppress<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mco(X, y):</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> np.linalg.solve(X.T <span class="op">@</span> X, X.T <span class="op">@</span> y)<span class="op">;</span> e <span class="op">=</span> y <span class="op">-</span> X <span class="op">@</span> b<span class="op">;</span> s2 <span class="op">=</span> e <span class="op">@</span> e <span class="op">/</span> (<span class="bu">len</span>(y) <span class="op">-</span> X.shape[<span class="dv">1</span>])<span class="op">;</span> <span class="cf">return</span> b, np.sqrt(s2 <span class="op">*</span> np.diag(np.linalg.inv(X.T <span class="op">@</span> X))), e</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> moran(W, e): <span class="cf">return</span> e <span class="op">@</span> W <span class="op">@</span> e <span class="op">/</span> (e <span class="op">@</span> e)                             <span class="co"># W normalisée par ligne, e de moyenne nulle</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> outils(X, W):</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Ce qu'il faut pour le test de Moran des résidus (chapitre 1) : M, moyenne et écart-type de l'indice."""</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    n, k <span class="op">=</span> X.shape<span class="op">;</span> M <span class="op">=</span> np.eye(n) <span class="op">-</span> X <span class="op">@</span> np.linalg.inv(X.T <span class="op">@</span> X) <span class="op">@</span> X.T<span class="op">;</span> A <span class="op">=</span> M <span class="op">@</span> W<span class="op">;</span> m <span class="op">=</span> np.trace(A) <span class="op">/</span> (n <span class="op">-</span> k)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> M, m, math.sqrt((np.trace(A <span class="op">@</span> M <span class="op">@</span> W.T) <span class="op">+</span> np.trace(A <span class="op">@</span> A) <span class="op">+</span> np.trace(A) <span class="op">**</span> <span class="dv">2</span>) <span class="op">/</span> ((n <span class="op">-</span> k) <span class="op">*</span> (n <span class="op">-</span> k <span class="op">+</span> <span class="dv">2</span>)) <span class="op">-</span> m <span class="op">*</span> m)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> p_fisher(f, a, b):</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""P(F &gt; f) pour la loi de Fisher à a et b degrés de liberté, par intégration numérique (a pair ou impair, a &gt;= 2)."""</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> np.linspace(a <span class="op">*</span> f <span class="op">/</span> (a <span class="op">*</span> f <span class="op">+</span> b), <span class="dv">1</span>, <span class="dv">200001</span>)<span class="op">;</span> d <span class="op">=</span> x <span class="op">**</span> (a <span class="op">/</span> <span class="dv">2</span> <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> x) <span class="op">**</span> (b <span class="op">/</span> <span class="dv">2</span> <span class="op">-</span> <span class="dv">1</span>)<span class="op">;</span> <span class="cf">return</span> ((d[<span class="dv">1</span>:] <span class="op">+</span> d[:<span class="op">-</span><span class="dv">1</span>]) <span class="op">/</span> <span class="dv">2</span>).<span class="bu">sum</span>() <span class="op">*</span> (x[<span class="dv">1</span>] <span class="op">-</span> x[<span class="dv">0</span>]) <span class="op">*</span> math.exp(math.lgamma((a <span class="op">+</span> b) <span class="op">/</span> <span class="dv">2</span>) <span class="op">-</span> math.lgamma(a <span class="op">/</span> <span class="dv">2</span>) <span class="op">-</span> math.lgamma(b <span class="op">/</span> <span class="dv">2</span>))</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"1. Six villes sur une route, deux régions (exemple inventé)"</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>y6 <span class="op">=</span> np.array([<span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">10</span>, <span class="dv">9</span>, <span class="fl">11.</span>])<span class="op">;</span> W6 <span class="op">=</span> np.zeros((<span class="dv">6</span>, <span class="dv">6</span>))</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>): W6[i, i <span class="op">+</span> <span class="dv">1</span>] <span class="op">=</span> W6[i <span class="op">+</span> <span class="dv">1</span>, i] <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>W6 <span class="op">/=</span> W6.<span class="bu">sum</span>(<span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)<span class="op">;</span> z6 <span class="op">=</span> y6 <span class="op">-</span> y6.mean()<span class="op">;</span> m6 <span class="op">=</span> np.repeat([y6[:<span class="dv">3</span>].mean(), y6[<span class="dv">3</span>:].mean()], <span class="dv">3</span>)<span class="op">;</span> e6 <span class="op">=</span> y6 <span class="op">-</span> m6</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Moran de y :"</span>, <span class="bu">round</span>(moran(W6, z6), <span class="dv">3</span>), <span class="st">"  après retrait des moyennes de région :"</span>, <span class="bu">round</span>(moran(W6, e6), <span class="dv">3</span>))<span class="op">;</span> <span class="bu">print</span>(<span class="st">"dispersion : totale"</span>, z6 <span class="op">@</span> z6, <span class="st">"= entre"</span>, ((m6 <span class="op">-</span> y6.mean()) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(), <span class="st">"+ dans"</span>, e6 <span class="op">@</span> e6)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">2. Les 48 wilayas, analphabétisme en 2008"</span>)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>P, n <span class="op">=</span> <span class="st">"donnees/algerie/"</span>, <span class="dv">48</span><span class="op">;</span> t <span class="op">=</span> <span class="bu">list</span>(csv.DictReader(<span class="bu">open</span>(P <span class="op">+</span> <span class="st">"wilayas_2008.csv"</span>, encoding<span class="op">=</span><span class="st">"utf8"</span>)))<span class="op">;</span> code <span class="op">=</span> [r[<span class="st">"code"</span>] <span class="cf">for</span> r <span class="kw">in</span> t]<span class="op">;</span> C <span class="op">=</span> np.zeros((n, n))</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> r <span class="kw">in</span> csv.DictReader(<span class="bu">open</span>(P <span class="op">+</span> <span class="st">"contiguite_48.csv"</span>, encoding<span class="op">=</span><span class="st">"utf8"</span>)): i, j <span class="op">=</span> code.index(r[<span class="st">"code_i"</span>]), code.index(r[<span class="st">"code_j"</span>])<span class="op">;</span> C[i, j] <span class="op">=</span> C[j, i] <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>W <span class="op">=</span> C <span class="op">/</span> C.<span class="bu">sum</span>(<span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)<span class="op">;</span> y, u <span class="op">=</span> (np.array([<span class="bu">float</span>(r[v]) <span class="cf">for</span> r <span class="kw">in</span> t]) <span class="cf">for</span> v <span class="kw">in</span> (<span class="st">"analphabetisme"</span>, <span class="st">"urbanisation"</span>))<span class="op">;</span> zone <span class="op">=</span> np.array([r[<span class="st">"zone"</span>] <span class="cf">for</span> r <span class="kw">in</span> t])<span class="op">;</span> NZ <span class="op">=</span> [<span class="st">"Nord"</span>, <span class="st">"Hauts-Plateaux"</span>, <span class="st">"Sud"</span>]<span class="op">;</span> ou <span class="op">=</span> [np.flatnonzero(zone <span class="op">==</span> z) <span class="cf">for</span> z <span class="kw">in</span> NZ]</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> np.column_stack([zone <span class="op">==</span> z <span class="cf">for</span> z <span class="kw">in</span> NZ]).astype(<span class="bu">float</span>)<span class="op">;</span> un <span class="op">=</span> np.ones((n, <span class="dv">1</span>))<span class="op">;</span> z <span class="op">=</span> y <span class="op">-</span> y.mean()<span class="op">;</span> by, _, e <span class="op">=</span> mco(D, y)<span class="op">;</span> part <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> e <span class="op">@</span> e <span class="op">/</span> (z <span class="op">@</span> z)</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"moyennes par zone :"</span>, <span class="bu">dict</span>(<span class="bu">zip</span>(NZ, by.<span class="bu">round</span>(<span class="dv">1</span>).tolist())), <span class="ss">f"; part de la dispersion entre zones : </span><span class="sc">{</span>part<span class="sc">:.3f}</span><span class="ss"> ; F(2, 45) = </span><span class="sc">{</span>part <span class="op">/</span> <span class="dv">2</span> <span class="op">/</span> ((<span class="dv">1</span> <span class="op">-</span> part) <span class="op">/</span> <span class="dv">45</span>)<span class="sc">:.2f}</span><span class="ss">, p = </span><span class="sc">{</span>p_fisher(part <span class="op">/</span> <span class="dv">2</span> <span class="op">/</span> ((<span class="dv">1</span> <span class="op">-</span> part) <span class="op">/</span> <span class="dv">45</span>), <span class="dv">2</span>, <span class="dv">45</span>)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> np.random.default_rng(<span class="dv">2</span>)<span class="op">;</span> B <span class="op">=</span> <span class="dv">9999</span><span class="op">;</span> IT, IZ, IR <span class="op">=</span> np.empty(B), np.empty(B), np.empty(B)<span class="op">;</span> Iy, Ie <span class="op">=</span> moran(W, z), moran(W, e)</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> b <span class="kw">in</span> <span class="bu">range</span>(B):</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    IT[b] <span class="op">=</span> moran(W, h.permutation(z))<span class="op">;</span> q <span class="op">=</span> z.copy()</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> ou: q[k] <span class="op">=</span> h.permutation(q[k])</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    IZ[b] <span class="op">=</span> moran(W, q)<span class="op">;</span> IR[b] <span class="op">=</span> moran(W, q <span class="op">-</span> D <span class="op">@</span> mco(D, q)[<span class="dv">0</span>])</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> <span class="kw">lambda</span> S, I: (<span class="dv">1</span> <span class="op">+</span> (S <span class="op">&gt;=</span> I <span class="op">-</span> <span class="fl">1e-12</span>).<span class="bu">sum</span>()) <span class="op">/</span> (B <span class="op">+</span> <span class="dv">1</span>)<span class="op">;</span> PERM <span class="op">=</span> <span class="bu">dict</span>(Iy<span class="op">=</span>Iy, Ie<span class="op">=</span>Ie, partout<span class="op">=</span>(IT.mean(), p(IT, Iy)), zones<span class="op">=</span>(IZ.mean(), p(IZ, Iy)), reste<span class="op">=</span>p(IR, Ie))</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Moran de y : </span><span class="sc">{</span>Iy<span class="sc">:.3f}</span><span class="ss">. Mélange dans tout le pays : moyenne </span><span class="sc">{</span>IT<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss">, p = </span><span class="sc">{</span>p(IT, Iy)<span class="sc">:.4f}</span><span class="ss">. Mélange à l'intérieur des zones : moyenne </span><span class="sc">{</span>IZ<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss">, p = </span><span class="sc">{</span>p(IZ, Iy)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Moran après retrait des moyennes de zone : </span><span class="sc">{</span>Ie<span class="sc">:.3f}</span><span class="ss">, p = </span><span class="sc">{</span>p(IR, Ie)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">3. La pente de l'urbanisation est-elle la même partout ?"</span>)</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>X0, X1, X2 <span class="op">=</span> np.column_stack([un, u]), np.column_stack([D, u]), np.column_stack([D, D <span class="op">*</span> u[:, <span class="va">None</span>]])<span class="op">;</span> R <span class="op">=</span> [mco(X, y) <span class="cf">for</span> X <span class="kw">in</span> (X0, X1, X2)]<span class="op">;</span> S <span class="op">=</span> [r[<span class="dv">2</span>] <span class="op">@</span> r[<span class="dv">2</span>] <span class="cf">for</span> r <span class="kw">in</span> R]</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"une seule pente :"</span>, R[<span class="dv">0</span>][<span class="dv">0</span>][<span class="dv">1</span>].<span class="bu">round</span>(<span class="dv">3</span>))<span class="op">;</span> REG <span class="op">=</span> {k: (R[<span class="dv">2</span>][<span class="dv">0</span>][i], R[<span class="dv">2</span>][<span class="dv">0</span>][<span class="dv">3</span> <span class="op">+</span> i], <span class="op">*</span>mco(np.column_stack([np.ones(<span class="bu">len</span>(o)), u[o]]), y[o])[<span class="dv">1</span>]) <span class="cf">for</span> i, (k, o) <span class="kw">in</span> <span class="bu">enumerate</span>(<span class="bu">zip</span>(NZ, ou))}</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k, o <span class="kw">in</span> <span class="bu">zip</span>(NZ, ou): a, b, _, s <span class="op">=</span> REG[k]<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>k<span class="sc">:&lt;15}</span><span class="ss"> </span><span class="sc">{</span><span class="bu">len</span>(o)<span class="sc">:2d}</span><span class="ss"> wilayas : constante </span><span class="sc">{</span>a<span class="sc">:.1f}</span><span class="ss">, pente </span><span class="sc">{</span>b<span class="sc">:+.3f}</span><span class="ss"> (écart-type </span><span class="sc">{</span>s<span class="sc">:.3f}</span><span class="ss">)"</span>)</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>F1, F2 <span class="op">=</span> (S[<span class="dv">0</span>] <span class="op">-</span> S[<span class="dv">2</span>]) <span class="op">/</span> <span class="dv">4</span> <span class="op">/</span> (S[<span class="dv">2</span>] <span class="op">/</span> <span class="dv">42</span>), (S[<span class="dv">1</span>] <span class="op">-</span> S[<span class="dv">2</span>]) <span class="op">/</span> <span class="dv">2</span> <span class="op">/</span> (S[<span class="dv">2</span>] <span class="op">/</span> <span class="dv">42</span>)<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"tout pareil partout ? F(4, 42) = </span><span class="sc">{</span>F1<span class="sc">:.2f}</span><span class="ss">, p = </span><span class="sc">{</span>p_fisher(F1, <span class="dv">4</span>, <span class="dv">42</span>)<span class="sc">:.2g}</span><span class="ss"> ; mêmes pentes ? F(2, 42) = </span><span class="sc">{</span>F2<span class="sc">:.2f}</span><span class="ss">, p = </span><span class="sc">{</span>p_fisher(F2, <span class="dv">2</span>, <span class="dv">42</span>)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>M, m, s <span class="op">=</span> outils(X2, W)<span class="op">;</span> I2 <span class="op">=</span> moran(W, R[<span class="dv">2</span>][<span class="dv">2</span>])<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"Moran des résidus du modèle par zone : </span><span class="sc">{</span>I2<span class="sc">:.3f}</span><span class="ss">, z = </span><span class="sc">{</span>(I2 <span class="op">-</span> m) <span class="op">/</span> s<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> R[<span class="dv">1</span>][<span class="dv">2</span>] <span class="op">**</span> <span class="dv">2</span><span class="op">;</span> v <span class="op">/=</span> v.mean()<span class="op">;</span> ev <span class="op">=</span> mco(D, v)[<span class="dv">2</span>]<span class="op">;</span> LM <span class="op">=</span> n <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> ev <span class="op">@</span> ev <span class="op">/</span> ((v <span class="op">-</span> <span class="dv">1</span>) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>())<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"variances égales entre zones ? LM = </span><span class="sc">{</span>LM<span class="sc">:.2f}</span><span class="ss">, p = </span><span class="sc">{</span>math<span class="sc">.</span>exp(<span class="op">-</span>LM <span class="op">/</span> <span class="dv">2</span>)<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">4. Quatre mondes simulés, 4 000 cartes chacun : dans combien de cas chaque test répond-il « oui » ? (en %)"</span>)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>G <span class="op">=</span> <span class="kw">lambda</span> r: np.linalg.inv(np.eye(n) <span class="op">-</span> r <span class="op">*</span> W)<span class="op">;</span> d <span class="op">=</span> D <span class="op">@</span> np.array([<span class="op">-</span><span class="fl">.6</span>, <span class="fl">1.4</span>, <span class="op">-</span><span class="fl">.6</span>])<span class="op">;</span> T1, T2 <span class="op">=</span> outils(un, W), outils(D, W)<span class="op">;</span> SIM <span class="op">=</span> {}</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">''</span><span class="sc">:&lt;38}</span><span class="ss"> Moran sur y   zones différentes   Moran après zones"</span>)</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nom, Q <span class="kw">in</span> ((<span class="st">"ni l'un ni l'autre"</span>, h.normal(size<span class="op">=</span>(n, <span class="dv">4000</span>))), (<span class="st">"dépendance seule (0,7)"</span>, G(<span class="fl">.7</span>) <span class="op">@</span> h.normal(size<span class="op">=</span>(n, <span class="dv">4000</span>))), (<span class="st">"zones seules"</span>, d[:, <span class="va">None</span>] <span class="op">+</span> h.normal(size<span class="op">=</span>(n, <span class="dv">4000</span>))), (<span class="st">"zones et dépendance (0,5)"</span>, d[:, <span class="va">None</span>] <span class="op">+</span> G(<span class="fl">.5</span>) <span class="op">@</span> h.normal(size<span class="op">=</span>(n, <span class="dv">4000</span>)))):</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>    E1, E2 <span class="op">=</span> T1[<span class="dv">0</span>] <span class="op">@</span> Q, T2[<span class="dv">0</span>] <span class="op">@</span> Q<span class="op">;</span> z1, z2 <span class="op">=</span> ((((E <span class="op">*</span> (W <span class="op">@</span> E)).<span class="bu">sum</span>(<span class="dv">0</span>) <span class="op">/</span> (E <span class="op">*</span> E).<span class="bu">sum</span>(<span class="dv">0</span>)) <span class="op">-</span> T[<span class="dv">1</span>]) <span class="op">/</span> T[<span class="dv">2</span>] <span class="cf">for</span> E, T <span class="kw">in</span> ((E1, T1), (E2, T2)))<span class="op">;</span> f <span class="op">=</span> ((E1 <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(<span class="dv">0</span>) <span class="op">-</span> (E2 <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(<span class="dv">0</span>)) <span class="op">/</span> <span class="dv">2</span> <span class="op">/</span> ((E2 <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(<span class="dv">0</span>) <span class="op">/</span> <span class="dv">45</span>)</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>    SIM[nom] <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> np.array([(z1 <span class="op">&gt;</span> <span class="fl">1.645</span>).mean(), (f <span class="op">&gt;</span> <span class="fl">3.204</span>).mean(), (z2 <span class="op">&gt;</span> <span class="fl">1.645</span>).mean()])<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom<span class="sc">:&lt;38}</span><span class="ss"> </span><span class="sc">{</span>SIM[nom][<span class="dv">0</span>]<span class="sc">:8.1f}</span><span class="ss"> </span><span class="sc">{</span>SIM[nom][<span class="dv">1</span>]<span class="sc">:16.1f}</span><span class="ss"> </span><span class="sc">{</span>SIM[nom][<span class="dv">2</span>]<span class="sc">:19.1f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Sortie :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>1. Six villes sur une route, deux régions (exemple inventé)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>Moran de y : 0.466   après retrait des moyennes de région : -0.75</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>dispersion : totale 58.0 = entre 54.0 + dans 4.0</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>2. Les 48 wilayas, analphabétisme en 2008</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>moyennes par zone : {'Nord': 22.0, 'Hauts-Plateaux': 27.8, 'Sud': 19.4} ; part de la dispersion entre zones : 0.315 ; F(2, 45) = 10.35, p = 0.0002</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>Moran de y : 0.265. Mélange dans tout le pays : moyenne -0.021, p = 0.0021. Mélange à l'intérieur des zones : moyenne 0.068, p = 0.0095</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>Moran après retrait des moyennes de zone : 0.188, p = 0.0076</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>3. La pente de l'urbanisation est-elle la même partout ?</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>une seule pente : -0.196</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>Nord            25 wilayas : constante 39.3, pente -0.281 (écart-type 0.039)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>Hauts-Plateaux  14 wilayas : constante 18.7, pente +0.138 (écart-type 0.176)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>Sud              9 wilayas : constante 27.2, pente -0.108 (écart-type 0.082)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>tout pareil partout ? F(4, 42) = 11.57, p = 2e-06 ; mêmes pentes ? F(2, 42) = 4.78, p = 0.013</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>Moran des résidus du modèle par zone : 0.204, z = 2.84</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>variances égales entre zones ? LM = 2.76, p = 0.25</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>4. Quatre mondes simulés, 4 000 cartes chacun : dans combien de cas chaque test répond-il « oui » ? (en %)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>                                       Moran sur y   zones différentes   Moran après zones</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>ni l'un ni l'autre                          6.3              4.9                 6.7</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>dépendance seule (0,7)                     97.0             29.2                94.5</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>zones seules                               52.6            100.0                 5.5</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>zones et dépendance (0,5)                  91.7             99.8                74.0</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ECO1, chapitre 2 : dependance et heterogeneite spatiales. R de base, puis controle avec spdep s'il est installe.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Depuis la racine du dépôt :  Rscript volumes/ECO1/code/02.R</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>moran <span class="ot">&lt;-</span> <span class="cf">function</span>(W, e) <span class="fu">sum</span>(e <span class="sc">*</span> (W <span class="sc">%*%</span> e)) <span class="sc">/</span> <span class="fu">sum</span>(e<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"1. Six villes, deux regions (exemple invente)</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>y6 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">10</span>, <span class="dv">9</span>, <span class="dv">11</span>); g6 <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"ouest"</span>, <span class="st">"est"</span>), <span class="at">each =</span> <span class="dv">3</span>); W6 <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="dv">6</span>, <span class="dv">6</span>); W6[<span class="fu">cbind</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">2</span><span class="sc">:</span><span class="dv">6</span>)] <span class="ot">&lt;-</span> W6[<span class="fu">cbind</span>(<span class="dv">2</span><span class="sc">:</span><span class="dv">6</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>)] <span class="ot">&lt;-</span> <span class="dv">1</span>; W6 <span class="ot">&lt;-</span> W6 <span class="sc">/</span> <span class="fu">rowSums</span>(W6)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Moran de y :"</span>, <span class="fu">round</span>(<span class="fu">moran</span>(W6, y6 <span class="sc">-</span> <span class="fu">mean</span>(y6)), <span class="dv">3</span>), <span class="st">"  apres retrait des moyennes :"</span>, <span class="fu">round</span>(<span class="fu">moran</span>(W6, y6 <span class="sc">-</span> <span class="fu">ave</span>(y6, g6)), <span class="dv">3</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">2. Les 48 wilayas</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"donnees/algerie/wilayas_2008.csv"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">code =</span> <span class="st">"character"</span>)); w<span class="sc">$</span>zone <span class="ot">&lt;-</span> <span class="fu">factor</span>(w<span class="sc">$</span>zone, <span class="fu">c</span>(<span class="st">"Nord"</span>, <span class="st">"Hauts-Plateaux"</span>, <span class="st">"Sud"</span>))</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"donnees/algerie/contiguite_48.csv"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">code_i =</span> <span class="st">"character"</span>, <span class="at">code_j =</span> <span class="st">"character"</span>))</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>C <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="dv">48</span>, <span class="dv">48</span>); ij <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">match</span>(f<span class="sc">$</span>code_i, w<span class="sc">$</span>code), <span class="fu">match</span>(f<span class="sc">$</span>code_j, w<span class="sc">$</span>code)); C[ij] <span class="ot">&lt;-</span> <span class="dv">1</span>; C[ij[, <span class="dv">2</span><span class="sc">:</span><span class="dv">1</span>]] <span class="ot">&lt;-</span> <span class="dv">1</span>; W <span class="ot">&lt;-</span> C <span class="sc">/</span> <span class="fu">rowSums</span>(C); y <span class="ot">&lt;-</span> w<span class="sc">$</span>analphabetisme</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">anova</span>(<span class="fu">lm</span>(analphabetisme <span class="sc">~</span> zone, w))); e <span class="ot">&lt;-</span> y <span class="sc">-</span> <span class="fu">ave</span>(y, w<span class="sc">$</span>zone); z <span class="ot">&lt;-</span> y <span class="sc">-</span> <span class="fu">mean</span>(y); <span class="fu">set.seed</span>(<span class="dv">2</span>); B <span class="ot">&lt;-</span> <span class="dv">4999</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>dans <span class="ot">&lt;-</span> <span class="fu">replicate</span>(B, { q <span class="ot">&lt;-</span> <span class="fu">ave</span>(z, w<span class="sc">$</span>zone, <span class="at">FUN =</span> <span class="cf">function</span>(v) v[<span class="fu">sample.int</span>(<span class="fu">length</span>(v))]); <span class="fu">c</span>(<span class="fu">moran</span>(W, q), <span class="fu">moran</span>(W, q <span class="sc">-</span> <span class="fu">ave</span>(q, w<span class="sc">$</span>zone))) })</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Moran de y :"</span>, <span class="fu">round</span>(<span class="fu">moran</span>(W, z), <span class="dv">3</span>), <span class="st">", melange dans les zones : moyenne"</span>, <span class="fu">round</span>(<span class="fu">mean</span>(dans[<span class="dv">1</span>, ]), <span class="dv">3</span>), <span class="st">", p ="</span>, <span class="fu">round</span>((<span class="dv">1</span> <span class="sc">+</span> <span class="fu">sum</span>(dans[<span class="dv">1</span>, ] <span class="sc">&gt;=</span> <span class="fu">moran</span>(W, z))) <span class="sc">/</span> (B <span class="sc">+</span> <span class="dv">1</span>), <span class="dv">3</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Moran apres retrait des zones :"</span>, <span class="fu">round</span>(<span class="fu">moran</span>(W, e), <span class="dv">3</span>), <span class="st">", p ="</span>, <span class="fu">round</span>((<span class="dv">1</span> <span class="sc">+</span> <span class="fu">sum</span>(dans[<span class="dv">2</span>, ] <span class="sc">&gt;=</span> <span class="fu">moran</span>(W, e) <span class="sc">-</span> <span class="fl">1e-12</span>)) <span class="sc">/</span> (B <span class="sc">+</span> <span class="dv">1</span>), <span class="dv">3</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">3. Une pente par zone</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>m0 <span class="ot">&lt;-</span> <span class="fu">lm</span>(analphabetisme <span class="sc">~</span> urbanisation, w); m1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(analphabetisme <span class="sc">~</span> zone <span class="sc">+</span> urbanisation, w); m2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(analphabetisme <span class="sc">~</span> zone <span class="sc">*</span> urbanisation, w)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">levels</span>(w<span class="sc">$</span>zone)) <span class="fu">print</span>(<span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">summary</span>(<span class="fu">lm</span>(analphabetisme <span class="sc">~</span> urbanisation, w[w<span class="sc">$</span>zone <span class="sc">==</span> k, ])))[<span class="dv">2</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], <span class="dv">3</span>)); <span class="fu">print</span>(<span class="fu">anova</span>(m0, m2)[<span class="dv">2</span>, <span class="dv">5</span><span class="sc">:</span><span class="dv">6</span>]); <span class="fu">print</span>(<span class="fu">anova</span>(m1, m2)[<span class="dv">2</span>, <span class="dv">5</span><span class="sc">:</span><span class="dv">6</span>])</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">residuals</span>(m1)<span class="sc">^</span><span class="dv">2</span>; LM <span class="ot">&lt;-</span> <span class="dv">48</span> <span class="sc">*</span> <span class="fu">summary</span>(<span class="fu">lm</span>(v <span class="sc">~</span> zone, w))<span class="sc">$</span>r.squared; <span class="fu">cat</span>(<span class="st">"variances egales ? LM ="</span>, <span class="fu">round</span>(LM, <span class="dv">2</span>), <span class="st">", p ="</span>, <span class="fu">round</span>(<span class="fu">pchisq</span>(LM, <span class="dv">2</span>, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>), <span class="dv">2</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">"spdep"</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) { q <span class="ot">&lt;-</span> spdep<span class="sc">::</span><span class="fu">lm.morantest</span>(m2, spdep<span class="sc">::</span><span class="fu">mat2listw</span>(C, <span class="at">style =</span> <span class="st">"W"</span>)); <span class="fu">cat</span>(<span class="st">"spdep, residus du modele par zone : Moran"</span>, <span class="fu">round</span>(q<span class="sc">$</span>estimate[<span class="dv">1</span>], <span class="dv">3</span>), <span class="st">", z ="</span>, <span class="fu">round</span>(q<span class="sc">$</span>statistic, <span class="dv">2</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>) } <span class="cf">else</span> <span class="fu">cat</span>(<span class="st">"spdep absent : controle non fait</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Sortie :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>1. Six villes, deux regions (exemple invente)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>Moran de y : 0.466   apres retrait des moyennes : -0.75 </span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>2. Les 48 wilayas</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>Analysis of Variance Table</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>Response: analphabetisme</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>          Df  Sum Sq Mean Sq F value    Pr(&gt;F)    </span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>zone       2  461.52 230.760  10.349 0.0002006 ***</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>Residuals 45 1003.43  22.298                      </span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>Moran de y : 0.265 , melange dans les zones : moyenne 0.069 , p = 0.011 </span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>Moran apres retrait des zones : 0.188 , p = 0.01 </span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>3. Une pente par zone</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  Estimate Std. Error </span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    -0.281      0.039 </span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  Estimate Std. Error </span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>     0.138      0.176 </span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  Estimate Std. Error </span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    -0.108      0.082 </span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>       F    Pr(&gt;F)    </span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>2 11.568 2.021e-06 ***</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>       F  Pr(&gt;F)  </span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>2 4.7822 0.01346 *</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>variances egales ? LM = 2.76 , p = 0.25 </span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>spdep, residus du modele par zone : Moran 0.204 , z = 2.84</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>En R, <code>zone * urbanisation</code> suffit à donner une droite par zone, et <code>anova</code> compare les modèles. Les mélanges des deux langages utilisent des tirages différents : leurs valeurs <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> sont proches, sans être identiques.</p>
+</section>
+<section id="interpréter" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="interpréter"><span class="header-section-number">8</span> Interpréter</h2>
+<p><strong>Sens statistique.</strong> Il y a deux constats. Les zones diffèrent, en niveau et sans doute en pente. Et des wilayas voisines se ressemblent plus que leur zone ne l’explique.</p>
+<p><strong>Sens économique.</strong> Une politique unique, fondée sur la pente moyenne, s’appuierait surtout sur le Nord. Sur les Hauts Plateaux, ces données ne montrent pas que les wilayas plus urbaines sont moins touchées. Il faut y chercher d’autres facteurs.</p>
+<p><strong>Ce que l’on ne peut pas conclure.</strong> Le regroupement qui reste ne prouve pas une influence entre wilayas. Des zones plus fines, ou une variable oubliée, pourraient l’expliquer. C’est le message de la <a href="#prp-jumelles" class="quarto-xref">Proposition&nbsp;1</a>.</p>
+<p><strong>Que faut-il pour aller plus loin ?</strong> Une seule carte ne suffit pas. On cherche des données qui séparent les deux histoires :</p>
+<ul>
+<li>plusieurs dates, pour voir si un changement passe d’un territoire à ses voisins ;</li>
+<li>un choc qui touche un territoire et pas les autres ;</li>
+<li>des variables mesurant directement les conditions communes.</li>
+</ul>
+<p><strong>Limites.</strong></p>
+<ul>
+<li>La frontière entre zones est une convention. Certaines wilayas sont à cheval sur deux milieux.</li>
+<li>Neuf wilayas au Sud, c’est peu pour estimer une droite.</li>
+<li>Ces résultats portent sur des wilayas, pas sur des personnes.</li>
+</ul>
+</section>
+<section id="exercices" class="level2" data-number="9">
+<h2 data-number="9" class="anchored" data-anchor-id="exercices"><span class="header-section-number">9</span> Exercices</h2>
+<section id="exercices-fondamentaux" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="exercices-fondamentaux">Exercices fondamentaux</h3>
+<p><strong>Exercice 1.</strong> Six villes se suivent sur une route, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>4</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>6</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>8</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>10</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>12</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">y = (2 ;\; 4 ;\; 6 ;\; 8 ;\; 10 ;\; 12)</annotation></semantics></math>. Les trois premières sont à l’Ouest, les autres à l’Est. Calculez l’indice de Moran de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>, la part de la dispersion entre régions, puis l’indice après retrait des moyennes de région. Y a-t-il vraiment deux régions ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 1">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>La moyenne est 7. Les écarts <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>5</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>3</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>3</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>5</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-5 ;\; -3 ;\; -1 ;\; 1 ;\; 3 ;\; 5)</annotation></semantics></math> ont pour somme des carrés 70. Les moyennes des voisins sont <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>3</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>3</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>1</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>3</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>3</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-3 ;\; -3 ;\; -1 ;\; 1 ;\; 3 ;\; 3)</annotation></semantics></math>. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mo>=</mo><mn>50</mn><mi>/</mi><mn>70</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>71</mn></mrow><annotation encoding="application/x-tex">I = 50/70 = 0{,}71</annotation></semantics></math>.</p>
+<p>Les moyennes de région sont 4 et 10 : la dispersion entre régions vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><mn>9</mn><mo>=</mo><mn>54</mn></mrow><annotation encoding="application/x-tex">6 \times 9 = 54</annotation></semantics></math>, soit 77&nbsp;%. Il reste <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>0</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>2</mn><mo>;</mo><mspace width="0.278em"></mspace><mo>−</mo><mn>2</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>0</mn><mo>;</mo><mspace width="0.278em"></mspace><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-2 ;\; 0 ;\; 2 ;\; -2 ;\; 0 ;\; 2)</annotation></semantics></math> et l’indice tombe à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>4</mn><mi>/</mi><mn>16</mn><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">-4/16 = -0{,}25</annotation></semantics></math>.</p>
+<p>Tout semble indiquer deux régions. Pourtant, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> monte <strong>régulièrement</strong> de 2 à chaque ville : il n’y a aucune frontière. Une pente douce ressemble à des zones quand on la coupe en deux.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 2.</strong> Dépendance ou hétérogénéité ? Dites ce que chaque phrase décrit.</p>
+<ol type="a">
+<li>Quand une wilaya baisse le prix de ses terrains industriels, ses voisines l’imitent.</li>
+<li>Les rendements du blé varient plus au Sud qu’au Nord d’une année à l’autre.</li>
+<li>L’effet d’une route sur l’emploi est fort près du port et faible ailleurs.</li>
+<li>Une maladie des cultures passe d’une commune à la suivante.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 2">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><p><strong>Dépendance</strong> : une décision réagit à celle des voisines.</p></li>
+<li><p><strong>Hétérogénéité</strong> de la variance.</p></li>
+<li><p><strong>Hétérogénéité</strong> de la pente.</p></li>
+<li><p><strong>Dépendance</strong> : c’est une vraie contagion. Mais sur une seule carte, on la confondrait avec des sols semblables.</p></li>
+</ol>
+</div>
+</div>
+</div>
+<p><strong>Exercice 3.</strong> Les zones expliquent 31,5&nbsp;% de la dispersion de l’analphabétisme entre 48 wilayas. Retrouvez la statistique <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> du test d’égalité des trois moyennes. La valeur critique à 5&nbsp;% est 3,20.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 3">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Il y a 2 et 45 degrés de liberté : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><mn>0</mn><mo>,</mo><mn>315</mn><mi>/</mi><mn>2</mn></mrow><mrow><mn>0</mn><mo>,</mo><mn>685</mn><mi>/</mi><mn>45</mn></mrow></mfrac></mstyle><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><mn>0</mn><mo>,</mo><mn>1575</mn></mrow><mrow><mn>0</mn><mo>,</mo><mn>01522</mn></mrow></mfrac></mstyle><mo>=</mo><mn>10</mn><mo>,</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">F = \dfrac{0{,}315/2}{0{,}685/45} = \dfrac{0{,}1575}{0{,}01522} = 10{,}3</annotation></semantics></math>. C’est bien plus que 3,20. Mais ce test suppose des wilayas indépendantes, ce qui n’est pas le cas ici.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="exercices-intermédiaires" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="exercices-intermédiaires">Exercices intermédiaires</h3>
+<p><strong>Exercice 4.</strong> Dans l’exemple des six villes, l’indice après retrait des régions vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>75</mn></mrow><annotation encoding="application/x-tex">-0{,}75</annotation></semantics></math>. Quelle valeur attend-on si tout est indépendant ? On admet que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">tr</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mi>W</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><msub><mo>∑</mo><mi>g</mi></msub><msub><mi>T</mi><mi>g</mi></msub><mi>/</mi><msub><mi>n</mi><mi>g</mi></msub></mrow><annotation encoding="application/x-tex">\operatorname{tr}(MW) = -\sum_g T_g/n_g</annotation></semantics></math>, où <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mi>g</mi></msub><annotation encoding="application/x-tex">T_g</annotation></semantics></math> est la somme des poids <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">w_{ij}</annotation></semantics></math> entre villes de la même région <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>, et que la formule du chapitre 1 donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">E</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mi mathvariant="normal">tr</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mi>W</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mi>G</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{E}(I) = \operatorname{tr}(MW)/(n - G)</annotation></semantics></math>.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 4">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>À l’Ouest, les poids internes sont A→B : 1, B→A : 0,5, B→C : 0,5, C→B : 0,5. Donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">T = 2{,}5</annotation></semantics></math>. À l’Est, c’est pareil par symétrie. Alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">tr</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>M</mi><mi>W</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>2</mn><mo>×</mo><mn>2</mn><mo>,</mo><mn>5</mn><mi>/</mi><mn>3</mn><mo>=</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>667</mn></mrow><annotation encoding="application/x-tex">\operatorname{tr}(MW) = -2 \times 2{,}5/3 = -1{,}667</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">E</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>667</mn><mi>/</mi><mn>4</mn><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>42</mn></mrow><annotation encoding="application/x-tex">\operatorname{E}(I) = -1{,}667/4 = -0{,}42</annotation></semantics></math>.</p>
+<p>Retirer des moyennes dans de petits groupes crée des écarts de signes opposés. Un indice négatif est donc normal ici. Avec 48 wilayas et trois zones, la valeur attendue n’est que de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>046</mn></mrow><annotation encoding="application/x-tex">-0{,}046</annotation></semantics></math>.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 5.</strong> Toujours avec les six villes, on mélange les valeurs. Il y a 720 ordres possibles dans tout le pays, et 36 si l’on reste à l’intérieur des régions. L’indice atteint au moins 0,47 dans 60 des 720 cas, et dans 30 des 36 cas. Calculez les deux valeurs <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> et interprétez.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 5">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 5
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Dans tout le pays : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>60</mn><mi>/</mi><mn>720</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>083</mn></mrow><annotation encoding="application/x-tex">60/720 = 0{,}083</annotation></semantics></math>. À l’intérieur des régions : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>30</mn><mi>/</mi><mn>36</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>83</mn></mrow><annotation encoding="application/x-tex">30/36 = 0{,}83</annotation></semantics></math>.</p>
+<p>Le premier mélange trouve le regroupement plutôt rare. Le second le trouve tout à fait banal <strong>une fois les régions admises</strong>. L’écart entre régions suffit à l’expliquer. Avec six villes, on reste prudent.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 6 (démonstration).</strong> Montrez que la somme des carrés des résidus du modèle à régimes est la somme de celles des régressions faites séparément dans chaque zone.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 6">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 6
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Dans le modèle à régimes, on minimise <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>g</mi></msub><msub><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>g</mi></mrow></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>α</mi><mi>g</mi></msub><mo>−</mo><msub><mi>β</mi><mi>g</mi></msub><msub><mi>x</mi><mi>i</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\sum_g \sum_{i \in g} (y_i - \alpha_g - \beta_g x_i)^2</annotation></semantics></math>. Chaque couple <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>α</mi><mi>g</mi></msub><mo>,</mo><msub><mi>β</mi><mi>g</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\alpha_g, \beta_g)</annotation></semantics></math> n’apparaît que dans le terme de sa zone. Minimiser la somme revient donc à minimiser chaque terme séparément.</p>
+<p>Pour nos wilayas : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>198</mn><mo>,</mo><mn>3</mn><mo>+</mo><mn>195</mn><mo>,</mo><mn>1</mn><mo>+</mo><mn>130</mn><mo>,</mo><mn>1</mn><mo>=</mo><mn>523</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">198{,}3 + 195{,}1 + 130{,}1 = 523{,}6</annotation></semantics></math>. Une nuance : les écarts-types affichés diffèrent, car le modèle à régimes suppose la même variance d’erreur partout.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="exercices-avancés" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="exercices-avancés">Exercices avancés</h3>
+<p><strong>Exercice 7.</strong> Les sommes des carrés des résidus sont 1 100,4 avec une seule droite, 642,8 avec une constante par zone et une pente commune, et 523,6 avec une droite par zone. Calculez les deux statistiques <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> du chapitre. Les valeurs critiques à 5&nbsp;% sont 2,59 et 3,22. Que se passe-t-il si les erreurs sont dépendantes ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 7">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 7
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Tout pareil partout : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mspace width="0.167em"></mspace><mn>100</mn><mo>,</mo><mn>4</mn><mo>−</mo><mn>523</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>4</mn></mrow><mrow><mn>523</mn><mo>,</mo><mn>6</mn><mi>/</mi><mn>42</mn></mrow></mfrac></mstyle><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><mn>144</mn><mo>,</mo><mn>2</mn></mrow><mrow><mn>12</mn><mo>,</mo><mn>47</mn></mrow></mfrac></mstyle><mo>=</mo><mn>11</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">F = \dfrac{(1\,100{,}4 - 523{,}6)/4}{523{,}6/42} = \dfrac{144{,}2}{12{,}47} = 11{,}6</annotation></semantics></math>. Mêmes pentes : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mstyle displaystyle="true"><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mn>642</mn><mo>,</mo><mn>8</mn><mo>−</mo><mn>523</mn><mo>,</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn></mrow><mrow><mn>12</mn><mo>,</mo><mn>47</mn></mrow></mfrac></mstyle><mo>=</mo><mn>4</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">F = \dfrac{(642{,}8 - 523{,}6)/2}{12{,}47} = 4{,}8</annotation></semantics></math>.</p>
+<p>Les deux dépassent la valeur critique. Mais si les erreurs sont dépendantes, le test rejette trop souvent. Le premier résultat a une grande marge. Le second, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>013</mn></mrow><annotation encoding="application/x-tex">p = 0{,}013</annotation></semantics></math>, est plus fragile : on le présente comme un indice, pas comme une certitude.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 8 (recherche).</strong> Un article annonce : « Nous avons découvert deux clubs de régions, au nord et au sud d’une ligne trouvée par les données ; l’écart est significatif à 5&nbsp;%. » Quelles questions posez-vous ? Proposez une façon honnête de tester.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 8">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 8
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Combien de lignes ont été essayées ? La valeur <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> en tient-elle compte ? La dépendance entre voisins est-elle traitée ? Une ligne choisie après coup donne une fausse découverte 37 fois sur 100 sans dépendance, et 66 fois avec une dépendance de 0,5 (<a href="#tbl-coupe" class="quarto-xref">Table&nbsp;5</a>).</p>
+<p><strong>Une façon honnête.</strong> On simule des cartes sans aucune zone, mais avec la dépendance estimée. Sur chacune, on refait <strong>toute</strong> la recherche de la meilleure ligne et l’on garde le plus grand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>. On compare le <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> observé à ces plus grands <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>. Autre voie : trouver la ligne avec les données d’une année, et la tester sur une autre variable ou une autre période, en sachant que deux années proches ne sont pas indépendantes.</p>
+</div>
+</div>
+</div>
+<p><strong>Vérifier les corrigés.</strong> Le fichier <code>volumes/ECO1/code/02-exercices.py</code> refait tous ces calculs.</p>
+</section>
+</section>
+<section id="pour-aller-plus-loin" class="level2" data-number="10">
+<h2 data-number="10" class="anchored" data-anchor-id="pour-aller-plus-loin"><span class="header-section-number">10</span> Pour aller plus loin</h2>
+<p><span class="citation" data-cites="anselin1988">Anselin (<a href="#ref-anselin1988" role="doc-biblioref">1988</a>)</span> a fait de la dépendance et de l’hétérogénéité les deux grands thèmes de l’économétrie spatiale. <span class="citation" data-cites="legallo2003">Le Gallo et Ertur (<a href="#ref-legallo2003" role="doc-biblioref">2003</a>)</span> explorent les deux dans la répartition de la richesse des régions européennes. Au lieu de quelques zones, on peut aussi laisser la pente changer peu à peu avec le lieu : c’est la régression géographiquement pondérée <span class="citation" data-cites="brunsdon1996">(<a href="#ref-brunsdon1996" role="doc-biblioref">Brunsdon et al., 1996</a>)</span>, étudiée dans le volume ECO8.</p>
+<p>Une question reste ouverte : comment découvrir les zones à partir des données, sans tomber dans le piège de la frontière choisie après coup (<a href="#tbl-coupe" class="quarto-xref">Table&nbsp;5</a>) ? Il faut alors corriger le test pour tenir compte de la recherche.</p>
+</section>
+<section id="à-retenir" class="level2" data-number="11">
+<h2 data-number="11" class="anchored" data-anchor-id="à-retenir"><span class="header-section-number">11</span> À retenir</h2>
+<ol type="1">
+<li>Des voisins se ressemblent parce qu’ils s’influencent, ou parce que leurs régions diffèrent.</li>
+<li>Une seule carte ne peut pas toujours départager ces deux histoires.</li>
+<li>On fixe les zones <strong>d’avance</strong>, on les retire, puis on cherche ce qui reste.</li>
+<li>Une pente unique est une moyenne. Elle peut cacher des zones très différentes.</li>
+<li>Chaque test peut réagir à l’autre problème.</li>
+<li>« Je ne vois pas d’effet » n’est pas « il n’y a pas d’effet ».</li>
+</ol>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-anselin1988" class="csl-entry" role="listitem">
+Anselin, L. (1988). <em><span>Spatial Econometrics: Methods and Models</span></em>. Springer Netherlands. <a href="https://doi.org/10.1007/978-94-015-7799-1">https://doi.org/10.1007/978-94-015-7799-1</a>
+</div>
+<div id="ref-anselin1990" class="csl-entry" role="listitem">
+Anselin, L. (1990). <span>Spatial Dependence and Spatial Structural Instability in Applied Regression Analysis</span>. <em>Journal of Regional Science</em>, <em>30</em>(2), 185‑207. <a href="https://doi.org/10.1111/j.1467-9787.1990.tb00092.x">https://doi.org/10.1111/j.1467-9787.1990.tb00092.x</a>
+</div>
+<div id="ref-brunsdon1996" class="csl-entry" role="listitem">
+Brunsdon, C., Fotheringham, A. S., et Charlton, M. E. (1996). <span>Geographically Weighted Regression: A Method for Exploring Spatial Nonstationarity</span>. <em>Geographical Analysis</em>, <em>28</em>(4), 281‑298. <a href="https://doi.org/10.1111/j.1538-4632.1996.tb00936.x">https://doi.org/10.1111/j.1538-4632.1996.tb00936.x</a>
+</div>
+<div id="ref-chow1960" class="csl-entry" role="listitem">
+Chow, G. C. (1960). <span>Tests of Equality Between Sets of Coefficients in Two Linear Regressions</span>. <em>Econometrica</em>, <em>28</em>(3), 591‑605. <a href="https://doi.org/10.2307/1910133">https://doi.org/10.2307/1910133</a>
+</div>
+<div id="ref-feller1943" class="csl-entry" role="listitem">
+Feller, W. (1943). <span>On a General Class of "Contagious" Distributions</span>. <em>The Annals of Mathematical Statistics</em>, <em>14</em>(4), 389‑400. <a href="https://doi.org/10.1214/aoms/1177731359">https://doi.org/10.1214/aoms/1177731359</a>
+</div>
+<div id="ref-koenker1981" class="csl-entry" role="listitem">
+Koenker, R. (1981). <span>A note on studentizing a test for heteroscedasticity</span>. <em>Journal of Econometrics</em>, <em>17</em>(1), 107‑112. <a href="https://doi.org/10.1016/0304-4076(81)90062-2">https://doi.org/10.1016/0304-4076(81)90062-2</a>
+</div>
+<div id="ref-legallo2003" class="csl-entry" role="listitem">
+Le Gallo, J., et Ertur, C. (2003). <span>Exploratory spatial data analysis of the distribution of regional per capita GDP in Europe, 1980-1995</span>. <em>Papers in Regional Science</em>, <em>82</em>(2), 175‑201. <a href="https://doi.org/10.1007/s101100300145">https://doi.org/10.1007/s101100300145</a>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/spatial\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Textes et figures CC BY-NC-SA 4.0. Programmes MIT. Limites territoriales ODbL.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
