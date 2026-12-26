@@ -1,0 +1,135 @@
+---
+title: "Normaliser : par ligne, par le rayon spectral"
+subtitle: "Matrices de pondération spatiale"
+author: "Hicham Kebieche"
+institute: "Université Abderrahmane Mira de Béjaïa"
+format:
+  beamer:
+    pdf-engine: lualatex
+    aspectratio: 169
+    fontsize: 14pt
+    slide-level: 2
+    include-in-header: ../../../theme/beamer.tex
+    output-file: ECO2-06-diaporama.pdf
+---
+
+## Tindouf et Djelfa
+
+Tindouf a deux voisines. Djelfa en a huit.
+
+Jusqu'ici, je divise chaque ligne par sa somme.
+
+Tindouf et Djelfa écoutent alors leurs voisines **autant** l'une que l'autre.
+
+Est-ce toujours juste ?
+
+C'est la question d'aujourd'hui.
+
+## Deux façons de diviser
+
+**Par ligne.** Chaque ligne a son propre nombre.
+
+**Par un seul nombre.** Toutes les lignes ont le même.
+
+$$
+w_{ij} = \frac{b_{ij}}{s_i} \qquad\text{ou}\qquad w_{ij} = \frac{b_{ij}}{c}
+$$
+
+La première façon efface les différences. La seconde les garde.
+
+## Quel nombre choisir ?
+
+Je multiplie la matrice par un vecteur. Je recommence.
+
+À chaque tour, la somme grandit.
+
+| Tour | 1 | 2 | 3 | 4 | 5 |
+|:--|--:|--:|--:|--:|--:|
+| Croissance | 2,00 | 2,25 | 2,11 | 2,21 | 2,14 |
+
+Elle va vers **2,17**. C'est le rayon spectral (la plus grande valeur propre).
+
+Je divise toute la matrice par ce nombre.
+
+## Quatre villes
+
+![](../../../images/eco2-normaliser.pdf){height=56% fig-align="center"}
+
+À gauche, tous les totaux font 1.
+
+À droite, C reçoit plus. D reçoit moins.
+
+## Moyenne ou somme ?
+
+Je regarde la ville C. Ses voisines valent 10, 20 et 40.
+
+**Par ligne**, je fais la moyenne :
+
+$$
+\frac{10 + 20 + 40}{3} = 23{,}3
+$$
+
+**Par le rayon**, je réduis la somme :
+
+$$
+\frac{10 + 20 + 40}{2{,}17} = 32{,}3
+$$
+
+## Un choc partout
+
+Je donne un choc de 1 à toutes les villes.
+
+**Par ligne**, chaque ville reçoit 2 au total. La carte ne compte plus.
+
+**Par le rayon**, C reçoit 2,26. D reçoit 1,52.
+
+La ville la mieux reliée amplifie le choc.
+
+## Les wilayas
+
+![](../../../images/eco2-choc.pdf){height=62% fig-align="center"}
+
+À gauche, une seule couleur. L'isolement du Sud a disparu.
+
+## Le même modèle
+
+| Matrice | $\hat\rho$ | Accord |
+|:--|--:|--:|
+| Brute | 0,057 | −144,6 |
+| Divisée par 8 | 0,456 | −144,6 |
+| Par le rayon | 0,315 | −144,6 |
+| Par ligne | 0,490 | −146,7 |
+
+Les trois premières lignes sont **le même modèle**.
+
+La dernière est un **autre** modèle.
+
+## Le piège
+
+Une étude trouve 0,49. Une autre trouve 0,31.
+
+L'influence est-elle plus forte dans la première ?
+
+**Je ne sais pas.**
+
+Je regarde d'abord comment on a divisé.
+
+Je compare des **effets**. Je ne compare pas ces deux nombres.
+
+## Comment choisir ?
+
+Je pense au **mécanisme**.
+
+- Une wilaya se compare à ses voisines : je prends la **moyenne**. Je divise par ligne.
+- Une wilaya vend à ses voisines : je prends la **somme**. Je divise par un seul nombre.
+
+Pour les $k$ plus proches voisins, c'est la même chose.
+
+## À retenir
+
+- Par ligne : une moyenne. La carte peut disparaître.
+- Par un seul nombre : une somme. La carte reste.
+- Un seul nombre ne change pas le modèle.
+- J'écris toujours **comment** j'ai divisé.
+
+À vous : pour la pollution de l'air, faut-il une moyenne ou une somme ?

@@ -1,0 +1,339 @@
+---
+title: "Normaliser : par ligne, par le rayon spectral"
+subtitle: "Matrices de pondération spatiale, chapitre 6"
+description: "Diviser par une constante ou ligne par ligne : deux gestes voisins, deux modèles différents."
+author: "Hicham Kebieche"
+date: 2026-12-26
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO2-06-normaliser.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez normaliser $W$ de deux façons, dire ce que chacune suppose sur l'économie, et comparer deux études qui n'ont pas la même normalisation.
+
+**Il faut savoir** ce qu'est une valeur propre ([Algèbre II](https://kebhic.github.io/mathematics/docs/manuels/algebre-2/)) et construire une matrice de poids ([chapitre 5](05-reseaux-flux.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO2-06-normaliser.pdf) et [le diaporama](../../telechargements/ECO2-06-diaporama.pdf).
+:::
+:::
+
+## L'intuition : la même oreille pour tous ?
+
+Tindouf a deux wilayas voisines. Djelfa en a huit.
+
+Jusqu'ici, nous avons **normalisé par ligne** : chaque ligne de $W$ a pour somme 1. Tindouf écoute ses deux voisines, chacune pour moitié. Djelfa écoute ses huit voisines, chacune pour un huitième. Au total, les deux wilayas sont influencées **autant** l'une que l'autre.
+
+Est-ce raisonnable ? Pour une comparaison, oui : chacun regarde la moyenne de ses voisins. Pour un marché, c'est moins sûr : une wilaya entourée de huit voisines reçoit plus de marchandises et de voyageurs qu'une wilaya isolée.
+
+L'autre solution est de diviser **toute** la matrice par un seul nombre. Les écarts entre territoires sont alors conservés. Mais par quel nombre diviser ? C'est là qu'intervient le **rayon spectral**.
+
+## Les définitions
+
+On part d'une matrice de poids bruts $B$, avec $b_{ij} \geq 0$ et $b_{ii} = 0$ : contiguïté, distance inverse ou flux. On note $s_i = \sum_{j} b_{ij}$ la somme de la ligne $i$.
+
+::: {#def-ligne}
+## Normalisation par ligne
+
+Si tous les $s_i$ sont positifs, on pose $w_{ij} = b_{ij}/s_i$. Chaque ligne a **son propre** diviseur.
+:::
+
+::: {#def-facteur}
+## Normalisation par un seul facteur
+
+On choisit un nombre $c > 0$ et on pose $W = B/c$. Toutes les lignes ont le **même** diviseur.
+:::
+
+::: {#def-rayon}
+## Rayon spectral
+
+Le **rayon spectral** de $B$ (*spectral radius*), noté $\tau$, est le plus grand module de ses valeurs propres, réelles ou complexes : $\tau = \max_k |\lambda_k|$.
+:::
+
+On note $\tau$ et non $\rho$, car $\rho$ désigne déjà l'intensité de l'influence spatiale. Avec $c = \tau$, la nouvelle matrice $W = B/\tau$ a un rayon spectral égal à 1. Un autre choix simple est $c = \max_i s_i$, la plus grande somme de ligne.
+
+## Quatre villes, à la main
+
+Quatre villes **inventées** : A, B et C sont reliées entre elles ; D n'est reliée qu'à C.
+$$
+B = \begin{pmatrix} 0&1&1&0\\1&0&1&0\\1&1&0&1\\0&0&1&0 \end{pmatrix}, \qquad s = (2 ;\; 2 ;\; 3 ;\; 1)' .
+$$
+
+### Trouver le rayon spectral sans ordinateur
+
+On part de $v = (1 ;\; 1 ;\; 1 ;\; 1)'$ et on multiplie par $B$, plusieurs fois. À chaque tour, on regarde de combien la somme a grandi. C'est la **méthode des puissances** (*power method*).
+
+| Tour | Vecteur | Somme | Croissance |
+|:--|:---|--:|--:|
+| 0 | (1 ; 1 ; 1 ; 1) | 4 | |
+| 1 | (2 ; 2 ; 3 ; 1) | 8 | 2,000 |
+| 2 | (5 ; 5 ; 5 ; 3) | 18 | 2,250 |
+| 3 | (10 ; 10 ; 13 ; 5) | 38 | 2,111 |
+| 4 | (23 ; 23 ; 25 ; 13) | 84 | 2,211 |
+| 5 | (48 ; 48 ; 59 ; 25) | 180 | 2,143 |
+
+: La croissance se rapproche du rayon spectral {#tbl-puissances}
+
+Les valeurs passent tour à tour au-dessus et au-dessous de la limite. L'ordinateur donne $\tau = 2{,}170$.
+
+### Les deux matrices
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Le même réseau, deux normalisations. Données inventées.](../../images/eco2-normaliser.svg){#fig-normaliser fig-alt="Un triangle A, B, C et une ville D reliée à C. Par ligne, chaque total vaut 1. Par le rayon, les totaux valent 0,92 ; 0,92 ; 1,38 et 0,46."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Le même réseau, deux normalisations. Données inventées.](../../images/eco2-normaliser.pdf){#fig-normaliser width=100%}
+:::
+
+Avec $y = (10 ;\; 20 ;\; 30 ;\; 40)'$, calculons la ville C, puis la ville D.
+
+- **Par ligne.** C reçoit $(10 + 20 + 40)/3 = 23{,}3$. D reçoit $30/1 = 30$.
+- **Par le rayon.** C reçoit $(10 + 20 + 40)/2{,}170 = 32{,}3$. D reçoit $30/2{,}170 = 13{,}8$.
+
+L'ordre s'inverse. Par ligne, $Wy$ est une **moyenne** des voisins : il reste entre la plus petite et la plus grande de leurs valeurs. Par le rayon, $Wy$ est une **somme réduite** : avoir plus de voisins l'augmente.
+
+### Un choc partout
+
+Supposons que chaque ville réagisse à ses voisines avec l'intensité $\rho = 0{,}5$ : $y = \rho W y + x$, où $x$ est un choc extérieur. Donnons un choc de 1 à toutes les villes.
+
+**Par ligne.** Essayons la même valeur $e$ partout. La moyenne des voisines vaut $e$, donc $e = 0{,}5\,e + 1$, soit $e = 2$ pour les quatre villes.
+
+**Par le rayon.** On pose $q = 0{,}5/2{,}170 = 0{,}230$. A et B jouent le même rôle, donc $e_A = e_B$ :
+$$
+e_A = 1 + q(e_A + e_C), \qquad e_C = 1 + q(2e_A + e_D), \qquad e_D = 1 + q\,e_C .
+$$
+La solution est $e_A = e_B = 1{,}98$, $e_C = 2{,}26$ et $e_D = 1{,}52$. La ville la mieux reliée amplifie le plus le choc.
+
+## Ce qui est toujours vrai
+
+::: {#prp-bornes}
+## Encadrer le rayon spectral
+
+Pour toute matrice $B$ à éléments positifs ou nuls, $\tau \leq \max_i s_i$. Si de plus $B$ est symétrique, $\tau$ est au moins égal à la moyenne des $s_i$.
+:::
+
+::: {.proof}
+Soit $Bv = \lambda v$ avec $v \neq 0$, et $i$ l'indice où $|v_i|$ est maximal. Alors $|\lambda|\,|v_i| \leq \sum_j b_{ij}|v_j| \leq s_i\,|v_i|$, donc $|\lambda| \leq s_i \leq \max_i s_i$.
+
+Si $B$ est symétrique, sa plus grande valeur propre est le maximum de $v'Bv / v'v$ sur les vecteurs non nuls. Avec $v = \mathbf 1$, le vecteur de 1, ce rapport vaut $\sum_i s_i / n$. La plus grande valeur propre, donc $\tau$, est au moins égale à ce nombre.
+:::
+
+Contrôle : dans l'exemple, la moyenne est 2 et le maximum 3 ; $\tau = 2{,}170$ est bien entre les deux.
+
+::: {#prp-inverse}
+## Pourquoi le rayon spectral ?
+
+Avec $W = B/\tau$ et $|\rho| < 1$, la matrice $I - \rho W$ est inversible : chaque choc a un effet, et un seul.
+:::
+
+::: {.proof}
+Si $I - \rho W$ n'était pas inversible, il existerait $v \neq 0$ avec $\rho W v = v$. Alors $\rho \neq 0$ et $1/\rho$ serait une valeur propre de $W$, de module supérieur à 1. C'est impossible, car le rayon spectral de $W$ est 1.
+:::
+
+La normalisation par ligne donne la même garantie : ses valeurs propres sont aussi de module au plus 1 (chapitre 4, exercice 7), et 1 en est une, car $W\mathbf 1 = \mathbf 1$. Avec $c = \max_i s_i$, la condition $|\rho| < 1$ suffit encore, d'après la @prp-bornes.
+
+::: {#prp-meme}
+## Un seul facteur : le même modèle
+
+Remplacer $B$ par $B/c$ et $\rho$ par $c\rho$ ne change rien au modèle $y = \rho B y + x$. En revanche, la normalisation par ligne donne en général un **autre** modèle.
+:::
+
+::: {.proof}
+$(c\rho)(B/c) = \rho B$ : le terme d'influence est identique.
+
+Par ligne, on aurait besoin d'un même nombre $r$ tel que $r\,b_{ij}/s_i = \rho\,b_{ij}$ pour tout lien, soit $r = \rho s_i$ pour tout $i$. Si $\rho \neq 0$, c'est possible seulement quand tous les $s_i$ sont égaux.
+:::
+
+::: {#prp-egal}
+## Quand les deux méthodes coïncident
+
+Si toutes les lignes de $B$ ont la même somme $s$, alors $\tau = s$, et les deux normalisations donnent la même matrice.
+:::
+
+::: {.proof}
+$B\mathbf 1 = s\mathbf 1$, donc $s$ est une valeur propre et $\tau \geq s$. La @prp-bornes donne $\tau \leq s$.
+:::
+
+C'est le cas des $k$ plus proches voisins : chaque ligne a pour somme $k$. La question de ce chapitre ne se pose donc pas pour eux.
+
+::: {#prp-partout}
+## Par ligne, un choc commun ignore la carte
+
+Si $W$ est normalisée par ligne et $|\rho| < 1$, un choc de 1 partout a partout l'effet total $1/(1-\rho)$.
+:::
+
+::: {.proof}
+$W\mathbf 1 = \mathbf 1$, donc $(I - \rho W)\mathbf 1 = (1-\rho)\mathbf 1$. On divise par $1-\rho$, puis on applique l'inverse : $(I - \rho W)^{-1}\mathbf 1 = \mathbf 1/(1-\rho)$.
+:::
+
+Avec un seul facteur, l'effet d'un choc commun dépend au contraire de la place de chacun dans le réseau. @katz1953 avait déjà utilisé une somme de ce type pour mesurer l'importance d'une personne dans un groupe.
+
+## Application : les 48 wilayas
+
+Pour la contiguïté, une wilaya a en moyenne 4,875 voisines, et au plus 8. Le rayon spectral est $\tau = 5{,}514$, entre les deux.
+
+### Le même modèle, ou un autre ?
+
+Prenons le taux d'analphabétisme de 2008 et le modèle $y_i = a + \rho \sum_j w_{ij} y_j + \varepsilon_i$. Son étude complète est l'objet du volume ECO3. Ici, on regarde seulement ce que devient $\rho$ quand la normalisation change. La **log-vraisemblance** mesure l'accord entre le modèle et les données : plus elle est grande, meilleur est l'accord.
+
+| Matrice | Moran | $\hat\rho$ | Log-vraisemblance |
+|:---|--:|--:|--:|
+| Brute | 0,2692 | 0,0570 | −144,608 |
+| Divisée par 8 | 0,2692 | 0,4564 | −144,608 |
+| Divisée par le rayon | 0,2692 | 0,3146 | −144,608 |
+| Par ligne | 0,2648 | 0,4903 | −146,679 |
+
+: Une même contiguïté, quatre écritures. Données ONS, RGPH 2008 {#tbl-modele}
+
+Les trois premières lignes sont **le même modèle**. Les coefficients vont de 0,06 à 0,46, mais l'accord est identique, comme le veut la @prp-meme. On passe de l'un à l'autre par une multiplication : $0{,}0570 \times 8 = 0{,}456$ et $0{,}0570 \times 5{,}514 = 0{,}314$.
+
+La dernière ligne est un autre modèle. Ici, l'accord est un peu moins bon. L'écart, de 2, est faible et ne concerne qu'une variable : il ne prouve pas que diviser par le rayon soit toujours préférable.
+
+### Un choc partout, trois cartes
+
+Donnons un choc de 1 à toutes les wilayas, avec $\rho = 0{,}5$ pris comme exemple.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Effet total d’un choc de 1 dans toutes les wilayas, pour $\rho = 0{,}5$.](../../images/eco2-choc.svg){#fig-choc fig-alt="Trois cartes. Par ligne, une seule couleur. Par le rayon avec la contiguïté, Djelfa et El Bayadh dominent. Par le rayon avec les routes, Alger et Blida dominent et le Sud est faible."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Effet total d’un choc de 1 dans toutes les wilayas, pour $\rho = 0{,}5$.](../../images/eco2-choc.pdf){#fig-choc width=100%}
+:::
+
+| Wilaya | Par ligne | Rayon, contiguïté | Rayon, routes |
+|:--|--:|--:|--:|
+| Tindouf | 2,00 | 1,32 | 1,19 |
+| Tamanrasset | 2,00 | 1,67 | 1,17 |
+| Béjaïa | 2,00 | 1,84 | 2,06 |
+| Alger | 2,00 | 1,48 | 2,45 |
+| Djelfa | 2,00 | 2,56 | 1,81 |
+
+: Effet total d'un choc de 1 partout, pour $\rho = 0{,}5$ {#tbl-choc}
+
+**Par ligne, la carte disparaît** : 2,00 partout. L'isolement de Tindouf ne se voit plus.
+
+**Par le rayon, la carte revient.** Mais elle dépend de la matrice de départ. Avec la contiguïté, Djelfa est la mieux placée, car elle a huit voisines, et Alger paraît isolée, car elle n'en a que trois. Avec les distances par la route, Alger et Blida passent devant, car beaucoup de villes sont proches.
+
+**Attention aux bords.** El Tarf et Tlemcen touchent un pays voisin, absent du fichier. Leur effet total est donc sans doute sous-estimé.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez la normalisation, l'intensité et le lieu du choc. Vous pouvez toucher une wilaya sur la carte. La matrice de départ est la contiguïté.
+
+```{=html}
+<section class="atelier" aria-label="Effet total d'un choc selon la normalisation">
+<div class="at-reg">
+<div><label for="no-type">Normalisation</label><select id="no-type"><option value="ligne">Par ligne</option><option value="rayon" selected>Par le rayon spectral</option><option value="max">Par le maximum (8)</option></select></div>
+<div><label for="no-src">Lieu du choc</label><select id="no-src"><option value="tous">Toutes les wilayas</option></select></div>
+<div><label for="no-rho">Intensité ρ = <output id="no-rv">0,50</output></label><input type="range" id="no-rho" min="0" max="90" step="5" value="50"></div>
+</div>
+<svg id="no-svg" role="img" aria-label="Carte des 48 wilayas colorée selon l'effet total du choc."></svg>
+<ul class="no-leg"><li><i class="no-c0"></i><span id="no-l0"></span></li><li><i class="no-c1"></i><span id="no-l1"></span></li><li><i class="no-c2"></i><span id="no-l2"></span></li><li><i class="no-c3"></i><span id="no-l3"></span></li><li><i class="no-c4"></i><span id="no-l4"></span></li></ul>
+<p class="at-dit" id="no-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco2-06.js" defer></script>
+```
+
+Pour comparer deux normalisations avec le même curseur, rappelez-vous que $\rho = 0{,}5$ n'a pas le même sens dans les deux cas.
+:::
+
+## Quelle normalisation choisir ?
+
+| Si l'influence passe par… | Alors… | Exemple |
+|:---|:---|:---|
+| la **moyenne** des voisins | par ligne | imitation, comparaison des impôts locaux |
+| le **cumul** des voisins | un seul facteur | marchés, pollution, travailleurs qui se déplacent |
+| $k$ plus proches voisins | les deux coïncident | |
+
+: Choisir selon le mécanisme {#tbl-choisir}
+
+@kelejian2010 montrent que normaliser par ligne, sans raison économique, peut donner un modèle mal spécifié. Ils proposent un seul facteur.
+
+D'autres solutions existent entre les deux. @tiefelsdorf1999 divisent chaque ligne par $\sqrt{\sum_j b_{ij}^2}$, puis toute la matrice par une constante. Les lignes bien remplies pèsent alors plus que dans la normalisation par ligne, mais moins que dans la matrice brute.
+
+## Deux pièges
+
+### Comparer deux coefficients
+
+Une étude trouve $\hat\rho = 0{,}49$ et une autre $\hat\rho = 0{,}31$. L'influence est-elle plus forte dans la première ? **Pas forcément** : le @tbl-modele montre des coefficients très différents pour un même modèle. On compare des **effets**, comme l'effet total d'un choc, et non des coefficients. On indique toujours la normalisation utilisée.
+
+### Un seul lien peut tout écraser
+
+Avec la distance inverse, deux villes très proches ont un poids énorme. Le rayon spectral dépend alors surtout d'elles, et les autres territoires sont presque effacés. L'exercice 7 le montre avec trois villes. On regarde donc les plus grands poids avant de diviser.
+
+## Programmer la même chose
+
+Le programme calcule le rayon spectral, les deux normalisations, l'effet d'un choc et le @tbl-modele.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco2-06-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco2-06-r.qmd >}}
+
+:::
+
+Les deux programmes sont indépendants et donnent les mêmes nombres. En R, `spatialreg` retrouve les coefficients et les log-vraisemblances. Dans `spdep`, le style `"W"` désigne la normalisation par ligne, et `"B"` la matrice brute.
+
+## Interpréter
+
+**Sens statistique.** Diviser par une constante change l'**échelle** de $\rho$, pas le modèle. Normaliser par ligne change le **modèle**. L'indice de Moran suit la même règle : il est identique pour $B$ et $B/c$.
+
+**Sens économique.** La normalisation n'est pas un détail technique. Par ligne, on affirme que tous les territoires sont également ouverts à leurs voisins. Avec un seul facteur, on affirme que l'ouverture augmente avec le nombre et la proximité des voisins.
+
+**Limites.**
+
+- Le rayon spectral dépend de **tous** les territoires. Ajouter une wilaya change tous les poids.
+- L'effet total calculé ici suppose $\rho = 0{,}5$. Ce n'est pas une estimation.
+- Un choc n'est pas une cause démontrée. Le modèle décrit une propagation possible.
+
+## Exercices
+
+{{< include exercices/_06.qmd >}}
+
+## Pour aller plus loin
+
+L'article de @kelejian2010 discute la normalisation et l'espace des valeurs permises pour $\rho$. @ord1975 utilise déjà les valeurs propres de $W$ pour calculer la vraisemblance. @lesage2009 expliquent comment remplacer les coefficients par des effets ; le volume ECO6 y est consacré.
+
+Une question reste ouverte : peut-on laisser les données choisir la normalisation ? On peut écrire $w_{ij} = b_{ij}/s_i^{\,\gamma}$, avec $\gamma = 1$ par ligne et $\gamma = 0$ pour un seul facteur, puis estimer $\gamma$. Avec 48 observations, l'estimation sera sans doute peu précise.
+
+## À retenir
+
+1. Par ligne, $Wy$ est une **moyenne**. Avec un seul facteur, c'est une **somme** réduite.
+2. Diviser par une constante ne change pas le modèle. Normaliser par ligne le change.
+3. Le rayon spectral garantit que tout $|\rho| < 1$ est permis.
+4. Par ligne, un choc commun a le même effet partout : la carte disparaît.
+5. Pour les $k$ plus proches voisins, les deux méthodes coïncident.
+6. On compare des **effets**, jamais deux $\hat\rho$ de normalisations différentes.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
