@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Hicham Kebieche">
+<meta name="description" content="Tour, reine et ordres supérieurs : définir le voisinage avant tout calcul.">
+
+<title>Qui est voisin de qui ? – SPATIAL</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../images/symbole.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-1545843945699ccc577926c259db3942.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-586b502943f346d5b42b933ce0f3d056.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-1545843945699ccc577926c259db3942.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-1e9647d38535e53c2e09fe2abbedacaa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-9a4209b93660b8e4954c2a6558c02dfa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-1e9647d38535e53c2e09fe2abbedacaa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../theme/site.css">
+</head>
+
+<body class="floating nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../images/symbole.svg" alt="Accueil de SPATIAL" class="navbar-logo light-content">
+    <img src="../../images/symbole.svg" alt="Accueil de SPATIAL" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">SPATIAL</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../catalogue.html"> 
+<span class="menu-text">Bibliothèques</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../econometrie-spatiale.html"> 
+<span class="menu-text">Économétrie spatiale</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../donnees.html"> 
+<span class="menu-text">Données</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../bibliographie.html"> 
+<span class="menu-text">Bibliographie</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../architecture.html"> 
+<span class="menu-text">Architecture</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#lintuition-jusquoù-va-une-nouvelle" id="toc-lintuition-jusquoù-va-une-nouvelle" class="nav-link active" data-scroll-target="#lintuition-jusquoù-va-une-nouvelle"><span class="header-section-number">1</span> L’intuition : jusqu’où va une nouvelle ?</a></li>
+  <li><a href="#les-définitions" id="toc-les-définitions" class="nav-link" data-scroll-target="#les-définitions"><span class="header-section-number">2</span> Les définitions</a></li>
+  <li><a href="#une-grille-de-neuf-cases" id="toc-une-grille-de-neuf-cases" class="nav-link" data-scroll-target="#une-grille-de-neuf-cases"><span class="header-section-number">3</span> Une grille de neuf cases</a></li>
+  <li><a href="#les-ordres-supérieurs" id="toc-les-ordres-supérieurs" class="nav-link" data-scroll-target="#les-ordres-supérieurs"><span class="header-section-number">4</span> Les ordres supérieurs</a></li>
+  <li><a href="#six-wilayas-pas-à-pas" id="toc-six-wilayas-pas-à-pas" class="nav-link" data-scroll-target="#six-wilayas-pas-à-pas"><span class="header-section-number">5</span> Six wilayas, pas à pas</a></li>
+  <li><a href="#ce-qui-est-toujours-vrai" id="toc-ce-qui-est-toujours-vrai" class="nav-link" data-scroll-target="#ce-qui-est-toujours-vrai"><span class="header-section-number">6</span> Ce qui est toujours vrai</a></li>
+  <li><a href="#application-les-48-wilayas" id="toc-application-les-48-wilayas" class="nav-link" data-scroll-target="#application-les-48-wilayas"><span class="header-section-number">7</span> Application : les 48 wilayas</a></li>
+  <li><a href="#le-piège-une-carte-qui-ne-ferme-pas" id="toc-le-piège-une-carte-qui-ne-ferme-pas" class="nav-link" data-scroll-target="#le-piège-une-carte-qui-ne-ferme-pas"><span class="header-section-number">8</span> Le piège : une carte qui ne ferme pas</a></li>
+  <li><a href="#programmer-la-même-chose" id="toc-programmer-la-même-chose" class="nav-link" data-scroll-target="#programmer-la-même-chose"><span class="header-section-number">9</span> Programmer la même chose</a></li>
+  <li><a href="#interpréter" id="toc-interpréter" class="nav-link" data-scroll-target="#interpréter"><span class="header-section-number">10</span> Interpréter</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices"><span class="header-section-number">11</span> Exercices</a></li>
+  <li><a href="#pour-aller-plus-loin" id="toc-pour-aller-plus-loin" class="nav-link" data-scroll-target="#pour-aller-plus-loin"><span class="header-section-number">12</span> Pour aller plus loin</a></li>
+  <li><a href="#à-retenir" id="toc-à-retenir" class="nav-link" data-scroll-target="#à-retenir"><span class="header-section-number">13</span> À retenir</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Autres formats</h2><ul><li><a href="ECO2-01-qui-est-voisin.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Qui est voisin de qui ?</h1>
+<p class="subtitle lead">Matrices de pondération spatiale, chapitre 1</p>
+</div>
+
+<div>
+  <div class="description">
+    Tour, reine et ordres supérieurs : définir le voisinage avant tout calcul.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Auteur</div>
+    <div class="quarto-title-meta-contents">
+             <p>Hicham Kebieche </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Date</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">26 décembre 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled" title="Avant de commencer">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Avant de commencer
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Objectif.</strong> À la fin, vous savez décider qui est voisin de qui, compter les voisins, trouver les voisins des voisins et repérer une carte défectueuse.</p>
+<p><strong>Il faut savoir</strong> compter et lire une carte. Aucune matrice dans ce chapitre : elles arrivent au suivant.</p>
+<p><strong>État.</strong> Première version, en attente de relecture.</p>
+<p><strong>À télécharger.</strong> <a href="ECO2-01-qui-est-voisin.pdf">Le chapitre en PDF</a> et <a href="../../telechargements/ECO2-01-diaporama.pdf">le diaporama</a>.</p>
+</div>
+</div>
+<section id="lintuition-jusquoù-va-une-nouvelle" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="lintuition-jusquoù-va-une-nouvelle"><span class="header-section-number">1</span> L’intuition : jusqu’où va une nouvelle ?</h2>
+<p>Une usine ferme à Béjaïa. Des salariés de Tizi Ouzou, de Bouira ou de Jijel y travaillaient peut-être. Leurs wilayas sont touchées les premières. Puis leurs voisines, par les achats qui baissent. Puis les voisines des voisines.</p>
+<p>Pour suivre cette nouvelle sur une carte, il faut répondre à deux questions :</p>
+<ol type="1">
+<li>quels territoires sont <strong>directement</strong> voisins ?</li>
+<li>en combien de <strong>pas</strong> va-t-on d’un territoire à un autre ?</li>
+</ol>
+<p>Ces questions semblent simples. Pourtant, deux chercheurs avec la même carte peuvent répondre différemment. Ce chapitre fixe les règles.</p>
+</section>
+<section id="les-définitions" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="les-définitions"><span class="header-section-number">2</span> Les définitions</h2>
+<p>On étudie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> territoires, dont les frontières sont connues.</p>
+<div id="def-tour" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 1 (Contiguïté de la tour)</strong></span> Deux territoires distincts sont voisins au sens de la <strong>tour</strong> (<em>rook contiguity</em>) s’ils partagent un morceau de frontière de longueur non nulle.</p>
+</div>
+<div id="def-reine" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 2 (Contiguïté de la reine)</strong></span> Deux territoires distincts sont voisins au sens de la <strong>reine</strong> (<em>queen contiguity</em>) s’ils ont au moins un point de frontière en commun.</p>
+</div>
+<p>Un morceau de frontière contient des points. Deux voisins selon la tour le sont donc aussi selon la reine. La réciproque est fausse : deux cases d’un échiquier qui se touchent par un coin sont voisines pour la reine, pas pour la tour.</p>
+<p>Dans les deux cas, la relation est <strong>réciproque</strong> : si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> est voisin de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>, alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> est voisin de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.</p>
+<div id="def-graphe" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 3 (Graphe de contiguïté)</strong></span> Le <strong>graphe de contiguïté</strong> (<em>contiguity graph</em>) a un point par territoire et un trait, appelé <strong>lien</strong>, entre deux voisins. On note <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> le nombre de liens et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>i</mi></msub><annotation encoding="application/x-tex">d_i</annotation></semantics></math> le nombre de voisins de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.</p>
+</div>
+<p>Le graphe oublie la forme et la taille des territoires. Il ne garde que ce qui compte ici : qui touche qui.</p>
+<div id="def-ordre" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 4 (Ordre de contiguïté)</strong></span> L’<strong>ordre</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\delta(i,j)</annotation></semantics></math> (<em>contiguity order</em>) est le plus petit nombre de liens à suivre pour aller de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>. On pose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\delta(i,i) = 0</annotation></semantics></math>. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">\delta(i,j) = k</annotation></semantics></math>, on dit que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> est <strong>voisin d’ordre</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.</p>
+</div>
+<p>Un voisin direct est d’ordre 1. Un voisin de voisin est d’ordre 2, <strong>à condition</strong> de ne pas être déjà voisin direct, ni le territoire de départ lui-même. Le mot important est « plus petit ».</p>
+</section>
+<section id="une-grille-de-neuf-cases" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="une-grille-de-neuf-cases"><span class="header-section-number">3</span> Une grille de neuf cases</h2>
+<p>Prenons une grille de trois lignes et trois colonnes. Comptons les voisins de chaque case, à la main.</p>
+<div id="tbl-neuf" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-neuf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Voisins dans une grille 3 × 3
+</figcaption>
+<div aria-describedby="tbl-neuf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Position</th>
+<th style="text-align: right;">Nombre de cases</th>
+<th style="text-align: right;">Voisins, tour</th>
+<th style="text-align: right;">Voisins, reine</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Coin</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Milieu d’un bord</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Centre</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">8</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>On additionne les voisins de toutes les cases :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mtext mathvariant="normal">tour : </mtext><mspace width="0.333em"></mspace></mrow><mn>4</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>4</mn><mo>×</mo><mn>3</mn><mo>+</mo><mn>1</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>24</mn><mo>,</mo><mspace width="2.0em"></mspace><mrow><mtext mathvariant="normal">reine : </mtext><mspace width="0.333em"></mspace></mrow><mn>4</mn><mo>×</mo><mn>3</mn><mo>+</mo><mn>4</mn><mo>×</mo><mn>5</mn><mo>+</mo><mn>1</mn><mo>×</mo><mn>8</mn><mo>=</mo><mn>40</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\text{tour : } 4 \times 2 + 4 \times 3 + 1 \times 4 = 24, \qquad
+\text{reine : } 4 \times 3 + 4 \times 5 + 1 \times 8 = 40 .
+</annotation></semantics></math></p>
+<p>Chaque lien a été compté deux fois, une fois à chaque bout. Il y a donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">L = 12</annotation></semantics></math> liens selon la tour et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">L = 20</annotation></semantics></math> selon la reine. Le nombre moyen de voisins est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>24</mn><mi>/</mi><mn>9</mn><mo>=</mo><mn>2</mn><mo>,</mo><mn>67</mn></mrow><annotation encoding="application/x-tex">24/9 = 2{,}67</annotation></semantics></math> dans un cas, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>40</mn><mi>/</mi><mn>9</mn><mo>=</mo><mn>4</mn><mo>,</mo><mn>44</mn></mrow><annotation encoding="application/x-tex">40/9 = 4{,}44</annotation></semantics></math> dans l’autre.</p>
+<p>Remarquez les bords : une case du coin a deux fois moins de voisins que le centre selon la tour, et presque trois fois moins selon la reine.</p>
+</section>
+<section id="les-ordres-supérieurs" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="les-ordres-supérieurs"><span class="header-section-number">4</span> Les ordres supérieurs</h2>
+<p>La <a href="#fig-grille" class="quarto-xref">Figure&nbsp;1</a> montre les ordres 1, 2 et 3 autour d’une case.</p>
+<div class="figure-carte">
+<div id="fig-grille" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Deux grilles de 7 cases sur 7. À gauche, les ordres forment des losanges ; à droite, des carrés.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-grille-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../images/eco2-ordres-grille.svg" class="img-fluid figure-img" alt="Deux grilles de 7 cases sur 7. À gauche, les ordres forment des losanges ; à droite, des carrés.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-grille-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Ordres 1 à 3 autour de la case orange. La tour dessine des losanges, la reine des carrés.
+</figcaption>
+</figure>
+</div>
+</div>
+<p>Comptons. Selon la tour : 4 cases d’ordre 1, 8 d’ordre 2, 12 d’ordre 3. Selon la reine : 8, 16, 24. Une règle apparaît.</p>
+<div id="prp-anneaux" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (La taille des anneaux)</strong></span> Dans une grille assez grande pour que le bord ne gêne pas, une case a exactement <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>k</mi></mrow><annotation encoding="application/x-tex">4k</annotation></semantics></math> voisins d’ordre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> selon la tour, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>k</mi></mrow><annotation encoding="application/x-tex">8k</annotation></semantics></math> selon la reine.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>Repérons une case par son décalage <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a,b)</annotation></semantics></math>, en lignes et en colonnes, à partir de la case de départ.</p>
+<p><strong>Tour.</strong> Chaque pas change une seule coordonnée de 1. Il faut donc au moins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>a</mi><mo stretchy="false" form="prefix">|</mo><mi>+</mi><mo stretchy="false" form="prefix">|</mo><mi>b</mi><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|a|+|b|</annotation></semantics></math> pas, et ce nombre suffit. On cherche les couples d’entiers tels que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>a</mi><mo stretchy="false" form="prefix">|</mo><mi>+</mi><mo stretchy="false" form="prefix">|</mo><mi>b</mi><mo stretchy="false" form="prefix">|</mo><mo>=</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">|a|+|b| = k</annotation></semantics></math>. Pour <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">a = k</annotation></semantics></math> ou <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>−</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">a = -k</annotation></semantics></math>, on a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">b = 0</annotation></semantics></math> : 2 couples. Pour chacune des <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>k</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2k-1</annotation></semantics></math> autres valeurs de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>±</mi><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo>−</mo><mo stretchy="false" form="prefix">|</mo><mi>a</mi><mo stretchy="false" form="prefix">|</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\pm(k-|a|)</annotation></semantics></math> : 2 couples. Total : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>4</mn><mi>k</mi></mrow><annotation encoding="application/x-tex">2 + 2(2k-1) = 4k</annotation></semantics></math>.</p>
+<p><strong>Reine.</strong> Chaque pas change les deux coordonnées d’au plus 1. L’ordre est donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">|</mo><mi>a</mi><mo stretchy="false" form="prefix">|</mo><mo>,</mo><mo stretchy="false" form="prefix">|</mo><mi>b</mi><mo stretchy="false" form="prefix">|</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\max(|a|,|b|)</annotation></semantics></math>. Les cases d’ordre au plus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> forment un carré de côté <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2k+1</annotation></semantics></math>. Celles d’ordre exactement <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> sont au nombre de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>k</mi><mo>+</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>k</mi><mo>−</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>=</mo><mn>8</mn><mi>k</mi></mrow><annotation encoding="application/x-tex">(2k+1)^2 - (2k-1)^2 = 8k</annotation></semantics></math>.</p>
+</div>
+<p><strong>À vous de jouer.</strong> Déplacez la case de départ vers le bord, puis vers un coin : les anneaux sont coupés.</p>
+<section class="atelier" aria-label="Ordres de contiguïté sur une grille">
+<div class="at-reg">
+<div><label for="gr-regle">Règle</label><select id="gr-regle"><option value="tour">Tour</option><option value="reine">Reine</option></select></div>
+<div><label for="gr-pos">Départ</label><select id="gr-pos"><option value="centre">Au centre</option><option value="bord">Au bord</option><option value="coin">Dans un coin</option></select></div>
+<div><label for="gr-max">Jusqu'à l'ordre <output id="gr-maxv">2</output></label><input type="range" id="gr-max" min="1" max="8" value="2"></div>
+</div>
+<svg id="gr-svg" role="img" aria-label="Grille de 9 cases sur 9, colorée selon l'ordre de contiguïté."></svg>
+<p class="at-dit" id="gr-texte" aria-live="polite"></p>
+</section>
+</section>
+<section id="six-wilayas-pas-à-pas" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="six-wilayas-pas-à-pas"><span class="header-section-number">5</span> Six wilayas, pas à pas</h2>
+<p>Une vraie carte n’est pas une grille. Prenons Béjaïa et ses cinq voisines. Leurs frontières donnent neuf liens :</p>
+<div id="tbl-six" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-six-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Listes de voisines
+</figcaption>
+<div aria-describedby="tbl-six-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Wilaya</th>
+<th style="text-align: left;">Voisines, dans ce groupe</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>i</mi></msub><annotation encoding="application/x-tex">d_i</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Béjaïa</td>
+<td style="text-align: left;">Bouira, Tizi Ouzou, Jijel, Sétif, B. B. Arreridj</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bouira</td>
+<td style="text-align: left;">Béjaïa, Tizi Ouzou, B. B. Arreridj</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Tizi Ouzou</td>
+<td style="text-align: left;">Béjaïa, Bouira</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Jijel</td>
+<td style="text-align: left;">Béjaïa, Sétif</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Sétif</td>
+<td style="text-align: left;">Béjaïa, Jijel, B. B. Arreridj</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B. B. Arreridj</td>
+<td style="text-align: left;">Béjaïa, Bouira, Sétif</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Contrôle.</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>18</mn><mo>=</mo><mn>2</mn><mo>×</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">5+3+2+2+3+3 = 18 = 2 \times 9</annotation></semantics></math>. Le compte est bon.</p>
+<p>Cherchons l’ordre de chaque wilaya vu de <strong>Tizi Ouzou</strong>. On avance par vagues.</p>
+<ul>
+<li><strong>Départ.</strong> Tizi Ouzou : ordre 0.</li>
+<li><strong>Vague 1.</strong> Ses voisines : Béjaïa et Bouira. Ordre 1.</li>
+<li><strong>Vague 2.</strong> Les voisines de Béjaïa : Bouira et Tizi Ouzou sont déjà vues ; Jijel, Sétif et Bordj Bou Arreridj sont nouvelles. Ordre 2. Les voisines de Bouira n’ajoutent rien.</li>
+<li><strong>Vague 3.</strong> Plus personne. On s’arrête.</li>
+</ul>
+<div class="figure-carte">
+<div id="fig-six" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Carte de six wilayas reliées par neuf traits. Béjaïa et Bouira sont d'ordre 1, les trois autres d'ordre 2.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-six-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../images/eco2-six.svg" class="img-fluid figure-img" alt="Carte de six wilayas reliées par neuf traits. Béjaïa et Bouira sont d'ordre 1, les trois autres d'ordre 2.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-six-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Six wilayas, neuf liens, et leur ordre vu de Tizi Ouzou.
+</figcaption>
+</figure>
+</div>
+</div>
+<p>Cette méthode s’appelle le <strong>parcours en largeur</strong> (<em>breadth-first search</em>). Sa règle tient en une phrase : on n’écrit jamais un ordre par-dessus un ordre déjà écrit. C’est elle qui garantit le plus petit nombre de pas.</p>
+<div class="callout callout-style-default callout-warning callout-titled" title="Deux erreurs fréquentes">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Avertissement</span>Deux erreurs fréquentes
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Compter deux fois.</strong> Bouira est voisine de Béjaïa, donc « voisine d’une voisine » de Tizi Ouzou. Elle n’est pourtant pas d’ordre 2, car elle est déjà d’ordre 1.</p>
+<p><strong>Se compter soi-même.</strong> Tizi Ouzou est aussi voisine de ses voisines. Elle reste d’ordre 0.</p>
+</div>
+</div>
+</section>
+<section id="ce-qui-est-toujours-vrai" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="ce-qui-est-toujours-vrai"><span class="header-section-number">6</span> Ce qui est toujours vrai</h2>
+<div id="prp-distance" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (L’ordre est une distance)</strong></span> Si l’on peut aller de tout territoire à tout autre, alors pour tous <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\delta(i,j) = 0</annotation></semantics></math> si et seulement si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i = j</annotation></semantics></math> ; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>δ</mi><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>,</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\delta(i,j) = \delta(j,i)</annotation></semantics></math> ; et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><mi>δ</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>δ</mi><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>,</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\delta(i,k) \leq \delta(i,j) + \delta(j,k)</annotation></semantics></math>.</p>
+</div>
+<p>La démonstration est l’objet de l’exercice 6.</p>
+<div id="prp-partition" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3 (Tout le monde a un ordre)</strong></span> Si l’on peut aller de tout territoire à tout autre, et si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">N_k(i)</annotation></semantics></math> est le nombre de voisins d’ordre <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mrow><mi>k</mi><mo>≥</mo><mn>1</mn></mrow></msub><msub><mi>N</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sum_{k \geq 1} N_k(i) = n - 1</annotation></semantics></math>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>Chaque territoire autre que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> a un ordre et un seul, puisque c’est un minimum. La somme compte donc une fois chacun des <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> autres.</p>
+</div>
+<div id="prp-six" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 4 (Moins de six voisins en moyenne)</strong></span> Supposons que chaque territoire est d’un seul tenant, que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n \geq 3</annotation></semantics></math>, et que l’on emploie la tour. Alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>≤</mo><mn>3</mn><mi>n</mi><mo>−</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L \leq 3n - 6</annotation></semantics></math>, et le nombre moyen de voisins est strictement inférieur à 6.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>Plaçons un point dans chaque territoire. Relions deux voisins par un trait qui traverse leur frontière commune. On peut tracer ces traits sans qu’ils se croisent, puisque chacun reste dans ses deux territoires : le graphe est <strong>planaire</strong>.</p>
+<p>Supposons d’abord que l’on peut aller de tout point à tout autre. Soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> le nombre de régions que le dessin découpe dans le plan, région extérieure comprise. La formule d’Euler, admise ici, donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>L</mi><mo>+</mo><mi>F</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n - L + F = 2</annotation></semantics></math>. Faisons le tour de chaque région en comptant les traits longés. Chaque tour en compte au moins trois, et chaque trait est longé deux fois en tout, une fois de chaque côté : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>F</mi><mo>≤</mo><mn>2</mn><mi>L</mi></mrow><annotation encoding="application/x-tex">3F \leq 2L</annotation></semantics></math>. En remplaçant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>2</mn><mo>−</mo><mi>n</mi><mo>+</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">F = 2 - n + L</annotation></semantics></math>, on obtient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>−</mo><mn>3</mn><mi>n</mi><mo>+</mo><mn>3</mn><mi>L</mi><mo>≤</mo><mn>2</mn><mi>L</mi></mrow><annotation encoding="application/x-tex">6 - 3n + 3L \leq 2L</annotation></semantics></math>, soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>≤</mo><mn>3</mn><mi>n</mi><mo>−</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L \leq 3n - 6</annotation></semantics></math>.</p>
+<p>Si le graphe est en plusieurs morceaux, on peut ajouter des traits sans croisement pour les relier ; il en avait donc encore moins.</p>
+<p>Enfin, le nombre moyen de voisins est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>L</mi><mi>/</mi><mi>n</mi><mo>≤</mo><mn>6</mn><mo>−</mo><mn>12</mn><mi>/</mi><mi>n</mi><mo>&lt;</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">2L/n \leq 6 - 12/n &lt; 6</annotation></semantics></math>.</p>
+</div>
+<p>Ce résultat surprend. Aussi compliquée que soit la carte, la moyenne n’atteint jamais six. Une valeur supérieure signale presque toujours une erreur, ou une autre règle : selon la reine, une grande grille s’approche de huit.</p>
+</section>
+<section id="application-les-48-wilayas" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="application-les-48-wilayas"><span class="header-section-number">7</span> Application : les 48 wilayas</h2>
+<p>Le fichier du site donne 117 frontières communes. Tour et reine coïncident.</p>
+<ul>
+<li><strong>Moyenne</strong> : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>117</mn><mi>/</mi><mn>48</mn><mo>=</mo><mn>4</mn><mo>,</mo><mn>875</mn></mrow><annotation encoding="application/x-tex">2 \times 117/48 = 4{,}875</annotation></semantics></math> voisines. La borne de la <a href="#prp-six" class="quarto-xref">Proposition&nbsp;4</a> est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>48</mn><mo>−</mo><mn>6</mn><mo>=</mo><mn>138</mn></mrow><annotation encoding="application/x-tex">3 \times 48 - 6 = 138</annotation></semantics></math> liens ; on est en dessous.</li>
+<li><strong>Minimum</strong> : 2 voisines, pour Tindouf et Illizi, toutes deux au bord du pays.</li>
+<li><strong>Maximum</strong> : 8 voisines, pour Djelfa et El Bayadh, au milieu de la carte.</li>
+</ul>
+<div class="figure-carte">
+<div id="fig-ordres" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Les 48 wilayas, du vert foncé près de Béjaïa au vert très pâle à l'extrême sud-ouest.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ordres-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../images/eco2-ordres-wilayas.svg" class="img-fluid figure-img" alt="Les 48 wilayas, du vert foncé près de Béjaïa au vert très pâle à l'extrême sud-ouest.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ordres-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Ordre de contiguïté vu de Béjaïa. Limites de 2017.
+</figcaption>
+</figure>
+</div>
+</div>
+<p>Depuis Béjaïa, il faut sept pas pour atteindre tout le pays : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>7</mn><mo>+</mo><mn>11</mn><mo>+</mo><mn>10</mn><mo>+</mo><mn>7</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>47</mn></mrow><annotation encoding="application/x-tex">5 + 7 + 11 + 10 + 7 + 5 + 2 = 47</annotation></semantics></math>. Le plus grand ordre du pays est 9 ; il sépare Annaba de Tlemcen et d’Aïn Témouchent.</p>
+<p><strong>Choisissez une wilaya</strong> dans la liste ou sur la carte, puis avancez d’un ordre à la fois.</p>
+<section class="atelier" aria-label="Ordres de contiguïté des 48 wilayas">
+<div class="at-reg">
+<div><label for="ca-dep">Départ</label><select id="ca-dep"></select></div>
+<div><label for="ca-max">Jusqu'à l'ordre <output id="ca-maxv">2</output></label><input type="range" id="ca-max" min="1" max="9" value="2"></div>
+</div>
+<svg id="ca-svg" role="img" aria-label="Carte des 48 wilayas, colorée selon l'ordre de contiguïté."></svg>
+<p class="at-dit" id="ca-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco2-01.js" defer=""></script>
+<p><strong>L’ordre a-t-il un sens économique ?</strong> Comparons, pour toutes les paires de wilayas, l’écart entre leurs taux d’analphabétisme en 2008.</p>
+<div id="tbl-ecart" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ecart-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Écart moyen selon l’ordre. ONS, RGPH 2008
+</figcaption>
+<div aria-describedby="tbl-ecart-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 12%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ordre</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+<th style="text-align: right;">6</th>
+<th style="text-align: right;">7</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Paires</td>
+<td style="text-align: right;">117</td>
+<td style="text-align: right;">203</td>
+<td style="text-align: right;">236</td>
+<td style="text-align: right;">225</td>
+<td style="text-align: right;">176</td>
+<td style="text-align: right;">104</td>
+<td style="text-align: right;">49</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Écart moyen (points)</td>
+<td style="text-align: right;">5,30</td>
+<td style="text-align: right;">6,63</td>
+<td style="text-align: right;">7,08</td>
+<td style="text-align: right;">6,44</td>
+<td style="text-align: right;">6,05</td>
+<td style="text-align: right;">6,45</td>
+<td style="text-align: right;">5,99</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Les voisines directes se ressemblent le plus : 5,3 points d’écart, contre 6 à 7 ensuite. Après l’ordre 1, l’écart ne grandit plus régulièrement. Ici, l’essentiel de la ressemblance s’arrête à la première frontière. Les ordres 8 et 9 ne comptent que 18 paires et ne permettent pas de conclure.</p>
+</section>
+<section id="le-piège-une-carte-qui-ne-ferme-pas" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="le-piège-une-carte-qui-ne-ferme-pas"><span class="header-section-number">8</span> Le piège : une carte qui ne ferme pas</h2>
+<p>Sur le papier, deux wilayas voisines partagent la même ligne. Dans un fichier, chacune a sa propre ligne. Si les deux tracés ne coïncident pas exactement, l’ordinateur ne voit aucun contact.</p>
+<p>Faisons l’expérience. Reculons chaque limite de 50 mètres : un vide de 100 mètres sépare maintenant toutes les wilayas. Personne ne le verrait à l’écran. On demande ensuite à l’ordinateur d’accepter comme voisins deux territoires séparés de moins d’une certaine distance, la <strong>tolérance</strong> (<em>snap</em>).</p>
+<div id="tbl-tolerance" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-tolerance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Voisinage retrouvé sur une carte abîmée
+</figcaption>
+<div aria-describedby="tbl-tolerance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Tolérance</th>
+<th style="text-align: right;">Liens trouvés</th>
+<th style="text-align: right;">Vrais liens perdus</th>
+<th style="text-align: right;">Faux liens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0 m</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">117</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50 m</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">117</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">110 m</td>
+<td style="text-align: right;">117</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1 000 m</td>
+<td style="text-align: right;">117</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5 000 m</td>
+<td style="text-align: right;">118</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">20 000 m</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">11</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Trop petite, la tolérance perd tout. Trop grande, elle invente : à 20 km, Béjaïa devient voisine de M’Sila. Entre les deux, le résultat ne bouge pas. <strong>On cherche ce palier</strong>, et on indique la tolérance retenue.</p>
+</section>
+<section id="programmer-la-même-chose" class="level2" data-number="9">
+<h2 data-number="9" class="anchored" data-anchor-id="programmer-la-même-chose"><span class="header-section-number">9</span> Programmer la même chose</h2>
+<p>Le programme suit les vagues du calcul à la main. Chaque territoire garde la liste de ses voisins ; aucune matrice n’est nécessaire.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""ECO2, chapitre 1 : qui est voisin de qui ? Tour, reine et ordres supérieurs, sans bibliothèque spatiale.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">   Depuis la racine du dépôt :  python volumes/ECO2/code/01.py"""</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> csv</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> collections <span class="im">import</span> Counter, deque</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> grille(r, c, regle):</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Voisins de chaque case d'une grille r x c. regle : 'tour' ou 'reine'."""</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> {}</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(r):</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(c):</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>            v[i, j] <span class="op">=</span> {(a, b) <span class="cf">for</span> a <span class="kw">in</span> <span class="bu">range</span>(r) <span class="cf">for</span> b <span class="kw">in</span> <span class="bu">range</span>(c)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>                       <span class="cf">if</span> (<span class="bu">abs</span>(a <span class="op">-</span> i) <span class="op">+</span> <span class="bu">abs</span>(b <span class="op">-</span> j) <span class="op">==</span> <span class="dv">1</span> <span class="cf">if</span> regle <span class="op">==</span> <span class="st">"tour"</span> <span class="cf">else</span> <span class="bu">max</span>(<span class="bu">abs</span>(a <span class="op">-</span> i), <span class="bu">abs</span>(b <span class="op">-</span> j)) <span class="op">==</span> <span class="dv">1</span>)}</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> v</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> depuis_liens(liens):</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> {}</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> a, b <span class="kw">in</span> liens:</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        v.setdefault(a, <span class="bu">set</span>()).add(b)<span class="op">;</span> v.setdefault(b, <span class="bu">set</span>()).add(a)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> v</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ordres(v, depart):</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Ordre de chaque territoire vu de `depart` : on avance d'un voisin à la fois."""</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    o, <span class="bu">file</span> <span class="op">=</span> {depart: <span class="dv">0</span>}, deque([depart])</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="bu">file</span>:</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        i <span class="op">=</span> <span class="bu">file</span>.popleft()</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">sorted</span>(v[i]):</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> j <span class="kw">not</span> <span class="kw">in</span> o:</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>                o[j] <span class="op">=</span> o[i] <span class="op">+</span> <span class="dv">1</span><span class="op">;</span> <span class="bu">file</span>.append(j)</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> o</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> par_ordre(v, depart):</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> Counter(ordres(v, depart).values())</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [c[k] <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">max</span>(c) <span class="op">+</span> <span class="dv">1</span>)]</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"1. Grille 3 x 3"</span>)</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> regle <span class="kw">in</span> (<span class="st">"tour"</span>, <span class="st">"reine"</span>):</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> grille(<span class="dv">3</span>, <span class="dv">3</span>, regle)<span class="op">;</span> s <span class="op">=</span> <span class="bu">sum</span>(<span class="bu">map</span>(<span class="bu">len</span>, v.values()))</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>regle<span class="sc">:&lt;5}</span><span class="ss"> coin </span><span class="sc">{</span><span class="bu">len</span>(v[<span class="dv">0</span>, <span class="dv">0</span>])<span class="sc">}</span><span class="ss">, bord </span><span class="sc">{</span><span class="bu">len</span>(v[<span class="dv">0</span>, <span class="dv">1</span>])<span class="sc">}</span><span class="ss">, centre </span><span class="sc">{</span><span class="bu">len</span>(v[<span class="dv">1</span>, <span class="dv">1</span>])<span class="sc">}</span><span class="ss">, total </span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">, liens </span><span class="sc">{</span>s <span class="op">//</span> <span class="dv">2</span><span class="sc">}</span><span class="ss">, moyenne </span><span class="sc">{</span>s <span class="op">/</span> <span class="dv">9</span><span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">2. Centre d'une grille 7 x 7 : nombre de cases par ordre"</span>)</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> regle <span class="kw">in</span> (<span class="st">"tour"</span>, <span class="st">"reine"</span>): <span class="bu">print</span>(regle, par_ordre(grille(<span class="dv">7</span>, <span class="dv">7</span>, regle), (<span class="dv">3</span>, <span class="dv">3</span>))[:<span class="dv">3</span>])</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">3. Six wilayas"</span>)</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>six <span class="op">=</span> depuis_liens([(<span class="st">"Béjaïa"</span>, <span class="st">"Bouira"</span>), (<span class="st">"Béjaïa"</span>, <span class="st">"Tizi Ouzou"</span>), (<span class="st">"Béjaïa"</span>, <span class="st">"Jijel"</span>), (<span class="st">"Béjaïa"</span>, <span class="st">"Sétif"</span>), (<span class="st">"Béjaïa"</span>, <span class="st">"B. B. Arreridj"</span>),</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>                    (<span class="st">"Bouira"</span>, <span class="st">"Tizi Ouzou"</span>), (<span class="st">"Bouira"</span>, <span class="st">"B. B. Arreridj"</span>), (<span class="st">"Jijel"</span>, <span class="st">"Sétif"</span>), (<span class="st">"Sétif"</span>, <span class="st">"B. B. Arreridj"</span>)])</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"depuis Tizi Ouzou :"</span>, ordres(six, <span class="st">"Tizi Ouzou"</span>))</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">4. Les 48 wilayas"</span>)</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> <span class="st">"donnees/algerie/"</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> {r[<span class="st">"code"</span>]: r <span class="cf">for</span> r <span class="kw">in</span> csv.DictReader(<span class="bu">open</span>(D <span class="op">+</span> <span class="st">"wilayas_2008.csv"</span>, encoding<span class="op">=</span><span class="st">"utf8"</span>))}</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> depuis_liens([(r[<span class="st">"code_i"</span>], r[<span class="st">"code_j"</span>]) <span class="cf">for</span> r <span class="kw">in</span> csv.DictReader(<span class="bu">open</span>(D <span class="op">+</span> <span class="st">"contiguite_48.csv"</span>, encoding<span class="op">=</span><span class="st">"utf8"</span>))])</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>n, liens <span class="op">=</span> <span class="bu">len</span>(v), <span class="bu">sum</span>(<span class="bu">map</span>(<span class="bu">len</span>, v.values())) <span class="op">//</span> <span class="dv">2</span></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>n<span class="sc">}</span><span class="ss"> wilayas, </span><span class="sc">{</span>liens<span class="sc">}</span><span class="ss"> liens, moyenne </span><span class="sc">{</span><span class="dv">2</span> <span class="op">*</span> liens <span class="op">/</span> n<span class="sc">:.3f}</span><span class="ss">, borne 3n - 6 = </span><span class="sc">{</span><span class="dv">3</span> <span class="op">*</span> n <span class="op">-</span> <span class="dv">6</span><span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"wilayas par nombre de voisines :"</span>, <span class="bu">dict</span>(<span class="bu">sorted</span>(Counter(<span class="bu">map</span>(<span class="bu">len</span>, v.values())).items())))</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c, nom <span class="kw">in</span> ((<span class="st">"06"</span>, <span class="st">"Béjaïa"</span>), (<span class="st">"16"</span>, <span class="st">"Alger"</span>), (<span class="st">"11"</span>, <span class="st">"Tamanrasset"</span>)): <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nom<span class="sc">:&lt;12}</span><span class="ss"> par ordre : </span><span class="sc">{</span>par_ordre(v, c)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>O <span class="op">=</span> {c: ordres(v, c) <span class="cf">for</span> c <span class="kw">in</span> v}</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"plus grand ordre :"</span>, <span class="bu">max</span>(<span class="bu">max</span>(o.values()) <span class="cf">for</span> o <span class="kw">in</span> O.values()))</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">5. Écart moyen du taux d'analphabétisme selon l'ordre"</span>)</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> {c: <span class="bu">float</span>(r[<span class="st">"analphabetisme"</span>]) <span class="cf">for</span> c, r <span class="kw">in</span> t.items()}<span class="op">;</span> e <span class="op">=</span> {}</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a <span class="kw">in</span> v:</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> b <span class="kw">in</span> v:</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> a <span class="op">&lt;</span> b: e.setdefault(O[a][b], []).append(<span class="bu">abs</span>(y[a] <span class="op">-</span> y[b]))</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> <span class="bu">sorted</span>(e): <span class="bu">print</span>(<span class="ss">f"ordre </span><span class="sc">{</span>k<span class="sc">}</span><span class="ss"> : </span><span class="sc">{</span><span class="bu">len</span>(e[k])<span class="sc">:4d}</span><span class="ss"> paires, écart moyen </span><span class="sc">{</span><span class="bu">sum</span>(e[k]) <span class="op">/</span> <span class="bu">len</span>(e[k])<span class="sc">:.2f}</span><span class="ss"> points"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Sortie :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>1. Grille 3 x 3</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>tour  coin 2, bord 3, centre 4, total 24, liens 12, moyenne 2.67</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>reine coin 3, bord 5, centre 8, total 40, liens 20, moyenne 4.44</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>2. Centre d'une grille 7 x 7 : nombre de cases par ordre</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>tour [4, 8, 12]</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>reine [8, 16, 24]</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>3. Six wilayas</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>depuis Tizi Ouzou : {'Tizi Ouzou': 0, 'Bouira': 1, 'Béjaïa': 1, 'B. B. Arreridj': 2, 'Jijel': 2, 'Sétif': 2}</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>4. Les 48 wilayas</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>48 wilayas, 117 liens, moyenne 4.875, borne 3n - 6 = 138</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>wilayas par nombre de voisines : {2: 2, 3: 6, 4: 15, 5: 7, 6: 11, 7: 5, 8: 2}</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>Béjaïa       par ordre : [5, 7, 11, 10, 7, 5, 2]</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>Alger        par ordre : [3, 5, 7, 10, 12, 9, 1]</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>Tamanrasset  par ordre : [4, 7, 10, 14, 11, 1]</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>plus grand ordre : 9</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>5. Écart moyen du taux d'analphabétisme selon l'ordre</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>ordre 1 :  117 paires, écart moyen 5.30 points</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>ordre 2 :  203 paires, écart moyen 6.63 points</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>ordre 3 :  236 paires, écart moyen 7.08 points</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>ordre 4 :  225 paires, écart moyen 6.44 points</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>ordre 5 :  176 paires, écart moyen 6.05 points</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>ordre 6 :  104 paires, écart moyen 6.45 points</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>ordre 7 :   49 paires, écart moyen 5.99 points</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>ordre 8 :   16 paires, écart moyen 5.29 points</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>ordre 9 :    2 paires, écart moyen 7.45 points</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ECO2, chapitre 1 : qui est voisin de qui ? En R de base, puis contrôle avec spdep s'il est installé.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Depuis la racine du dépôt :  Rscript volumes/ECO2/code/01.R</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>grille <span class="ot">&lt;-</span> <span class="cf">function</span>(r, c, regle) {         <span class="co"># liste : les voisins de chaque case, numérotées ligne par ligne</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">j =</span> <span class="fu">seq_len</span>(c), <span class="at">i =</span> <span class="fu">seq_len</span>(r))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lapply</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(p)), <span class="cf">function</span>(k) {</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    di <span class="ot">&lt;-</span> <span class="fu">abs</span>(p<span class="sc">$</span>i <span class="sc">-</span> p<span class="sc">$</span>i[k]); dj <span class="ot">&lt;-</span> <span class="fu">abs</span>(p<span class="sc">$</span>j <span class="sc">-</span> p<span class="sc">$</span>j[k])</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">which</span>(<span class="cf">if</span> (regle <span class="sc">==</span> <span class="st">"tour"</span>) di <span class="sc">+</span> dj <span class="sc">==</span> <span class="dv">1</span> <span class="cf">else</span> <span class="fu">pmax</span>(di, dj) <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>ordres <span class="ot">&lt;-</span> <span class="cf">function</span>(v, depart) {           <span class="co"># on avance d'un voisin à la fois</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  o <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="cn">NA</span>, <span class="fu">length</span>(v)); o[depart] <span class="ot">&lt;-</span> <span class="dv">0</span>; k <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">repeat</span> {</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    suivants <span class="ot">&lt;-</span> <span class="fu">unique</span>(<span class="fu">unlist</span>(v[<span class="fu">which</span>(o <span class="sc">==</span> k)]))</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    suivants <span class="ot">&lt;-</span> suivants[<span class="fu">is.na</span>(o[suivants])]</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">length</span>(suivants) <span class="sc">==</span> <span class="dv">0</span>) <span class="fu">return</span>(o)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    k <span class="ot">&lt;-</span> k <span class="sc">+</span> <span class="dv">1</span>; o[suivants] <span class="ot">&lt;-</span> k</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>par_ordre <span class="ot">&lt;-</span> <span class="cf">function</span>(v, depart) { o <span class="ot">&lt;-</span> <span class="fu">ordres</span>(v, depart); <span class="fu">tabulate</span>(o[o <span class="sc">&gt;</span> <span class="dv">0</span>]) }</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"1. Grille 3 x 3</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (g <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"tour"</span>, <span class="st">"reine"</span>)) {</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> <span class="fu">lengths</span>(<span class="fu">grille</span>(<span class="dv">3</span>, <span class="dv">3</span>, g))</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(g, <span class="st">": coin"</span>, d[<span class="dv">1</span>], <span class="st">", bord"</span>, d[<span class="dv">2</span>], <span class="st">", centre"</span>, d[<span class="dv">5</span>], <span class="st">", liens"</span>, <span class="fu">sum</span>(d) <span class="sc">/</span> <span class="dv">2</span>, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">2. Centre d'une grille 7 x 7, cases par ordre</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (g <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"tour"</span>, <span class="st">"reine"</span>)) <span class="fu">cat</span>(g, <span class="st">":"</span>, <span class="fu">par_ordre</span>(<span class="fu">grille</span>(<span class="dv">7</span>, <span class="dv">7</span>, g), <span class="dv">25</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">3. Les 48 wilayas</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>t <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"donnees/algerie/wilayas_2008.csv"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">code =</span> <span class="st">"character"</span>))</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>e <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"donnees/algerie/contiguite_48.csv"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">code_i =</span> <span class="st">"character"</span>, <span class="at">code_j =</span> <span class="st">"character"</span>))</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">match</span>(e<span class="sc">$</span>code_i, t<span class="sc">$</span>code); b <span class="ot">&lt;-</span> <span class="fu">match</span>(e<span class="sc">$</span>code_j, t<span class="sc">$</span>code)</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">seq_len</span>(<span class="dv">48</span>), <span class="cf">function</span>(i) <span class="fu">sort</span>(<span class="fu">c</span>(b[a <span class="sc">==</span> i], a[b <span class="sc">==</span> i])))</span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"moyenne :"</span>, <span class="fu">mean</span>(<span class="fu">lengths</span>(v)), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">table</span>(<span class="at">voisines =</span> <span class="fu">lengths</span>(v)))</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (c <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"06"</span>, <span class="st">"16"</span>, <span class="st">"11"</span>)) <span class="fu">cat</span>(c, <span class="st">":"</span>, <span class="fu">par_ordre</span>(v, <span class="fu">match</span>(c, t<span class="sc">$</span>code)), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>O <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">seq_len</span>(<span class="dv">48</span>), <span class="cf">function</span>(i) <span class="fu">ordres</span>(v, i))</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"plus grand ordre :"</span>, <span class="fu">max</span>(O), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">"spdep"</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) {</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>  nb <span class="ot">&lt;-</span> <span class="fu">structure</span>(<span class="fu">lapply</span>(v, as.integer), <span class="at">class =</span> <span class="st">"nb"</span>, <span class="at">region.id =</span> t<span class="sc">$</span>code, <span class="at">sym =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>  lags <span class="ot">&lt;-</span> spdep<span class="sc">::</span><span class="fu">nblag</span>(nb, <span class="at">maxlag =</span> <span class="dv">9</span>)</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>  egal <span class="ot">&lt;-</span> <span class="fu">all</span>(<span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">9</span>, <span class="cf">function</span>(k) <span class="fu">all</span>(spdep<span class="sc">::</span><span class="fu">card</span>(lags[[k]]) <span class="sc">==</span> <span class="fu">colSums</span>(O <span class="sc">==</span> k))))</span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"memes effectifs que spdep::nblag, ordres 1 a 9 :"</span>, egal, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> <span class="fu">cat</span>(<span class="st">"spdep absent : controle non fait</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Sortie :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>1. Grille 3 x 3</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>tour : coin 2 , bord 3 , centre 4 , liens 12 </span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>reine : coin 3 , bord 5 , centre 8 , liens 20 </span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>2. Centre d'une grille 7 x 7, cases par ordre</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>tour : 4 8 12 </span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>reine : 8 16 24 </span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>3. Les 48 wilayas</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>moyenne : 4.875 </span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>voisines</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a> 2  3  4  5  6  7  8 </span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a> 2  6 15  7 11  5  2 </span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>06 : 5 7 11 10 7 5 2 </span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>16 : 3 5 7 10 12 9 1 </span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>11 : 4 7 10 14 11 1 </span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>plus grand ordre : 9 </span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>memes effectifs que spdep::nblag, ordres 1 a 9 : TRUE</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>R confirme les effectifs avec la fonction <code>nblag</code> du package <code>spdep</code>, pour les neuf ordres. L’expérience de la carte abîmée est dans <a href="https://github.com/kebhic/spatial/blob/main/volumes/ECO2/code/01-tolerance.py"><code>01-tolerance.py</code></a>.</p>
+</section>
+<section id="interpréter" class="level2" data-number="10">
+<h2 data-number="10" class="anchored" data-anchor-id="interpréter"><span class="header-section-number">10</span> Interpréter</h2>
+<p><strong>Sens statistique.</strong> Le nombre de voisins varie de 2 à 8. Les territoires du bord en ont moins, en partie parce que la carte s’arrête : Tlemcen a aussi des voisins au Maroc, que le fichier ignore.</p>
+<p><strong>Sens économique.</strong> Choisir la contiguïté, c’est supposer que l’influence passe par les frontières. C’est crédible pour des déplacements quotidiens. C’est douteux pour des échanges entre Alger et Oran, qui ne se touchent pas.</p>
+<p><strong>Limites.</strong></p>
+<ul>
+<li>Une frontière de 500 mètres compte autant qu’une frontière de 500 kilomètres.</li>
+<li>Un ordre n’est pas une distance en kilomètres. Traverser Tamanrasset compte pour un pas, comme traverser Alger.</li>
+<li>Une île n’a aucun voisin. Le chapitre 7 traite ce cas.</li>
+<li>Le découpage décide du voisinage : passer de 48 à 69 wilayas change les listes et les ordres.</li>
+</ul>
+</section>
+<section id="exercices" class="level2" data-number="11">
+<h2 data-number="11" class="anchored" data-anchor-id="exercices"><span class="header-section-number">11</span> Exercices</h2>
+<section id="exercices-fondamentaux" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="exercices-fondamentaux">Exercices fondamentaux</h3>
+<p><strong>Exercice 1.</strong> Dans une grille de quatre lignes et quatre colonnes, comptez les cases de coin, de bord et d’intérieur, puis leurs voisins selon la tour et selon la reine. Déduisez-en le nombre de liens.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 1">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Il y a 4 coins, 8 cases de bord et 4 cases intérieures.</p>
+<p><strong>Tour</strong> : 2, 3 et 4 voisins. Total : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>8</mn><mo>×</mo><mn>3</mn><mo>+</mo><mn>4</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>48</mn></mrow><annotation encoding="application/x-tex">4 \times 2 + 8 \times 3 + 4 \times 4 = 48</annotation></semantics></math>, donc 24 liens.</p>
+<p><strong>Reine</strong> : 3, 5 et 8 voisins. Total : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>3</mn><mo>+</mo><mn>8</mn><mo>×</mo><mn>5</mn><mo>+</mo><mn>4</mn><mo>×</mo><mn>8</mn><mo>=</mo><mn>84</mn></mrow><annotation encoding="application/x-tex">4 \times 3 + 8 \times 5 + 4 \times 8 = 84</annotation></semantics></math>, donc 42 liens.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 2.</strong> Avec la <a href="#tbl-six" class="quarto-xref">Table&nbsp;2</a>, trouvez l’ordre des cinq autres wilayas vu de Jijel.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 2">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Vague 1</strong> : Béjaïa et Sétif, ordre 1. <strong>Vague 2</strong> : les voisines de Béjaïa pas encore vues sont Bouira, Tizi Ouzou et Bordj Bou Arreridj, ordre 2. Celles de Sétif n’ajoutent rien. Tout le groupe est atteint.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 3.</strong> Vrai ou faux ? Justifiez.</p>
+<ol type="a">
+<li>Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> est voisin de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> voisin de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>, alors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> est voisin de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>.</li>
+<li>Deux voisins selon la reine sont voisins selon la tour.</li>
+<li>Un voisin d’ordre 2 est toujours voisin d’un voisin d’ordre 1.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 3">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><p><strong>Faux.</strong> Tizi Ouzou touche Béjaïa, Béjaïa touche Jijel, mais Tizi Ouzou ne touche pas Jijel.</p></li>
+<li><p><strong>Faux.</strong> Deux cases d’échiquier en diagonale ont un point commun, mais aucun morceau de frontière.</p></li>
+<li><p><strong>Vrai.</strong> Un chemin de deux pas passe par un territoire intermédiaire. Celui-ci est voisin direct du départ, donc d’ordre 1.</p></li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="exercices-intermédiaires" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="exercices-intermédiaires">Exercices intermédiaires</h3>
+<p><strong>Exercice 4.</strong> Des communes hexagonales pavent une plaine, comme les alvéoles d’une ruche. Comparez la tour et la reine. Combien de voisins d’ordre 1, puis d’ordre 2, a une commune loin du bord ? Le résultat contredit-il la <a href="#prp-six" class="quarto-xref">Proposition&nbsp;4</a> ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 4">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Trois hexagones se rencontrent à chaque sommet, et deux hexagones qui ont un sommet commun ont toujours un côté commun. Tour et reine coïncident. Une commune a 6 voisins d’ordre 1. L’anneau suivant en compte 12, car il faut deux hexagones le long de chacun des six côtés.</p>
+<p>Aucune contradiction. La proposition porte sur une carte <strong>finie</strong> : les communes du bord ont moins de six voisins, et la moyenne reste sous six.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 5.</strong> Dans un couloir, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> communes se suivent, chacune touchant la suivante. Donnez le nombre de liens, le nombre moyen de voisins et le plus grand ordre.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 5">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 5
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Il y a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> liens. Le nombre moyen de voisins est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>n</mi><mo>=</mo><mn>2</mn><mo>−</mo><mn>2</mn><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">2(n-1)/n = 2 - 2/n</annotation></semantics></math>. Le plus grand ordre sépare les deux bouts : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>. Une forme allongée éloigne donc beaucoup les territoires, à nombre égal.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 6.</strong> Démontrez la <a href="#prp-distance" class="quarto-xref">Proposition&nbsp;2</a>.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 6">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 6
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Séparation.</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\delta(i,i) = 0</annotation></semantics></math> par définition. Si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>≠</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i \neq j</annotation></semantics></math>, il faut au moins un pas, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\delta(i,j) \geq 1</annotation></semantics></math>.</p>
+<p><strong>Symétrie.</strong> Le voisinage est réciproque : un chemin de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>, parcouru à l’envers, est un chemin de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> de même longueur. Les deux minimums sont égaux.</p>
+<p><strong>Inégalité triangulaire.</strong> Mettons bout à bout un plus court chemin de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> et un plus court chemin de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>. On obtient un chemin de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> qui compte <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>δ</mi><mo stretchy="false" form="prefix">(</mo><mi>j</mi><mo>,</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\delta(i,j) + \delta(j,k)</annotation></semantics></math> pas. Le plus court chemin de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> à <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> ne peut pas être plus long.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="problèmes-et-recherche" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="problèmes-et-recherche">Problèmes et recherche</h3>
+<p><strong>Exercice 7 (données réelles).</strong> Voici le nombre de wilayas par ordre, vu de trois départs.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Départ</th>
+<th style="text-align: left;">Ordres 1, 2, 3, …</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Djelfa</td>
+<td style="text-align: left;">8, 16, 15, 6, 2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Tizi Ouzou</td>
+<td style="text-align: left;">3, 7, 8, 12, 10, 5, 2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Annaba</td>
+<td style="text-align: left;">3, 5, 5, 6, 5, 9, 6, 6, 2</td>
+</tr>
+</tbody>
+</table>
+<p>Vérifiez la <a href="#prp-partition" class="quarto-xref">Proposition&nbsp;3</a>, puis calculez l’ordre moyen depuis chaque départ. Qu’en concluez-vous, et avec quelle prudence ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 7">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 7
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Chaque ligne a pour somme 47, soit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>48</mn><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">48 - 1</annotation></semantics></math>.</p>
+<ul>
+<li><strong>Djelfa</strong> : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>8</mn><mo>×</mo><mn>1</mn><mo>+</mo><mn>16</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>15</mn><mo>×</mo><mn>3</mn><mo>+</mo><mn>6</mn><mo>×</mo><mn>4</mn><mo>+</mo><mn>2</mn><mo>×</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>47</mn><mo>=</mo><mn>119</mn><mi>/</mi><mn>47</mn><mo>=</mo><mn>2</mn><mo>,</mo><mn>53</mn></mrow><annotation encoding="application/x-tex">(8 \times 1 + 16 \times 2 + 15 \times 3 + 6 \times 4 + 2 \times 5)/47 = 119/47 = 2{,}53</annotation></semantics></math>.</li>
+<li><strong>Tizi Ouzou</strong> : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>+</mo><mn>14</mn><mo>+</mo><mn>24</mn><mo>+</mo><mn>48</mn><mo>+</mo><mn>50</mn><mo>+</mo><mn>30</mn><mo>+</mo><mn>14</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>47</mn><mo>=</mo><mn>183</mn><mi>/</mi><mn>47</mn><mo>=</mo><mn>3</mn><mo>,</mo><mn>89</mn></mrow><annotation encoding="application/x-tex">(3 + 14 + 24 + 48 + 50 + 30 + 14)/47 = 183/47 = 3{,}89</annotation></semantics></math>.</li>
+<li><strong>Annaba</strong> : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>+</mo><mn>10</mn><mo>+</mo><mn>15</mn><mo>+</mo><mn>24</mn><mo>+</mo><mn>25</mn><mo>+</mo><mn>54</mn><mo>+</mo><mn>42</mn><mo>+</mo><mn>48</mn><mo>+</mo><mn>18</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>47</mn><mo>=</mo><mn>239</mn><mi>/</mi><mn>47</mn><mo>=</mo><mn>5</mn><mo>,</mo><mn>09</mn></mrow><annotation encoding="application/x-tex">(3 + 10 + 15 + 24 + 25 + 54 + 42 + 48 + 18)/47 = 239/47 = 5{,}09</annotation></semantics></math>.</li>
+</ul>
+<p>Djelfa est au centre du réseau des wilayas, Annaba à son extrémité. Prudence : cette centralité vient du découpage. Elle ne dit rien des routes, des ports ni du poids économique, et Annaba a une frontière maritime que le calcul ignore.</p>
+</div>
+</div>
+</div>
+<p><strong>Exercice 8 (démonstration).</strong> Trois territoires peuvent se toucher tous deux à deux. Quatre aussi : dessinez-les. Montrez que cinq territoires d’un seul tenant ne peuvent jamais être tous voisins deux à deux, au sens de la tour.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 8">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 8
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Quatre.</strong> Placez un territoire rond au centre et partagez la couronne qui l’entoure en trois. Chacun des quatre touche les trois autres. On a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">L = 6</annotation></semantics></math>, et la borne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>4</mn><mo>−</mo><mn>6</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">3 \times 4 - 6 = 6</annotation></semantics></math> est atteinte.</p>
+<p><strong>Cinq.</strong> Si tous étaient voisins deux à deux, il y aurait <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><mn>4</mn><mi>/</mi><mn>2</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">5 \times 4/2 = 10</annotation></semantics></math> liens. Or la <a href="#prp-six" class="quarto-xref">Proposition&nbsp;4</a> donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>≤</mo><mn>3</mn><mo>×</mo><mn>5</mn><mo>−</mo><mn>6</mn><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">L \leq 3 \times 5 - 6 = 9</annotation></semantics></math>. C’est impossible, quelle que soit la forme des territoires.</p>
+<p>La condition « d’un seul tenant » est nécessaire : avec une enclave éloignée, le cinquième territoire pourrait toucher tous les autres.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="vérifier-les-corrigés" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="vérifier-les-corrigés">Vérifier les corrigés</h3>
+<p>Le programme <a href="https://github.com/kebhic/spatial/blob/main/volumes/ECO2/code/01-exercices.py"><code>code/01-exercices.py</code></a> recalcule les nombres des corrigés et s’arrête au premier désaccord.</p>
+</section>
+</section>
+<section id="pour-aller-plus-loin" class="level2" data-number="12">
+<h2 data-number="12" class="anchored" data-anchor-id="pour-aller-plus-loin"><span class="header-section-number">12</span> Pour aller plus loin</h2>
+<p><span class="citation" data-cites="geary1954">Geary (<a href="#ref-geary1954" role="doc-biblioref">1954</a>)</span> nomme déjà son indice « rapport de contiguïté ». <span class="citation" data-cites="anselinsmirnov1996">Anselin et Smirnov (<a href="#ref-anselinsmirnov1996" role="doc-biblioref">1996</a>)</span> expliquent comment construire les ordres supérieurs sans compter deux fois le même territoire. Pour la place du voisinage dans les modèles, voir <span class="citation" data-cites="anselin1988">Anselin (<a href="#ref-anselin1988" role="doc-biblioref">1988</a>)</span>. Pour la pratique et les questions de tolérance, voir <span class="citation" data-cites="bivand2013">Bivand et al. (<a href="#ref-bivand2013" role="doc-biblioref">2013</a>)</span> et <span class="citation" data-cites="pebesma2023">Pebesma et Bivand (<a href="#ref-pebesma2023" role="doc-biblioref">2023</a>)</span>.</p>
+<p>Une question à garder en tête : à partir de quel ordre deux territoires cessent-ils de s’influencer ? La théorie économique donne rarement la réponse. Le volume STA1 la cherchera dans les données, avec les corrélogrammes spatiaux.</p>
+<p>Le <a href="../../volumes/ECO2/02-construire-w.html">chapitre 2</a> transforme ces listes de voisins en matrice.</p>
+</section>
+<section id="à-retenir" class="level2" data-number="13">
+<h2 data-number="13" class="anchored" data-anchor-id="à-retenir"><span class="header-section-number">13</span> À retenir</h2>
+<ol type="1">
+<li><strong>Tour</strong> : un morceau de frontière. <strong>Reine</strong> : un point suffit.</li>
+<li>Le voisinage est toujours réciproque.</li>
+<li>L’<strong>ordre</strong> est le plus petit nombre de pas. On n’efface jamais un ordre déjà écrit.</li>
+<li>La somme des nombres de voisins est le double du nombre de liens.</li>
+<li>Selon la tour, la moyenne reste sous six.</li>
+<li>Une carte mal ajustée perd ses voisins : on vérifie, et on donne la tolérance.</li>
+</ol>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-anselin1988" class="csl-entry" role="listitem">
+Anselin, L. (1988). <em><span>Spatial Econometrics: Methods and Models</span></em>. Springer Netherlands. <a href="https://doi.org/10.1007/978-94-015-7799-1">https://doi.org/10.1007/978-94-015-7799-1</a>
+</div>
+<div id="ref-anselinsmirnov1996" class="csl-entry" role="listitem">
+Anselin, L., et Smirnov, O. (1996). <span>Efficient Algorithms for Constructing Proper Higher Order Spatial Lag Operators</span>. <em>Journal of Regional Science</em>, <em>36</em>(1), 67‑89. <a href="https://doi.org/10.1111/j.1467-9787.1996.tb01101.x">https://doi.org/10.1111/j.1467-9787.1996.tb01101.x</a>
+</div>
+<div id="ref-bivand2013" class="csl-entry" role="listitem">
+Bivand, R. S., Pebesma, E., et Gómez-Rubio, V. (2013). <em><span>Applied Spatial Data Analysis with R</span></em>. Springer New York. <a href="https://doi.org/10.1007/978-1-4614-7618-4">https://doi.org/10.1007/978-1-4614-7618-4</a>
+</div>
+<div id="ref-geary1954" class="csl-entry" role="listitem">
+Geary, R. C. (1954). <span>The Contiguity Ratio and Statistical Mapping</span>. <em>The Incorporated Statistician</em>, <em>5</em>(3), 115. <a href="https://doi.org/10.2307/2986645">https://doi.org/10.2307/2986645</a>
+</div>
+<div id="ref-pebesma2023" class="csl-entry" role="listitem">
+Pebesma, E., et Bivand, R. (2023). <em><span>Spatial Data Science: With Applications in R</span></em>. Chapman; Hall/CRC. <a href="https://doi.org/10.1201/9780429459016">https://doi.org/10.1201/9780429459016</a>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/spatial\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Textes et figures CC BY-NC-SA 4.0. Programmes MIT. Limites territoriales ODbL.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
