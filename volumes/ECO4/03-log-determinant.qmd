@@ -1,0 +1,433 @@
+---
+title: "Calculer le log-déterminant"
+subtitle: "Estimer un modèle spatial, chapitre 3"
+description: "Un promeneur, des allers-retours, et quatre méthodes pour passer de 48 wilayas à 578 000 carreaux."
+author: "Hicham Kebieche"
+date: 2026-12-27
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO4-03-log-determinant.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez ce que mesure le déterminant, quelle méthode choisir, et ce que coûte une mauvaise approximation.
+
+**Il faut savoir** ce que sont l'écho ([chapitre 1](01-moindres-carres.qmd)) et le profil ([chapitre 2](02-vraisemblance.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO4-03-log-determinant.pdf) et [le diaporama](../../telechargements/ECO4-03-diaporama.pdf).
+:::
+:::
+
+## L'intuition : le promeneur qui rentre chez lui
+
+Un promeneur part de Béjaïa. Chaque jour, il choisit **au hasard** une wilaya voisine, et il y va. Après deux jours, est-il de retour chez lui ? Parfois. Béjaïa a cinq voisines, et il a 23 % de chances d'être rentré.
+
+Le déterminant du SAR compte ces retours. Une carte où l'on rentre souvent chez soi est une carte où les chocs **reviennent**. C'est l'écho du chapitre 1. Pour mesurer correctement $\rho$, il faut savoir combien de fois ils reviennent.
+
+Avec 48 wilayas, on peut compter tous les retours exactement. Avec 578 000 carreaux, il y a trop de chemins. Il faut alors une bonne organisation, ou un bon **sondage** : envoyer quelques promeneurs, et regarder combien rentrent.
+
+## Les définitions
+
+La log-vraisemblance profilée du SAR contient le terme $\ln\det(I_n - \rho W)$. On cherche ici à le calculer pour beaucoup de valeurs de $\rho$. La matrice $W$ est normalisée par ligne, sans territoire isolé, et sa diagonale est nulle.
+
+::: {#def-retour}
+## Retour en $k$ pas
+
+Un promeneur part de $i$. À chaque pas, il va chez le voisin $j$ avec la probabilité $w_{ij}$. Le nombre $(W^k)_{ii}$ est la probabilité qu'il soit **de retour en $i$ après $k$ pas**.
+:::
+
+Cette lecture est exacte, car chaque ligne de $W$ a pour somme 1. La moyenne de ces probabilités sur la carte est $\operatorname{tr}(W^k)/n$.
+
+::: {#def-creuse}
+## Matrice creuse
+
+Une matrice est **creuse** (*sparse*) si presque tous ses éléments sont nuls. On ne garde alors en mémoire que les autres.
+:::
+
+Sur une carte de carreaux, chacun a au plus 4 voisins. Pour 578 364 carreaux, la matrice complète aurait 334 milliards de cases. Moins de 2,4 millions ne sont pas nulles.
+
+::: {#def-factorisation}
+## Factorisation
+
+**Factoriser** une matrice, c'est l'écrire comme un produit de matrices triangulaires. Le déterminant est alors le produit des éléments des diagonales. La méthode de **Cholesky** le fait pour les matrices symétriques définies positives.
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Quatre villages autour d'un lac, à la main
+
+Reprenons le lac du chapitre 1 : quatre villages en cercle, chacun entre deux voisins. Les données sont **inventées**.
+
+**Étape 1 : la réponse exacte.** Les valeurs propres de $W$ sont 1, 0, 0 et −1. Donc
+$$
+\ln\det(I - \rho W) = \ln(1 - \rho) + \ln(1 + \rho) = \ln(1 - \rho^2) .
+$$
+Pour $\rho = 0{,}5$, on trouve $\ln 0{,}75 = -0{,}2877$.
+
+**Étape 2 : les retours.** Après 1 pas, personne n'est chez soi. Après 2 pas, le promeneur est chez lui ou en face, une fois sur deux. Après 3 pas, il ne peut pas être chez lui. Après 4 pas, c'est de nouveau une fois sur deux. Pour les quatre villages, $\operatorname{tr}(W^2) = \operatorname{tr}(W^4) = 4 \times \frac12 = 2$.
+
+**Étape 3 : on additionne.** Chaque retour en $k$ pas compte pour $\rho^k/k$ :
+
+| On s'arrête à | Calcul | Résultat |
+|:--|:----|--:|
+| 2 pas | $-\,0{,}25 \times 2/2$ | −0,2500 |
+| 4 pas | $-\,0{,}0625 \times 2/4$ en plus | −0,2812 |
+| 6 pas | $-\,0{,}0156 \times 2/6$ en plus | −0,2865 |
+| 8 pas | $-\,0{,}0039 \times 2/8$ en plus | −0,2874 |
+| Tous | $\ln 0{,}75$ | **−0,2877** |
+
+: Le déterminant, retour après retour {#tbl-lac3}
+
+Avec $\rho = 0{,}5$, quelques pas suffisent. Avec $\rho = 0{,}9$, un retour en 20 pas compte encore. **Plus l'influence est forte, plus il faut marcher longtemps.**
+
+## Ce qui est toujours vrai
+
+::: {#prp-boucles}
+## Le déterminant compte les retours
+
+Si $|\rho| < 1$, alors
+$$
+\ln\det(I_n - \rho W) = -\sum_{k=1}^{\infty}\frac{\rho^k}{k}\operatorname{tr}(W^k) .
+$$
+:::
+
+::: {.proof}
+Notons $\omega_i$ les valeurs propres de $W$. Comme les lignes de $W$ ont pour somme 1, on a $|\omega_i| \leq 1$. Donc $|\rho\omega_i| < 1$, et $\ln(1 - \rho\omega_i) = -\sum_k(\rho\omega_i)^k/k$. On additionne sur $i$ : le déterminant est le produit des $1 - \rho\omega_i$, et $\sum_i\omega_i^k = \operatorname{tr}(W^k)$.
+:::
+
+On peut donc **partager** le log-déterminant entre les territoires. La part de $i$ est $\sum_k\rho^k(W^k)_{ii}/k$, au signe près. Si l'on dérive cette part par rapport à $\rho$, on retrouve l'écho du chapitre 1. **La part est l'écho accumulé de 0 à $\rho$.**
+
+::: {#prp-reste}
+## Ce que l'on perd en s'arrêtant
+
+Pour $0 \leq \rho < 1$, si l'on arrête la série après $m$ termes, le résultat est toujours **au-dessus** de la vraie valeur, et l'erreur est au plus
+$$
+\frac{n\,\rho^{m+1}}{(m+1)(1-\rho)} .
+$$
+:::
+
+::: {.proof}
+Les termes oubliés sont $-\rho^k\operatorname{tr}(W^k)/k$, avec $k > m$. Or $0 \leq \operatorname{tr}(W^k) \leq n$, car c'est une somme de $n$ probabilités. Ils sont donc tous négatifs ou nuls. Leur somme, sans le signe, est au plus $\frac{n}{m+1}\sum_{k>m}\rho^k = \frac{n}{m+1}\cdot\frac{\rho^{m+1}}{1-\rho}$.
+:::
+
+::: {#prp-symetrie}
+## Une matrice symétrique se cache dans $W$
+
+Écrivons $W = D^{-1}C$, où $C$ est symétrique (1 pour deux voisins, 0 sinon) et où $D$ contient sur sa diagonale les nombres de voisins $d_i$. Alors
+$$
+\ln\det(I_n - \rho W) = \ln\det(D - \rho C) - \sum_i\ln d_i ,
+$$
+et, pour $|\rho| < 1$, la matrice $D - \rho C$ est symétrique et définie positive.
+:::
+
+::: {.proof}
+On a $I_n - \rho W = D^{-1}(D - \rho C)$, et $\det(D^{-1}) = \prod_i 1/d_i$. Sur la ligne $i$ de $D - \rho C$, l'élément diagonal est $d_i$, et la somme des autres, sans leurs signes, est $|\rho|d_i < d_i$. Une matrice symétrique dont la diagonale domine ainsi est définie positive.
+:::
+
+C'est cette propriété qui permet la méthode de Cholesky. Et comme $C$ est creuse, on ne calcule presque que les cases utiles.
+
+::: {#prp-hasard}
+## Un sondage sans biais
+
+Soit $z$ un vecteur dont les $n$ éléments valent $+1$ ou $-1$, tirés à pile ou face. Pour toute matrice $A$ fixe, $\operatorname{E}(z'Az) = \operatorname{tr}(A)$.
+:::
+
+::: {.proof}
+$z'Az = \sum_i\sum_j a_{ij}z_iz_j$. Si $i \neq j$, $\operatorname{E}(z_iz_j) = 0$. Si $i = j$, $z_i^2 = 1$. Il reste $\sum_i a_{ii}$.
+:::
+
+On estime ainsi $\operatorname{tr}(W^k)$ sans jamais calculer $W^k$ : on multiplie un vecteur par $W$, $k$ fois. C'est l'idée de @barry1999. Leur version utilise des tirages normaux ; la nôtre, des piles ou faces.
+
+::: {#prp-decalage}
+## De l'erreur de calcul à l'erreur sur $\rho$
+
+Soit $\delta(\rho)$ l'erreur commise sur le log-déterminant, et $I$ la courbure de la vraisemblance à son sommet $\hat\rho$. Si $\delta$ est petite, le sommet se déplace d'environ
+$$
+\frac{\delta'(\hat\rho)}{I} .
+$$
+:::
+
+::: {.proof}
+On cherche le point où $\ell_p'(\rho) + \delta'(\rho) = 0$. Près de $\hat\rho$, on a $\ell_p'(\rho) \approx -I\,(\rho - \hat\rho)$.
+:::
+
+Une erreur **constante** ne change donc rien. Seule compte la façon dont l'erreur **varie** avec $\rho$. Et il y a un piège : $\delta'$ et $I$ grandissent tous les deux avec la carte. Le déplacement ne diminue pas, alors que la marge d'erreur, elle, diminue.
+
+## Quatre méthodes
+
+**1. Les valeurs propres** [@ord1975]. On calcule les $\omega_i$ une fois. Ensuite, $\sum_i\ln(1 - \rho\omega_i)$ est immédiat pour tous les $\rho$. C'est exact, mais le temps de calcul est multiplié par 8 quand la carte double.
+
+**2. La factorisation creuse** [@pace1997]. On factorise $D - \rho C$ pour chaque $\rho$. C'est exact aussi. On la calcule pour une soixantaine de valeurs, et l'on trace une courbe lisse entre elles.
+
+**3. Une formule courte.** On garde 2 termes de la série. Ou l'on remplace le logarithme par un polynôme de degré 2 mieux choisi, dit **de Chebyshev** [@pace2004]. Les deux ne demandent que $\operatorname{tr}(W^2)$. C'est instantané, et approché.
+
+**4. Le hasard** [@barry1999]. On envoie 30 vecteurs aléatoires pendant 60 pas. On obtient une estimation et sa marge, valables pour tous les $\rho$.
+
+## Application : de 48 wilayas à l'Algérie en carreaux
+
+### Le déterminant a une carte
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Part de chaque territoire dans le log-déterminant, ρ = 0,9. À gauche, les 48 wilayas. À droite, 922 carreaux de 50 km.](../../images/eco4-part.svg){#fig-part fig-alt="Deux cartes. À gauche, Guelma, Sidi Bel Abbès, Adrar et Béchar ont les plus grandes parts. À droite, les plus grandes parts sont près des limites du pays."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Part de chaque territoire dans le log-déterminant, ρ = 0,9. À gauche, les 48 wilayas. À droite, 922 carreaux de 50 km.](../../images/eco4-part.pdf){#fig-part width=100%}
+:::
+
+Sur les wilayas, la plus grande part revient à **Guelma** (0,21), et la plus petite à **Laghouat** (0,09). Ce sont les mêmes wilayas qu'au chapitre 1 : on rentre facilement chez soi quand ses voisines ont peu d'autres voisines.
+
+Sur les carreaux, le résultat est plus net encore. **Près du bord, on rentre plus souvent.** La part moyenne est de 0,14 à l'intérieur, de 0,18 pour les carreaux du bord, et de 0,19 pour ceux qui **touchent** un carreau du bord.
+
+Pourquoi ces derniers ? Leur voisin du bord a peu d'autres voisins. Il renvoie donc plus souvent le promeneur chez eux. C'est encore la règle du chapitre 1 : ce sont les voisins de mes voisins qui comptent.
+
+Loin du bord, tous les carreaux ont la même part : **0,142**. C'est le « prix » d'un carreau dans un damier sans bord, pour $\rho = 0{,}9$.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Suivez le promeneur. Choisissez son point de départ et le nombre de pas. La carte montre où il a des chances de se trouver. Le petit graphique montre ses chances d'être rentré, pas après pas.
+
+```{=html}
+<section class="atelier" aria-label="Le promeneur et le log-déterminant">
+<div class="at-reg">
+<div><label for="pr-w">Wilaya de départ</label><select id="pr-w"></select></div>
+<div><label for="pr-k">Nombre de pas : <output id="pr-ko" for="pr-k">2</output></label><input type="range" id="pr-k" min="0" max="20" step="1" value="2"></div>
+<div><label for="pr-r">Influence ρ : <output id="pr-ro" for="pr-r">0,50</output></label><input type="range" id="pr-r" min="0" max="0.95" step="0.05" value="0.5"></div>
+</div>
+<svg id="pr-svg" role="img" aria-label="Carte des 48 wilayas : probabilité de présence du promeneur."></svg>
+<ul class="no-leg"><li><i style="background:var(--c0)"></i>moins de 1 %</li><li><i style="background:var(--c1)"></i>1 à 5 %</li><li><i style="background:var(--c2)"></i>5 à 10 %</li><li><i style="background:var(--c3)"></i>10 à 20 %</li><li><i style="background:var(--c4)"></i>20 % et plus</li></ul>
+<svg id="pr-h" viewBox="0 0 520 170" role="img" aria-label="Probabilité de retour après chaque nombre de pas."></svg>
+<p class="at-dit" id="pr-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco4-03.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+### Sur 48 wilayas, tout marche ou presque
+
+| $\rho$ | Exact | 4 termes | 20 termes | Chebyshev 2 | Hasard | Marge |
+|--:|--:|--:|--:|--:|--:|--:|
+| 0,2 | −0,210 | −0,210 | −0,210 | −0,202 | −0,209 | 0,001 |
+| 0,5 | −1,485 | −1,452 | −1,485 | −1,379 | −1,482 | 0,027 |
+| 0,8 | −4,810 | −4,217 | −4,808 | −4,342 | −4,862 | 0,186 |
+| 0,95 | −8,857 | −6,371 | −8,597 | −7,501 | −9,275 | 0,552 |
+
+: Log-déterminant des 48 wilayas. Le hasard utilise 30 tirages, et la marge est son écart-type {#tbl-48}
+
+Les valeurs propres et la factorisation donnent le même nombre. Les formules courtes se dégradent quand $\rho$ approche de 1.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Log-déterminant des 48 wilayas selon ρ : la valeur exacte et trois approximations.](../../images/eco4-courbes.svg){#fig-courbes fig-alt="Quatre courbes descendantes. Elles se confondent jusqu’à 0,4 puis s’écartent. Les approximations restent au-dessus de la courbe exacte."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Log-déterminant des 48 wilayas selon ρ : la valeur exacte et trois approximations.](../../images/eco4-courbes.pdf){#fig-courbes width=78%}
+:::
+
+Est-ce grave ? Reprenons l'emploi industriel du chapitre 2. La valeur exacte est $\hat\rho = 0{,}524$, avec un écart-type de 0,14.
+
+| Méthode | $\hat\rho$ |
+|:---|--:|
+| Exacte | 0,524 |
+| Série, 8 termes | 0,525 |
+| Hasard, 30 tirages | 0,524 |
+| Chebyshev 2 | 0,538 |
+| Série, 2 termes | 0,574 |
+
+: Emploi industriel, 48 wilayas {#tbl-ind3}
+
+Non. Même la plus mauvaise méthode se trompe de 0,05, soit un tiers d'écart-type.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+### Découpons l'Algérie
+
+Remplaçons les wilayas par des carreaux de même taille. Deux carreaux sont voisins s'ils ont un côté commun.
+
+| Côté | Carreaux | $\ln\det$, $\rho = 0{,}9$ | Par carreau | `det` calculé directement |
+|--:|--:|--:|--:|--:|
+| 100 km | 233 | −37,8 | −0,162 | $4 \times 10^{-17}$ |
+| 50 km | 922 | −141,5 | −0,154 | $3 \times 10^{-62}$ |
+| 20 km | 5 790 | −849,0 | −0,147 | **0** |
+| 10 km | 23 116 | −3 341,9 | −0,145 | trop grand |
+
+: L'Algérie en carreaux. Les limites sont réelles, le découpage est le nôtre {#tbl-carreaux}
+
+**Premier piège : le zéro.** Avec 5 790 carreaux, l'ordinateur répond que le déterminant vaut 0. C'est faux. Il vaut $e^{-849}$, un nombre si petit que la machine ne sait pas l'écrire. **On ne calcule jamais le déterminant, puis son logarithme.** On additionne des logarithmes. En R, `determinant()` le fait ; en Python, `numpy.linalg.slogdet`.
+
+Par carreau, la valeur descend vers 0,142 quand les carreaux rapetissent. La part du bord devient de plus en plus petite.
+
+### Combien de temps faut-il ?
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Durée d'un calcul selon le nombre de carreaux. Deux processeurs, Algérie découpée de 50 km à 2 km. Échelles multiplicatives.](../../images/eco4-temps.svg){#fig-temps fig-alt="Les valeurs propres passent de 0,06 à 15 secondes entre 922 et 5 790 carreaux. La factorisation reste sous 4 secondes à 578 000 carreaux."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Durée d'un calcul selon le nombre de carreaux. Deux processeurs, Algérie découpée de 50 km à 2 km. Échelles multiplicatives.](../../images/eco4-temps.pdf){#fig-temps width=80%}
+:::
+
+| Carreaux | Valeurs propres | Factorisation, un $\rho$ | Hasard, tous les $\rho$ |
+|--:|--:|--:|--:|
+| 922 | 0,06 s | 0,002 s | moins de 0,01 s |
+| 5 790 | **15 s** | 0,007 s | 0,03 s |
+| 23 116 | non essayé | 0,04 s | 0,1 s |
+| 92 550 | non essayé | 0,2 s | 0,4 s |
+| 578 364 | impossible ici | **3,3 s** | 4,7 s |
+
+: Durées mesurées sur notre machine. Les vôtres seront différentes {#tbl-temps}
+
+**La factorisation creuse est étonnamment rapide**, tant que chaque territoire a peu de voisins. Pour 60 valeurs de $\rho$, elle demande environ trois minutes à 2 km. Avec 24 voisins au lieu de 4, sur les carreaux de 10 km, elle passe de 0,04 à 0,23 seconde. Le hasard ne passe que de 0,1 à 0,3.
+
+## Le piège : une petite erreur sur une grande carte
+
+Fabriquons une carte de 23 116 carreaux, avec une variable et des chocs simulés. Cherchons $\hat\rho$ avec chaque méthode.
+
+| Vraie valeur | 0,3 | 0,6 | 0,9 |
+|:--------|--:|--:|--:|
+| **Exacte** | 0,294 | 0,595 | 0,901 |
+| Écart-type | 0,007 | 0,006 | 0,002 |
+| Hasard, 30 tirages | 0,294 | 0,595 | 0,901 |
+| Série, 8 termes | 0,294 | 0,595 | 0,916 |
+| Chebyshev 2 | 0,292 | 0,585 | 0,892 |
+| Série, 2 termes | 0,299 | **0,630** | **0,957** |
+| Sans déterminant | 0,427 | 0,795 | 0,990 |
+
+: Une carte simulée par colonne. « Sans déterminant » : ce sont les moindres carrés {#tbl-effets3}
+
+Regardez la série à 2 termes, pour $\rho = 0{,}6$. L'erreur est de 0,035. Sur 48 wilayas, elle serait invisible. Ici, elle vaut **6 écarts-types**. L'intervalle de confiance exclut la vérité, avec assurance.
+
+La raison est dans la @prp-decalage. L'erreur sur $\rho$ reste à peu près la même quelle que soit la taille, mais la marge rétrécit. **Plus la carte est grande, plus le calcul doit être précis.**
+
+La série se trompe toujours vers le haut, car elle oublie des retours. Moins on compte les retours, plus on ressemble aux moindres carrés.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+### Pourquoi le hasard s'en sort
+
+| Carreaux | Exact | Marge du sondage | En pourcentage |
+|--:|--:|--:|--:|
+| 233 | −37,8 | 0,8 | 2,1 % |
+| 922 | −141,5 | 1,2 | 0,9 % |
+| 5 790 | −849,0 | 3,1 | 0,4 % |
+| 23 116 | −3 341,9 | 6,4 | **0,2 %** |
+
+: Sondage de 30 vecteurs, $\rho = 0{,}9$. La marge est un écart-type {#tbl-hasard}
+
+La marge absolue grandit, mais moins vite que le déterminant. Quand la carte est multipliée par 100, elle n'est multipliée que par 8. Un sondage de 1 000 personnes suffit pour un grand pays : c'est la même idée. Le hasard est donc **mauvais sur les petites cartes et bon sur les grandes**. Exactement l'inverse des valeurs propres.
+
+**Une précaution.** On garde les **mêmes** vecteurs aléatoires pour tous les $\rho$ et tous les modèles que l'on compare. Sinon, on compare des sondages, pas des modèles.
+
+### Que choisir ?
+
+| Votre carte | Méthode |
+|:--------|:--------|
+| Jusqu'à quelques milliers de territoires | Valeurs propres |
+| Jusqu'à quelques centaines de milliers, peu de voisins | Factorisation creuse |
+| Davantage, ou beaucoup de voisins par territoire | Hasard, avec sa marge |
+| Un premier regard | Chebyshev, puis on vérifie |
+
+: Un guide, d'après nos mesures {#tbl-guide}
+
+Les seuils dépendent de la machine et de la carte. @bivand2013jac comparent bien plus de méthodes que nous.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait le lac, les wilayas, les carreaux, le sondage et les conséquences sur $\hat\rho$. Il demande NumPy et SciPy, deux outils libres. Les durées sont dans un programme à part, `volumes/ECO4/code/03-temps.py`, car elles changent à chaque fois.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco4-03-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco4-03-r.qmd >}}
+
+:::
+
+Dans `lagsarlm`, l'argument `method` choisit la méthode. Pour l'industrie, quatre méthodes donnent 0,524. Le hasard donne 0,526 : il change avec les tirages. La fonction `splu` de SciPy utilise une factorisation un peu plus générale que Cholesky. Pour ce déterminant, le résultat est le même.
+
+## Interpréter
+
+**Sens statistique.** Le déterminant empêche la vraisemblance de prendre l'écho pour une influence. Le calculer trop grossièrement, c'est revenir vers les moindres carrés.
+
+**Sens économique.** Avec de grandes données, une influence de 0,63 et une influence de 0,60 paraissent très différentes, car les marges sont minuscules. La différence peut venir du **logiciel**, pas de l'économie. L'effet total, lui, passe de $1/0{,}4 = 2{,}5$ à $1/0{,}37 = 2{,}7$.
+
+**Ce que l'on ne peut pas conclure.** Un calcul exact ne rend pas le modèle juste. Et 578 364 carreaux ne valent pas 578 364 informations indépendantes : des carreaux voisins se ressemblent.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- Les carreaux portent des données simulées. Nous n'avons pas de données économiques réelles à cette échelle.
+- L'expérience sur $\hat\rho$ utilise une seule carte par valeur. Elle montre l'effet du calcul, pas la qualité générale de l'estimateur.
+- Tout suppose un voisinage réciproque. Avec les $k$ plus proches voisins, $C$ n'est pas symétrique : il faut la factorisation générale, dite LU.
+- Les matrices pleines, comme celles des distances sans limite, ne profitent pas de ces méthodes.
+
+## Exercices
+
+{{< include exercices/_03.qmd >}}
+
+## Pour aller plus loin
+
+@ord1975 a remplacé le déterminant par les valeurs propres. @pace1997 ont exploité les zéros de la matrice : ils annoncent une régression sur 3 107 observations en un dixième de seconde, sur un ordinateur de l'époque. @barry1999 ont introduit le sondage, et @pace2004 l'approximation de Chebyshev. @bivand2013jac comparent les méthodes disponibles dans R.
+
+Nous savons maintenant calculer la vraisemblance pour toutes les tailles de carte. Mais elle suppose des chocs **normaux**. Que se passe-t-il s'ils ne le sont pas ? C'est le sujet du chapitre 4.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. Le log-déterminant compte les **retours** d'un promeneur sur la carte.
+2. On n'écrit jamais `log(det(...))`. On additionne des logarithmes.
+3. Valeurs propres pour les petites cartes, **factorisation creuse** pour les grandes, hasard pour les très grandes.
+4. Une série trop courte oublie des retours. Elle pousse $\hat\rho$ vers le **haut**.
+5. Plus la carte est grande, plus le calcul doit être **précis**.
+6. Les territoires **proches du bord** pèsent plus que ceux de l'intérieur.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

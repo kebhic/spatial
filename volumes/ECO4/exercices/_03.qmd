@@ -1,0 +1,115 @@
+### Exercices fondamentaux {.unnumbered}
+
+**Exercice 1.** Sur le lac, prenez $\rho = 0{,}8$. (a) Donnez la valeur exacte. (b) Calculez la série arrêtée à 2, puis à 4 pas. (c) Comparez avec $\rho = 0{,}5$. (d) Combien de pas faut-il pour une erreur inférieure à 0,01 ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+(a) $\ln(1 - 0{,}64) = -1{,}0217$.
+
+(b) À 2 pas : $-0{,}64$. À 4 pas : $-0{,}64 - 0{,}64^2/2 = -0{,}8448$.
+
+(c) Il manque encore 17 % à 4 pas. Pour $\rho = 0{,}5$, il manquait 2 %.
+
+(d) **14 pas.** À 12 pas, l'erreur est de 0,015. À 14 pas, elle est de 0,008.
+:::
+
+**Exercice 2.** Vrai ou faux ? Justifiez.
+
+(a) Le logiciel affiche `det = 0`. La matrice n'est donc pas inversible.
+(b) Les valeurs propres se calculent une seule fois, même si l'on essaie 100 valeurs de $\rho$.
+(c) Avec la méthode du hasard, la marge en pourcentage diminue quand la carte grandit.
+(d) Une erreur de 5 sur le log-déterminant fausse toujours l'estimation de $\rho$.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+(a) **Faux.** Le nombre est peut-être trop petit pour la machine. On regarde le logarithme.
+
+(b) **Vrai.** Elles ne dépendent pas de $\rho$.
+
+(c) **Vrai.** Elle passe de 2,1 % à 0,2 % entre 233 et 23 116 carreaux.
+
+(d) **Faux.** Si l'erreur est la même pour tous les $\rho$, le sommet ne bouge pas. C'est sa variation qui compte.
+:::
+
+**Exercice 3.** Une wilaya a deux voisines. L'une a 3 voisines, l'autre 6. (a) Quelle est la probabilité que le promeneur soit rentré après 2 pas ? (b) Avec $\rho = 0{,}9$, combien ce retour ajoute-t-il à la part de la wilaya ? (c) Que devient la réponse (a) si les deux voisines n'ont pas d'autre voisine ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+(a) $\frac12\left(\frac13 + \frac16\right) = \frac14$.
+
+(b) $\dfrac{0{,}81}2 \times \dfrac14 = 0{,}10$.
+
+(c) Elle vaut 1 : le promeneur n'a pas d'autre choix que de rentrer. L'écho est alors le plus fort possible.
+:::
+
+### Exercices intermédiaires {.unnumbered}
+
+**Exercice 4 (démonstration).** On veut une erreur inférieure à 0,001 **par territoire**. (a) Avec la @prp-reste, écrivez la condition sur $m$. (b) Quel $m$ faut-il pour $\rho = 0{,}5$ ? Pour 0,9 ? Pour 0,95 ? (c) Que dire de la série quand $\rho$ approche de 1 ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+(a) On divise la borne par $n$ : $\dfrac{\rho^{m+1}}{(m+1)(1-\rho)} < 0{,}001$.
+
+(b) $m = 7$, puis $m = 50$, puis $m = 102$.
+
+(c) Elle devient très lente. La borne est prudente, car les retours ont une probabilité bien plus petite que 1. Mais la tendance est vraie.
+:::
+
+**Exercice 5 (démonstration).** Trois communes sont en ligne : A, B, C. B touche A et C. (a) Écrivez $D - \rho C$. (b) Calculez son déterminant, et déduisez-en $\det(I - \rho W)$. (c) Faites l'élimination ligne par ligne, et donnez les trois pivots. (d) Vérifiez que la somme de leurs logarithmes, moins $\sum\ln d_i$, redonne (b).
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 5"}
+(a) $D - \rho C = \begin{pmatrix} 1 & -\rho & 0 \\ -\rho & 2 & -\rho \\ 0 & -\rho & 1 \end{pmatrix}$.
+
+(b) $\det = (2 - \rho^2) - \rho^2 = 2 - 2\rho^2$. On divise par $1 \times 2 \times 1$ : $\det(I - \rho W) = 1 - \rho^2$.
+
+(c) Le premier pivot est $1$. Le deuxième est $2 - \rho^2$. Le troisième est $1 - \dfrac{\rho^2}{2 - \rho^2} = \dfrac{2 - 2\rho^2}{2 - \rho^2}$.
+
+(d) Leur produit est $2 - 2\rho^2$. On retire $\ln 2$, et l'on retrouve $\ln(1 - \rho^2)$. **C'est exactement ce que fait l'ordinateur, sur 578 364 lignes.**
+:::
+
+**Exercice 6.** Choisissez une méthode, et donnez une raison. (a) 48 wilayas. (b) 1 541 communes, voisinage par frontière. (c) 600 000 parcelles, 4 à 8 voisines chacune. (d) 5 millions de logements, 30 voisins chacun. (e) 400 villes, poids inverses de la distance, sans limite.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 6"}
+(a) **Valeurs propres.** C'est immédiat et exact.
+
+(b) **Valeurs propres** aussi. Quelques secondes au plus, une seule fois pour tous les $\rho$.
+
+(c) **Factorisation creuse.** Il y a peu de voisines. Notre carte de 578 364 carreaux demande 3 secondes par valeur de $\rho$.
+
+(d) **Hasard.** Beaucoup de voisins remplissent la factorisation. Sur une si grande carte, le sondage est précis.
+
+(e) **Valeurs propres.** La matrice est pleine, donc rien n'est creux. Mais 400 est petit.
+:::
+
+### Exercices avancés {.unnumbered}
+
+**Exercice 7.** Sur les 23 116 carreaux, avec une vraie valeur de 0,6, la série à 2 termes donne 0,630 au lieu de 0,595. On calcule $\delta'(\hat\rho) = 935$. (a) L'écart-type exact est 0,0056. Que vaut la courbure $I$ ? (b) Quel déplacement prévoit la @prp-decalage ? (c) Pourquoi le déplacement observé est-il plus grand ? (d) Que deviendrait-il avec une carte quatre fois plus grande ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 7"}
+(a) $I = 1/0{,}0056^2 \approx 32\,000$.
+
+(b) $935/32\,000 = 0{,}029$.
+
+(c) On observe 0,035. La proposition remplace les courbes par des droites. Or l'erreur grandit de plus en plus vite avec $\rho$.
+
+(d) $\delta'$ et $I$ seraient multipliés par 4 : le déplacement ne changerait pas. L'écart-type serait divisé par 2. L'erreur vaudrait alors plus de **12 écarts-types**.
+:::
+
+**Exercice 8 (recherche).** On propose une formule simple pour l'Algérie en carreaux : $\ln\det \approx a\,n + b\,B$, où $n$ est le nombre de carreaux et $B$ le nombre de côtés sans voisin. Pour $\rho = 0{,}9$ :
+
+| Côté | $n$ | $B$ | $\ln\det$ exact |
+|--:|--:|--:|--:|
+| 100 km | 233 | 80 | −37,79 |
+| 50 km | 922 | 182 | −141,54 |
+| 20 km | 5 790 | 450 | −849,01 |
+| 10 km | 23 116 | 918 | −3 341,86 |
+
+(a) Trouvez $a$ et $b$ avec les deux premières lignes. (b) Prévoyez les deux dernières. (c) Interprétez $a$ et $b$. (d) À quoi pourrait servir une telle formule ? Quelles sont ses limites ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 8"}
+(a) $a = -0{,}1418$ et $b = -0{,}0595$.
+
+(b) $-847{,}6$ et $-3\,331{,}7$. Les erreurs sont de 0,2 % et de 0,3 %. **Deux petites cartes ont prédit une carte cent fois plus grande.**
+
+(c) $a$ est le prix d'un carreau de l'intérieur. Il est proche de celui du damier sans bord, −0,1424. $b$ est le supplément payé par chaque côté qui donne sur l'extérieur.
+
+(d) À contrôler un calcul, ou à obtenir un ordre de grandeur pour une carte énorme. Mais 0,3 % de 3 342, c'est encore 10 : c'est plus que la marge du sondage. Il faudrait savoir comment cette erreur **varie avec $\rho$** avant de s'en servir pour estimer. La formule suppose aussi des carreaux réguliers. Avec des communes, il faudrait autre chose.
+:::
+
+**Vérifier les corrigés.** Le fichier `volumes/ECO4/code/03-exercices.py` refait tous ces calculs.
