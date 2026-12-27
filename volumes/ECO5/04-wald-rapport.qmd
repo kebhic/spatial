@@ -1,0 +1,428 @@
+---
+title: "Wald, rapport de vraisemblance et facteurs communs"
+subtitle: "Tests, diagnostics et choix de modèle, chapitre 4"
+description: "Monter la colline, et regarder en bas. Trois mesures, et une question : le SEM suffit-il ?"
+author: "Hicham Kebieche"
+date: 2026-12-27
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO5-04-wald-rapport.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez comparer deux modèles par trois tests, et mettre un SEM à l'épreuve.
+
+**Il faut savoir** lire un [test du multiplicateur de Lagrange](02-lagrange.qmd) et un [SDM](../ECO3/01-famille.qmd).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO5-04-wald-rapport.pdf) et [le diaporama](../../telechargements/ECO5-04-diaporama.pdf).
+:::
+:::
+
+## L'intuition : trois façons de mesurer une colline
+
+Au chapitre 2, nous sommes restés **au pied** de la colline. Nous avons senti la pente. C'était le test du multiplicateur de Lagrange.
+
+Maintenant, montons. Au sommet, nous avons deux nouvelles questions.
+
+- **À quelle hauteur suis-je ?** On compare l'altitude du sommet et celle du pied. C'est le **rapport de vraisemblance**.
+- **Le pied est-il loin ?** On regarde en bas. Si la colline est pointue, dix mètres à côté du sommet, c'est déjà beaucoup. Si elle est plate, dix mètres ne sont rien. C'est le test de **Wald**.
+
+Trois personnes mesurent la même colline. Trouvent-elles la même chose ? Presque, si la colline a une forme simple. Sinon, elles se disputent.
+
+Le même outil répond à une seconde question, plus importante. **Le SEM est-il un résumé honnête, ou cache-t-il un effet des voisines ?** C'est le test des facteurs communs.
+
+## Les définitions
+
+On teste $\rho = 0$. Le pied est la régression ordinaire, de log-vraisemblance $L_0$. Le sommet est en $\hat\rho$, de log-vraisemblance $L_1$.
+
+::: {#def-rapport}
+## Rapport de vraisemblance
+
+$$
+LR = 2(L_1 - L_0) .
+$$
+:::
+
+::: {#def-wald}
+## Test de Wald
+
+Soit $v$ la variance estimée de $\hat\rho$. Alors
+$$
+\mathcal W = \frac{\hat\rho^2}{v} .
+$$
+C'est le carré du paramètre, compté en écarts-types.
+:::
+
+La lettre $\mathcal W$ désigne le test. La lettre $W$ reste la matrice des voisins.
+
+Sans dépendance, et si $n$ est grand, les deux suivent un khi-deux à 1 degré, comme $LM$. Au seuil de 5 %, on compare à 3,84. S'il y a deux contraintes, on compare à 5,99.
+
+| Test | Où est-on ? | Que faut-il estimer ? |
+|:-------|:------|:----------|
+| Lagrange | au pied | le petit modèle |
+| Wald | au sommet | le grand modèle |
+| Rapport | aux deux | les deux modèles |
+
+: Trois tests, trois points de vue {#tbl-points}
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Quatre communes, à la main
+
+### Une seule question, trois réponses
+
+Prenons d'abord une régression sans espace, pour tout calculer. Sur la route A – B – C – D, $y = (6, 4, 1, 1)'$ et la distance est $x = (1, 2, 3, 4)'$. Les données sont **inventées**. La distance compte-t-elle ?
+
+**Étape 1.** Sans la distance, la somme des carrés des résidus est 18. Avec elle, il reste 1,8. Donc $R^2 = 1 - 1{,}8/18 = 0{,}9$.
+
+**Étape 2.** Pour une régression, les trois tests ne dépendent que de $n$ et de $R^2$ :
+$$
+LM = nR^2 = 3{,}6, \qquad LR = -n\ln(1 - R^2) = 9{,}21, \qquad \mathcal W = \frac{nR^2}{1 - R^2} = 36 .
+$$
+
+**Étape 3.** Le seuil est 3,84. Lagrange dit **non**. Les deux autres disent **oui**. Les données sont pourtant les mêmes !
+
+**Étape 4 : l'arbitre.** Ici, on connaît la loi exacte. Le test t donne $t^2 = 18$ avec 2 degrés, et une probabilité de **0,051**. La vérité est au milieu : c'est limite. Wald annonçait une certitude, et Lagrange une absence.
+
+Avec quatre communes, le khi-deux ne vaut rien. Avec 48 wilayas, il vaut mieux, mais il faut rester prudent.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+### Le SEM en deux écritures
+
+Un SEM avec $\beta = 2$ et $\rho = 0{,}5$ dit une chose précise. Si l'on ajoute la variable des voisines, son coefficient doit valoir $\theta = -\rho\beta = -1$.
+
+On estime le grand modèle. On trouve $\hat\beta = 2$, $\hat\rho = 0{,}5$ et $\hat\theta = -0{,}6$. Leurs variances sont 0,04, 0,01 et 0,09. Pour simplifier, supposons que ces trois nombres ne sont pas corrélés.
+
+**Première écriture** : $\theta + \rho\beta = 0$. L'écart est $-0{,}6 + 1 = 0{,}4$. Sa variance est
+$$
+0{,}09 + 2^2 \times 0{,}01 + 0{,}5^2 \times 0{,}04 = 0{,}14, \qquad \mathcal W = \frac{0{,}4^2}{0{,}14} = 1{,}14 .
+$$
+
+**Seconde écriture** : $\theta/\beta + \rho = 0$. L'écart est $-0{,}3 + 0{,}5 = 0{,}2$. Sa variance est
+$$
+\frac{0{,}09}{2^2} + \Bigl(\frac{0{,}6}{2^2}\Bigr)^2 \times 0{,}04 + 0{,}01 = 0{,}033, \qquad \mathcal W = \frac{0{,}2^2}{0{,}033} = 1{,}20 .
+$$
+
+Les deux phrases disent la **même chose**. Les deux tests donnent des nombres différents. Ici, l'écart est petit. Il peut devenir énorme : l'exercice 6 et nos vraies données le montrent.
+
+## Ce qui est toujours vrai
+
+::: {#prp-ordre}
+## L'ordre des trois, en régression
+
+Dans une régression ordinaire, $\mathcal W \ge LR \ge LM$.
+:::
+
+::: {.proof}
+Posons $x = R^2/(1 - R^2) \ge 0$. Alors $\mathcal W = nx$, $LR = n\ln(1 + x)$ et $LM = nx/(1 + x)$. Or $\ln(1 + x) \le x$, car la courbe du logarithme est sous sa tangente en 0. En remplaçant $x$ par $-x/(1 + x)$, on obtient aussi $-\ln(1 + x) \le -x/(1 + x)$.
+:::
+
+@berndt1977 en tirent une conclusion gênante : il existe toujours un seuil où les trois se contredisent.
+
+**Attention.** Cette règle vaut pour la régression, pas pour nos modèles spatiaux. Le terme $\ln\det(I_n - \rho W)$ change la forme de la colline. Nous allons voir l'ordre s'inverser.
+
+::: {#prp-hauteurs}
+## Trois hauteurs
+
+$LM/2$ est la hauteur annoncée par une parabole posée au **pied**. $LR/2$ est la **vraie** hauteur. $\mathcal W/2$ est la hauteur annoncée par une parabole posée au **sommet**.
+:::
+
+::: {.proof}
+Le premier point est au [chapitre 2](02-lagrange.qmd). Le second est la définition. Pour le troisième, une parabole posée au sommet, de courbure $1/v$, descend de $\frac{(\hat\rho - r)^2}{2v}$ quand on va en $r$. Au pied, $r = 0$ : elle est descendue de $\frac{\hat\rho^2}{2v}$.
+:::
+
+Si la colline **est** une parabole, les trois nombres sont égaux. @buse1982 le montre avec de simples dessins. Leur désaccord mesure donc une chose : à quel point la colline n'est pas une parabole.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Emploi industriel, vers le SEM. En noir, la vraie colline. En vert, la parabole posée au pied. En orange, la parabole posée au sommet. Les trois traits verticaux sont les trois mesures, divisées par deux.](../../images/eco5-trois.svg){#fig-trois fig-alt="Une colline avec un sommet à 3,45 pour lambda égal à 0,53. La parabole du pied annonce 2,82. La parabole du sommet descend de 6,14 jusqu’au pied, bien plus bas que la vraie colline."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Emploi industriel, vers le SEM. En noir, la vraie colline. En vert, la parabole posée au pied. En orange, la parabole posée au sommet. Les trois traits verticaux sont les trois mesures, divisées par deux.](../../images/eco5-trois.pdf){#fig-trois width=80%}
+:::
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+::: {#prp-facteur}
+## Le SEM est un SDM contraint
+
+Le SEM $y = X\beta + u$, $u = \rho Wu + \varepsilon$ s'écrit
+$$
+y = \rho Wy + X\beta + WX\theta + \varepsilon, \qquad \theta = -\rho\beta .
+$$
+:::
+
+::: {.proof}
+On multiplie $y - X\beta = u$ par $I_n - \rho W$ : $(I_n - \rho W)y = (I_n - \rho W)X\beta + \varepsilon$. On développe. La preuve détaillée est dans [ECO3](../ECO3/01-famille.qmd).
+:::
+
+Le même facteur $(I_n - \rho W)$ apparaît des deux côtés. C'est l'origine du nom **facteurs communs**. L'idée vient des séries temporelles [@hendry1978]. @burridge1981 l'a portée dans l'espace.
+
+Que dit la contrainte ? Dans un SEM, une voisine plus instruite ne change **rien** chez vous. Le signe moins compense exactement ce qui passe par $Wy$. Il y a une contrainte par variable, sans la constante.
+
+::: {#prp-invariance}
+## Le rapport ne dépend pas de l'écriture
+
+Si l'on écrit la même contrainte autrement, $LR$ ne change pas. $\mathcal W$ peut changer.
+:::
+
+::: {.proof}
+$LR$ compare deux sommets. Le sommet sous contrainte est le plus haut point parmi les paramètres permis. Cet ensemble est le même, quelle que soit la phrase qui le décrit.
+
+Wald remplace la contrainte par une droite, tangente en $\hat\rho$. Deux phrases équivalentes n'ont pas la même tangente. L'exemple à la main le montre.
+:::
+
+C'est un défaut connu du test de Wald [@gregory1985], étudié pour les facteurs communs eux-mêmes [@gregory1986].
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Application : trois études
+
+### Trois mesures d'une même colline
+
+| Étude et chemin | Lagrange | Rapport | Wald | $p$ simulées |
+|:------------|---:|---:|---:|:---------------|
+| PME, SAR | 1,51 | 1,67 | 2,06 | 0,22 ; 0,22 ; 0,20 |
+| PME, SEM | 0,03 | 0,11 | 0,41 | 0,87 ; 0,77 ; 0,60 |
+| Industrie, SAR | **10,91** | **10,89** | **15,06** | 0,001 au plus |
+| Industrie, SEM | **5,65** | **6,90** | **12,27** | 0,007 ; 0,015 ; 0,008 |
+| Eau, SAR | **5,88** | **5,00** | **5,87** | 0,012 ; 0,039 ; 0,040 |
+| Eau, SEM | **5,09** | **4,91** | **6,71** | 0,018 ; 0,052 ; 0,049 |
+
+: En gras : au-dessus de 3,84. Dernière colonne : Lagrange, rapport, Wald, chacun comparé à 9 999 cartes sans dépendance {#tbl-trois}
+
+**Pour l'industrie et le SEM, Wald est deux fois plus grand que Lagrange.** 12,27 contre 5,65. Le khi-deux donnerait 0,0005 à l'un et 0,017 à l'autre. Mais comparés à leur **vraie** loi, avec 48 wilayas, les trois disent presque la même chose : 0,007, 0,015 et 0,008. Le désaccord venait du khi-deux, pas des données.
+
+**Pour l'eau, l'ordre est inversé.** Lagrange (5,88) dépasse le rapport (5,00). La règle de la @prp-ordre ne vaut plus.
+
+**Pour l'eau et le SEM, on est sur le fil** : 0,018, 0,052 et 0,049. Écrire « significatif à 5 % » dépendrait du test choisi. On donne donc les trois nombres.
+
+```{=latex}
+\needspace{22\baselineskip}
+```
+
+### Le SEM suffit-il ?
+
+On estime le SDM, puis l'on demande : $\theta = -\rho\beta$ ?
+
+| | PME | Industrie | Eau |
+|:-------------|---:|---:|---:|
+| Rapport de vraisemblance | **20,19** | **10,83** | 2,73 |
+| $p$, khi-deux | < 0,001 | 0,004 | 0,26 |
+| $p$, simulée | < 0,001 | 0,013 | 0,33 |
+| Wald, $\theta + \rho\beta = 0$ | **24,70** | **11,36** | 2,78 |
+| Wald, $\theta/\beta + \rho = 0$ | 4,39 | 4,16 | 1,27 |
+| Wald, $\beta + \theta/\rho = 0$ | 1,89 | 2,16 | 1,55 |
+
+: Test des facteurs communs, deux contraintes. En gras : au-dessus de 5,99 {#tbl-facteurs}
+
+**Regardez la colonne des PME.** Même modèle, mêmes données, même question. Wald donne 24,70, 4,39 ou 1,89, selon la façon d'**écrire** la contrainte. Le premier refuse le SEM sans hésiter. Le dernier l'accepte. Le rapport, lui, donne un seul nombre.
+
+Pourquoi un tel écart ? La deuxième écriture divise par $\hat\beta$. Pour l'urbanisation, $\hat\beta = -0{,}03$ : on divise par presque zéro. La troisième divise par $\hat\rho$, qui est mal connu.
+
+::: {.callout-important title="La règle à retenir"}
+Pour les facteurs communs, utilisez le **rapport de vraisemblance**. Si vous prenez Wald, écrivez la contrainte sans division, et dites-le.
+:::
+
+**Que conclure ?** Pour les PME et l'industrie, le SEM est refusé. Dans les deux cas, $\hat\theta$ est bien plus négatif que ce que le SEM permet.
+
+Pour les PME, continuons la descente. Le SAR est refusé aussi ($LR = 18{,}63$). Le SLX, lui, est accepté ($LR = 1{,}75$, $p = 0{,}19$). Les quatre chapitres disent la même chose : pour les PME, l'espace agit par les **caractéristiques des voisines**.
+
+Pour l'eau, rien n'est refusé. Est-ce un bon SEM, ou un test faible ? Nous allons le mesurer.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+### Qui paie la contrainte ?
+
+La log-vraisemblance est une somme. On peut donc donner à chaque wilaya sa part du $LR$. Une part positive dit : « ici, le SEM explique moins bien que le SDM ».
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![La part de chaque wilaya dans le rapport de vraisemblance du SEM face au SDM. En orange, les wilayas où le SEM perd.](../../images/eco5-contrainte.svg){#fig-contrainte fig-alt="Deux cartes. Pour les PME, Tindouf, Adrar, Béjaïa, El Oued et Tizi Ouzou perdent le plus, Illizi et Tipaza gagnent. Pour l’industrie, Béjaïa, Béchar, Boumerdès et Tindouf perdent le plus, Tiaret et Sidi Bel Abbès gagnent."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![La part de chaque wilaya dans le rapport de vraisemblance du SEM face au SDM. En orange, les wilayas où le SEM perd.](../../images/eco5-contrainte.pdf){#fig-contrainte width=96%}
+:::
+
+Pour les PME, Tindouf pèse 6,9 à elle seule, sur 20,19. Adrar et Béjaïa suivent. Pour l'industrie, Béjaïa et Béchar sont en tête. Le refus du SEM pour les PME ne tient donc pas à une seule wilaya : même sans la part de Tindouf, le total resterait au-dessus de 5,99.
+
+Ce dernier calcul est une indication. Retirer vraiment Tindouf changerait la carte et les estimations.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez une étude et un chemin. Regardez les trois mesures, puis le test des facteurs communs.
+
+```{=html}
+<section class="atelier" aria-label="Trois mesures d’une colline">
+<div class="at-reg">
+<div><label for="wa-s">Données</label><select id="wa-s"><option value="industrie">Emploi industriel 2014</option><option value="PME">Densité de PME 2022</option><option value="eau">Crédits d’eau 2006-2017</option><option value="sim">Un monde simulé</option></select></div>
+<div><label for="wa-m">Chemin</label><select id="wa-m"><option value="err" selected>vers le SEM</option><option value="lag">vers le SAR</option></select></div>
+<div><label for="wa-l">Vrai λ (simulé) : <output id="wa-lo"></output></label><input type="range" id="wa-l" min="0" max="0.8" step="0.1" value="0.5"></div>
+<div><label for="wa-r">Vrai ρ (simulé) : <output id="wa-ro"></output></label><input type="range" id="wa-r" min="0" max="0.8" step="0.1" value="0"></div>
+<div><label for="wa-t">Effet direct des voisines (simulé) : <output id="wa-to"></output></label><input type="range" id="wa-t" min="0" max="1" step="0.25" value="0"></div>
+<div><button type="button" id="wa-n">Nouvelle carte simulée</button></div>
+</div>
+<svg id="wa-h" viewBox="0 0 560 310" role="img" aria-label="La colline et ses deux paraboles."></svg>
+<ul class="no-leg"><li>trait plein : la vraie colline</li><li><i style="background:var(--c4)"></i>parabole du pied (Lagrange)</li><li><i style="background:var(--choc)"></i>parabole du sommet (Wald)</li></ul>
+<svg id="wa-svg" role="img" aria-label="Carte des 48 wilayas : où le SEM explique moins bien que le SDM."></svg>
+<ul class="no-leg"><li><i style="background:#0B6170"></i>le SEM y gagne</li><li><i style="background:#8FC3CC"></i>un peu</li><li><i style="background:#F7F9F7"></i>égalité</li><li><i style="background:#F3B08A"></i>il y perd un peu</li><li><i style="background:#C9500F"></i>il y perd</li></ul>
+<p class="at-dit" id="wa-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco5-04.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Que valent ces tests avec 48 wilayas ?
+
+### Les fausses alertes
+
+| Vérité : rien. Seuil de 5 % | Lagrange | Rapport | Wald |
+|:----------|--:|--:|--:|
+| Chemin du SAR | 4,0 % | 5,9 % | 7,8 % |
+| Chemin du SEM | 3,5 % | 7,1 % | **11,3 %** |
+
+: Cartes simulées sans dépendance. 5 000 cartes {#tbl-taille}
+
+**Wald crie trop vite.** Pour le SEM, il sonne à tort dans 11 % des cartes, deux fois trop. Lagrange est un peu trop calme. Le rapport est entre les deux.
+
+Or le test de Wald est celui que l'on lit sans y penser : c'est souvent l'étoile imprimée à côté d'un coefficient. **Avec une petite carte, cette étoile est trop généreuse.**
+
+Le même calcul montre que l'ordre $\mathcal W \ge LR \ge LM$ n'est respecté que dans 70 % des cartes pour le SAR, et 86 % pour le SEM.
+
+### Le test des facteurs communs
+
+| Vérité | 48 territoires | 240 territoires |
+|:----------------|--:|--:|
+| SEM, $\lambda = 0{,}5$ : refusé à tort | 9 % | 4 % |
+| SEM, $\lambda = 0{,}8$ : refusé à tort | 11 % | 6 % |
+| SAR, $\rho = 0{,}3$ : refus juste | **17 %** | 49 % |
+| SAR, $\rho = 0{,}5$ : refus juste | **37 %** | 94 % |
+| Effet direct des voisines : refus juste | 77 % | 100 % |
+
+: Part des cartes où le rapport de vraisemblance refuse le SEM. 240 territoires : cinq copies de l'Algérie. Données simulées {#tbl-puissance}
+
+**Avec 48 wilayas, un SAR se déguise facilement en SEM.** Avec $\rho = 0{,}5$, le test ne le démasque que dans 37 % des cartes. « Le SEM n'est pas refusé » ne veut donc pas dire « le SEM est vrai ».
+
+**Un effet direct est bien mieux vu** : 77 %.
+
+Et pour nos études ? Supposons que le SAR estimé soit la vérité. Le SEM serait refusé dans 11 % des cas pour les PME, 28 % pour l'industrie et **10 %** pour l'eau. Pour l'eau, le test n'avait presque aucune chance. Son silence ne dit rien.
+
+**Les mauvaises écritures de Wald sont sourdes.** Avec l'effet direct des voisines et 240 territoires, la forme sans division refuse le SEM dans 100 % des cartes. La forme $\beta + \theta/\rho = 0$, dans **1 %**. Ici, le vrai $\rho$ vaut 0 : elle divise par zéro.
+
+### Les pièges
+
+**Comparer des vraisemblances qui ne se comparent pas.** $LR$ demande deux modèles **emboîtés** : le petit est un cas particulier du grand. Un SAR et un SEM ne le sont pas. Leur différence n'a pas de loi du khi-deux. Le chapitre 7 donnera d'autres outils.
+
+**Changer les données entre deux modèles.** Les deux vraisemblances doivent utiliser les mêmes territoires et le même $y$. On ne compare pas $y$ et $\ln y$.
+
+**Oublier les contraintes.** Le test des facteurs communs a autant de degrés que de variables, sans la constante. Avec deux variables, le seuil est 5,99, pas 3,84.
+
+**Oublier les chocs inégaux.** Les trois tests supposent des chocs normaux et de même variance.
+
+**Croire que le refus du SEM choisit un modèle.** Il dit seulement que quelque chose passe par les voisines. Ce peut être une influence, un effet direct, ou une variable oubliée liée aux nôtres.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait l'exemple, les trois études, les simulations et la carte.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco5-04-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco5-04-r.qmd >}}
+
+:::
+
+En R, `summary` d'un modèle `lagsarlm` ou `errorsarlm` affiche le rapport et Wald. Pour les facteurs communs, on estime le SDM avec `lagsarlm(..., Durbin = TRUE)`, puis on compare les deux `logLik`. Les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Les trois tests posent la même question : la contrainte coûte-t-elle trop cher ? S'ils sont d'accord, tant mieux. S'ils ne le sont pas, la carte est trop petite pour le khi-deux. On simule.
+
+**Sens économique.** Refuser le SEM pour les PME a un sens clair. À caractéristiques égales, une wilaya entourée de voisines très analphabètes a en moyenne moins de PME. Le SEM rangeait ce fait dans « des causes cachées ». Il n'est pas caché : il a un nom, l'instruction des voisines. La politique n'est pas la même.
+
+**Ce que l'on ne peut pas conclure.** Le test ne montre pas que l'instruction des voisines **cause** la densité de PME. Une histoire commune peut expliquer les deux.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- Tous les résultats dépendent de $W$.
+- Les 240 territoires sont cinq copies séparées de l'Algérie, avec les mêmes variables.
+- Les mondes simulés utilisent deux variables et des chocs normaux.
+- Les variables explicatives datent de 2008, et les études de 2014, 2022 et 2006 à 2017.
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet.
+
+## Exercices
+
+{{< include exercices/_04.qmd >}}
+
+## Pour aller plus loin
+
+@wald1943 et @wilks1938 ont donné la loi de ces tests pour de grands échantillons. @buse1982 les explique avec des dessins. @berndt1977 étudient leur désaccord. @burridge1981 présente trois tests du facteur commun. @mur2006 étudient ces tests dans de petits échantillons.
+
+Nous savons monter et descendre entre les modèles. Mais par où commencer ? Du plus petit vers le plus grand, ou l'inverse ? C'est le sujet du chapitre 5.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. Lagrange mesure la **pente** au pied, le rapport mesure la **hauteur**, Wald mesure la **distance** depuis le sommet.
+2. S'ils se contredisent, la carte est trop petite pour le khi-deux. On compare chacun à sa loi simulée.
+3. Avec 48 wilayas, l'étoile de Wald est **trop généreuse**.
+4. Un SEM est un SDM où $\theta = -\rho\beta$. On **teste** cette contrainte.
+5. Le test de Wald change avec l'écriture. Le rapport de vraisemblance ne change pas.
+6. « Le SEM n'est pas refusé » ne veut pas dire « le SEM est vrai ».
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
