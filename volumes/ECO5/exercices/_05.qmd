@@ -1,0 +1,108 @@
+### Exercices fondamentaux {.unnumbered}
+
+**Exercice 1.** Pour 80 communes et deux variables, les log-vraisemblances sont : régression −95,0 ; SLX −93,5 ; SAR −91,0 ; SEM −92,8 ; SDM −89,6. (a) Montez, avec des rapports de vraisemblance au seuil de 3,84. (b) Descendez depuis le SDM. (c) Les deux chemins sont-ils d'accord ? (d) Que faut-il encore vérifier ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+(a) SAR : $2 \times 4{,}0 = 8{,}0$. SEM : $2 \times 2{,}2 = 4{,}4$. Les deux sonnent. Le SAR est plus fort. Il faudrait les tests robustes pour décider.
+
+(b) Vers le SAR : $2 \times 1{,}4 = 2{,}8 < 5{,}99$, accepté. Vers le SEM : $6{,}4 > 5{,}99$, refusé. Vers le SLX : $7{,}8 > 3{,}84$, refusé. Du SAR vers la régression : $8{,}0 > 3{,}84$, refusé. On garde le SAR.
+
+(c) Oui, ils mènent au SAR.
+
+(d) L'effet total dans le SAR et dans le SDM. S'il est proche, la conclusion est solide.
+:::
+
+**Exercice 2.** Vrai ou faux ? Justifiez.
+
+(a) La descente trouve toujours le vrai modèle.
+(b) Si l'on ajoute une variable inutile, les pentes deviennent fausses en moyenne.
+(c) Un intervalle à 95 % calculé après un choix de modèle contient la vérité dans 95 % des cas.
+(d) La montée ne peut pas choisir un SLX.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+(a) **Faux.** Avec 48 wilayas et un vrai SEM, elle le trouve dans 40 % des cartes (@tbl-trouve).
+
+(b) **Faux.** Elles restent justes en moyenne, mais moins précises (@prp-oubli).
+
+(c) **Faux.** Souvent 70 à 80 %, parfois 34 % (@tbl-couvre).
+
+(d) **Vrai**, avec la règle classique : ses tests ne regardent que vers le SAR et le SEM.
+:::
+
+**Exercice 3.** Un chercheur teste cinq matrices $W$, trois modèles et deux listes de variables. (a) Combien de combinaisons a-t-il ? (b) Si rien n'est vrai, et si les tests à 5 % étaient indépendants, quelle est la probabilité d'au moins un résultat « significatif » ? (c) Les tests sont-ils vraiment indépendants ? (d) Que doit-il écrire ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+(a) $5 \times 3 \times 2 = 30$.
+
+(b) $1 - 0{,}95^{30} = 0{,}79$.
+
+(c) Non, car les données sont les mêmes. La vraie probabilité est plus petite que 0,79, mais bien plus grande que 0,05.
+
+(d) Le nombre d'essais, et un tableau de tous les résultats. Pas seulement le plus beau.
+:::
+
+### Exercices intermédiaires {.unnumbered}
+
+**Exercice 4.** Trois communes en ligne, A – B – C. La variable est $x = (0, 1, 2)'$. Il n'y a pas de constante. Le vrai modèle est $y = x + Wx$, sans choc. (a) Calculez $Wx$ et $y$. (b) Régressez $y$ sur $x$ seul. (c) Vérifiez la formule de la @prp-oubli. (d) Le vrai effet total est 2. Que dit la régression ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+(a) $Wx = (1, 1, 1)'$, donc $y = (1, 2, 3)'$.
+
+(b) $b = \dfrac{x'y}{x'x} = \dfrac{0 + 2 + 6}{0 + 1 + 4} = 1{,}6$.
+
+(c) $\beta + \dfrac{x'Wx}{x'x}\,\theta = 1 + \dfrac35 = 1{,}6$.
+
+(d) 1,6 : ni l'effet propre (1), ni l'effet total (2). Un mélange des deux.
+:::
+
+**Exercice 5.** Avec les notations de la @prp-choix, $r = 0{,}8$, $\beta = 0$ et $\gamma = 2$. (a) Quel est l'écart-type de $\hat\gamma$ ? (b) Quelle est, environ, la probabilité que $\hat\gamma$ soit significatif à 5 % ? (On donne : une normale centrée réduite dépasse 0,76 avec une probabilité de 0,22.) (c) Si l'on retire $z$, autour de quoi l'intervalle du petit modèle est-il centré ? (d) Pourquoi est-ce dangereux ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 5"}
+(a) $\dfrac{1}{\sqrt{1 - 0{,}64}} = 1{,}67$.
+
+(b) Le rapport $\hat\gamma/1{,}67$ est centré en $1{,}2$. Il dépasse 1,96 quand la normale dépasse 0,76 : probabilité 0,22. Le test rate donc $z$ presque quatre fois sur cinq.
+
+(c) Autour de $r\gamma = 1{,}6$, alors que $\beta = 0$.
+
+(d) L'intervalle est $1{,}6 \pm 1{,}96$ en moyenne. Il exclut 0 dans plus d'un tiers des cas, et l'on annonce un effet qui n'existe pas.
+:::
+
+**Exercice 6.** Voici deux phrases d'articles. A : « Nous estimons un SLX. » B : « Nous sommes partis du SDM. Le SLX est accepté ($p = 0{,}19$), le SAR et le SEM sont refusés. L'effet total est de −0,86 dans le SLX et de −0,81 dans le SDM. » (a) Laquelle est la plus honnête ? (b) Que nous apprend la comparaison de −0,86 et −0,81 ? (c) Que manque-t-il encore à B ? (d) Pour l'industrie, écrivez une phrase semblable, avec le @tbl-totaux5.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 6"}
+(a) B. Elle montre le chemin.
+
+(b) La conclusion ne dépend pas de la dernière étape. C'est rassurant.
+
+(c) L'effet dans la régression (−0,48), et les intervalles. Le lecteur doit voir ce qu'un autre chemin aurait donné.
+
+(d) « Nous sommes partis du SDM, et aucune simplification n'est acceptée à 5 %. L'effet total est de −1,57 dans le SDM, −1,38 dans le SLX et −1,32 dans le SAR. Il est négatif partout, mais sa taille dépend du modèle. »
+:::
+
+### Exercices avancés {.unnumbered}
+
+**Exercice 7 (démonstration).** On garde les notations de la @prp-choix. (a) Quelle est la largeur de l'intervalle à 95 % du petit modèle ? Du grand ? (b) Si l'on retire **toujours** $z$, calculez la probabilité que l'intervalle contienne $\beta$, avec $\Phi$ la fonction de répartition normale. (c) Que vaut-elle quand $r\gamma$ est grand ? (d) Pourquoi la couverture après un test ne tombe-t-elle jamais aussi bas ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 7"}
+(a) $2 \times 1{,}96$ et $\dfrac{2 \times 1{,}96}{\sqrt{1 - r^2}}$.
+
+(b) $\hat\beta_{\text{petit}} - \beta \sim N(r\gamma, 1)$. La probabilité est $\Phi(1{,}96 - r\gamma) - \Phi(-1{,}96 - r\gamma)$.
+
+(c) Elle tend vers 0.
+
+(d) Quand $\gamma$ est grand, le test garde presque toujours $z$. On utilise alors le grand modèle, dont l'intervalle est honnête. Le danger est au milieu.
+:::
+
+**Exercice 8 (recherche).** Vous voulez publier une étude sur le chômage de 48 wilayas. (a) Écrivez votre chemin en cinq lignes, **avant** d'ouvrir les données. (b) Quel grand modèle choisissez-vous, et pourquoi ? (c) Quels nombres donnerez-vous, même s'ils vous déplaisent ? (d) Comment mesurer l'honnêteté de votre intervalle ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 8"}
+(a) Exemple. 1. Deux variables, choisies par la théorie. 2. Une matrice de contiguïté, et une seconde pour vérifier. 3. On estime le SDM. 4. On teste SLX, SAR et SEM par le rapport de vraisemblance, avec des probabilités simulées. 5. On donne l'effet total dans les cinq modèles.
+
+(b) Le SDM, car il contient les quatre autres. Mais avec peu de variables, pour garder de l'information.
+
+(c) Les cinq effets totaux, les probabilités de la descente, et le résultat avec la seconde matrice.
+
+(d) On simule des cartes avec le modèle retenu, on refait **toute** la procédure sur chacune, et l'on compte les intervalles justes.
+:::
+
+**Vérifier les corrigés.** Le fichier `volumes/ECO5/code/05-exercices.py` refait tous ces calculs.

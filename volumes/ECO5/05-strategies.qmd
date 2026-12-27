@@ -1,0 +1,412 @@
+---
+title: "Du particulier au général, ou l'inverse ?"
+subtitle: "Tests, diagnostics et choix de modèle, chapitre 5"
+description: "Faire sa valise : partir vide et ajouter, ou partir pleine et retirer ? Et ce que coûte le fait d'avoir choisi."
+author: "Hicham Kebieche"
+date: 2026-12-27
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO5-05-strategies.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez suivre une stratégie de choix, et dire ce que ce choix coûte.
+
+**Il faut savoir** lire les [tests robustes](03-robustes.qmd) et le [rapport de vraisemblance](04-wald-rapport.qmd).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO5-05-strategies.pdf) et [le diaporama](../../telechargements/ECO5-05-diaporama.pdf).
+:::
+:::
+
+## L'intuition : faire sa valise
+
+Vous partez en voyage. Il y a deux façons de faire sa valise.
+
+**Partir vide, et ajouter.** On met une chemise. Manque-t-il quelque chose ? On ajoute un pull. La valise reste légère. Mais on peut oublier l'essentiel : personne ne crie « et le passeport ? ».
+
+**Partir pleine, et retirer.** On met tout. Puis on enlève ce qui ne sert pas. Rien n'est oublié. Mais la valise est lourde, et l'on s'arrête parfois trop tôt.
+
+En économétrie, la valise vide est la **régression ordinaire**. La valise pleine est le **SDM**. On **monte** de l'une vers l'autre, ou l'on **descend**.
+
+Ce chapitre pose deux questions. Quel chemin trouve le bon modèle ? Et, plus grave : une fois le modèle choisi, peut-on croire ses intervalles ?
+
+## Les définitions
+
+::: {#def-montee}
+## Monter : du particulier au général
+
+On part d'un petit modèle. On le teste avec les [tests du multiplicateur de Lagrange](03-robustes.qmd). S'ils sonnent, on agrandit.
+:::
+
+::: {#def-descente}
+## Descendre : du général au particulier
+
+On part d'un grand modèle. On teste chaque simplification par un [rapport de vraisemblance](04-wald-rapport.qmd). On garde la plus simple que les données acceptent.
+:::
+
+Pour comparer, il faut des règles précises. Voici les nôtres, au seuil de 5 %.
+
+- **Monter.** C'est la règle classique du chapitre 3. Si les deux tests simples sonnent, le plus grand des deux tests robustes décide.
+- **Descendre.** Du SDM, on teste le SLX, le SAR et le SEM. On va vers celui qui a la plus grande probabilité critique, si elle dépasse 5 %. Puis on teste s'il peut descendre jusqu'à la régression.
+- **Voisines d'abord.** On teste l'ajout des caractéristiques des voisines, par un test F. Si elles comptent, on les garde. Puis on applique les tests de Lagrange. S'ils sonnent, on va au SDM.
+
+La troisième règle est la nôtre. Elle suit le conseil du chapitre 3.
+
+::: {#def-couverture}
+## Intervalle honnête
+
+Un intervalle à 95 % est **honnête** s'il contient la vraie valeur dans 95 % des échantillons, **toute la procédure comprise** : la recherche du modèle, puis l'estimation.
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Deux valises, à la main
+
+Cent régions, deux variables. Les log-vraisemblances sont **inventées**.
+
+| Modèle | Régression | SLX | SAR | SEM | SDM |
+|:------|--:|--:|--:|--:|--:|
+| Log-vraisemblance | −140,0 | −133,0 | −138,6 | −139,2 | −132,4 |
+
+: Cinq modèles, les mêmes données {#tbl-main}
+
+**Aïcha monte.** Elle compare la régression au SAR : $2 \times (140{,}0 - 138{,}6) = 2{,}8$. C'est moins que 3,84. Puis au SEM : $1{,}6$. Rien ne sonne. **Elle garde la régression.** « Il n'y a pas d'espace dans mes données. »
+
+**Bilal descend.** Il part du SDM.
+
+- Vers le SAR : $2 \times (138{,}6 - 132{,}4) = 12{,}4$. C'est plus que 5,99. Refusé.
+- Vers le SEM : $13{,}6$. Refusé.
+- Vers le SLX : $2 \times (133{,}0 - 132{,}4) = 1{,}2$. C'est moins que 3,84. **Accepté.**
+- Du SLX vers la régression : $2 \times (140{,}0 - 133{,}0) = 14{,}0$. C'est plus que 5,99. Refusé.
+
+**Il garde le SLX.** « Les caractéristiques des voisines comptent. »
+
+Les données sont les mêmes. Les calculs sont justes. Les conclusions sont opposées. Aïcha n'a jamais regardé dans la direction du SLX : elle n'a pas pu voir ce qu'elle oubliait.
+
+## Ce qui est toujours vrai
+
+::: {#prp-oubli}
+## Oublier trompe, ajouter fatigue
+
+Si le vrai modèle est $y = X\beta + WX\theta + \varepsilon$, la régression sur $X$ seul donne
+$$
+\operatorname{E}(b) = \beta + (X'X)^{-1}X'WX\,\theta .
+$$
+Si le vrai modèle est $y = X\beta + \varepsilon$, la régression sur $X$ et $WX$ donne encore $\operatorname{E}(b) = \beta$, mais avec une variance au moins aussi grande.
+:::
+
+::: {.proof}
+$b = (X'X)^{-1}X'y$. On remplace $y$, et l'on prend la moyenne. Pour le second point, $\theta = 0$ est un cas permis du grand modèle, donc il est sans biais. Le théorème de Gauss-Markov dit que $b$ calculé sur $X$ seul a la plus petite variance parmi les estimateurs linéaires sans biais.
+:::
+
+Voilà le dilemme. La petite valise risque un **biais**. La grande donne des intervalles **larges**.
+
+::: {#prp-alertes}
+## Plus on teste, plus on se trompe
+
+Avec $k$ tests au seuil $\alpha$, la probabilité d'au moins une fausse alerte ne dépasse pas $k\alpha$. Si les tests sont indépendants, elle vaut $1 - (1 - \alpha)^k$.
+:::
+
+::: {.proof}
+La probabilité d'une réunion ne dépasse pas la somme des probabilités. Si les tests sont indépendants, aucun ne sonne avec la probabilité $(1 - \alpha)^k$.
+:::
+
+Avec trois tests indépendants à 5 %, on a déjà 14 %. Avec dix, 40 %.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+::: {#prp-choix}
+## Choisir déforme la suite
+
+On régresse $y$ sur $x$ et $z$, de longueur 1 et de corrélation $r$, avec $\sigma = 1$ connu. Leurs vrais coefficients sont $\beta$ et $\gamma$. Soit $\hat\gamma$ l'estimateur de $\gamma$ dans le grand modèle. Les deux estimateurs de $\beta$ sont liés par
+$$
+\hat\beta_{\text{grand}} = \hat\beta_{\text{petit}} - r\,\hat\gamma, \qquad \hat\beta_{\text{petit}} \sim N(\beta + r\gamma,\ 1),
+$$
+et $\hat\beta_{\text{petit}}$ est indépendant de $\hat\gamma$.
+:::
+
+::: {.proof}
+La première égalité est l'équation normale $x'y = \hat\beta_{\text{grand}} + r\hat\gamma$, car $\hat\beta_{\text{petit}} = x'y$. Sa moyenne est $\beta + r\gamma$ et sa variance est 1. Dans le grand modèle, $\operatorname{cov}(\hat\beta_{\text{grand}}, \hat\gamma) = -\frac{r}{1 - r^2}$ et $\operatorname{Var}(\hat\gamma) = \frac{1}{1 - r^2}$. Donc $\operatorname{cov}(\hat\beta_{\text{petit}}, \hat\gamma) = -\frac{r}{1 - r^2} + \frac{r}{1 - r^2} = 0$. Tout est normal : corrélation nulle veut dire indépendance.
+:::
+
+Lisons ce résultat. On garde $z$ si $\hat\gamma$ est « significatif ». Sinon, on le retire, et l'on annonce l'intervalle du petit modèle. Mais cet intervalle est centré autour de $\beta + r\gamma$, **pas** autour de $\beta$. Il est étroit, précis, et au mauvais endroit.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![La part des intervalles « à 95 % » qui contiennent la vérité, quand un test a d’abord choisi le modèle. Calcul exact, d’après la proposition « Choisir déforme la suite ».](../../images/eco5-couverture.svg){#fig-couverture fig-alt="Trois courbes. Avec une corrélation de 0,5, la couverture descend à 87 %. Avec 0,7, à 73 %. Avec 0,9, à 38 %. Le creux est atteint quand l’effet oublié est moyen, entre 2 et 4."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![La part des intervalles « à 95 % » qui contiennent la vérité, quand un test a d’abord choisi le modèle. Calcul exact, d’après la proposition « Choisir déforme la suite ».](../../images/eco5-couverture.pdf){#fig-couverture width=80%}
+:::
+
+**Le pire est au milieu.** Si l'effet oublié est nul, on ne risque presque rien. S'il est énorme, le test le voit toujours. S'il est **moyen**, le test le rate souvent, et l'intervalle ment. Avec une corrélation de 0,9, un « 95 % » peut valoir **38 %**.
+
+Or chez nous, $X$ et $WX$ sont corrélés : les voisines se ressemblent. @leeb2005 montrent que ce problème ne disparaît pas simplement avec beaucoup de données.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Application : trois études, trois chemins
+
+| Étude | Monter | Descendre | Voisines d'abord |
+|:---------|:-------|:-------|:-------|
+| Densité de PME | régression | **SLX** | **SLX** |
+| Emploi industriel | SAR | SDM | SDM |
+| Crédits d'eau | SAR | SAR | SAR |
+
+: Le modèle où chaque chemin s'arrête {#tbl-chemins}
+
+**Pour les PME, c'est l'histoire d'Aïcha et Bilal.** En montant, rien ne sonne. En descendant, le SLX est accepté ($p = 0{,}19$), et la régression est refusée.
+
+**Pour l'industrie, la descente s'arrête tout en haut.** Le SLX est refusé de peu ($p = 0{,}048$), le SAR aussi ($p = 0{,}033$). Avec des probabilités simulées, [ECO3](../ECO3/01-famille.qmd) trouvait 0,08 et 0,07 : les deux seraient acceptés. Le chemin tient à un cheveu.
+
+**Pour l'eau, les trois chemins sont d'accord, et cela ne prouve rien.** La descente choisit le SAR ($p = 0{,}27$) plutôt que le SEM ($p = 0{,}26$). C'est presque un tirage au sort.
+
+### Que change le chemin ?
+
+Regardons ce qui intéresse l'économiste : l'effet total de l'analphabétisme.
+
+| | PME | Industrie | Eau |
+|:--------|--------:|--------:|--------:|
+| Régression | −0,48 | −0,89 | 0,04 |
+| SLX | **−0,86** | −1,38 | −0,18 |
+| SAR | −0,54 | −1,32 | 0,07 |
+| SEM | −0,52 | −0,60 | 0,09 |
+| SDM | −0,81 | **−1,57** | −0,34 |
+
+: Effet total de 10 points d'analphabétisme de plus partout, sur le logarithme de $y$ {#tbl-totaux5}
+
+Pour les PME, le chemin montant annonce −0,48. Le chemin descendant annonce −0,86, **près du double**. Pour l'industrie, on va de −0,60 à −1,57. Le choix du chemin pèse plus que beaucoup de décisions dont on parle davantage.
+
+### Deux chemins, deux cartes
+
+Imaginons que l'analphabétisme baisse de 5 points à Djelfa. Que prévoit chaque modèle pour la densité de PME ?
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Densité de PME : effet prévu d’une baisse de 5 points de l’analphabétisme à Djelfa, en %. À gauche, le modèle du chemin montant. À droite, celui du chemin descendant.](../../images/eco5-djelfa.svg){#fig-djelfa fig-alt="Deux cartes. À gauche, seule Djelfa change, de 27 %. À droite, Djelfa gagne 17 % et ses huit voisines gagnent en moyenne 4,7 %, avec 7,0 % à Laghouat."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Densité de PME : effet prévu d’une baisse de 5 points de l’analphabétisme à Djelfa, en %. À gauche, le modèle du chemin montant. À droite, celui du chemin descendant.](../../images/eco5-djelfa.pdf){#fig-djelfa width=96%}
+:::
+
+En montant, on dit au ministre : « investissez à Djelfa, seule Djelfa en profitera ». En descendant : « huit wilayas voisines en profiteront aussi, de 4,7 % en moyenne ». **La carte dépend du chemin.**
+
+Ces cartes montrent ce que chaque **modèle** prévoit. Elles ne prouvent pas qu'une telle politique aurait cet effet.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez une étude, ou fabriquez un monde. Comparez les trois chemins. La carte montre l'effet prévu d'une baisse de 5 points à Djelfa.
+
+```{=html}
+<section class="atelier" aria-label="Trois chemins">
+<div class="at-reg">
+<div><label for="va-s">Données</label><select id="va-s"><option value="PME">Densité de PME 2022</option><option value="industrie">Emploi industriel 2014</option><option value="eau">Crédits d’eau 2006-2017</option><option value="sim">Un monde simulé</option></select></div>
+<div><label for="va-m">Carte du chemin</label><select id="va-m"><option value="0">monter</option><option value="1" selected>descendre</option><option value="2">voisines d’abord</option></select></div>
+<div><label for="va-l">Vrai λ (simulé) : <output id="va-lo"></output></label><input type="range" id="va-l" min="0" max="0.8" step="0.1" value="0"></div>
+<div><label for="va-r">Vrai ρ (simulé) : <output id="va-ro"></output></label><input type="range" id="va-r" min="0" max="0.8" step="0.1" value="0"></div>
+<div><label for="va-t">Effet direct des voisines (simulé) : <output id="va-to"></output></label><input type="range" id="va-t" min="0" max="1" step="0.25" value="1"></div>
+<div><button type="button" id="va-n">Nouvelle carte simulée</button></div>
+</div>
+<table id="va-h"><thead><tr><th scope="col">Chemin</th><th scope="col">Modèle</th><th scope="col">Effet total</th></tr></thead><tbody></tbody></table>
+<svg id="va-svg" role="img" aria-label="Carte des 48 wilayas : effet prévu d’une baisse de l’analphabétisme à Djelfa."></svg>
+<ul class="no-leg"><li><i style="background:#F7F9F7"></i>moins de 0,5 %</li><li><i style="background:#A9D0A0"></i>0,5 à 3 %</li><li><i style="background:#5DA36C"></i>3 à 10 %</li><li><i style="background:#1F6B46"></i>plus de 10 %</li><li><i style="background:#C9500F"></i>baisse</li></ul>
+<p class="at-dit" id="va-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco5-05.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Le tournoi
+
+On fabrique des mondes dont on connaît la vérité. Chaque stratégie cherche. On compte.
+
+### Qui trouve la vérité ?
+
+| Vérité | Monter | Descendre | Voisines d'abord |
+|:----------|--:|--:|--:|
+| Régression | **92 %** | 82 % | 87 % |
+| SLX | 0 % | **69 %** | **69 %** |
+| SAR, $\rho = 0{,}5$ | **69 %** | 57 % | 31 % |
+| SEM, $\lambda = 0{,}5$ | 41 % | 40 % | 36 % |
+| SDM | 0 % | 5 % | **32 %** |
+
+: Part des cartes où la stratégie choisit le vrai modèle. 48 wilayas, 4 000 cartes par vérité {#tbl-trouve}
+
+**Aucun chemin ne gagne partout.** Monter est le meilleur si la vérité est simple, ou si c'est un SAR. Descendre est bien meilleur si les caractéristiques des voisines comptent.
+
+Le 0 % de la montée n'est pas une surprise : sa règle ne propose jamais le SLX. **On ne trouve pas ce que l'on ne cherche pas.**
+
+Personne ne trouve le SEM ou le SDM à tous les coups. Avec 48 wilayas, l'information manque.
+
+| Vérité | Monter | Descendre | Voisines d'abord |
+|:----------|--:|--:|--:|
+| Régression | 92 % | 87 % | 88 % |
+| SLX | 0 % | **94 %** | **94 %** |
+| SAR, $\rho = 0{,}5$ | **96 %** | 94 % | 2 % |
+| SEM, $\lambda = 0{,}5$ | **96 %** | 89 % | 85 % |
+| SDM | 0 % | 87 % | **99 %** |
+
+: La même chose avec 240 territoires : cinq copies de l'Algérie, 1 000 cartes {#tbl-trouve240}
+
+**Avec plus de territoires, la descente devient la plus sûre** : 87 % au moins, partout. Notre règle, « voisines d'abord », montre son défaut : face à un vrai SAR, elle choisit le SDM dans 96 % des cartes. Ce n'est pas faux, car le SDM contient le SAR. Mais la valise est trop lourde.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+### Peut-on croire l'intervalle ?
+
+On regarde maintenant l'intervalle à 95 % de l'effet total, calculé dans le modèle choisi, comme on le fait dans un article.
+
+| Vérité | Monter | Descendre | Voisines d'abord | Toujours le SDM | Vérité connue |
+|:--------|--:|--:|--:|--:|--:|
+| Régression | 93 % | 90 % | 91 % | 90 % | 95 % |
+| SLX | **34 %** | 76 % | 73 % | 89 % | 95 % |
+| SAR | 68 % | 70 % | 68 % | 88 % | 87 % |
+| SEM | 89 % | 86 % | 86 % | 90 % | 92 % |
+| SDM | 80 % | 82 % | 81 % | 87 % | 87 % |
+
+: Part des intervalles « à 95 % » qui contiennent le vrai effet total. 48 wilayas {#tbl-couvre}
+
+**Après une recherche, un « 95 % » vaut souvent 70 à 80 %.** Et 34 % dans le pire cas : on monte, et la vérité est un SLX.
+
+**Même en connaissant la vérité, on n'a pas toujours 95 %.** Pour un SAR, 87 % : la formule de l'écart-type est approchée avec 48 wilayas.
+
+**Ne pas choisir protège.** « Toujours le SDM » donne entre 87 % et 90 % partout. C'est la seule colonne sans mauvaise surprise.
+
+### Et la précision ?
+
+| Vérité | Monter | Descendre | Voisines d'abord | Toujours le SDM |
+|:--------|--:|--:|--:|--:|
+| Régression | 12 % | 13 % | 13 % | 19 % |
+| SLX | **31 %** | 12 % | 13 % | 10 % |
+| SAR | 23 % | 21 % | 23 % | 19 % |
+| SEM | 18 % | 19 % | 20 % | **36 %** |
+| SDM | 19 % | 14 % | 14 % | 13 % |
+
+: Erreur médiane sur l'effet total, en % de sa vraie valeur. 48 wilayas {#tbl-erreur}
+
+Le SDM a un prix. Si la vérité est un SEM, son erreur double : 36 % au lieu de 18 %. C'est la valise lourde.
+
+```{=latex}
+\needspace{13\baselineskip}
+```
+
+::: {.callout-important title="Que faire, alors ?"}
+1. **Écrivez** votre chemin avant de commencer, et suivez-le.
+2. Regardez toujours vers le **SLX**. C'est l'oubli le plus coûteux.
+3. Donnez l'effet total dans **tous** les modèles essayés, avec l'intervalle du SDM à côté de celui du modèle choisi.
+4. Si la conclusion change avec le modèle, dites-le. C'est un résultat.
+:::
+
+## Les pièges
+
+**Cacher la recherche.** Écrire « nous estimons un SLX » après avoir essayé cinq modèles donne au lecteur un intervalle trop étroit. @freedman1983 montre un cas extrême : on part de variables sans aucun lien avec $y$, on garde les plus fortes, et la régression finale paraît excellente.
+
+**Croire que la descente est magique.** Elle ne vaut que si le grand modèle contient la vérité. Un SDM sans la bonne variable, ou avec une mauvaise matrice $W$, est une grande valise sans passeport.
+
+**Partir d'une valise trop pleine.** Avec dix variables, le SDM a vingt pentes. Avec 48 wilayas, il ne reste presque plus d'information. Il faut d'abord choisir les variables par la théorie.
+
+**Changer de chemin en route.** Si l'on monte, puis que l'on descend, puis que l'on garde le plus joli résultat, aucune des lignes de ce chapitre ne s'applique.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait l'exemple, la courbe de couverture, les trois études, le tournoi et la carte.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco5-05-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco5-05-r.qmd >}}
+
+:::
+
+Le programme en R estime les cinq modèles, leurs effets totaux et les tests de la descente. Le tournoi n'est fait qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Une stratégie de choix est un estimateur comme un autre. Elle a un biais, une variance, et ses intervalles se vérifient. On la juge sur **toute** la chaîne.
+
+**Sens économique.** Le chemin change la recommandation. Pour les PME, il décide si les voisines profitent d'une politique d'instruction. Une question aussi importante ne doit pas dépendre d'un seuil à 5 %. On montre les deux cartes, et l'on discute le mécanisme.
+
+**Ce que l'on ne peut pas conclure.** « La descente a choisi le SLX » ne prouve pas que le SLX est vrai. Dans notre tournoi, avec un vrai SAR et 48 wilayas, elle choisit le SLX dans 15 % des cartes.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- Le tournoi utilise une carte, deux variables, des chocs normaux et une force choisie pour chaque vérité. D'autres choix changeraient les scores.
+- Nos trois règles n'ont pas le même taux de fausses alertes : 8 %, 18 % et 13 % quand la vérité est la régression. Une partie des écarts vient de là.
+- Les 240 territoires sont cinq copies séparées de l'Algérie.
+- Tous les résultats dépendent de $W$.
+- Les variables explicatives datent de 2008, et les études de 2014, 2022 et 2006 à 2017.
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet.
+
+## Exercices
+
+{{< include exercices/_05.qmd >}}
+
+## Pour aller plus loin
+
+Le débat a eu lieu en économétrie spatiale. @florax2003 comparent les deux stratégies. @hendry2006 critique la comparaison : les deux règles n'ont pas le même taux de fausses alertes. Dans leur réponse, @florax2006 corrigent ce point, et trouvent encore que la montée est meilleure quand la vérité est un SAR. Notre tournoi va dans le même sens. @mur2009 ajoutent des résultats. @elhorst2010 rappelle l'argument en faveur du SDM. Hors de l'espace, @hoover1999 simulent la descente et la trouvent plutôt bonne. @lovell1983 est un texte connu sur la fouille des données.
+
+Jusqu'ici, nos tests ont supposé des chocs de même taille et des variables bien séparées. Que se passe-t-il sinon ? C'est le sujet du chapitre 6.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. **Monter** risque d'oublier. **Descendre** risque de trop garder.
+2. On ne trouve pas ce que l'on ne cherche pas : regardez toujours vers le SLX.
+3. Aucun chemin ne gagne partout avec 48 wilayas.
+4. Après une recherche, un intervalle « à 95 % » contient souvent la vérité dans 70 à 80 % des cas seulement.
+5. Donnez l'effet dans **tous** les modèles essayés.
+6. Écrivez votre chemin **avant** de regarder les résultats.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
