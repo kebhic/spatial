@@ -1,0 +1,423 @@
+---
+title: "AIC, BIC et comparaison"
+subtitle: "Tests, diagnostics et choix de modèle, chapitre 7"
+description: "Le costume trop ajusté : combien coûte un paramètre de plus, et que vaut une petite différence ?"
+author: "Hicham Kebieche"
+date: 2026-12-27
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO5-07-criteres.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez comparer des modèles par AIC et BIC, et dire quand l'écart ne veut rien dire.
+
+**Il faut savoir** lire un [rapport de vraisemblance](04-wald-rapport.qmd).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO5-07-criteres.pdf) et [le diaporama](../../telechargements/ECO5-07-diaporama.pdf).
+:::
+:::
+
+## L'intuition : le costume trop ajusté
+
+Un tailleur vous fait un costume. Il prend trois mesures. Le costume va bien. Il en prend trente. Le costume suit chaque pli de votre corps, **ce jour-là**.
+
+Le lendemain, vous respirez un peu plus fort. Le costume simple va encore. Le costume parfait craque.
+
+Un modèle avec beaucoup de paramètres est ce costume. Il suit la carte d'aujourd'hui, **y compris son hasard**. Sur une autre carte, il va moins bien.
+
+La vraisemblance mesure le costume le jour de l'essayage. Elle préfère donc toujours le plus grand modèle. Il faut lui faire payer **chaque paramètre**. Mais à quel prix ? AIC et BIC donnent deux prix différents, car ils ne cherchent pas la même chose.
+
+Ces critères ont un avantage sur les tests. Ils comparent des modèles **non emboîtés**, comme un SAR et un SEM.
+
+## Les définitions
+
+Soit $L$ la log-vraisemblance maximale d'un modèle, $k$ son nombre de paramètres, **variance comprise**, et $n$ le nombre de territoires.
+
+::: {#def-criteres}
+## Les trois critères
+
+$$
+\mathrm{AIC} = -2L + 2k, \qquad \mathrm{AICc} = \mathrm{AIC} + \frac{2k(k + 1)}{n - k - 1}, \qquad \mathrm{BIC} = -2L + k\ln n .
+$$
+On préfère le modèle qui a le **plus petit** critère.
+:::
+
+L'AIC fait payer 2 par paramètre. Le BIC fait payer $\ln n$ : 3,9 pour 48 wilayas, 6,9 pour 1 000 communes. L'AICc corrige l'AIC quand $n$ est petit.
+
+Seules les **différences** comptent. On note $\Delta_m$ l'écart entre le modèle $m$ et le meilleur.
+
+::: {#def-poids}
+## Les poids
+
+$$
+p_m = \frac{\exp(-\Delta_m/2)}{\sum_j\exp(-\Delta_j/2)} .
+$$
+Leur somme vaut 1. Un poids compare les modèles de la liste **entre eux**.
+:::
+
+```{=latex}
+\needspace{9\baselineskip}
+```
+
+| Question | Critère |
+|:-------------------------|:----------|
+| Quel modèle prédira le mieux une carte **nouvelle** ? | AIC, AICc |
+| Quel modèle est le **vrai**, s'il est dans la liste ? | BIC |
+
+: Deux critères, deux questions {#tbl-questions}
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Cinq costumes, à la main
+
+Reprenons les données d'Aïcha et Bilal ([chapitre 5](05-strategies.qmd)). Il y a 100 régions, et les nombres sont **inventés**. Ici, $\ln 100 = 4{,}6$.
+
+| Modèle | $L$ | $k$ | AIC | $\Delta$ | Poids | BIC | $\Delta$ | Poids |
+|:------|---:|--:|---:|---:|---:|---:|---:|---:|
+| Régression | −140,0 | 4 | 288,0 | 10,0 | 0,00 | 298,4 | 4,8 | 0,07 |
+| **SLX** | −133,0 | 6 | **278,0** | 0 | **0,59** | **293,6** | 0 | **0,75** |
+| SAR | −138,6 | 5 | 287,2 | 9,2 | 0,01 | 300,2 | 6,6 | 0,03 |
+| SEM | −139,2 | 5 | 288,4 | 10,4 | 0,00 | 301,4 | 7,8 | 0,02 |
+| SDM | **−132,4** | 7 | 278,8 | 0,8 | 0,40 | 297,0 | 3,4 | 0,14 |
+
+: AIC, BIC et poids {#tbl-main7}
+
+**Étape 1.** Le SDM a la plus grande vraisemblance. C'est normal : il contient les autres.
+
+**Étape 2.** Pour le SLX, $\mathrm{AIC} = 266 + 12 = 278$. Pour le SDM, $264{,}8 + 14 = 278{,}8$. Le septième paramètre gagne 1,2 et coûte 2.
+
+**Étape 3.** Les poids de l'AIC : $\exp(0) = 1$ pour le SLX, $\exp(-0{,}4) = 0{,}67$ pour le SDM, et presque rien pour les autres. La somme est 1,69. Donc 0,59 et 0,40.
+
+**Conclusion.** Entre SLX et SDM, l'AIC hésite : 0,8 d'écart, ce n'est rien. Mais il est clair sur un point : les modèles **sans** $WX$ sont loin derrière.
+
+## Ce qui est toujours vrai
+
+::: {#prp-optimisme}
+## Pourquoi payer 2 par pente ?
+
+Dans une régression juste, avec $q$ pentes et une variance $\sigma^2$ connue, soit $\hat y$ les valeurs prévues. Soit $y^*$ une carte **nouvelle**, avec les mêmes $X$ et de nouveaux chocs. Alors
+$$
+\operatorname{E}\frac{\lVert y^* - \hat y\rVert^2}{\sigma^2} - \operatorname{E}\frac{\lVert y - \hat y\rVert^2}{\sigma^2} = 2q .
+$$
+:::
+
+::: {.proof}
+Notons $H = X(X'X)^{-1}X'$, de trace $q$. Sur la carte d'aujourd'hui, $y - \hat y = (I_n - H)\varepsilon$, donc la première somme des carrés vaut en moyenne $(n - q)\sigma^2$. Sur la carte nouvelle, $y^* - \hat y = \varepsilon^* - H\varepsilon$. Les deux chocs sont indépendants : la moyenne est $(n + q)\sigma^2$. La différence est $2q\sigma^2$.
+:::
+
+Le modèle se note **lui-même**, et il se note trop bien. Son indulgence est de 2 par paramètre. L'AIC retire cette indulgence. Quand la variance est estimée, l'indulgence est plus forte. L'AICc donne alors la correction pour la régression [@hurvich1989].
+
+::: {#prp-seuil}
+## Un critère est un test déguisé
+
+Un grand modèle a $q$ paramètres de plus qu'un petit, qu'il contient. L'AIC choisit le grand si $LR > 2q$. Le BIC le choisit si $LR > q\ln n$.
+:::
+
+::: {.proof}
+L'écart d'AIC, petit moins grand, vaut
+
+$$
+2(L_{\text{grand}} - L_{\text{petit}}) - 2q = LR - 2q .
+$$
+Il est positif si $LR > 2q$. De même pour le BIC.
+:::
+
+| Prix, vu comme un test | 1 paramètre | 2 paramètres |
+|:------------------|--:|--:|
+| AIC : seuil et fausses alertes | 2 ; **15,7 %** | 4 ; 13,5 % |
+| BIC, 48 wilayas | 3,87 ; **4,9 %** | 7,74 ; 2,1 % |
+| Test à 5 % | 3,84 ; 5 % | 5,99 ; 5 % |
+
+: Avec 48 wilayas et un paramètre, le BIC est presque le test à 5 % {#tbl-prix7}
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+::: {#prp-coherence}
+## Le BIC finit par trouver, l'AIC garde un doute
+
+On compare deux modèles emboîtés, avec un paramètre de plus dans le grand. Si le petit est vrai et si $n$ augmente, la probabilité que le BIC choisisse le grand tend vers 0. Celle de l'AIC reste à 15,7 %.
+:::
+
+::: {.proof}
+Si le petit modèle est vrai, $LR$ suit un khi-deux à 1 degré quand $n$ est grand. L'AIC se trompe si $LR > 2$ : probabilité 0,157, quel que soit $n$. Le BIC se trompe si $LR > \ln n$, un seuil qui monte sans fin.
+:::
+
+Et si le grand modèle est vrai ? $LR$ grandit comme $n$, plus vite que $\ln n$. Le BIC le trouve aussi, mais plus tard que l'AIC.
+
+::: {#prp-memey}
+## Le même y, toujours
+
+Deux vraisemblances ne se comparent que si elles parlent des mêmes nombres. Un modèle de $\ln y$, de log-vraisemblance $L_{\ln}$, donne pour $y$ la log-vraisemblance
+$$
+L_{\ln} - \sum_i\ln y_i .
+$$
+:::
+
+::: {.proof}
+Si $z = \ln y$ a la densité $f$, alors $y$ a la densité $f(\ln y)\cdot\frac1y$. On prend le logarithme, et l'on additionne sur les territoires.
+:::
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Application : trois études
+
+| | PME, AIC | BIC | Industrie, AIC | BIC | Eau, AIC | BIC |
+|:------|---:|---:|---:|---:|---:|---:|
+| Régression | 35,7 | 43,2 | 82,9 | 90,4 | 69,3 | 76,7 |
+| SLX | **21,2** | **32,4** | 73,1 | 84,3 | 69,6 | 80,8 |
+| SAR | 36,1 | 45,4 | 74,0 | **83,4** | **66,3** | **75,6** |
+| SEM | 37,6 | 47,0 | 78,0 | 87,4 | 66,4 | 75,7 |
+| SDM | 21,4 | 34,5 | **71,2** | 84,3 | 67,6 | 80,7 |
+
+: Deux critères, trois études. En gras, le plus petit {#tbl-criteres}
+
+**PME : une réponse claire.** SLX et SDM sont seuls en tête, avec 14 points d'avance. Tous deux contiennent les caractéristiques des voisines. C'est la conclusion des six premiers chapitres.
+
+**Industrie : les deux critères se contredisent.** L'AIC choisit le SDM. Le BIC choisit le SAR. Ce n'est pas une erreur. L'AIC paie peu et garde beaucoup. Le BIC paie cher et préfère simple. Et les écarts sont petits : trois modèles tiennent en 3 points d'AIC, et en 1 point de BIC.
+
+**Eau : un match nul.** SAR et SEM sont à 0,1 point. Même la régression n'est qu'à 3 points.
+
+### Que veut dire un petit écart ?
+
+On lit souvent : « un écart de moins de 2 est faible ». Vérifions pour nos données. Fabriquons des cartes avec le SEM estimé, puis avec le SAR estimé. Quel écart donne le hasard ?
+
+| | PME | Industrie | Eau |
+|:--------------|--:|--:|--:|
+| Avantage du SAR sur le SEM | 1,6 | 4,0 | 0,1 |
+| Un vrai SEM en donne autant | 8 % | **2 %** | 38 % |
+
+: L'écart SAR contre SEM, jugé par simulation. 5 000 cartes {#tbl-ecart7}
+
+Pour l'industrie, 4 points sont rares si le SEM est vrai. Pour l'eau, 0,1 point ne dit rien. **La simulation remplace la règle toute faite.**
+
+@vuong1989 a donné un test général pour des modèles non emboîtés. Sa théorie ordinaire suppose des observations indépendantes. Nos wilayas ne le sont pas. Nous préférons donc simuler.
+
+### Le vainqueur tient-il sans une wilaya ?
+
+On retire une wilaya, on recalcule $W$ et les cinq modèles. Le vainqueur change-t-il ? On recommence pour chacune des 48.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Le modèle qui gagne quand on retire la wilaya. En clair, le vainqueur ne change pas. À gauche, l’industrie avec le BIC. À droite, l’eau avec l’AIC.](../../images/eco5-vainqueur.svg){#fig-vainqueur fig-alt="Deux cartes. Industrie avec le BIC : le SAR gagne presque partout, mais le SLX gagne sans Adrar, Alger, Tamanrasset et six autres wilayas, et le SDM sans Jijel. Eau avec l’AIC : le SEM gagne sans Illizi, Ouargla, Ghardaïa et sept autres, le SLX sans Adrar ou Tamanrasset, le SDM sans Constantine ou Relizane."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Le modèle qui gagne quand on retire la wilaya. En clair, le vainqueur ne change pas. À gauche, l’industrie avec le BIC. À droite, l’eau avec l’AIC.](../../images/eco5-vainqueur.pdf){#fig-vainqueur width=96%}
+:::
+
+| Le vainqueur change sans… | PME | Industrie | Eau |
+|:--------------|--:|--:|--:|
+| AIC | 11 wilayas | 2 | **14** |
+| BIC | **0** | 10 | 12 |
+
+: Combien de wilayas peuvent, à elles seules, changer le vainqueur ? {#tbl-sans7}
+
+Pour les PME, le BIC choisit toujours le SLX. L'AIC passe 11 fois du SLX au SDM, qui contient lui aussi $WX$ : la conclusion ne change pas. Pour l'eau, retirer **une** wilaya sur 48 change le vainqueur 14 fois. « Le meilleur modèle est le SAR » est une phrase sans valeur.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Changez le **prix d'un paramètre**. À 0, seule la vraisemblance compte. À 2, c'est l'AIC. À 3,87, c'est le BIC. Regardez quel modèle gagne, et la carte des wilayas qui changent le vainqueur.
+
+```{=html}
+<section class="atelier" aria-label="Le prix d’un paramètre">
+<div class="at-reg">
+<div><label for="ak-s">Étude</label><select id="ak-s"><option value="industrie">Emploi industriel 2014</option><option value="PME">Densité de PME 2022</option><option value="eau">Crédits d’eau 2006-2017</option></select></div>
+<div><label for="ak-p">Prix d’un paramètre : <output id="ak-po"></output></label><input type="range" id="ak-p" min="0" max="10" step="0.1" value="2"></div>
+<div><button type="button" id="ak-a">AIC</button> <button type="button" id="ak-b">BIC</button></div>
+</div>
+<svg id="ak-h" viewBox="0 0 560 220" role="img" aria-label="Poids des cinq modèles."></svg>
+<svg id="ak-svg" role="img" aria-label="Carte : le modèle qui gagne quand on retire chaque wilaya."></svg>
+<ul class="no-leg"><li><i style="background:#8B959B"></i>régression</li><li><i style="background:#1F6B46"></i>SLX</li><li><i style="background:#C9500F"></i>SAR</li><li><i style="background:#0B6170"></i>SEM</li><li><i style="background:#6B4C9A"></i>SDM</li><li><i style="background:#F7F9F7"></i>pas de changement</li></ul>
+<p class="at-dit" id="ak-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco5-07.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Que valent ces critères ?
+
+### L'indulgence, mesurée
+
+On estime chaque modèle sur une carte simulée. On le note sur elle, puis sur une carte nouvelle. L'écart est l'indulgence. La vérité est ici la régression.
+
+| 48 wilayas | Régression | SLX | SAR | SEM | SDM |
+|:----------|--:|--:|--:|--:|--:|
+| Indulgence mesurée | 8,8 | 13,9 | 11,8 | 13,0 | **18,4** |
+| Prix de l'AIC, $2k$ | 8 | 12 | 10 | 10 | 14 |
+| Prix de l'AICc | 8,9 | 14,0 | 11,4 | 11,4 | 16,8 |
+
+: Ce que l'on devrait payer, et ce que l'on paie. 8 000 cartes {#tbl-indulgence}
+
+**L'AIC fait payer trop peu avec 48 wilayas.** Pour le SDM, l'indulgence est de 18,4, et l'AIC retire 14. L'AICc fait mieux : il est juste pour la régression et le SLX. Pour les modèles spatiaux, il est encore un peu trop doux. Avec 240 territoires, les trois nombres se rapprochent : 15,1, 14 et 14,5 pour le SDM.
+
+**Avec 48 wilayas, préférez l'AICc à l'AIC.**
+
+### Qui trouve le vrai modèle ?
+
+| Vérité | AIC | AICc | BIC | AIC, 240 | BIC, 240 |
+|:-------|--:|--:|--:|--:|--:|
+| Régression | 61 % | 72 % | **86 %** | 68 % | **96 %** |
+| SLX | 69 % | 69 % | 56 % | 84 % | **98 %** |
+| SAR, $\rho = 0{,}5$ | 59 % | 62 % | 62 % | 85 % | **98 %** |
+| SEM, $\lambda = 0{,}5$ | 47 % | 47 % | 41 % | 82 % | **92 %** |
+| SDM | **19 %** | 10 % | 3 % | **93 %** | 56 % |
+
+: Part des cartes où le critère choisit le vrai modèle. 48 wilayas, puis 240 territoires. Données simulées {#tbl-trouve7}
+
+**Avec 240 territoires, le BIC trouve presque toujours un modèle simple.** C'est la @prp-coherence. **Mais il rate le grand modèle** : pour un vrai SDM, 56 % contre 93 % pour l'AIC.
+
+**Avec 48 wilayas, personne ne gagne partout.** Et un vrai SDM est presque introuvable.
+
+Dans nos mondes, la vérité est **dans la liste**. C'est un cadeau pour le BIC. Dans la vie, aucun modèle n'est vrai. Nous avons aussi essayé un monde où une variable en taches est oubliée. Avec 48 wilayas, AIC et BIC prédisent alors presque aussi bien l'un que l'autre.
+
+### Choisir, ou faire la moyenne ?
+
+Au lieu de garder un modèle, on peut faire la **moyenne** des effets, avec les poids. @buckland1997 proposent une marge qui compte aussi le désaccord entre modèles :
+$$
+\bar\tau = \sum_m p_m\hat\tau_m, \qquad s = \sum_m p_m\sqrt{s_m^2 + (\hat\tau_m - \bar\tau)^2} .
+$$
+Ici, $\hat\tau_m$ est l'effet total dans le modèle $m$, et $s_m$ son écart-type.
+
+| Vérité, 48 wilayas | Meilleur AICc | Moyenne |
+|:----------------|--:|--:|
+| Régression | 90 % | 95 % |
+| SLX | 82 % | 87 % |
+| SAR | 73 % | 79 % |
+| SEM | 85 % | 95 % |
+| SDM | 81 % | 82 % |
+
+: Part des intervalles à 95 % qui contiennent le vrai effet total {#tbl-moyenne}
+
+**La moyenne est plus honnête**, partout. Elle n'est pas parfaite : 79 % pour un SAR. Et elle n'est pas plus précise : son erreur est la même, ou un peu plus grande.
+
+| Effet total de l'analphabétisme | PME | Industrie | Eau |
+|:-------------|--:|--:|--:|
+| Moyenne, poids de l'AICc | −0,84 (0,13) | −1,43 (0,36) | 0,02 (0,22) |
+
+: Effets moyens et écarts-types dans nos trois études {#tbl-moyennes}
+
+Pour l'industrie, la marge est de 0,36, contre 0,24 dans le SLX seul. La différence est le prix de notre **ignorance** du bon modèle.
+
+## Les pièges
+
+**Compter mal les paramètres.** $\rho$, $\lambda$ et la variance comptent. Certains logiciels oublient la variance. Ce n'est pas grave si tous les modèles viennent du **même** logiciel. C'est grave si l'on mélange.
+
+**Comparer $y$ et $\ln y$.** Il faut la correction de la @prp-memey.
+
+**Comparer des cartes différentes.** Si un modèle perd deux wilayas, faute de données, sa vraisemblance n'est plus comparable.
+
+**Mélanger vraisemblance et moments.** Un SAR estimé par instruments n'a pas de vraisemblance maximale. Il n'a donc pas d'AIC.
+
+**Appeler « probabilité » un poids.** Un poids de 0,60 ne veut pas dire « ce modèle a 60 % de chances d'être vrai ». Il dit : « parmi ces cinq-là, avec ce prix ». Si les cinq oublient la même variable, ils se trompent ensemble.
+
+**Croire que le meilleur est bon.** Le meilleur de cinq mauvais modèles reste mauvais. On regarde ses résidus.
+
+::: {.callout-important title="Que faire, alors ?"}
+1. Écrivez la liste des modèles **avant**. Gardez-la courte.
+2. Donnez $L$, $k$, l'AICc et le BIC pour **tous**.
+3. Si les critères se contredisent, dites-le.
+4. Donnez l'effet dans chaque modèle, puis la moyenne.
+5. Refaites le classement sans chaque wilaya.
+:::
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait l'exemple, les trois études, l'indulgence, les simulations et la carte.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco5-07-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco5-07-r.qmd >}}
+
+:::
+
+En R, `AIC` et `BIC` marchent sur `lm`, `lagsarlm` et `errorsarlm`, et comptent la variance. L'AICc s'écrit en une ligne. Les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Un critère classe. Il ne prouve pas. L'écart compte plus que le rang. Et un écart se juge par simulation.
+
+**Sens économique.** Pour les PME, quel que soit le critère, l'instruction des voisines compte. On peut le dire à un décideur. Pour l'eau, les données ne savent pas choisir entre influence et cause cachée. On doit aussi le lui dire.
+
+**Ce que l'on ne peut pas conclure.** Un petit AIC n'est pas une preuve de causalité. Un modèle faux peut très bien prédire.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- L'AIC juge une carte nouvelle des **mêmes** territoires. Il ne dit rien d'un territoire jamais vu. C'est un autre problème, traité au chapitre 8.
+- L'AICc est établi pour la régression. Pour les modèles spatiaux, il n'est qu'approché.
+- Les simulations utilisent une seule carte, des chocs normaux et des forces choisies par nous.
+- Les 240 territoires sont cinq copies séparées de l'Algérie.
+- Tous les résultats dépendent de $W$.
+- Les variables explicatives datent de 2008, et les études de 2014, 2022 et 2006 à 2017.
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet.
+
+## Exercices
+
+{{< include exercices/_07.qmd >}}
+
+## Pour aller plus loin
+
+@akaike1974 a proposé l'AIC. @schwarz1978 a obtenu le BIC à partir d'un raisonnement bayésien. @hurvich1989 ont corrigé l'AIC pour les petits échantillons. @burnham2004 expliquent que le choix entre les deux dépend du but. @buckland1997 demandent de compter l'incertitude du choix. @lesageparent2007 font la moyenne de modèles spatiaux, dans un cadre bayésien. [ECO3, chapitre 9](../ECO3/09-gns.qmd) pèse huit modèles, dont le GNS.
+
+Il reste deux questions. Et si $W$ était une autre ? Et si l'on prédisait une wilaya que le modèle n'a **jamais vue** ? C'est le sujet du chapitre 8.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. La vraisemblance préfère toujours le grand modèle. Il faut faire **payer** chaque paramètre.
+2. L'AIC paie 2 et vise la **prédiction**. Le BIC paie $\ln n$ et vise le **vrai** modèle.
+3. Avec 48 wilayas, préférez l'**AICc** à l'AIC.
+4. Un petit écart ne veut rien dire. On le juge par **simulation**.
+5. Regardez si le vainqueur change sans **une** wilaya.
+6. La moyenne des modèles donne une marge plus **honnête**.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
