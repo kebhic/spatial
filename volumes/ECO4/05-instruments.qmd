@@ -1,0 +1,395 @@
+---
+title: "Variables instrumentales et doubles moindres carrés spatiaux"
+subtitle: "Estimer un modèle spatial, chapitre 5"
+description: "Un levier pour bouger les voisins sans me toucher : ce qu'il coûte, quand il casse, et ce qu'il révèle."
+author: "Hicham Kebieche"
+date: 2026-12-27
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO4-05-instruments.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez estimer un SAR sans déterminant, dire si vos instruments sont assez forts, et reconnaître un résultat qui dénonce le modèle.
+
+**Il faut savoir** ce qu'est un instrument ([ECO1, chapitre 4](../ECO1/04-simultaneite.qmd)) et l'information ([chapitre 2](02-vraisemblance.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO4-05-instruments.pdf) et [le diaporama](../../telechargements/ECO4-05-diaporama.pdf).
+:::
+:::
+
+## L'intuition : le levier
+
+Deux enfants sont sur une balançoire. Quand l'un monte, l'autre descend. Qui pousse l'autre ? En regardant, on ne peut pas le savoir : ils bougent **ensemble**.
+
+Alors on pose un sac sur le siège de gauche. Le sac pèse sur l'enfant de gauche, et sur lui seul. Si l'enfant de droite monte, c'est **à cause** du siège de gauche. Le sac est un **levier** : il fait bouger l'un, sans toucher l'autre directement.
+
+Avec des wilayas, le levier est une caractéristique des voisines. L'urbanisation de Sétif fait bouger l'emploi de Sétif. Si l'emploi de Béjaïa suit, c'est que Sétif influence Béjaïa. À **une condition** : l'urbanisation de Sétif ne doit pas agir directement sur Béjaïa.
+
+Tout le chapitre tient dans deux questions. Le levier est-il assez **long** ? Et touche-t-il **seulement** le voisin ?
+
+## Les définitions
+
+Le modèle est le SAR : $y = \rho Wy + X\beta + \varepsilon$. Les chocs sont indépendants, de moyenne nulle. On note $M$ la matrice qui retire ce que $X$ explique, et $A = W(I_n - \rho W)^{-1}$.
+
+::: {#def-spatiaux}
+## Instruments spatiaux
+
+Les **instruments spatiaux** sont les caractéristiques des voisins, $WX$, et celles des voisins des voisins, $W^2X$, sans la constante. On les range dans une matrice $H$.
+:::
+
+La constante ne sert à rien ici. $W$ est normalisée par ligne, donc $W\mathbf 1 = \mathbf 1$ : elle est déjà dans $X$.
+
+::: {#def-dmc}
+## Doubles moindres carrés
+
+Les **doubles moindres carrés** (*two-stage least squares*) procèdent en deux étapes. D'abord, on régresse $Wy$ sur $X$ et $H$, et l'on garde la prévision $\widehat{Wy}$. Ensuite, on régresse $y$ sur $\widehat{Wy}$ et $X$.
+:::
+
+La première étape garde du voisin seulement ce que le levier fait bouger. L'écho, lui, est laissé de côté.
+
+::: {#def-faible}
+## Instrument faible
+
+Un instrument est **faible** (*weak*) s'il ne fait presque pas bouger $Wy$. On mesure sa force par la statistique $F$ de la première étape : elle compare la régression avec $H$ et sans $H$.
+:::
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Quatre villages, à la main
+
+Reprenons le lac des chapitres 1 et 3 : quatre villages A, B, C, D en cercle. On prend $\rho = 0{,}5$ et $\beta = 1$, sans constante. Seul A possède la caractéristique : $x = (3, 0, 0, 0)'$. Les chocs sont $\varepsilon = (0, 1, 3, -1)'$. Les données sont **inventées**.
+
+**Étape 1 : l'équilibre.** On résout les quatre équations : $y = (4, 3, 4, 1)'$. Vérifions pour B : ses voisins A et C valent 4 en moyenne, donc $0{,}5 \times 4 + 0 + 1 = 3$.
+
+**Étape 2 : les voisins.** $Wy = (2, 4, 2, 4)'$.
+
+**Étape 3 : les moindres carrés.** Seul A a une valeur de $x$ : la pente $\beta$ s'ajuste à A, et l'on calcule $\rho$ avec B, C et D :
+$$
+\hat\rho_{MC} = \frac{4 \times 3 + 2 \times 4 + 4 \times 1}{4^2 + 2^2 + 4^2} = \frac{24}{36} = 0{,}67 .
+$$
+C'est trop. Le choc de C, égal à 3, pousse B et D, qui repoussent C. C'est l'écho.
+
+**Étape 4 : le levier.** L'instrument est $Wx = (0, 1{,}5, 0, 1{,}5)'$. Il ne regarde que B et D, les voisins de A : ce sont eux que $x$ fait bouger. L'estimation est
+$$
+\hat\rho = \frac{(Wx)'y}{(Wx)'Wy} = \frac{1{,}5 \times (3 + 1)}{1{,}5 \times (4 + 4)} = \frac{6}{12} = 0{,}50 .
+$$
+
+**On trouve la vraie valeur.** Le choc de C n'entre pas directement dans le calcul. Ceux de B et de D s'annulent, $1 - 1 = 0$ : c'est ici de la **chance**. En général, il reste une erreur, mais elle est nulle en moyenne quand la carte grandit.
+
+## Ce qui est toujours vrai
+
+::: {#prp-levier}
+## Un levier n'a pas d'écho
+
+Soit $h$ un instrument fixe. L'estimation $\hat\rho = \dfrac{h'My}{h'M\,Wy}$ vérifie
+$$
+\hat\rho - \rho = \frac{h'M\varepsilon}{h'M\,Wy} .
+$$
+La moyenne du numérateur est **exactement nulle**, pour toute loi des chocs, et même si leurs variances sont inégales.
+:::
+
+::: {.proof}
+$My = \rho M\,Wy + M\varepsilon$, car $MX = 0$. On multiplie par $h'$ et l'on divise. Ensuite, $\operatorname{E}(h'M\varepsilon) = h'M\operatorname{E}(\varepsilon) = 0$, car $h$ et $M$ sont fixes.
+:::
+
+Au chapitre 1, le numérateur était $(Wy)'M\varepsilon$, et sa moyenne contenait l'écho. Ici, il n'y en a plus. **On n'a plus besoin du déterminant**, puisque son rôle était de compenser l'écho.
+
+::: {#prp-prix}
+## Le prix du levier
+
+Sur une grande carte, quel que soit l'instrument fixe choisi, la variance de $\hat\rho$ ne peut pas descendre sous
+$$
+\frac{\sigma^2}{\lVert MAX\beta\rVert^2} = \frac1{I_S} .
+$$
+Cette limite est atteinte par l'instrument $h = AX\beta$.
+:::
+
+::: {.proof}
+Notons $m = MAX\beta$, la partie prévisible de $M\,Wy$. Sur une grande carte, $h'M\,Wy \approx h'm$. Donc $\operatorname{Var}(\hat\rho) \approx \sigma^2\dfrac{h'Mh}{(h'm)^2}$. L'inégalité de Cauchy-Schwarz donne $(h'm)^2 = (h'Mm)^2 \leq (h'Mh)(m'm)$. Donc la variance est au moins $\sigma^2/m'm$, avec égalité si $Mh$ est proportionnel à $m$.
+:::
+
+On reconnaît $I_S$, le **signal** du chapitre 2. La vraisemblance, elle, atteint $1/(I_S + I_C)$ : elle utilise aussi l'information de la **carte**, $I_C$. **Les instruments jettent $I_C$.** C'est leur prix. En échange, ils demandent moins d'hypothèses.
+
+L'instrument idéal, $AX\beta = WX\beta + \rho W^2X\beta + \cdots$, contient $\rho$ et $\beta$, que l'on ne connaît pas. On l'approche avec $WX$ et $W^2X$ [@kelejian1998], ou en deux temps, avec une première estimation [@lee2003].
+
+::: {#prp-ar}
+## Un test exact, même avec un levier faible
+
+Supposons les chocs normaux et de même variance. Pour une valeur $\rho_0$, on régresse $y - \rho_0Wy$ sur $X$ et $H$, et l'on teste avec un $F$ que les coefficients de $H$ sont nuls. Si $\rho_0$ est la vraie valeur, ce $F$ suit **exactement** une loi de Fisher, pour toute taille de carte et toute force des instruments.
+:::
+
+::: {.proof}
+À la vraie valeur, $y - \rho Wy = X\beta + \varepsilon$. C'est une régression linéaire ordinaire, avec des variables fixes, où $H$ n'a aucun rôle. Le test de Fisher y est exact.
+:::
+
+C'est l'idée de @anderson1949. On essaie toutes les valeurs $\rho_0$, et l'on garde celles que le test ne refuse pas. On obtient un intervalle **honnête**, qui s'élargit quand le levier est faible.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+::: {#prp-exclusion}
+## Quand le levier touche les deux
+
+Supposons que le vrai modèle contienne aussi un effet direct des voisins : $y = \rho Wy + x\beta + Wx\,\theta + \varepsilon$. Avec l'instrument $h = Wx$, sur une grande carte,
+$$
+\hat\rho \;\to\; \rho + \theta\,\frac{h'Mh}{h'MA(x\beta + Wx\,\theta)} .
+$$
+:::
+
+::: {.proof}
+$My = \rho M\,Wy + \theta Mh + M\varepsilon$. On multiplie par $h'$, puis on divise par $h'M\,Wy$, dont la partie prévisible est $h'MA(x\beta + Wx\,\theta)$.
+:::
+
+L'effet direct est **compté comme une influence**. Si $\theta$ et $\beta$ ont le même signe, $\hat\rho$ est en général trop grand. Et la carte la plus grande du monde n'y change rien.
+
+## Application : trois résultats impossibles
+
+### Les chiffres
+
+| | Densité de PME | Emploi industriel | Crédits d'eau |
+|:--------|--:|--:|--:|
+| Vraisemblance : $\hat\rho$ | 0,25 | 0,52 | 0,41 |
+| Écart-type | 0,17 | 0,14 | 0,17 |
+| Doubles moindres carrés : $\hat\rho$ | **1,18** | **1,08** | 0,93 |
+| Écart-type | 0,36 | 0,24 | 0,31 |
+| $F$ de la première étape | 15,6 | 15,1 | 14,7 |
+| Test de Sargan : probabilité | 0,48 | 0,48 | 0,19 |
+| Intervalle d'Anderson-Rubin | 0,35 à 2,76 | 0,46 à 2,03 | 0,23 à 1,89 |
+
+: Deux méthodes, trois études. 48 wilayas, instruments $WX$ et $W^2X$ {#tbl-trois5}
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Estimations et intervalles à 95 % de l'influence, selon la méthode. À partir de 1, le modèle n'a plus de sens.](../../images/eco4-trois5.svg){#fig-trois5 fig-alt="Pour chaque étude, l’intervalle de la vraisemblance est court et sous 1. Ceux des instruments sont longs et dépassent 1."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Estimations et intervalles à 95 % de l'influence, selon la méthode. À partir de 1, le modèle n'a plus de sens.](../../images/eco4-trois5.pdf){#fig-trois5 width=84%}
+:::
+
+**Une influence de 1,18 est impossible.** Un choc grandirait à chaque aller-retour, sans fin. Et le multiplicateur $1/(1 - \rho)$ serait négatif.
+
+Pourtant, tout semble en ordre. Les instruments ont un $F$ de 15, au-dessus du seuil de 10 que l'on cite souvent. Le **test de Sargan**, qui vérifie si les instruments sont d'accord entre eux, ne refuse rien. Que se passe-t-il ?
+
+### L'enquête
+
+Deux explications sont possibles. Soit le SAR est vrai, et nous avons eu de la **malchance**. Soit le levier touche les deux côtés : les caractéristiques des voisines agissent **directement**.
+
+Fabriquons 20 000 cartes de chaque sorte, avec les pentes estimées sur nos données.
+
+| | Densité de PME | Emploi industriel | Crédits d'eau |
+|:--------|--:|--:|--:|
+| Observé | 1,18 | 1,08 | 0,93 |
+| Médiane, si le SAR est vrai | 0,38 | 0,64 | 0,77 |
+| Aussi grand que l'observé | **1 %** | **3 %** | 35 % |
+| Médiane, si le SLX est vrai ($\rho = 0$) | **0,98** | 0,79 | 0,62 |
+| Aussi grand que l'observé | 21 % | 12 % | 27 % |
+
+: D'où vient un si grand $\hat\rho$ ? Données simulées {#tbl-enquete}
+
+Pour les PME et l'industrie, un vrai SAR ne donne presque jamais un tel résultat. **Un SLX, sans aucune influence entre résultats, le donne bien plus facilement.** L'explication la plus simple est que le levier touche les deux côtés.
+
+C'est cohérent avec le volume ECO3 : pour les PME, le SLX arrivait en tête, et l'analphabétisme des voisines agissait dans le même sens que celui de la wilaya. Les doubles moindres carrés ont pris cet effet direct pour une influence.
+
+Pour l'eau, on ne peut pas trancher : le signal ne fait que 3 % de l'information.
+
+**Le mauvais résultat est donc utile.** Il ne mesure pas $\rho$. Il dénonce le modèle.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+### Où se trouve le levier ?
+
+La force du levier est $\lVert m\rVert^2 = \sum_i m_i^2$. C'est une somme sur les wilayas. On peut donc la dessiner.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Qui porte le levier ? Part de chaque wilaya dans le signal, pour l'emploi industriel.](../../images/eco4-levier.svg){#fig-levier fig-alt="Carte. Tamanrasset et Tindouf portent 9 % chacune, Béchar et Ghardaïa 6 %. La plupart des wilayas portent moins de 2 %."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Qui porte le levier ? Part de chaque wilaya dans le signal, pour l'emploi industriel.](../../images/eco4-levier.pdf){#fig-levier width=80%}
+:::
+
+Dix wilayas portent 58 % du levier. **Tamanrasset et Tindouf** en portent 9 % chacune, alors qu'elles représentent 2 % des wilayas chacune. Tout repose sur l'idée que les caractéristiques de leurs voisines ne les touchent pas directement. Est-ce crédible ? C'est une question d'économie, pas de statistique.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Fabriquez votre monde : une influence, une force de la variable, un effet direct. Tirez 300 cartes, et comparez les deux méthodes. La carte montre qui porte le levier.
+
+```{=html}
+<section class="atelier" aria-label="Instruments et vraisemblance sur 48 wilayas">
+<div class="at-reg">
+<div><label for="iv-r">Vraie influence ρ : <output id="iv-ro" for="iv-r">0,40</output></label><input type="range" id="iv-r" min="0" max="0.8" step="0.1" value="0.4"></div>
+<div><label for="iv-b">Force de la variable</label><select id="iv-b"><option value="0">nulle</option><option value="0.3">faible (β = 0,3)</option><option value="1" selected>moyenne (β = 1)</option><option value="3">forte (β = 3)</option></select></div>
+<div><label for="iv-t">Effet direct θ : <output id="iv-to" for="iv-t">0,00</output></label><input type="range" id="iv-t" min="-1" max="1" step="0.25" value="0"></div>
+</div>
+<div class="at-boutons"><button type="button" id="iv-go">Tirer 300 cartes</button></div>
+<svg id="iv-h" viewBox="0 0 540 250" role="img" aria-label="Répartition des estimations par les deux méthodes."></svg>
+<ul class="no-leg"><li><i style="background:var(--c4)"></i>vraisemblance</li><li><i style="background:var(--choc)"></i>doubles moindres carrés</li><li><i style="background:currentColor"></i>vraie valeur</li></ul>
+<svg id="iv-svg" role="img" aria-label="Carte des 48 wilayas : part de chacune dans le levier."></svg>
+<ul class="no-leg"><li><i style="background:var(--c0)"></i>moins de 0,5 %</li><li><i style="background:var(--c1)"></i>0,5 à 1,5 %</li><li><i style="background:var(--c2)"></i>1,5 à 3 %</li><li><i style="background:var(--c3)"></i>3 à 6 %</li><li><i style="background:var(--c4)"></i>6 % et plus</li></ul>
+<p class="at-dit" id="iv-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco4-05.js" defer></script>
+```
+
+La variable est l'urbanisation de 2008, centrée et réduite. Les chocs sont simulés, de variance 1. Les instruments sont $Wx$ et $W^2x$.
+:::
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Les pièges
+
+### Le levier trop court
+
+Reprenons un vrai SAR, avec $\rho = 0{,}5$, sur les 48 wilayas. Multiplions les pentes de l'industrie par 0, 0,5, 1, 2, puis 4.
+
+| Pentes | $F$ médian | Moindres carrés | Doubles moindres carrés | Dispersion | $\hat\rho$ hors de $]-1 ; 1[$ | Vraisemblance |
+|--:|--:|--:|--:|--:|--:|--:|
+| × 0 | 3,0 | 0,72 | **0,94** | 0,43 | **45 %** | 0,41 |
+| × 0,5 | 5,3 | 0,70 | 0,76 | 0,37 | 25 % | 0,42 |
+| × 1 | 13,0 | 0,63 | 0,61 | 0,25 | 5 % | 0,44 |
+| × 2 | 42,8 | 0,56 | 0,54 | 0,14 | 0 % | 0,46 |
+| × 4 | 157,5 | 0,52 | 0,51 | 0,07 | 0 % | 0,49 |
+
+: Médianes de 20 000 cartes. La vraie valeur est 0,5. Données simulées {#tbl-force}
+
+**Avec un levier faible, le remède ne guérit pas.** @staiger1997 ont décrit ce danger pour l'économétrie ordinaire : l'estimation revient vers les moindres carrés. Ici, elle les dépasse même.
+
+Il y a pire. Sur la première ligne, les pentes sont nulles : les instruments n'ont **aucun** lien avec les voisins. Le $F$ devrait être proche de 1. Sa médiane est 3,0, et il dépasse 10 dans 7 % des cartes. Pourquoi ? $Wy$ et $WX$ sont deux moyennes de voisins. Elles forment toutes les deux des taches sur la carte, et deux cartes à taches se ressemblent facilement par hasard. **Sur une petite carte, le $F$ est trop optimiste.**
+
+L'intervalle d'Anderson-Rubin, lui, reste juste dans 95 % des cas, à chaque ligne du tableau.
+
+### Le prix, même quand tout va bien
+
+| Territoires | Part du signal | Dispersion, instruments | Dispersion, vraisemblance |
+|--:|--:|--:|--:|
+| 100 | 35 % | 0,14 | 0,09 |
+| 400 | 31 % | 0,08 | 0,05 |
+| 900 | 35 % | 0,05 | 0,03 |
+
+: Damiers, $\rho = 0{,}5$, une variable au hasard, $\beta = \sigma = 1$. Données simulées {#tbl-prix}
+
+Les deux méthodes visent juste. Mais les instruments n'utilisent qu'un tiers de l'information. **Il leur faut environ trois fois plus de territoires** pour la même précision. Pour les PME, il en faudrait 5 fois plus, et pour l'eau plus de 30 fois plus.
+
+### Le levier qui touche les deux
+
+Sur le damier de 900 cases, ajoutons un petit effet direct $\theta$. Le programme d'estimation l'ignore.
+
+| $\theta$ | Doubles moindres carrés | Vraisemblance | Intervalles justes | Sargan refuse |
+|--:|--:|--:|--:|--:|
+| 0 | 0,50 | 0,50 | 94 % | 6 % |
+| 0,1 | 0,57 | 0,52 | **68 %** | 9 % |
+| 0,25 | 0,66 | 0,56 | **4 %** | 35 % |
+| 0,5 | 0,78 | 0,62 | 0 % | 93 % |
+
+: La vraie influence est 0,5 et $\beta = 1$. Instruments $Wx$ et $W^2x$. Données simulées {#tbl-theta}
+
+Un effet direct dix fois plus petit que $\beta$ suffit à fausser un intervalle sur trois. **Et Sargan ne voit presque rien.** Ce test compare les instruments entre eux. S'ils se trompent tous dans le même sens, il est satisfait.
+
+La vraisemblance se trompe aussi, mais moins : elle s'appuie en partie sur la carte.
+
+### Alors, à quoi bon ?
+
+Les instruments ont trois vrais avantages.
+
+- **La vitesse.** Sur l'Algérie en 578 364 carreaux, ils demandent **0,05 seconde** sur notre machine. La factorisation du chapitre 3 en demandait 3,3 pour chaque valeur de $\rho$.
+- **La solidité.** Des chocs de variances inégales ne les trompent pas en moyenne. La vraisemblance, si (chapitre 7).
+- **La contradiction.** Deux méthodes qui utilisent des informations différentes se contrôlent l'une l'autre. Un grand écart est une alarme.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait le lac, les trois études, l'enquête et les simulations. Il demande NumPy et SciPy.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco4-05-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco4-05-r.qmd >}}
+
+:::
+
+En R, `spatialreg::stsls` fait les doubles moindres carrés. L'argument `W2X = TRUE` ajoute $W^2X$. Le $F$ et l'intervalle d'Anderson-Rubin se calculent avec `lm` et `anova`. Les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Les instruments remplacent une hypothèse sur les chocs par une hypothèse sur les variables. Ils utilisent le signal, et abandonnent l'information de la carte.
+
+**Sens économique.** Dire « $WX$ est un bon instrument », c'est affirmer que l'analphabétisme de Sétif n'a **aucun** effet direct sur les entreprises de Béjaïa. Or les travailleurs, les clients et les élèves traversent les limites. @gibbons2012 critiquent pour cette raison une grande partie de l'économétrie spatiale appliquée, et recommandent de chercher des situations proches d'une expérience.
+
+**Ce que l'on ne peut pas conclure.** Notre enquête montre qu'un SLX explique mieux le résultat qu'un SAR. Elle ne prouve pas le SLX : une variable oubliée qui forme des taches ferait le même effet.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- L'enquête compare seulement deux modèles, avec des chocs normaux et des pentes estimées. Les pourcentages sont des ordres de grandeur.
+- La @prp-prix vaut pour une grande carte. Avec 48 wilayas, la dispersion réelle est différente.
+- L'intervalle d'Anderson-Rubin est exact pour des chocs normaux et de même variance.
+- Il suppose aussi que les instruments n'agissent pas directement. S'ils le font, il est faux avec précision.
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet.
+
+## Exercices
+
+{{< include exercices/_05.qmd >}}
+
+## Pour aller plus loin
+
+@kelejian1998 ont proposé la méthode pour un modèle avec influence et erreurs dépendantes. @lee2003 a construit les meilleurs instruments. @anderson1949 et @staiger1997 traitent des instruments faibles, hors de l'économétrie spatiale.
+
+Les instruments utilisent le signal et jettent la carte. La vraisemblance utilise les deux, mais demande un déterminant. Peut-on garder la carte **sans** le déterminant ? Oui, avec les moments. C'est le sujet du chapitre 6.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. Un instrument est un **levier** : il bouge le voisin, sans me toucher directement.
+2. Avec lui, l'écho disparaît, et le déterminant aussi.
+3. Son prix : il n'utilise que le **signal**. Il lui faut souvent plusieurs fois plus de territoires.
+4. Un $F$ de 15 ne rassure pas sur une petite carte. L'intervalle d'**Anderson-Rubin** est plus honnête.
+5. Si les caractéristiques des voisins agissent directement, l'instrument compte cet effet comme une influence. **Sargan ne le voit pas toujours.**
+6. Un $\hat\rho$ de 1,18 ne mesure pas l'influence. Il **dénonce le modèle**.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

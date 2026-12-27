@@ -1,0 +1,21 @@
+// Atelier du chapitre 5 d'ECO4 : la vraisemblance et les instruments sur 300 cartes simulées.
+(async function(){
+const base=document.querySelector('script[src$="eco4-05.js"]').src,NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),[C,D]=await Promise.all(['carte.json','eco4-05.json'].map(async f=>(await fetch(new URL(f,base))).json())),L=C.wilayas,n=L.length,M=$('iv-svg'),H=$('iv-h'),[x0,y0,x1,y1]=C.boite,x=D.x,fr=(v,k=2)=>v.toFixed(k).replace('.',',').replace(/^-(?=0,0+$)/,'').replace('-','−');
+M.setAttribute('viewBox',`${x0-8} ${y0-8} ${x1-x0+16} ${y1-y0+16}`);const Q=L.map(w=>{const e=document.createElementNS(NS,'path');e.setAttribute('d',w.d);e.appendChild(document.createElementNS(NS,'title'));M.appendChild(e);return e});
+const W=v=>L.map(w=>w.v.reduce((a,j)=>a+v[j],0)/w.v.length),som=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),xx=som(x,x);
+// retire la constante et x, qui est centrée et réduite
+const reste=v=>{const m=v.reduce((a,b)=>a+b,0)/n,p=som(v,x)/xx;return v.map((q,i)=>q-m-p*x[i])};
+function vagues(v,r){let u=v,o=v.slice();for(let k=0;k<400;k++){u=W(u).map(q=>r*q);o=o.map((q,i)=>q+u[i]);if(Math.max(...u.map(Math.abs))<1e-7)break}return o}
+// les deux instruments Wx et W²x, sans la constante ni x, rendus perpendiculaires
+const wx=W(x),h1=reste(wx),h2=(b=>{const c=som(b,h1)/som(h1,h1);return b.map((v,i)=>v-c*h1[i])})(reste(W(wx))),K=[h1,h2].map(h=>{const s=Math.sqrt(som(h,h));return h.map(v=>v/s)});
+function sommet(a,b){const p=som(a,a),q=som(a,b),s=som(b,b),l=r=>{let d=0;for(const w of D.o)d+=Math.log(1-r*w);return d-n/2*Math.log(p-2*r*q+r*r*s)};let u=-.95,v=.995;for(let k=0;k<26;k++){const c=u+(v-u)*.382,d=u+(v-u)*.618;l(c)<l(d)?u=c:v=d}return(u+v)/2}
+let z=null;const normale=()=>{if(z!==null){const t=z;z=null;return t}const u=Math.sqrt(-2*Math.log(1-Math.random())),a=2*Math.PI*Math.random();z=u*Math.sin(a);return u*Math.cos(a)},med=a=>{const b=a.slice().sort((u,v)=>u-v);return(b[149]+b[150])/2};
+function tirer(){const r=+$('iv-r').value,b=+$('iv-b').value,t=+$('iv-t').value,mu=x.map((v,i)=>b*v+t*wx[i]),V=[],I=[],F=[];$('iv-ro').value=fr(r);$('iv-to').value=fr(t);
+for(let k=0;k<300;k++){const y=vagues(mu.map(v=>v+normale()),r),a=reste(y),c=reste(W(y)),p=K.map(h=>som(h,a)),q=K.map(h=>som(h,c)),f=som(q,q);V.push(sommet(a,c));I.push(som(p,q)/f);F.push(f/2/((som(c,c)-f)/(n-4)))}
+const m=reste(W(vagues(mu,r))),s=som(m,m);Q.forEach((e,i)=>{const v=s>1e-9?100*m[i]*m[i]/s:0;e.setAttribute('class','w k'+[.5,1.5,3,6].filter(q=>v>=q).length);e.firstChild.textContent=`${L[i].n} : ${fr(v,1)} %`});
+const X=v=>30+(v+1)*160,mets=(t,a,c)=>{const q=document.createElementNS(NS,t);for(const k in a)q.setAttribute(k,a[k]);if(c)q.textContent=c;H.appendChild(q)};H.replaceChildren();
+[[V,105,'var(--c4)'],[I,215,'var(--choc)']].forEach(([A,b,c])=>{const h=Array(30).fill(0);A.forEach(v=>h[Math.max(0,Math.min(29,Math.floor((v+1)*10)))]++);const t=Math.max(...h);h.forEach((v,i)=>v&&mets('rect',{x:X(-1+i/10)+1,y:b-85*v/t,width:14,height:85*v/t,fill:c}));mets('path',{d:`M30 ${b}H510`,stroke:'currentColor'})});
+for(const v of[-1,0,1,2])mets('text',{x:X(v),y:241,'text-anchor':'middle',class:'si-t'},fr(v,1));mets('path',{d:`M${X(r)} 10V215`,stroke:'currentColor','stroke-width':3,'stroke-dasharray':'7 5'});
+const o=I.filter(v=>Math.abs(v)>=1).length/3,mv=med(V),mi=med(I);$('iv-texte').textContent=`Vraie influence : ${fr(r)}. Médiane de la vraisemblance : ${fr(mv)}. Médiane des doubles moindres carrés : ${fr(mi)}, avec ${o.toFixed(0)} % de résultats impossibles. Le F médian est ${fr(med(F),1)}. `+(s<1e-9?'La variable n’agit pas : il n’y a pas de levier. Les instruments répondent au hasard.':t!==0?'Le levier touche aussi la wilaya elle-même : les deux méthodes confondent cet effet direct avec l’influence.':med(F)<15?'Le levier est court : les instruments sont très dispersés, et tirés vers les moindres carrés.':b<2?'Le levier est moyen : les instruments visent juste, mais ils sont plus dispersés que la vraisemblance.':'Le levier est long : les deux méthodes sont proches.')+' Les valeurs hors du dessin sont rangées dans les barres du bord.'}
+for(const i of['iv-r','iv-b','iv-t'])$(i).addEventListener('input',tirer);$('iv-go').addEventListener('click',tirer);tirer();
+})();
