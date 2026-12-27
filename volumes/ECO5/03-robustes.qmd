@@ -1,0 +1,448 @@
+---
+title: "Les versions robustes des tests"
+subtitle: "Tests, diagnostics et choix de modèle, chapitre 3"
+description: "Un casque antibruit : il efface le bruit du voisin, et un peu de musique avec."
+author: "Hicham Kebieche"
+date: 2026-12-27
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO5-03-robustes.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez calculer les tests robustes et mesurer ce qu'ils entendent.
+
+**Il faut savoir** calculer les [tests du multiplicateur de Lagrange](02-lagrange.qmd).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO5-03-robustes.pdf) et [le diaporama](../../telechargements/ECO5-03-diaporama.pdf).
+:::
+:::
+
+## L'intuition : le casque antibruit
+
+Vous écoutez de la musique dans un avion. Le moteur couvre tout. Vous mettez un **casque antibruit**. Un petit micro écoute le moteur, et le casque retire ce bruit du son.
+
+Le chapitre 2 avait le même problème. Le test de l'influence entendait les erreurs dépendantes, et l'inverse. Chacun avait un moteur dans l'oreille.
+
+Le test **robuste** est ce casque. Il calcule ce que le voisin aurait produit, et il le retire.
+
+Un casque a trois défauts, et le test robuste aussi.
+
+- Il retire un peu de **musique** avec le bruit. On entend moins bien.
+- Il est réglé pour un bruit **modéré**. Près d'un réacteur, il ne suffit plus.
+- Il est réglé pour **un** bruit : le moteur. Il n'efface pas les pleurs d'un bébé.
+
+## Les définitions
+
+On garde les notations du chapitre 2. La pente vers le SEM est $d_\lambda = e'We/s^2$, de variance $T$. La pente vers le SAR est $d_\rho = e'Wy/s^2$, de variance $T + D$. Le nombre $T$ ne dépend que de la carte. Le nombre $D$ mesure ce que les caractéristiques des voisines apportent de neuf.
+
+::: {#def-robuste-rho}
+## Test robuste de l'influence
+
+$$
+LM_\rho^* = \frac{(d_\rho - d_\lambda)^2}{D} .
+$$
+:::
+
+On retire toute la pente des erreurs.
+
+::: {#def-robuste-lambda}
+## Test robuste des erreurs
+
+$$
+LM_\lambda^* = \frac{\Bigl(d_\lambda - \dfrac{T}{T + D}\,d_\rho\Bigr)^2}{\dfrac{T\,D}{T + D}} .
+$$
+:::
+
+Ici, on ne retire qu'une **part** de la pente du SAR : la part $T/(T + D)$ qu'elles ont en commun.
+
+Chaque test se compare au khi-deux à 1 degré. Il sonne au-dessus de 3,84, au seuil de 5 %.
+
+::: {#def-audible}
+## La part audible
+
+$$
+a = \frac{D}{T + D} .
+$$
+Elle est entre 0 et 1. Elle dit quelle part du signal reste après le passage du casque.
+:::
+
+Ce dernier nom est le nôtre. Le nombre, lui, se cache dans les formules de @anselin1996.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+## Quatre communes, à la main
+
+Reprenons la route A – B – C – D. Les données sont **inventées**. Le chapitre 2 a donné $d_\lambda = -2{,}71$, $d_\rho = -1{,}11$, $T = 5{,}5$ et $D = 1{,}44$.
+
+**Étape 1 : l'influence, sans le bruit des erreurs.**
+$$
+d_\rho - d_\lambda = -1{,}11 + 2{,}71 = 1{,}60, \qquad LM_\rho^* = \frac{1{,}60^2}{1{,}44} = 1{,}78 .
+$$
+
+**Étape 2 : les erreurs, sans le bruit de l'influence.** La part commune est $5{,}5/6{,}94 = 0{,}79$. Donc
+$$
+-2{,}71 + 0{,}79 \times 1{,}11 = -1{,}83, \qquad LM_\lambda^* = \frac{1{,}83^2}{5{,}5 \times 1{,}44/6{,}94} = \frac{3{,}35}{1{,}14} = 2{,}94 .
+$$
+
+**Étape 3 : vérifier.** On additionne en croix :
+$$
+LM_\lambda + LM_\rho^* = 1{,}34 + 1{,}78 = 3{,}11, \qquad LM_\rho + LM_\lambda^* = 0{,}18 + 2{,}94 = 3{,}11 .
+$$
+Les deux sommes sont égales, à l'arrondi près. C'est toujours vrai, et c'est une bonne façon de repérer une erreur de calcul.
+
+**Étape 4 : la part audible.** $a = 1{,}44/6{,}94 = 0{,}21$. Il ne reste qu'un cinquième du signal.
+
+## Ce qui est toujours vrai
+
+::: {#prp-moyennes}
+## Ce que chaque pente entend
+
+Si $\lambda$ et $\rho$ sont petits et si $n$ est grand,
+$$
+\operatorname{E}(d_\lambda) \approx T\lambda + T\rho, \qquad \operatorname{E}(d_\rho) \approx T\lambda + (T + D)\rho .
+$$
+:::
+
+::: {.proof}
+On garde les termes du premier ordre : $y \approx X\beta + \rho WX\beta + \varepsilon + (\lambda + \rho)W\varepsilon$. Donc $e \approx M\bigl[\rho WX\beta + \varepsilon + (\lambda + \rho)W\varepsilon\bigr]$.
+
+Le terme $e'We/\sigma^2$ a pour moyenne $(\lambda + \rho)\operatorname{tr}(W'W + W^2) = (\lambda + \rho)T$. Les autres morceaux sont d'ordre deux.
+
+La différence $d_\rho - d_\lambda = e'W\hat y/s^2$ a pour moyenne $\rho(WX\beta)'M(WX\beta)/\sigma^2 = \rho D$. On additionne.
+:::
+
+Voilà le bruit, écrit noir sur blanc. La pente des erreurs entend $T\rho$. La pente de l'influence entend $T\lambda$.
+
+::: {#prp-casque}
+## Le casque marche
+
+Si $\lambda$ et $\rho$ sont petits, la moyenne de $d_\rho - d_\lambda$ est $D\rho$ : elle ne dépend plus de $\lambda$. La moyenne de $d_\lambda - \frac{T}{T + D}d_\rho$ est $\frac{TD}{T + D}\lambda$ : elle ne dépend plus de $\rho$.
+:::
+
+::: {.proof}
+On soustrait les deux lignes de la @prp-moyennes. Pour la seconde, le terme en $\rho$ est $T\rho - T\rho = 0$. Il reste $T\lambda - \frac{T^2}{T + D}\lambda = \frac{TD}{T + D}\lambda$.
+:::
+
+C'est l'idée générale de @bera1993, appliquée à l'espace par @anselin1996.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+::: {#prp-croix}
+## L'addition en croix
+
+$$
+LM_\lambda + LM_\rho^* = LM_\rho + LM_\lambda^* = LM_{\rho\lambda} .
+$$
+:::
+
+::: {.proof}
+Posons $u = d_\lambda/\sqrt T$ et $v = (d_\rho - d_\lambda)/\sqrt D$. Alors $LM_\lambda = u^2$ et $LM_\rho^* = v^2$. De plus
+$$
+LM_\rho = \frac{(\sqrt T\,u + \sqrt D\,v)^2}{T + D}, \qquad LM_\lambda^* = \frac{(\sqrt D\,u - \sqrt T\,v)^2}{T + D} .
+$$
+On développe : la somme des deux est $u^2 + v^2$, la valeur du test commun ([chapitre 2](02-lagrange.qmd)).
+:::
+
+::: {#prp-prix}
+## Le prix du casque
+
+Sans aucun bruit, la force du signal est le carré de la moyenne de la pente, divisé par sa variance. En passant du test simple au test robuste, elle est multipliée par la part audible $a$. C'est vrai pour l'influence **et** pour les erreurs.
+:::
+
+::: {.proof}
+Pour $\rho$ : $\dfrac{(D\rho)^2}{D} = D\rho^2$, au lieu de $(T + D)\rho^2$. Pour $\lambda$ : $\dfrac{TD}{T + D}\lambda^2$, au lieu de $T\lambda^2$. Le rapport est $\dfrac{D}{T + D}$ dans les deux cas.
+:::
+
+::: {.callout-important title="La question à poser avant de lire un test robuste"}
+Combien vaut la part audible ? Si $a = 0{,}03$, le test robuste n'entend presque rien. Son silence ne veut **rien** dire.
+:::
+
+::: {#prp-exact}
+## Un simple test t
+
+$LM_\rho^*$ vaut $n$ fois le $R^2$ de l'ajout de $W\hat y$ à la régression. Si les chocs sont normaux, indépendants et de même variance, le test t de cet ajout est **exact**, même pour un petit $n$. Il a $n - k - 1$ degrés.
+:::
+
+::: {.proof}
+Le premier point est démontré au chapitre 2. Pour le second : quand les chocs sont normaux, les coefficients $b$ et les résidus $e$ sont indépendants. Or $W\hat y = WXb$ ne dépend que de $b$. Une fois $b$ connu, $W\hat y$ est donc une variable fixe comme une autre, et les résidus gardent leur loi. Le test t a sa loi habituelle, qui est la même pour tous les $b$.
+:::
+
+C'est une vieille astuce, connue bien avant l'économétrie spatiale : @milliken1970 l'utilisent pour des termes non linéaires. En pratique, on n'a pas besoin d'un logiciel spatial. On calcule $W\hat y$, on l'ajoute, on lit le t.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Application : trois études
+
+Le modèle contient l'urbanisation et l'analphabétisme. Puis on ajoute ces variables chez les voisines. Les nombres en gras dépassent 3,84.
+
+| Étude et modèle | Erreurs | robuste | Influence | robuste | Part audible |
+|:-----------|---:|---:|---:|---:|---:|
+| PME, deux variables | 0,03 | **6,05** | 1,51 | **7,54** | 0,25 |
+| PME, et les voisines | 1,88 | 0,48 | 1,46 | 0,06 | 0,11 |
+| Industrie, deux variables | **5,65** | 0,50 | **10,91** | **5,76** | 0,30 |
+| Industrie, et les voisines | 3,52 | 0,75 | **4,98** | 2,21 | 0,09 |
+| Eau, deux variables | **5,09** | 0,47 | **5,88** | 1,26 | **0,03** |
+| Eau, et les voisines | 3,06 | 2,75 | **4,15** | **3,85** | 0,03 |
+
+: Tests simples et robustes. 48 wilayas {#tbl-robustes}
+
+**Pour l'industrie, le casque aide.** Le test des erreurs s'effondre : 5,65, puis 0,50. Celui de l'influence tient : 5,76. Le bruit venait donc plutôt de l'influence que des erreurs. Mais quand on ajoute les caractéristiques des voisines, l'influence robuste tombe à 2,21.
+
+**Pour l'eau, le casque rend sourd.** Les deux tests robustes se taisent. On pourrait conclure : « il n'y a rien ». Ce serait une faute. La part audible est de 0,03 : 97 % du signal est retiré. Les deux variables expliquent mal les crédits d'eau, donc $D$ est minuscule. Le silence vient du casque.
+
+**Pour les PME, le résultat paraît impossible.** Les tests simples se taisent, et les robustes sonnent ! Comment un casque peut-il faire **apparaître** un bruit ? La musique était là depuis le début : elle est dans la différence $d_\rho - d_\lambda$. Mais le test simple la mélange avec $d_\lambda$, un morceau qui ne contient ici que du hasard, et beaucoup. Le casque retire ce hasard, et l'on entend enfin. Quand on ajoute les caractéristiques des voisines, tout se tait. Cette image a un nom : c'est la **signature d'un effet direct** des voisines. La section suivante le vérifie.
+
+### Voir l'influence robuste
+
+Le test $LM_\rho^*$ compare deux cartes : ce que $W\hat y$ apporte de neuf, et les résidus. Se ressemblent-elles ? Leur corrélation $r$ donne $LM_\rho^* = n\,r^2$.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Emploi industriel. À gauche, ce que les valeurs prévues des voisines apportent de neuf. À droite, les résidus. La corrélation est de 0,35.](../../images/eco5-casque.svg){#fig-casque fig-alt="Deux cartes en écarts-types. À gauche, Tindouf, Tamanrasset et Boumerdès sont élevées, Béchar, Tiaret, Ghardaïa et Laghouat sont basses. À droite, les résidus : Béchar et El Oued bas, Boumerdès et Béjaïa hauts."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Emploi industriel. À gauche, ce que les valeurs prévues des voisines apportent de neuf. À droite, les résidus. La corrélation est de 0,35.](../../images/eco5-casque.pdf){#fig-casque width=96%}
+:::
+
+La corrélation est de 0,35, et $48 \times 0{,}35^2 \approx 5{,}76$. À Béchar, les deux cartes sont très basses. À Boumerdès, elles sont hautes. **Sans Béchar, le test tombe à 2,96** et ne sonne plus. C'est la seule wilaya dans ce cas. Une conclusion qui tient à une wilaya sur 48 est fragile, et il faut l'écrire.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez une étude, ou fabriquez un monde. Les barres montrent les quatre tests. Le verdict suit la règle classique, expliquée plus bas.
+
+```{=html}
+<section class="atelier" aria-label="Le casque antibruit">
+<div class="at-reg">
+<div><label for="ro-s">Données</label><select id="ro-s"><option value="industrie">Emploi industriel 2014</option><option value="PME">Densité de PME 2022</option><option value="eau">Crédits d’eau 2006-2017</option><option value="sim">Un monde simulé</option></select></div>
+<div><label for="ro-m">Modèle</label><select id="ro-m"><option value="2" selected>deux variables</option><option value="4">deux variables, et les voisines</option></select></div>
+<div><label for="ro-l">Vrai λ (simulé) : <output id="ro-lo"></output></label><input type="range" id="ro-l" min="0" max="0.8" step="0.1" value="0.5"></div>
+<div><label for="ro-r">Vrai ρ (simulé) : <output id="ro-ro"></output></label><input type="range" id="ro-r" min="0" max="0.8" step="0.1" value="0"></div>
+<div><label for="ro-t">Effet direct des voisines (simulé) : <output id="ro-to"></output></label><input type="range" id="ro-t" min="0" max="1" step="0.25" value="0"></div>
+<div><button type="button" id="ro-n">Nouvelle carte simulée</button></div>
+</div>
+<svg id="ro-h" viewBox="0 0 560 230" role="img" aria-label="Quatre barres : tests simples et robustes, avec le seuil."></svg>
+<svg id="ro-svg" role="img" aria-label="Carte des 48 wilayas : résidus de la régression ordinaire."></svg>
+<ul class="no-leg"><li><i style="background:#0B6170"></i>bien moins que prévu</li><li><i style="background:#8FC3CC"></i>moins</li><li><i style="background:#F7F9F7"></i>comme prévu</li><li><i style="background:#F3B08A"></i>plus</li><li><i style="background:#C9500F"></i>bien plus que prévu</li></ul>
+<p class="at-dit" id="ro-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco5-03.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Que valent ces tests ?
+
+On fabrique des mondes dont on connaît la vérité, avec les variables et les chocs de l'industrie.
+
+| Monde | Erreurs | robuste | Influence | robuste |
+|:------------|--:|--:|--:|--:|
+| Rien | 4 % | 5 % | 5 % | 6 % |
+| Erreurs dépendantes, $\lambda = 0{,}5$ | 54 % | 20 % | 49 % | **9 %** |
+| Erreurs dépendantes, $\lambda = 0{,}8$ | 96 % | 40 % | 94 % | **15 %** |
+| Influence, $\rho = 0{,}5$ | 52 % | **7 %** | 77 % | 49 % |
+| Influence, $\rho = 0{,}8$ | 95 % | **5 %** | 100 % | 89 % |
+| **Effet direct des voisines** | 3 % | **69 %** | 33 % | **85 %** |
+| Variable oubliée, en taches | 39 % | 12 % | 38 % | 9 % |
+
+: Part des cartes où chaque test sonne. 10 000 cartes de 48 wilayas par monde. Données simulées {#tbl-mondes7}
+
+**Le casque marche.** Avec des erreurs dépendantes, le test simple de l'influence sonnait à tort dans 49 % des cartes. Le test robuste, dans 9 %.
+
+**Le prix est lourd.** Avec $\lambda = 0{,}5$, le test des erreurs passe de 54 % à 20 %. Quatre fois sur cinq, il ne voit pas un problème réel.
+
+**Il n'efface pas l'autre bruit.** L'effet direct des voisines fait sonner les deux tests robustes, dans 69 % et 85 % des cartes. Or ce monde n'a ni influence, ni erreurs dépendantes. Et les tests simples s'y taisent souvent. C'est exactement l'image des PME.
+
+@koley2023 ont construit des tests robustes aussi à cet effet direct. Il y a un remède plus simple : mettre d'abord les caractéristiques des voisines dans le modèle, puis tester.
+
+### Trop de bruit pour le casque
+
+La preuve suppose des dépendances **petites**. Que se passe-t-il quand elles sont fortes ? Prenons aussi une carte plus grande : dix copies de l'Algérie, soit 480 territoires.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Fausses alertes de chaque test quand le bruit du voisin monte. Traits fins : test simple. Traits épais : test robuste.](../../images/eco5-bruit.svg){#fig-bruit fig-alt="Deux graphiques. À gauche, le test des erreurs quand rho monte de 0 à 0,8 : le test simple monte vite vers 100 %. Le robuste reste vers 5 à 7 % avec 48 territoires, mais monte à 93 % avec 480. À droite, le test de l’influence quand lambda monte : le robuste reste sous 15 %."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Fausses alertes de chaque test quand le bruit du voisin monte. Traits fins : test simple. Traits épais : test robuste.](../../images/eco5-bruit.pdf){#fig-bruit width=96%}
+:::
+
+Le test robuste de l'influence tient assez bien : 15 % au plus avec 48 territoires, 10 % avec 480.
+
+Le test robuste des erreurs a une faiblesse étonnante. Avec 48 territoires, tout va bien. Avec 480, une influence forte ($\rho = 0{,}8$) le fait sonner à tort dans **93 %** des cartes. Plus on a de données, plus l'erreur se voit. **Avec un grand échantillon et un $\rho$ fort, ne croyez pas ce test.** Estimez le SAR, puis testez ses erreurs, comme au chapitre 2.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+### Ce que chaque étude peut entendre
+
+Supposons que l'influence soit réelle, avec $\rho = 0{,}5$. Quelle chance avait-on de la voir ?
+
+| | Part audible | Test simple | Test robuste |
+|:-----|--:|--:|--:|
+| PME | 0,25 | 73 % | 41 % |
+| Industrie | 0,30 | 77 % | 48 % |
+| Eau | **0,03** | 59 % | **18 %** |
+
+: Puissance avec les coefficients estimés de chaque étude. Données simulées {#tbl-prix}
+
+Ce tableau devrait accompagner chaque test robuste. Il dit si un silence a un sens.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+### La règle classique, mise à l'épreuve
+
+On enseigne souvent cette règle.
+
+1. On calcule les deux tests simples. Si aucun ne sonne, on garde la régression ordinaire.
+2. Si un seul sonne, on choisit son modèle.
+3. Si les deux sonnent, on regarde les robustes. On choisit celui qui sonne. Si les deux robustes sonnent, on prend le plus grand.
+
+La règle ne dit pas clairement quoi faire si **aucun** robuste ne sonne. Nous écrivons alors « indécis ».
+
+| Vérité | Régression | SEM | SAR | Indécis |
+|:------------|--:|--:|--:|--:|
+| Rien | **93 %** | 2 % | 3 % | 2 % |
+| Erreurs dépendantes, $\lambda = 0{,}5$ | 40 % | **22 %** | 9 % | 30 % |
+| Influence, $\rho = 0{,}5$ | 21 % | 3 % | **51 %** | 25 % |
+| Effet direct des voisines | 65 % | 2 % | 33 % | 0 % |
+| Variable oubliée, en taches | 55 % | 12 % | 8 % | 25 % |
+
+: Verdict de la règle. 48 wilayas. En gras, la bonne réponse, quand elle est possible {#tbl-regle}
+
+**Elle reconnaît mieux une influence qu'un SEM.** Avec une vraie influence, elle ne dit SEM que dans 3 % des cartes. Avec un vrai SEM, elle dit SAR dans 9 % des cartes, contre 22 % pour la bonne réponse. Quand elle donne un nom, elle se trompe alors près d'une fois sur trois.
+
+**Mais elle rate souvent.** Un vrai SEM n'est reconnu que dans 22 % des cartes. Avec 480 territoires, il l'est dans 99 %. La règle n'est pas mauvaise : 48 wilayas sont **peu**.
+
+**Elle s'arrête trop tôt.** Avec un effet direct, les tests simples se taisent, et la règle garde la régression dans 65 % des cartes. Les robustes, qu'elle ne regarde pas, sonnaient. Pour les PME, elle aurait fait cette faute.
+
+**Notre conseil.** Regardez toujours les **quatre** nombres et la part audible. Et cherchez l'effet direct avant de choisir entre SAR et SEM.
+
+Pour nos données, la règle dit : régression pour les PME, SAR pour l'industrie, indécis pour l'eau. Les trois réponses méritent une réserve : un effet direct oublié, une conclusion qui tient à Béchar, et un test sourd.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+## Le piège : robuste à quoi ?
+
+Le mot « robuste » trompe. Ces tests résistent à **un** défaut : l'autre dépendance. Ils ne résistent pas aux chocs de taille inégale.
+
+| Chocs indépendants | Erreurs, robuste | Influence, robuste | Secousse mesurée |
+|:----------|--:|--:|--:|
+| Normaux, même taille | 5,2 % | 5,6 % | 3,6 % |
+| Petites wilayas plus agitées | **13,9 %** | **16,1 %** | 2,7 % |
+| Quart sud, 4 fois plus agité | **15,3 %** | **16,7 %** | 3,3 % |
+
+: Fausses alertes au seuil de 5 %. La dernière colonne teste l'influence. Données simulées {#tbl-robuste-a}
+
+Pour l'influence, le remède est simple. $LM_\rho^*$ est un test d'ajout de variable (@prp-exact). On peut donc **mesurer** sa variance, comme l'a proposé @white1980 :
+$$
+\frac{\bigl(\sum_i e_im_i\bigr)^2}{\sum_i \Bigl(\dfrac{e_im_i}{1 - h_i}\Bigr)^2}, \qquad m = MW\hat y,
+$$
+où $h_i$ est le levier du territoire $i$ dans la régression. Contrairement au remède du chapitre 2, celui-ci ne dépend **pas** de l'ordre des wilayas.
+
+Il est prudent. Pour nos études, il donne 0,050 pour les PME, 0,056 pour l'industrie et 0,38 pour l'eau. Les signaux des PME et de l'industrie sont à la limite. Le prix est connu : avec $\rho = 0{,}5$, il sonne dans 39 % des cartes, au lieu de 49 %.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait l'exemple, les trois études, les mondes simulés, la règle et les pièges.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco5-03-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco5-03-r.qmd >}}
+
+:::
+
+En R, `spdep::lm.RStests` appelle ces tests `adjRSerr` et `adjRSlag`. Dans les anciens programmes, ils s'appelaient `RLMerr` et `RLMlag`. Le logiciel ne donne pas la part audible. Les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Un test robuste qui sonne dit : le signal ne vient pas **seulement** de l'autre dépendance, si celle-ci est modérée. Un test robuste qui se tait dit quelque chose si la part audible est grande.
+
+**Sens économique.** Le signal de l'influence robuste vient des caractéristiques des voisines. Il apparaît quand une wilaya entourée de voisines favorables a plus d'industrie que prévu. Deux histoires donnent ce résultat. Les voisines ont plus d'usines, et ces usines attirent. Ou bien les voisines ont une population plus instruite, et l'on y recrute. La première est une influence. La seconde est un effet direct.
+
+**Ce que l'on ne peut pas conclure.** Un $LM_\rho^*$ élevé n'est pas la preuve d'un SAR. Les PME le montrent.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- Tous les résultats dépendent de $W$.
+- La carte de 480 territoires est artificielle : dix copies séparées de l'Algérie, avec les mêmes variables.
+- Les mondes simulés utilisent deux variables et des chocs normaux.
+- Les variables explicatives datent de 2008, et les études de 2014, 2022 et 2006 à 2017.
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet.
+
+## Exercices
+
+{{< include exercices/_03.qmd >}}
+
+## Pour aller plus loin
+
+@bera1993 ont donné la méthode générale. Ils annoncent eux-mêmes une perte possible de puissance. @anselin1996 l'ont appliquée à l'espace. @florax2004 rassemblent les simulations faites sur ces tests. @koley2023 ajoutent l'effet direct des voisines.
+
+Tous ces tests restent au pied de la colline. Que se passe-t-il si l'on monte, et que l'on regarde en bas ? C'est le sujet du chapitre 4.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. Le test robuste **retire** du signal ce que l'autre dépendance aurait produit.
+2. Il coûte cher. La **part audible** $D/(T + D)$ dit combien de signal il reste.
+3. Un silence sans part audible ne veut **rien** dire.
+4. Simples muets et robustes bruyants : pensez à un **effet direct** des voisines.
+5. Il protège d'un bruit modéré. Avec un $\rho$ fort et beaucoup de territoires, le test robuste des erreurs se trompe.
+6. Il ne protège pas des chocs de taille inégale.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
