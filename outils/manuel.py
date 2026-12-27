@@ -42,7 +42,7 @@ for n, (k, p) in enumerate(sorted(v["pages"].items(), key=lambda x: int(x[0]))):
     sol = re.compile(r'^::: \{\.callout-tip[^}]*title="Corrigé de l\'exercice (\d)"\}\n(.*?)\n:::[ ]*$', re.M | re.S); s = sol.findall(x)
     if [int(a) for a, _ in s] != list(range(1, len(s) + 1)): sys.exit(f"chapitre {k} : corrigés mal lus")
     x = re.sub(r"\n{3,}", "\n\n", sol.sub("", x)); assert "callout" not in x
-    corr.append(f"## {titre} {{#sec-corr-{k}}}\n\n" + "\n\n".join(renvois(f"**Exercice {a}.** {b.strip()}" if not b.lstrip().startswith(("(", "|", "$$", "* ", "- ", "!")) else f"```{{=latex}}\n\\needspace{{9\\baselineskip}}\n```\n\n**Exercice {a}.**\n\n{b.strip()}", k) for a, b in s))
+    corr.append(f"```{{=latex}}\n\\needspace{{14\\baselineskip}}\n```\n\n## {titre} {{#sec-corr-{k}}}\n\n" + "\n\n".join(renvois(f"**Exercice {a}.** {b.strip()}" if not b.lstrip().startswith(("(", "|", "$$", "* ", "- ", "!")) else f"```{{=latex}}\n\\needspace{{9\\baselineskip}}\n```\n\n**Exercice {a}.**\n\n{b.strip()}", k) for a, b in s))
     t = re.sub(r"\{\{< include exercices/_\d+\.qmd >\}\}", lambda _: x + f"\nLes corrigés sont dans l'[annexe A](#sec-corr-{k}).", t)
     def panneau(m):
         g = [(R / "_gen" / a).read_text(encoding="utf8") for a in re.findall(r"_gen/([\w-]+\.qmd)", m[0])]; assert len(g) == 2
