@@ -1,0 +1,388 @@
+---
+title: "La quasi-vraisemblance"
+subtitle: "Estimer un modèle spatial, chapitre 4"
+description: "Les chocs ne sont pas normaux. Que reste-t-il de la vraisemblance, et quelles marges faut-il corriger ?"
+author: "Hicham Kebieche"
+date: 2026-12-27
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO4-04-quasi-vraisemblance.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez ce que la non-normalité change, ce qu'elle ne change pas, et pourquoi une erreur de saisie est bien plus dangereuse.
+
+**Il faut savoir** ce que sont l'écho ([chapitre 1](01-moindres-carres.qmd)) et l'information ([chapitre 2](02-vraisemblance.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO4-04-quasi-vraisemblance.pdf) et [le diaporama](../../telechargements/ECO4-04-diaporama.pdf).
+:::
+:::
+
+## L'intuition : la bonne adresse, la mauvaise précision
+
+Un chauffeur a un plan de la ville. Le plan est un peu faux : les rues y sont trop droites. Mais les adresses sont au bon endroit. Le chauffeur arrive donc à destination. En revanche, le **temps** annoncé pour le trajet est faux.
+
+La vraisemblance du chapitre 2 est un plan de ce genre. Elle suppose des chocs normaux. Or les chocs économiques ne le sont pas toujours : une wilaya reçoit une grande usine, une autre un champ de gaz. Nous utilisons quand même le plan normal. On parle alors de **quasi-vraisemblance**.
+
+Deux questions se posent. **Arrive-t-on à la bonne adresse ?** Oui. **La marge annoncée est-elle juste ?** Cela dépend de ce que l'on mesure. Pour l'influence $\rho$, presque toujours. Pour la variance $\sigma^2$, souvent non.
+
+## Les définitions
+
+Le modèle est le SAR des chapitres précédents. Les chocs $\varepsilon_i$ sont indépendants, de même loi, de moyenne nulle et de variance $\sigma^2$. Leur loi est **quelconque**. On suppose que leur moment d'ordre 4 existe.
+
+::: {#def-quasi}
+## Quasi-vraisemblance
+
+L'estimateur du **quasi-maximum de vraisemblance** (*quasi-maximum likelihood*) est la valeur qui rend maximale la vraisemblance **normale**, même si les chocs ne sont pas normaux.
+:::
+
+Le calcul est donc exactement celui du chapitre 2. Seule la **théorie** change.
+
+::: {#def-forme}
+## Asymétrie et aplatissement
+
+L'**asymétrie** (*skewness*) est $\gamma = \operatorname{E}(\varepsilon_i^3)/\sigma^3$. L'**aplatissement** (*excess kurtosis*) est $\kappa = \operatorname{E}(\varepsilon_i^4)/\sigma^4 - 3$. Les deux valent 0 pour une loi normale.
+:::
+
+Un $\kappa$ positif veut dire : beaucoup de petits chocs, et quelques très grands. C'est le cas courant en économie. Le plus petit $\kappa$ possible est $-2$ : les chocs n'ont alors que deux valeurs opposées.
+
+On note encore $A = W(I_n - \rho W)^{-1}$. Sa diagonale contient les échos $A_{ii}$, et $\bar A$ est leur moyenne.
+
+::: {#def-dispersion}
+## Dispersion des échos
+
+La **dispersion des échos** est $D = \sum_i (A_{ii} - \bar A)^2$. Elle vaut 0 si tous les territoires ont le même écho.
+:::
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Trois communes en ligne, à la main
+
+Trois communes se suivent sur une route : A, B, C. B touche A et C. On prend $\rho = 0{,}5$, sans variable. Les données sont **inventées**. Un calcul de vagues donne
+$$
+A = \begin{pmatrix} 1/3 & 4/3 & 1/3 \\ 2/3 & 2/3 & 2/3 \\ 1/3 & 4/3 & 1/3 \end{pmatrix} .
+$$
+
+**Étape 1 : les échos.** Ce sont $1/3$, $2/3$ et $1/3$. B, au centre, entend deux fois mieux son écho. La moyenne est $4/9$.
+
+**Étape 2 : la dispersion.** $D = \left(\frac19\right)^2 + \left(\frac29\right)^2 + \left(\frac19\right)^2 = \frac{6}{81} = 0{,}074$.
+
+**Étape 3 : l'information de la carte**, par la formule du chapitre 2 :
+$$
+I_C = \frac{40}{9} + \frac{16}{3} - \frac{2 \times (4/3)^2}{3} = 8{,}59 .
+$$
+
+**Étape 4 : l'effet de la non-normalité.** Prenons des chocs très irréguliers, avec $\kappa = 6$. La marge de $\hat\rho$ est multipliée par
+$$
+\sqrt{1 + \frac{\kappa D}{I_C}} = \sqrt{1 + \frac{6 \times 0{,}074}{8{,}59}} = 1{,}026 .
+$$
+
+Elle augmente de **2,6 %**. C'est presque rien.
+
+**Étape 5 : et la variance ?** La marge de $\hat\sigma^2$ est multipliée par $\sqrt{(2 + \kappa)/2} = \sqrt 4 = 2$. Elle **double**.
+
+Et autour du lac du chapitre 1 ? Les quatre villages ont le même écho. Donc $D = 0$ : pour $\rho$, la non-normalité ne change **rien du tout**.
+
+## Ce qui est toujours vrai
+
+::: {#prp-adresse}
+## La bonne adresse
+
+Les moyennes calculées aux chapitres 1 et 2 ne supposent pas la normalité. En particulier, à la vraie valeur, pour toute loi des chocs,
+$$
+\operatorname{E}\left[(Wy)'M(y - \rho Wy) - \frac{S(\rho)}{n - k}\operatorname{tr}(MA)\right] = 0 .
+$$
+:::
+
+::: {.proof}
+La démonstration de cette équation, au chapitre 2, utilise seulement $\operatorname{E}(\varepsilon) = 0$ et $\operatorname{E}(\varepsilon\varepsilon') = \sigma^2I_n$. La loi n'y intervient pas.
+:::
+
+L'équation vise donc juste, quelle que soit la loi. @lee2004 démontre que l'estimateur s'approche alors de la vraie valeur quand la carte grandit, sous des conditions que nous admettons.
+
+::: {#prp-quadratique}
+## La variance d'une forme quadratique
+
+Soit $B$ une matrice fixe, d'éléments $b_{ij}$. Alors
+$$
+\operatorname{Var}(\varepsilon'B\varepsilon) = \sigma^4\left[\operatorname{tr}(BB') + \operatorname{tr}(B^2) + \kappa\sum_i b_{ii}^2\right] .
+$$
+:::
+
+::: {.proof}
+On sépare la diagonale : $\varepsilon'B\varepsilon = \sum_i b_{ii}\varepsilon_i^2 + \sum_{i<j}(b_{ij} + b_{ji})\varepsilon_i\varepsilon_j$. Tous ces termes sont non corrélés. On a $\operatorname{Var}(\varepsilon_i^2) = \operatorname{E}(\varepsilon_i^4) - \sigma^4 = \sigma^4(2 + \kappa)$ et $\operatorname{Var}(\varepsilon_i\varepsilon_j) = \sigma^4$. Donc la variance est
+$$
+\sigma^4\Bigl[(2 + \kappa)\sum_i b_{ii}^2 + \sum_{i<j}(b_{ij} + b_{ji})^2\Bigr] .
+$$
+Or $\operatorname{tr}(BB') + \operatorname{tr}(B^2)$ est la somme des $b_{ij}^2 + b_{ij}b_{ji}$, c'est-à-dire
+$$
+2\sum_i b_{ii}^2 + \sum_{i<j}(b_{ij} + b_{ji})^2 .
+$$
+On remplace.
+:::
+
+**La loi des chocs n'agit que par la diagonale de $B$.** C'est la clé du chapitre.
+
+::: {#prp-marge}
+## La marge de $\rho$, sans normalité
+
+Notons $J = I_S + I_C$ l'information du chapitre 2 et $m = MAX\beta$. Pour une grande carte,
+$$
+\operatorname{Var}(\hat\rho) \approx \frac{J + \kappa D + 2\gamma L}{J^2} , \qquad L = \frac1\sigma\sum_i m_i(A_{ii} - \bar A) .
+$$
+:::
+
+::: {.proof}
+Près du sommet, $\hat\rho - \rho \approx s/J$, où $s$ est le score de $\rho$ une fois $\beta$ et $\sigma^2$ éliminés. À des termes négligeables près sur une grande carte,
+$$
+s = \frac{m'\varepsilon}{\sigma^2} + \frac{\varepsilon'B\varepsilon}{\sigma^2} , \qquad B = A - \bar A\,I_n .
+$$
+La variance du premier terme est $m'm/\sigma^2 = I_S$. Celle du second est donnée par la @prp-quadratique : $\operatorname{tr}(BB') + \operatorname{tr}(B^2) = I_C$, et $\sum_i b_{ii}^2 = D$. La covariance des deux est $\sum_i m_ib_{ii}\operatorname{E}(\varepsilon_i^3)/\sigma^4 = \gamma L$, et elle compte deux fois.
+:::
+
+Avec des chocs normaux, $\kappa = \gamma = 0$, et l'on retrouve $1/J$.
+
+**Conséquence.** Si tous les territoires ont le même écho, alors $D = L = 0$, et la formule normale est juste **pour toute loi**. Sinon, l'erreur dépend de la dispersion des échos, comparée à $J$.
+
+::: {#prp-variance}
+## La marge de la variance
+
+Si $\rho$ et $\beta$ sont connus, $\operatorname{Var}(\hat\sigma^2) = \dfrac{(2 + \kappa)\,\sigma^4}{n}$.
+:::
+
+::: {.proof}
+$\hat\sigma^2 = \varepsilon'\varepsilon/n$. On applique la @prp-quadratique à $B = I_n/n$ : $\sigma^4(n + n + \kappa n)/n^2$.
+:::
+
+Ici, toute la matrice $B$ est sur la diagonale. L'aplatissement agit donc à plein.
+
+```{=latex}
+\needspace{22\baselineskip}
+```
+
+## Application : nos trois études sont-elles en danger ?
+
+### Les chocs sont-ils normaux ?
+
+| | Densité de PME | Emploi industriel | Crédits d'eau |
+|:--------|--:|--:|--:|
+| Asymétrie | **1,12** | 0,16 | 0,40 |
+| Aplatissement | **1,93** | 0,40 | 0,22 |
+| Test de Jarque-Bera (seuil 5,99) | **17,5** | 0,5 | 1,4 |
+| Dispersion des échos, $D$ | 0,004 | 0,028 | 0,013 |
+| Information, $J$ | 33 | 55 | 35 |
+| Écart-type de $\hat\rho$, formule normale | 0,1740 | 0,1351 | 0,1693 |
+| Écart-type de $\hat\rho$, corrigé | 0,1743 | 0,1351 | 0,1694 |
+
+: Résidus des trois études et marges de $\hat\rho$. 48 wilayas {#tbl-trois4}
+
+Le test de Jarque-Bera [@jarque1980] compare l'asymétrie et l'aplatissement à zéro. Pour les PME, **il refuse nettement la normalité**. Deux wilayas ont beaucoup plus de PME que prévu : Tipaza et Tindouf, à 3 écarts-types.
+
+Faut-il jeter l'étude ? **Non.** La marge de $\hat\rho$ passe de 0,1740 à 0,1743. La raison est dans la ligne $D$ : les échos des wilayas diffèrent très peu, comparés à l'information.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+### Six lois, une même carte
+
+Fabriquons des damiers de 400 cases avec $\rho = 0{,}5$ et six lois différentes, toutes de variance 1. Comptons les intervalles à 95 % qui contiennent la vérité.
+
+| Loi des chocs | $\kappa$ | $\rho$ | Pente $\beta$ | $\sigma^2$, normale | $\sigma^2$, corrigée |
+|:------|--:|--:|--:|--:|--:|
+| Normale | 0 | 94 % | 94 % | 93 % | 93 % |
+| Laplace | 3 | 95 % | 94 % | 79 % | 93 % |
+| Student à 5 degrés | 6 | 95 % | 95 % | 75 % | 91 % |
+| Exponentielle | 6 | 94 % | 94 % | 68 % | 91 % |
+| Log-normale | 23,5 | 95 % | 94 % | **47 %** | 85 % |
+| Deux valeurs | −2 | 94 % | 95 % | 100 % | 97 % |
+
+: Intervalles justes sur 100. Marges normales, sauf la dernière colonne. Données simulées {#tbl-lois}
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Part des intervalles à 95 % qui sont justes, selon la loi des chocs. Damier de 400 cases, données simulées, marges normales.](../../images/eco4-lois.svg){#fig-lois fig-alt="Pour ρ, tous les points sont près de 95 %. Pour la variance, ils vont de 47 % à 100 %."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Part des intervalles à 95 % qui sont justes, selon la loi des chocs. Damier de 400 cases, données simulées, marges normales.](../../images/eco4-lois.pdf){#fig-lois width=82%}
+:::
+
+**Pour $\rho$ et pour la pente, la loi des chocs ne se voit pas.** Pour la variance, la formule normale échoue : avec la loi log-normale, plus d'un intervalle sur deux est faux.
+
+La correction aide beaucoup, sans tout régler. Elle demande d'estimer $\kappa$, ce qui est difficile : $\kappa$ dépend des quelques plus grands chocs.
+
+Avec 48 wilayas, l'histoire est la même. Pour $\rho$, les six lois donnent 90 à 93 % d'intervalles justes. La loi normale en donne 92 %. **Le défaut vient de la petite taille, pas de la loi.**
+
+**À qui la variance est-elle utile ?** À celui qui **prévoit**. Une marge autour d'une prévision dépend de $\sigma^2$, et aussi de la forme de la loi.
+
+### Quand la carte compte
+
+Changeons de carte. Prenons 40 villes, chacune entourée de 9 communes qui ne touchent qu'elle. L'écho de la ville est neuf fois plus fort que celui d'une commune. La dispersion $D$ passe de 0,1 à 12,6.
+
+Avec des chocs log-normaux, la formule normale donne alors 90,5 % d'intervalles justes pour $\rho$, et la formule corrigée 92,7 %. L'effet existe, mais il reste modeste, même dans ce cas extrême.
+
+## Les pièges
+
+### Le remède pire que le mal
+
+Beaucoup d'étudiants demandent au logiciel des écarts-types « robustes ». L'idée vient de @white1982 : on estime la variance du score avec les **carrés des contributions** de chaque observation. C'est le **sandwich**.
+
+Pour un SAR, les contributions $c_i$ du chapitre 2 semblent faites pour cela. Essayons.
+
+| Écart-type de $\hat\rho$ | Densité de PME | Emploi industriel | Crédits d'eau |
+|:--------|--:|--:|--:|
+| Formule normale | 0,174 | 0,135 | 0,169 |
+| Sandwich naïf | 0,131 | 0,107 | 0,116 |
+
+: Le sandwich naïf annonce des marges trop courtes {#tbl-naif}
+
+Il annonce une **meilleure** précision. C'est une illusion. Sur nos cartes simulées de 48 wilayas, avec des chocs normaux, ses intervalles « à 95 % » ne sont justes que dans **78 %** des cas, contre 92 % pour la formule normale.
+
+**Pourquoi ?** Additionner les carrés suppose que les contributions sont indépendantes. Or celles de deux voisins ne le sont pas : le choc de Béjaïa entre dans la contribution de Sétif, et celui de Sétif dans celle de Béjaïa. L'exercice 6 montre que l'on perd parfois la **moitié** de la variance.
+
+Il existe une bonne façon d'additionner. On range les territoires dans un ordre quelconque, et l'on attribue chaque couple au second des deux. Les termes ne sont alors plus corrélés. C'est l'idée qui permet à @kelejian2001 d'étudier les formes quadratiques. Mais sur 48 wilayas, cette version n'atteint que 87 %. **Ici, la formule normale reste la meilleure.**
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+### L'erreur de saisie
+
+Une loi irrégulière ne gêne pas $\rho$. Une **fausse valeur**, si. Multiplions par 10 la valeur d'**une seule** wilaya, comme si l'on avait ajouté un zéro. Puis recommençons pour chacune des 48.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Valeur de ρ obtenue quand la donnée d'une seule wilaya est multipliée par 10. Chaque wilaya montre le résultat de sa propre erreur.](../../images/eco4-fragile.svg){#fig-fragile fig-alt="Deux cartes. Pour l’industrie, ρ descend jusqu’à 0,25 si l’erreur touche Ghardaïa et monte à 0,73 si elle touche Alger. Pour les PME, il va de −0,10 à 0,57."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Valeur de ρ obtenue quand la donnée d'une seule wilaya est multipliée par 10. Chaque wilaya montre le résultat de sa propre erreur.](../../images/eco4-fragile.pdf){#fig-fragile width=100%}
+:::
+
+Pour l'industrie, $\hat\rho$ vaut 0,52 au départ. Avec un zéro de trop à **Ghardaïa**, il tombe à 0,25. Avec un zéro de trop à **Alger**, il monte à 0,73. Dans un cas, on conclut à une influence faible ; dans l'autre, à une influence très forte. Une seule cellule du tableau a changé.
+
+L'erreur fait **baisser** $\hat\rho$ pour 45 wilayas sur 48 : elle sépare une wilaya de ses voisines. À Alger, elle le fait monter. Alger est entourée de wilayas très industrielles, et l'erreur la place du même côté qu'elles.
+
+**Le test de normalité ne protège pas.** Avec l'erreur de Ghardaïa, Jarque-Bera donne 3,1 : rien à signaler. Pourtant, la nouvelle valeur, 0,25, sort de l'intervalle de départ, qui commence à 0,26.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez une étude et la taille de l'erreur. La carte montre le $\hat\rho$ obtenu quand l'erreur touche chaque wilaya. Cliquez une wilaya pour voir le détail.
+
+```{=html}
+<section class="atelier" aria-label="Une erreur de saisie dans une seule wilaya">
+<div class="at-reg">
+<div><label for="fs-s">Étude</label><select id="fs-s"><option value="industrie">Emploi industriel, 2014</option><option value="PME">Densité de PME, 2022</option><option value="eau">Crédits d’eau, 2006 à 2017</option></select></div>
+<div><label for="fs-f">Valeur multipliée par : <output id="fs-fo" for="fs-f">10</output></label><input type="range" id="fs-f" min="-3" max="3" step="1" value="3"></div>
+<div><label for="fs-w">Wilaya touchée</label><select id="fs-w"></select></div>
+</div>
+<svg id="fs-svg" role="img" aria-label="Carte des 48 wilayas : influence estimée si l’erreur touche chacune d’elles."></svg>
+<ul class="no-leg"><li><i style="background:#0B6170"></i>baisse de 0,15 et plus</li><li><i style="background:#8FC3CC"></i>baisse de 0,05 à 0,15</li><li><i style="background:#F7F9F7"></i>moins de 0,05</li><li><i style="background:#F3B08A"></i>hausse de 0,05 à 0,15</li><li><i style="background:#C9500F"></i>hausse de 0,15 et plus</li></ul>
+<p class="at-dit" id="fs-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco4-04.js" defer></script>
+```
+:::
+
+### Jusqu'où peut-on aller ?
+
+Prenons la loi de Cauchy. Elle est si irrégulière qu'elle n'a **pas de variance**. Notre théorie ne dit plus rien. Sur 2 000 damiers de 400 cases :
+
+- $\hat\rho$ vaut 0,49 en moyenne, et 97 % des intervalles sont justes ;
+- la pente $\hat\beta$, qui vaut 1, est estimée entre **−9 et 12**.
+
+L'influence résiste, la pente s'effondre. C'est une observation, pas une règle : on ne s'appuie pas sur une formule hors de ses conditions.
+
+### Ce que ce chapitre ne règle pas
+
+Les chocs ont ici tous la **même variance**. C'est une autre hypothèse, et elle est bien plus dangereuse que la normalité. Les petites wilayas ont souvent des chocs plus forts que les grandes. Dans ce cas, l'adresse elle-même peut devenir fausse. Le chapitre 7 y est consacré.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les petites cartes, les trois études, les simulations et les erreurs de saisie.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco4-04-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco4-04-r.qmd >}}
+
+:::
+
+En R, `lagsarlm` affiche la marge normale. La correction tient en deux lignes. Les simulations et la carte des erreurs ne sont faites qu'en Python ; R vérifie le cas de Ghardaïa.
+
+## Interpréter
+
+**Sens statistique.** La loi des chocs agit par la diagonale de la forme quadratique. Pour $\rho$, cette diagonale est presque vide. Pour $\sigma^2$, il n'y a qu'elle.
+
+**Sens économique.** On peut étudier l'influence entre wilayas même si quelques-unes ont des résultats exceptionnels. On ne doit pas pour autant annoncer une marge de **prévision** avec la loi normale.
+
+**Ce que l'on ne peut pas conclure.** « Robuste à la loi des chocs » ne veut pas dire « robuste à tout ». Une fausse donnée, une variable oubliée ou des variances différentes restent des dangers.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- Les formules valent pour une grande carte. Avec 48 wilayas, l'aplatissement est très mal mesuré : une ou deux wilayas le décident.
+- Nos simulations gardent la même variance partout, et des chocs indépendants.
+- Les erreurs de saisie de la carte sont **inventées**. Rien n'indique que les données réelles en contiennent.
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet.
+
+## Exercices
+
+{{< include exercices/_04.qmd >}}
+
+## Pour aller plus loin
+
+@white1982 étudie la vraisemblance quand le modèle est faux : l'estimateur garde une limite bien définie, qui est parfois la bonne. @lee2004 le fait pour le SAR, et montre que la vitesse d'approche dépend de la carte. @kelejian2001 donnent les outils pour les formes quadratiques.
+
+La quasi-vraisemblance demande encore le déterminant du chapitre 3. Peut-on estimer $\rho$ **sans** lui ? Oui, si l'on trouve de bonnes variables chez les voisins des voisins. C'est le sujet du chapitre 5.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. La vraisemblance normale vise juste, même si les chocs ne sont **pas normaux**.
+2. Pour $\rho$, la marge ne change presque pas. Tout dépend de la **dispersion des échos**.
+3. Pour la **variance**, la marge normale peut être très fausse.
+4. Le sandwich naïf **raccourcit** les marges à tort : les voisins partagent leurs chocs.
+5. Un seul zéro de trop peut faire passer $\hat\rho$ de 0,52 à 0,25 ou à 0,73. **On vérifie les données avant les hypothèses.**
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

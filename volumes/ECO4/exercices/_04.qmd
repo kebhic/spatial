@@ -1,0 +1,104 @@
+### Exercices fondamentaux {.unnumbered}
+
+**Exercice 1.** Les chocs suivent une loi de Laplace : $\kappa = 3$. (a) Sur le lac, par combien la marge de $\hat\rho$ est-elle multipliée ? (b) Et sur les trois communes en ligne ? (c) Et la marge de $\hat\sigma^2$ ? (d) Que se passe-t-il pour $\hat\sigma^2$ si $\kappa = -1$ ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+(a) Par 1. Les échos sont égaux, donc $D = 0$.
+
+(b) $\sqrt{1 + 3 \times 0{,}074/8{,}59} = 1{,}013$ : 1,3 % de plus.
+
+(c) $\sqrt{5/2} = 1{,}58$ : 58 % de plus.
+
+(d) $\sqrt{1/2} = 0{,}71$. La formule normale est alors trop **prudente**.
+:::
+
+**Exercice 2.** Vrai ou faux ? Justifiez.
+
+(a) Si Jarque-Bera refuse la normalité, l'estimation de $\rho$ est fausse.
+(b) Un écart-type « robuste » est toujours plus prudent.
+(c) Si Jarque-Bera accepte la normalité, les données ne contiennent pas d'erreur.
+(d) Un choc exceptionnel et une erreur de saisie posent le même problème.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+(a) **Faux.** L'estimation vise juste pour toute loi, et sa marge change à peine.
+
+(b) **Faux.** Le sandwich naïf donne ici des marges plus courtes, et fausses.
+
+(c) **Faux.** Avec un zéro de trop à Ghardaïa, le test donne 3,1, sous le seuil de 5,99.
+
+(d) **Faux.** Un vrai choc se transmet aux voisins : il informe sur $\rho$. Une erreur de saisie reste seule : elle trompe.
+:::
+
+**Exercice 3.** Un rapport écrit : « Les résidus ne sont pas normaux (Jarque-Bera = 17,5). Nous avons donc supprimé Tipaza et Tindouf. » (a) Quelle est l'erreur de raisonnement ? (b) Que donne la formule corrigée pour l'écart-type ? (c) Que fallait-il faire ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+(a) La non-normalité n'oblige à rien supprimer. Et enlever deux wilayas change les voisines des autres.
+
+(b) 0,1743 au lieu de 0,1740. La différence est invisible.
+
+(c) Vérifier que les deux valeurs sont exactes. Chercher pourquoi ces wilayas sont exceptionnelles. Garder les 48, et donner la marge.
+:::
+
+### Exercices intermédiaires {.unnumbered}
+
+**Exercice 4 (démonstration).** (a) Montrez que $\operatorname{Var}(\varepsilon_i^2) = \sigma^4(2 + \kappa)$. (b) Déduisez-en que $\kappa \geq -2$. (c) Pour quelle loi a-t-on $\kappa = -2$ ? Que vaut alors la marge de $\hat\sigma^2$, si $\rho$ et $\beta$ sont connus ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+(a) $\operatorname{Var}(\varepsilon_i^2) = \operatorname{E}(\varepsilon_i^4) - [\operatorname{E}(\varepsilon_i^2)]^2 = \sigma^4(\kappa + 3) - \sigma^4$.
+
+(b) Une variance n'est jamais négative.
+
+(c) Il faut que $\varepsilon_i^2$ soit constant : $\varepsilon_i = \pm\sigma$, avec une chance sur deux. La marge est alors **nulle** : chaque choc donne exactement $\sigma^2$. Dans nos simulations, il reste une petite marge, car $\rho$ et $\beta$ sont estimés.
+:::
+
+**Exercice 5.** Une ville touche 3 communes, qui ne touchent qu'elle. On prend $\rho = 0{,}5$. Les échos sont $2/3$ pour la ville et $2/9$ pour chaque commune. (a) Calculez $D$. (b) On donne $I_C = 280/27$. Par combien la marge de $\hat\rho$ est-elle multipliée si $\kappa = 6$ ? (c) Comparez avec les trois communes en ligne. Que faut-il pour que la loi des chocs compte ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 5"}
+(a) La moyenne est $\frac14\left(\frac23 + \frac69\right) = \frac13$. Donc $D = \frac19 + 3 \times \frac1{81} = \frac{4}{27} = 0{,}148$.
+
+(b) $\sqrt{1 + 6 \times \dfrac{4/27}{280/27}} = \sqrt{1 + \dfrac{24}{280}} = 1{,}042$.
+
+(c) L'effet passe de 2,6 % à 4,2 %. Il faut des échos **très inégaux** : une carte en étoile, une capitale et ses satellites. Une carte de frontières ordinaire n'en a pas.
+:::
+
+**Exercice 6 (démonstration).** Le sandwich naïf additionne les variances des $c_i = \varepsilon_i(B\varepsilon)_i/\sigma^2$, sans leurs covariances. On suppose les chocs normaux, sans variable, et $b_{ii} = 0$. (a) Montrez que $\operatorname{Var}(c_i) = \sum_j b_{ij}^2$. (b) Que vaut la somme ? Que vaut la vraie variance du score ? (c) Si $B$ est symétrique, quelle part de la variance manque ? (d) Appliquez au lac.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 6"}
+(a) $c_i = \sum_{j \neq i} b_{ij}\varepsilon_i\varepsilon_j/\sigma^2$. Les produits $\varepsilon_i\varepsilon_j$ ont pour variance $\sigma^4$, et ne sont pas corrélés entre eux.
+
+(b) La somme est $\operatorname{tr}(BB')$. La vraie variance est $\operatorname{tr}(BB') + \operatorname{tr}(B^2)$, par la @prp-quadratique.
+
+(c) $\operatorname{tr}(B^2) = \operatorname{tr}(BB')$ : il manque **la moitié**. La marge annoncée est multipliée par $\sqrt{1/2} = 0{,}71$.
+
+(d) Sur le lac, $B$ est symétrique, et sa diagonale est nulle car les échos sont égaux. La vraie variance est $I_C = 8$. Le sandwich naïf trouve 4. Le couple A–B apparaît dans la contribution de A **et** dans celle de B : ce lien est oublié.
+:::
+
+### Exercices avancés {.unnumbered}
+
+**Exercice 7.** Pour l'emploi industriel, $\hat\rho = 0{,}52$. Un zéro de trop donne 0,25 à Ghardaïa et 0,73 à Alger. Voici l'emploi industriel pour 1 000 habitants : 15 dans le pays, 10 à Ghardaïa, 2 à 8 chez ses voisines, 29 à Alger, 34 à 57 chez les siennes. (a) Expliquez la baisse avec Ghardaïa. (b) Pourquoi l'erreur fait-elle monter $\hat\rho$ avec Alger ? (c) Calculez le multiplicateur $1/(1 - \rho)$ dans les trois cas. (d) Proposez trois vérifications à faire avant toute estimation.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 7"}
+(a) Ghardaïa passe de 10 à 95, au milieu de wilayas très peu industrielles. Les données semblent dire que le voisinage ne compte pas.
+
+(b) Les voisines d'Alger sont bien au-dessus de la moyenne du pays. Alger l'est aussi, mais moins qu'elles : au chapitre 2, elle tirait $\hat\rho$ vers le bas. Avec 288, elle est très haut, du **même côté** que ses voisines. L'erreur crée une fausse ressemblance.
+
+(c) $1/0{,}75 = 1{,}3$ ; $1/0{,}48 = 2{,}1$ ; $1/0{,}27 = 3{,}7$. Une cellule fausse peut presque tripler l'effet annoncé.
+
+(d) Par exemple : comparer chaque valeur à celle de l'année d'avant ; vérifier que la somme des wilayas redonne le total national ; dessiner la carte et regarder les wilayas isolées.
+:::
+
+**Exercice 8 (recherche).** Un collègue étudie les salaires dans 400 communes, dont une métropole que tout le monde touche. Il veut la marge de $\hat\rho$ et une fourchette de prévision pour chaque commune. Écrivez vos conseils.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 8"}
+**1. Les données d'abord.** Dessiner la carte, puis la carte des erreurs possibles : quelle commune, si elle est fausse, change tout ? La métropole, sans doute.
+
+**2. Les échos.** Calculer $D$ et $J$. Une commune que tout le monde touche peut avoir un écho très différent des autres. Si $\kappa D$ est petit devant $J$, la marge normale suffit. Sinon, employer la formule corrigée.
+
+**3. Pas de sandwich naïf.** Il raccourcit les marges.
+
+**4. La prévision.** Ne pas utiliser $\pm 1{,}96\,\hat\sigma$ : les salaires ont une longue queue à droite. Prendre plutôt les quantiles des résidus, ou travailler en logarithme.
+
+**5. Les variances.** Les petites communes ont-elles des salaires moyens plus irréguliers ? Si oui, lire le chapitre 7 avant de conclure.
+:::
+
+**Vérifier les corrigés.** Le fichier `volumes/ECO4/code/04-exercices.py` refait tous ces calculs.
