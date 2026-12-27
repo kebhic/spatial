@@ -1,0 +1,128 @@
+### Exercices fondamentaux {.unnumbered}
+
+**Exercice 1.** Sur le lac, on observe $y = (6, 2, 2, 2)'$. (a) Calculez $Wy$. (b) Écrivez la ressemblance $(e_A + e_C)(e_B + e_D)$ en fonction de $\rho$. (c) Trouvez les deux silences. (d) Lequel gardez-vous ? (e) Calculez les résidus à ce réglage.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+(a) $Wy = (2, 4, 2, 4)'$.
+
+(b) $e_A + e_C = 8 - 4\rho$ et $e_B + e_D = 4 - 8\rho$. Le produit est $(8 - 4\rho)(4 - 8\rho)$.
+
+(c) $\rho = 2$ et $\rho = 0{,}5$.
+
+(d) 0,5, car il est entre −1 et 1.
+
+(e) $e = (5, 0, 1, 0)'$. La méthode ne voit que les deux sommes $y_A + y_C$ et $y_B + y_D$ : elle donne le même résultat que dans le texte, avec d'autres données.
+:::
+
+**Exercice 2.** Vrai ou faux ? Justifiez.
+
+(a) La méthode des moments suppose des chocs normaux.
+(b) Le témoin de la carte fonctionne même sans variable explicative.
+(c) Si $J$ ne refuse pas, le SAR est le bon modèle.
+(d) Un bon $\rho$ donne des résidus tous nuls.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+(a) **Faux.** La @prp-quad vaut pour toute loi, avec la même variance.
+
+(b) **Vrai.** Il compare les résidus entre eux. C'est l'exemple du lac.
+
+(c) **Faux.** Sur 48 wilayas, il refuse le SAR dans 5 % des cas seulement quand le monde est un SLX.
+
+(d) **Faux.** Les chocs restent. Ils ne doivent pas être nuls, seulement **ne pas se ressembler** entre voisins.
+:::
+
+**Exercice 3.** Quatre études donnent ces résultats sur de grandes cartes. Quel modèle proposez-vous pour chacune ?
+
+| Étude | Témoin de la carte | Témoin du signal |
+|:--|--:|--:|
+| 1. Prix des logements | 0,45 (0,04) | 0,48 (0,07) |
+| 2. Rendement du blé | 0,60 (0,04) | 0,03 (0,08) |
+| 3. Emploi dans le commerce | 0,02 (0,05) | 0,55 (0,08) |
+| 4. Salaires | 0,01 (0,05) | 0,04 (0,07) |
+
+: Quatre études inventées, écarts-types entre parenthèses
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+**Étude 1.** Même récit : un **SAR** est possible.
+
+**Étude 2.** La carte parle seule : pensez à une cause cachée, comme la pluie ou la qualité du sol. Un **SEM**.
+
+**Étude 3.** Le signal parle seul : les clients des communes voisines comptent directement. Un **SLX**.
+
+**Étude 4.** Personne ne parle : la régression **ordinaire** peut suffire.
+
+Dans tous les cas, c'est une piste. Il faut la confronter à la théorie ([ECO3, chapitre 10](../ECO3/10-theorie.qmd)).
+:::
+
+### Exercices intermédiaires {.unnumbered}
+
+**Exercice 4.** Deux témoins non corrélés donnent $\hat\rho_1 = 0{,}18$, d'écart-type 0,24, et $\hat\rho_2 = 1{,}18$, d'écart-type 0,36. (a) Calculez leur moyenne pondérée par l'inverse des variances. (b) Donnez son écart-type. (c) Comparez à la ligne « ensemble » du @tbl-temoins. (d) Leur différence est-elle significative ? (e) Que faire du résultat ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+(a) Les poids sont $1/0{,}24^2 = 17{,}4$ et $1/0{,}36^2 = 7{,}7$. La moyenne est
+$$
+\frac{17{,}4 \times 0{,}18 + 7{,}7 \times 1{,}18}{25{,}1} = 0{,}49 .
+$$
+
+(b) $1/\sqrt{25{,}1} = 0{,}20$.
+
+(c) On trouve 0,51 (0,22). C'est très proche : GMM fait à peu près cette moyenne.
+
+(d) L'écart est 1,00 et son écart-type $\sqrt{0{,}24^2 + 0{,}36^2} = 0{,}43$. Le rapport est 2,3 : oui, au seuil de 5 %.
+
+(e) Ne pas l'utiliser comme une influence. Il faut changer de modèle.
+:::
+
+**Exercice 5 (démonstration).** (a) Montrez que $\operatorname{tr}(W^2) > 0$ dès qu'il existe deux voisins réciproques. (b) Pourquoi faut-il alors corriger $P = W^2$ ? (c) Sur le lac, calculez $\operatorname{tr}(W^2)$, puis la correction, sans variable explicative.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 5"}
+(a) $\operatorname{tr}(W^2) = \sum_i\sum_j w_{ij}w_{ji}$. Tous les termes sont positifs ou nuls, et celui de deux voisins réciproques est strictement positif.
+
+(b) La moyenne de $\varepsilon'W^2\varepsilon$ est $\sigma^2\operatorname{tr}(W^2)$, qui n'est pas nulle. Un village est le voisin de ses voisins : il se compare à lui-même. Sans correction, on prendrait cela pour une ressemblance.
+
+(c) $W^2$ a une diagonale de $\tfrac14 + \tfrac14 = \tfrac12$. Donc $\operatorname{tr}(W^2) = 2$, et l'on retire $\tfrac24I_4 = \tfrac12I_4$.
+:::
+
+**Exercice 6.** On tire des chocs indépendants dont les variances sont 1 pour A et C, et 4 pour B et D, sur le lac sans variable. (a) La moyenne de $\varepsilon'W\varepsilon$ est-elle nulle ? (b) Et celle de $\varepsilon'(W^2 - \tfrac12I)\varepsilon$ ? (c) Même question sur une ville entourée de trois communes, avec $P = W^2 - \tfrac24I$, si la ville a une variance de 4 et les communes de 1. (d) Que conclure ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 6"}
+(a) Oui : la diagonale de $W$ est nulle, donc aucun carré n'apparaît.
+
+(b) Oui : la diagonale de $W^2 - \tfrac12I$ est nulle aussi. Sur le lac, tous les villages ont la même place.
+
+(c) La ville a trois voisines de poids $\tfrac13$, et chaque commune a la ville pour seule voisine. La diagonale de $W^2$ vaut 1 pour la ville et $\tfrac13$ pour chaque commune. Sa trace est 2. La moyenne est
+$$
+4\bigl(1 - \tfrac12\bigr) + 3 \times 1 \times \bigl(\tfrac13 - \tfrac12\bigr) = 2 - 0{,}5 = 1{,}5 .
+$$
+Elle n'est **pas** nulle.
+
+(d) Un moment à diagonale nulle résiste à des chocs inégaux. Les autres, non, si les places sur la carte sont inégales. C'est la clé du chapitre 7.
+:::
+
+### Exercices avancés {.unnumbered}
+
+**Exercice 7 (démonstration).** Le vrai monde est un SEM : $y = x\beta + u$, avec $u = \lambda Wu + \varepsilon$. On estime un SAR. (a) Montrez que le témoin du signal, avec $h = Wx$, tend vers 0 sur une grande carte. (b) Montrez que si $\beta = 0$, le SEM et le SAR sont le **même** modèle. (c) Que dit alors le témoin de la carte ? (d) Expliquez la signature du SEM.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 7"}
+(a) L'estimation est $\dfrac{h'My}{h'M\,Wy}$. Au numérateur, $My = Mu$, car $Mx = 0$. Sa moyenne est nulle. Au dénominateur, la partie prévisible est $\beta\,h'MWx = \beta\,h'Mh$, qui n'est pas nulle. Le rapport tend vers 0.
+
+(b) Si $\beta = 0$, $y = u$, donc $y = \lambda Wy + \varepsilon$. C'est un SAR avec $\rho = \lambda$.
+
+(c) Il donne $\lambda$ : la ressemblance des résidus s'annule pour $\rho = \lambda$.
+
+(d) La carte n'écoute que les taches des erreurs : elle répond $\lambda$. Le signal cherche si les caractéristiques des voisins font bouger $y$ : dans un SEM, elles ne le font pas, et il répond 0. Quand $\beta$ n'est pas nul, la réponse de la carte peut s'écarter un peu de $\lambda$, car $x$ se mêle aux résidus.
+:::
+
+**Exercice 8 (recherche).** Vous avez les prix de vente de 200 000 logements. (a) Pourquoi préférer les moments à la vraisemblance ? (b) Quels moments prenez-vous ? (c) La carte donne 0,55 et le signal 0,20, avec des marges très petites. Que proposez-vous ? (d) Rédigez une phrase de conclusion honnête.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 8"}
+(a) Le déterminant est long à calculer pour chaque $\rho$. Les moments ne demandent que des produits avec $W$, qui est presque vide.
+
+(b) $WX$ et $W^2X$ pour le signal, $W$ et $W^2$ pour la carte. Si les prix sont plus variables dans certains quartiers, on enlève la diagonale de $W^2$ (chapitre 7).
+
+(c) Les deux parlent, mais pas pareil. Une influence **et** une cause cachée sont possibles : la qualité du quartier. On estime un SAC, avec $\rho$ et $\lambda$ ([ECO3, chapitre 8](../ECO3/08-sac.qmd)), et l'on ajoute des variables de quartier.
+
+(d) « Les prix voisins se ressemblent beaucoup. Une partie seulement de cette ressemblance peut venir d'une influence entre prix. Le reste vient sans doute de caractéristiques de quartier que nous n'observons pas. »
+:::
+
+**Vérifier les corrigés.** Le fichier `volumes/ECO4/code/06-exercices.py` refait tous ces calculs.

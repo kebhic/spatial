@@ -1,0 +1,408 @@
+---
+title: "Les moments généralisés"
+subtitle: "Estimer un modèle spatial, chapitre 6"
+description: "Tourner un bouton jusqu'à ce que les chocs voisins ne se ressemblent plus, puis confronter deux témoins : la carte et le signal."
+author: "Hicham Kebieche"
+date: 2026-12-27
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO4-06-moments.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez estimer $\rho$ sans déterminant et sans perdre la carte, et utiliser un désaccord entre deux méthodes pour reconnaître un mauvais modèle.
+
+**Il faut savoir** ce que sont le signal et la carte ([chapitre 2](02-vraisemblance.qmd)) et un instrument ([chapitre 5](05-instruments.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO4-06-moments.pdf) et [le diaporama](../../telechargements/ECO4-06-diaporama.pdf).
+:::
+:::
+
+## L'intuition : le bouton de la radio
+
+Vous cherchez une station de radio. Vous tournez le bouton. Au début, vous entendez un mélange. Vous continuez, et le mélange disparaît. **Vous vous arrêtez là.**
+
+Personne ne vous a donné la fréquence. Vous avez utilisé une règle : *au bon réglage, il n'y a plus de mélange*.
+
+Avec une carte, le bouton est $\rho$. Pour chaque réglage, on retire l'influence des voisins : il reste des résidus $y - \rho Wy - X\beta$. Si le réglage est bon, ces résidus sont les vrais chocs. Et les chocs de deux wilayas voisines **ne se ressemblent pas**.
+
+On tourne donc $\rho$ jusqu'à ce que les résidus voisins ne se ressemblent plus. Pas de déterminant, pas de loi normale. Une telle règle s'appelle une **condition de moment**.
+
+## Les définitions
+
+Le modèle est le SAR : $y = \rho Wy + X\beta + \varepsilon$. Les chocs sont indépendants, de moyenne nulle et de même variance $\sigma^2$. $M$ retire ce que $X$ explique. On note $e(\rho) = M(y - \rho Wy)$ les résidus pour un réglage $\rho$, et $k$ le nombre de colonnes de $X$.
+
+::: {#def-moment}
+## Condition de moment
+
+Une **condition de moment** est une quantité calculée sur les données, dont la moyenne est **nulle** quand $\rho$ est la vraie valeur.
+:::
+
+Nous en avons deux sortes.
+
+::: {#def-deux}
+## Moments linéaires et quadratiques
+
+Un moment **linéaire** compare les résidus à un instrument $h$ : $h'e(\rho)$. Un moment **quadratique** compare les résidus **entre eux** : $e(\rho)'P\,e(\rho)$, où la matrice $P$ dit quels couples comparer.
+:::
+
+Avec $P = W$, on compare chaque wilaya à ses voisines. Avec $P = W^2$, on la compare aux voisines de ses voisines.
+
+::: {#def-gmm}
+## Moments généralisés
+
+La **méthode des moments généralisés** (*generalized method of moments*, GMM) choisit le $\rho$ qui rend tous les moments petits **ensemble**. On minimise
+$$
+J(\rho) = g(\rho)'\,\Omega^{-1}g(\rho),
+$$
+où $g(\rho)$ range tous les moments, et $\Omega$ est leur matrice de variances. Un moment très bruité compte donc peu.
+:::
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Quatre villages, à la main
+
+Reprenons le lac : quatre villages A, B, C, D en cercle, sans variable explicative. Les données sont **inventées** : $y = (5, 1, 3, 3)'$.
+
+**Étape 1 : les voisins.** A et C ont pour voisins B et D, de moyenne 2. B et D ont pour voisins A et C, de moyenne 4. Donc $Wy = (2, 4, 2, 4)'$.
+
+**Étape 2 : les résidus.** Pour un réglage $\rho$ :
+$$
+e_A = 5 - 2\rho, \quad e_B = 1 - 4\rho, \quad e_C = 3 - 2\rho, \quad e_D = 3 - 4\rho .
+$$
+
+**Étape 3 : la ressemblance.** Sur ce cercle, chaque village A ou C touche B et D. La somme des produits entre voisins se factorise :
+$$
+e'We = (e_A + e_C)(e_B + e_D) = (8 - 4\rho)(4 - 8\rho) .
+$$
+
+**Étape 4 : tourner le bouton.**
+
+| $\rho$ | $e_A + e_C$ | $e_B + e_D$ | Ressemblance |
+|--:|--:|--:|--:|
+| 0 | 8 | 4 | 32 |
+| 0,25 | 7 | 2 | 14 |
+| **0,5** | 6 | 0 | **0** |
+| 0,75 | 5 | −2 | −10 |
+
+: La ressemblance des résidus voisins, selon le réglage {#tbl-lac6}
+
+Le silence est à $\hat\rho = 0{,}5$. En dessous, les voisins se ressemblent encore. Au-dessus, on a trop retiré : ils s'opposent.
+
+**Attention.** L'autre facteur s'annule aussi : $8 - 4\rho = 0$ donne $\rho = 2$. **Il y a deux silences.** Le second n'a pas de sens, car $\rho$ doit être inférieur à 1. On le rejette. Une radio aussi peut avoir deux silences : il faut chercher sur la bonne bande.
+
+## Ce qui est toujours vrai
+
+::: {#prp-quad}
+## Une ressemblance nulle en moyenne
+
+Si $\operatorname{tr}(MP) = 0$, alors à la vraie valeur de $\rho$,
+$$
+\operatorname{E}\bigl[e(\rho)'P\,e(\rho)\bigr] = 0,
+$$
+pour **toute loi** des chocs, s'ils ont la même variance.
+:::
+
+::: {.proof}
+À la vraie valeur, $e(\rho) = M\varepsilon$. Donc $\operatorname{E}(\varepsilon'MPM\varepsilon) = \sigma^2\operatorname{tr}(MPM) = \sigma^2\operatorname{tr}(MP) = 0$.
+:::
+
+La matrice $W$ a une diagonale nulle, mais $\operatorname{tr}(MW)$ n'est pas tout à fait nul. On corrige : on remplace $P$ par $P - \dfrac{\operatorname{tr}(MP)}{n - k}I_n$. C'est ce que font nos programmes.
+
+::: {#prp-racines}
+## Au plus deux silences
+
+Un moment quadratique seul est un polynôme de degré 2 en $\rho$. Il s'annule au plus **deux fois**.
+:::
+
+::: {.proof}
+$e(\rho) = My - \rho MWy$ est de degré 1 en $\rho$. Le produit $e(\rho)'P\,e(\rho)$ est donc de degré au plus 2.
+:::
+
+Pour l'emploi industriel, le moment avec $W$ s'annule en 0,48 et en 2,50. On cherche donc toujours dans $]-1 ; 1[$. Il arrive aussi qu'il ne s'annule **jamais** : on prend alors le réglage où il est le plus petit.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+::: {#prp-meilleur}
+## La meilleure comparaison
+
+Supposons les chocs normaux et la carte grande. L'information qu'un moment quadratique donne sur $\rho$ ne dépasse pas $I_C$, l'information de la **carte**. Elle l'atteint avec
+$$
+P = A - \frac{\operatorname{tr}(A)}{n}I_n, \qquad A = W(I_n - \rho W)^{-1} .
+$$
+:::
+
+::: {.proof}
+On néglige $M$. Posons $S = P + P'$, avec $\operatorname{tr}(P) = 0$. La pente moyenne du moment est $-\sigma^2\operatorname{tr}(SA)$, et sa variance est $\tfrac12\sigma^4\operatorname{tr}(S^2)$. L'information est la pente au carré divisée par la variance :
+$$
+\frac{2\operatorname{tr}(SA)^2}{\operatorname{tr}(S^2)} .
+$$
+Posons $\tilde A = A - \frac{\operatorname{tr}(A)}{n}I_n$ et $T = \tilde A + \tilde A'$. Comme $S$ est symétrique et de trace nulle, $\operatorname{tr}(SA) = \tfrac12\operatorname{tr}(ST)$. L'inégalité de Cauchy-Schwarz donne $\operatorname{tr}(ST)^2 \leq \operatorname{tr}(S^2)\operatorname{tr}(T^2)$. L'information est donc au plus
+$$
+\tfrac12\operatorname{tr}(T^2) = \operatorname{tr}(\tilde A^2) + \operatorname{tr}(\tilde A'\tilde A) = I_C,
+$$
+avec égalité si $S$ est proportionnel à $T$.
+:::
+
+La vraisemblance fait cette comparaison sans le dire. Mais $A$ demande $\rho$, et une grande matrice inverse. $W$ et $W^2$ sont plus simples, et presque aussi bonnes : dans nos trois études, elles gardent entre 70 % et 76 % de $I_C$.
+
+::: {#prp-somme}
+## Deux témoins indépendants
+
+Si les chocs sont symétriques, les moments linéaires et quadratiques ne sont **pas corrélés**. Leurs informations s'ajoutent. Avec les meilleurs moments, on retrouve celle de la vraisemblance normale :
+$$
+I_S + I_C .
+$$
+:::
+
+::: {.proof}
+La covariance de $h'M\varepsilon$ et de $\varepsilon'B\varepsilon$, avec $B = MPM$, est $\operatorname{E}(\varepsilon_i^3)\sum_i(Mh)_iB_{ii}$ : les autres termes sont nuls par indépendance. Pour des chocs symétriques, $\operatorname{E}(\varepsilon_i^3) = 0$. Le poids $\Omega^{-1}$ a donc deux blocs séparés, et les deux informations s'ajoutent. La @prp-meilleur donne $I_C$, et le chapitre 5 donne $I_S$.
+:::
+
+C'est l'idée la plus utile du chapitre. **Il y a deux témoins.** Le témoin de la **carte** regarde si les chocs voisins se ressemblent. Le témoin du **signal** regarde si les caractéristiques des voisins font bouger le résultat. Ils ne se parlent pas. S'ils racontent la même histoire, on les croit. Sinon, l'un des deux a été trompé.
+
+## Application : entendre les deux témoins
+
+### Leurs réponses
+
+| Influence estimée $\hat\rho$ | Densité de PME | Emploi industriel | Crédits d'eau |
+|:----------|--:|--:|--:|
+| Témoin de la carte | **0,18** (0,24) | 0,58 (0,15) | 0,46 (0,16) |
+| Témoin du signal | **1,18** (0,36) | 1,08 (0,24) | 0,93 (0,31) |
+| Les deux ensemble | 0,51 (0,22) | 0,75 (0,15) | 0,58 (0,16) |
+| Test $J$ : statistique | 12,8 | 7,6 | 6,4 |
+| Test $J$ : probabilité | **0,025** | 0,18 | 0,27 |
+| Vraisemblance | 0,25 (0,17) | 0,52 (0,14) | 0,41 (0,17) |
+
+: Moments généralisés, écarts-types entre parenthèses. Carte : $W$ et $W^2$. Signal : $WX$ et $W^2X$. 48 wilayas {#tbl-temoins}
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Les deux témoins dans trois études : intervalles à 95 % de l'influence.](../../images/eco4-temoins.svg){#fig-temoins fig-alt="Pour les PME, l’intervalle de la carte va de −0,3 à 0,65 et celui du signal de 0,5 à 1,9. Pour l’industrie et l’eau, les intervalles se recouvrent davantage."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Les deux témoins dans trois études : intervalles à 95 % de l'influence.](../../images/eco4-temoins.pdf){#fig-temoins width=84%}
+:::
+
+**Pour les PME, les témoins se contredisent.** La carte ne voit pas d'influence nette. Le signal en voit une, impossible. « Les deux ensemble » donne 0,51 : c'est à peu près leur moyenne, pondérée par leur précision. **Mais la moyenne de deux récits contraires n'est pas une vérité.**
+
+Le **test $J$** le confirme. Il mesure ce qui reste de $J(\rho)$ au minimum : si le modèle est juste, les moments peuvent être petits ensemble. Sa loi approchée est un khi-deux, avec autant de degrés de liberté que de moments en trop : ici $6 - 1 = 5$. Pour les PME, il refuse. Au chapitre 5, le test de Sargan ne voyait rien, avec une probabilité de 0,48. Il n'écoutait qu'un seul témoin.
+
+L'approximation vaut-elle pour 48 wilayas ? Sur 20 000 cartes du SAR estimé, un $J$ de 12,8 est atteint dans 1,4 % des cas. L'alerte tient. Mais nous avons fait trois tests : un seul petit nombre sur trois demande de la prudence.
+
+**Pour l'industrie et l'eau**, les témoins sont en désaccord aussi, mais pas assez pour refuser le modèle.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+### Écouter le silence sur la carte
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Emploi industriel : les résidus sans retirer l'influence, puis au réglage choisi par le témoin de la carte.](../../images/eco4-silence.svg){#fig-silence fig-alt="Deux cartes. À gauche, ρ = 0 : des groupes de wilayas voisines ont la même couleur. À droite, ρ = 0,58 : les couleurs sont plus mélangées."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Emploi industriel : les résidus sans retirer l'influence, puis au réglage choisi par le témoin de la carte.](../../images/eco4-silence.pdf){#fig-silence width=96%}
+:::
+
+À gauche, des groupes de voisines ont la même couleur : la ressemblance est à 2,8 écarts-types de zéro. À droite, le réglage du témoin de la carte la ramène à −0,6. Ce n'est pas exactement zéro, car $W$ et $W^2$ cherchent un compromis.
+
+### Reconnaître le modèle à ses témoins
+
+Fabriquons trois mondes. Dans le premier, les résultats s'influencent (SAR). Dans le deuxième, une cause cachée forme des taches (SEM). Dans le troisième, les caractéristiques des voisins agissent directement (SLX). Puis on estime **toujours** un SAR.
+
+| Vrai monde | Témoin de la carte | Témoin du signal | Vraisemblance | $J$ refuse | Sargan refuse |
+|:-----|--:|--:|--:|--:|--:|
+| SAR, $\rho = 0{,}5$ | **0,50** | **0,50** | 0,50 | 4 % | 5 % |
+| SEM, $\lambda = 0{,}5$ | **0,50** | **0,00** | 0,39 | 91 % | 8 % |
+| SLX, $\theta = \beta/2$ | **0,00** | **0,47** | 0,13 | 90 % | 27 % |
+
+: Médianes de 2 000 cartes de 400 cases, $\beta = \sigma = 1$. Données simulées {#tbl-mondes}
+
+**Chaque monde a sa signature.**
+
+- Les deux témoins disent la même chose : un **SAR** est possible.
+- La carte parle, le signal se tait : pensez à une **cause cachée** (SEM).
+- Le signal parle, la carte se tait : pensez à un **effet direct** (SLX).
+
+Pour les PME, la carte dit 0,18 et le signal 1,18. C'est la troisième signature. Elle s'accorde avec l'enquête du chapitre 5.
+
+La vraisemblance, elle, donne **un seul nombre**. Dans le monde SEM, elle annonce 0,39. Rien ne prévient que ce nombre mélange deux récits.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Tournez le bouton $\rho$. La carte montre les résidus. Cherchez le réglage où chaque témoin se tait. Est-ce le même ?
+
+```{=html}
+<section class="atelier" aria-label="Le bouton rho et les deux témoins">
+<div class="at-reg">
+<div><label for="mg-s">Données</label><select id="mg-s"><option value="industrie">Emploi industriel 2014</option><option value="PME">Densité de PME 2022</option><option value="eau">Crédits d’eau 2006-2017</option><option value="SAR">Simulé : SAR</option><option value="SEM">Simulé : SEM</option><option value="SLX">Simulé : SLX</option><option value="?">Simulé : monde mystère</option></select></div>
+<div><label for="mg-r">Réglage ρ : <output id="mg-ro" for="mg-r">0,00</output></label><input type="range" id="mg-r" min="-0.9" max="1.4" step="0.02" value="0"></div>
+</div>
+<div class="at-boutons"><button type="button" id="mg-c">Silence de la carte</button> <button type="button" id="mg-i">Silence du signal</button> <button type="button" id="mg-go">Nouvelle carte simulée</button></div>
+<svg id="mg-svg" role="img" aria-label="Carte des 48 wilayas : résidus pour le réglage choisi."></svg>
+<ul class="no-leg"><li><i style="background:#0B6170"></i>très en dessous</li><li><i style="background:#8FC3CC"></i>en dessous</li><li><i style="background:#F7F9F7"></i>proche de zéro</li><li><i style="background:#F3B08A"></i>au-dessus</li><li><i style="background:#C9500F"></i>très au-dessus</li></ul>
+<svg id="mg-h" viewBox="0 0 540 260" role="img" aria-label="Les deux moments selon le réglage, en écarts-types."></svg>
+<ul class="no-leg"><li><i style="background:var(--c4)"></i>témoin de la carte</li><li><i style="background:var(--choc)"></i>témoin du signal</li><li><i style="background:currentColor"></i>votre réglage</li></ul>
+<p class="at-dit" id="mg-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco4-06.js" defer></script>
+```
+
+Ici, le témoin de la carte utilise seulement $W$ : ses réponses diffèrent un peu du tableau. La bande grise va de −1,96 à 1,96 écart-type. Pour les cartes simulées, la variable est l'urbanisation, avec $\beta = 2$, une variance de 1, et 0,5 pour $\rho$ ou $\lambda$, ou $\theta = 1$. Avec 48 wilayas, une seule carte simulée peut tromper : tirez-en plusieurs.
+:::
+
+```{=latex}
+\needspace{22\baselineskip}
+```
+
+### Le même bouton pour le SEM
+
+Dans un SEM, l'erreur est $u = \lambda Wu + \varepsilon$. Le bouton est $\lambda$, et les chocs sont $u - \lambda Wu$. On ne connaît pas $u$, mais on a les résidus des moindres carrés. C'est la méthode de @kelejian1999, qui utilise trois moments.
+
+| $\hat\lambda$ | Densité de PME | Emploi industriel | Crédits d'eau |
+|:--------|--:|--:|--:|
+| Trois moments | 0,00 | 0,37 | 0,38 |
+| Vraisemblance | −0,14 | 0,53 | 0,44 |
+
+: Le paramètre d'un SEM, par deux méthodes. Calculs vérifiés avec R {#tbl-sem6}
+
+Les écarts sont importants pour l'industrie. Les trois moments traitent les résidus comme de vraies erreurs, et 48 wilayas sont peu. Cette méthode est faite pour de grandes cartes.
+
+## Les pièges
+
+### Une seule oreille
+
+Le témoin de la carte donne 0,50 dans le monde SAR **et** dans le monde SEM. Seul, il ne distingue pas une influence d'une cause cachée. Le témoin du signal donne presque 0,5 dans le monde SAR **et** dans le monde SLX. Seul, il ne distingue pas une influence d'un effet direct. **Il faut écouter les deux.**
+
+```{=latex}
+\needspace{17\baselineskip}
+```
+
+### Une petite carte parle mal
+
+Refaisons les trois mondes sur 48 wilayas, avec les pentes de l'industrie.
+
+| Vrai monde | Carte | Signal | $J$ refuse |
+|:----|--:|--:|--:|
+| SAR | 0,50 | 0,62 | 3 % |
+| SEM | 0,50 | 0,35 | 9 % |
+| SLX | 0,02 | 0,45 | 5 % |
+
+: Médianes de 5 000 cartes de 48 wilayas. Données simulées {#tbl-petite}
+
+Les signatures restent visibles **en moyenne**. Mais le test $J$ ne refuse presque jamais le mauvais modèle. Donc, pour l'industrie et l'eau, « $J$ ne refuse pas » ne veut pas dire « le SAR est juste ».
+
+### La précision, avec et sans la carte
+
+| Territoires | Signal seul | Carte seule | Ensemble | Vraisemblance |
+|--:|--:|--:|--:|--:|
+| 100 | 0,154 | 0,117 | 0,095 | 0,093 |
+| 400 | 0,071 | 0,058 | 0,045 | 0,044 |
+| 900 | 0,050 | 0,037 | **0,031** | **0,030** |
+
+: Dispersion de $\hat\rho$ sur des damiers, $\rho = 0{,}5$, $\beta = \sigma = 1$. Données simulées {#tbl-precision}
+
+**Les deux témoins ensemble égalent presque la vraisemblance.** Et sans déterminant : sur l'Algérie en 578 364 carreaux, tout le calcul demande 2,5 secondes sur notre machine. La vraisemblance demandait 3,3 secondes pour **chaque** valeur de $\rho$.
+
+Sur 48 wilayas, l'intervalle de l'ensemble est un peu trop court : il est juste dans 90 % des cas, au lieu de 95 %.
+
+### Des chocs inégaux
+
+La @prp-quad suppose la même variance partout. Si Tindouf est beaucoup plus instable qu'Alger, la moyenne du moment n'est plus nulle dès que $P$ a une diagonale. C'est le cas de $W^2$ : une wilaya est la voisine de ses voisines. Le chapitre 7 donne le remède.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait le lac, les deux témoins, les trois mondes et le SEM. Il réutilise les données et les fonctions du chapitre 5.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco4-06-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco4-06-r.qmd >}}
+
+:::
+
+En R, `spatialreg::GMerrorsar` estime le SEM par les moments. Pour le SAR, nous écrivons les moments nous-mêmes, puis `optimize` cherche le minimum. Les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Une condition de moment remplace une loi de probabilité par une simple règle : « ceci est nul en moyenne ». Plus on a de règles, plus on est précis. Et si les règles se contredisent, on le voit.
+
+**Sens économique.** Pour les PME, une politique fondée sur « l'influence est de 0,5 » serait mal fondée. La lecture la plus simple est différente : l'analphabétisme des wilayas voisines compte directement, par exemple à travers les travailleurs et les clients. On n'attend alors pas d'effet en chaîne d'une wilaya à l'autre.
+
+**Ce que l'on ne peut pas conclure.** Une signature oriente, elle ne prouve pas. Un monde qui mélange une influence et une cause cachée peut imiter n'importe laquelle des trois.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- Les propositions sur l'information valent pour une grande carte et des chocs normaux.
+- La signature a été étudiée avec trois mondes simples et une seule carte de contiguïté.
+- Avec 48 wilayas, le test $J$ a très peu de force.
+- Les poids $\Omega^{-1}$ supposent des chocs normaux. Avec une autre loi, l'estimation reste valable, mais les marges changent un peu.
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet.
+
+## Exercices
+
+{{< include exercices/_06.qmd >}}
+
+## Pour aller plus loin
+
+@hansen1982 a construit la théorie générale des moments généralisés, hors de l'économétrie spatiale. @kelejian1999 ont proposé les moments pour le SEM, justement parce que la vraisemblance était trop lourde sur de grandes cartes. @lee2007 traite des moments quadratiques dans le SAR.
+
+Tout le chapitre suppose des chocs de même variance. Tindouf comptait 49 000 habitants en 2008, et Alger près de 3 millions. Leurs chocs ont-ils la même taille ? Sans doute pas. C'est le sujet du chapitre 7.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. On tourne $\rho$ jusqu'à ce que les chocs voisins **ne se ressemblent plus**.
+2. Cette règle a parfois deux solutions. On garde celle qui est entre −1 et 1.
+3. La **carte** et le **signal** sont deux témoins séparés. Ensemble, ils égalent presque la vraisemblance, sans déterminant.
+4. Même récit : SAR possible. La carte seule parle : cause cachée. Le signal seul parle : effet direct.
+5. Pour les PME, les témoins se contredisent. La moyenne de deux récits contraires n'est pas une vérité.
+6. Avec 48 wilayas, un test $J$ qui ne refuse pas ne prouve rien.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
