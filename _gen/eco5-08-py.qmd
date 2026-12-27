@@ -1,0 +1,302 @@
+```{.python}
+"""ECO5, chapitre 8 : l'examen. Changer d'examinateur (W), puis éloigner l'élève de ses voisines (validation). NumPy, environ une minute.
+   Depuis la racine du dépôt :  python volumes/ECO5/code/08.py"""
+import csv, math
+import numpy as np
+D = "donnees/"; h = np.random.default_rng(508); NOM = ("régression", "SLX", "SAR", "SEM", "SDM"); KP = np.array([4, 6, 5, 5, 7]); rac = lambda e, a=None: np.sqrt(np.mean(np.square(e), axis=a))
+
+print("1. Six communes sur une route, en trois paires (exemple inventé)"); km = np.array([0, 1, 10, 11, 20, 21.]); y6 = np.array([2, 3, 6, 7, 10, 8.]); PETIT = {}
+for t, cache in (("je cache une commune", [[i] for i in range(6)]), ("je cache la paire", [[i - i % 2, i - i % 2 + 1] for i in range(6)])):
+    co, mo = [], []
+    for i in range(6): s = [j for j in range(6) if j not in cache[i]]; co.append(y6[min(s, key=lambda j: abs(km[j] - km[i]))]); mo.append(y6[s].mean())
+    PETIT[t] = (np.array(co), rac(y6 - co), np.array(mo), rac(y6 - mo)); print(f"   {t} : copier la plus proche {np.array(co)}, erreur {rac(y6-co):.2f} ; prendre la moyenne {np.round(mo, 2)}, erreur {rac(y6-mo):.2f}")
+
+def lire(f): return list(csv.DictReader(open(D + f, encoding="utf8")))
+T0 = lire("algerie/wilayas_2008.csv"); code, nom = [q["code"] for q in T0], [q["wilaya"] for q in T0]; N = 48; pop, urb, ana = (np.array([float(q[k]) for q in T0]) for k in ("population", "urbanisation", "analphabetisme")); C = np.zeros((N, N))
+for q in lire("algerie/contiguite_48.csv"): i, j = code.index(q["code_i"]), code.index(q["code_j"]); C[i, j] = C[j, i] = 1
+W = C / C.sum(1, keepdims=True); un = np.ones(N); X = np.column_stack([un, urb / 10, ana / 10])
+def par_code(l, k): d = {q["code"]: float(q[k]) for q in l}; return np.array([d[c] for c in code])
+eau = np.zeros(N)
+for q in lire("eau/credits_48.csv"): eau[code.index(q["code"])] += float(q["consommation_kda"])
+Y = {"PME": par_code([q for q in lire("pme/pme_48.csv") if q["periode"] == "2022-12"], "pme"), "industrie": par_code(lire("pme/industrie_2014.csv"), "emploi"), "eau": eau}; Y = {k: np.log(1000 * v / pop) for k, v in Y.items()}
+dist = np.zeros((N, N)) + np.diag([np.inf] * N); route = dist.copy()
+for q in lire("algerie/routes_48.csv"): i, j = code.index(q["code_i"]), code.index(q["code_j"]); dist[i, j] = dist[j, i] = float(q["km_vol"]); route[i, j] = route[j, i] = float(q["km_route"])
+def proches(D, k):
+    K = np.zeros((N, N))
+    for i, o in enumerate(np.argsort(D, axis=1, kind="stable")): K[i, o[:k]] = 1
+    return K
+C2 = (C + C @ C > 0) * 1.; np.fill_diagonal(C2, 0); FAM = {"Contiguïté": C, "Contiguïté, ordres 1 et 2": C2, **{f"{k} plus proches": proches(dist, k) for k in (3, 4, 5, 6, 8, 10)}, "Seuil de 722 km": (dist <= 722) * 1., "Distance inverse": 1 / dist, "Distance inverse, carré": dist ** -2, "Distance inverse, cube": dist ** -3, "4 plus proches, route": proches(route, 4), "Route inverse, carré": route ** -2}
+FAM = {k: B / B.sum(1, keepdims=True) for k, B in FAM.items()}; zone = np.array([q["zone"] for q in T0])
+
+class ATELIER:
+    """Estime les cinq modèles sur plusieurs cartes, garde vraisemblance, effet total de la dernière variable et son écart-type."""
+    G = np.linspace(-.95, .95, 191)
+    KP = np.array([4, 6, 5, 5, 7])                                                                          # nombre de paramètres, variance comprise
+    def __init__(s, W, X):
+        s.W, s.X, s.XL = W, X, np.column_stack([X, W @ X[:, 1:]]); s.n = len(W); I = np.eye(s.n); om = np.linalg.eigvals(W); s.ld = np.log(np.abs(1 - s.G[:, None] * om)).sum(1); s.A = [W @ np.linalg.inv(I - r * W) for r in s.G]; s.tr = np.array([np.sum(a * a) + np.sum(a * a.T) - 2 * np.trace(a) ** 2 / s.n for a in s.A]); s.BX = [X - r * (W @ X) for r in s.G]; s.PE = [np.linalg.pinv(b) for b in s.BX]; s.T = np.sum(W * W) + np.sum(W * W.T)
+    def som(s, L): i = np.clip(L.argmax(0), 1, len(s.G) - 2); j = np.arange(L.shape[1]); a, b, c = L[i - 1, j], L[i, j], L[i + 1, j]; d = np.clip(.5 * (a - c) / np.minimum(a - 2 * b + c, -1e-12), -1, 1); return i, s.G[i] + d * (s.G[1] - s.G[0]), b - .25 * (a - c) * d
+    def mco(s, Y, X, a): B = np.linalg.lstsq(X, Y, rcond=None)[0]; S = ((Y - X @ B) ** 2).sum(0); k = X.shape[1]; return dict(L=-s.n / 2 * np.log(S / s.n), t=a @ B, se=np.sqrt(S / (s.n - k) * (a @ np.linalg.inv(X.T @ X) @ a)), c=2.0 if s.n > 100 else 2.017, B=B, r=np.zeros(Y.shape[1]))
+    def lag(s, Y, X, a):
+        P = np.linalg.pinv(X); M = lambda U: U - X @ (P @ U); e, c = M(Y), M(s.W @ Y); r = s.G[:, None]; i, r, L = s.som(s.ld[:, None] - s.n / 2 * np.log(((e * e).sum(0) - 2 * r * (e * c).sum(0) + r * r * (c * c).sum(0)) / s.n)); B = P @ (Y - r * (s.W @ Y)); F = X @ B; s2 = ((Y - r * (s.W @ Y) - F) ** 2).mean(0); k, K = X.shape[1], Y.shape[1]; H = np.empty_like(F)
+        for j in np.unique(i): m = i == j; H[:, m] = s.A[j] @ F[:, m]
+        J = np.zeros((K, k + 1, k + 1)); J[:, :k, :k] = (X.T @ X)[None] / s2[:, None, None]; J[:, :k, k] = J[:, k, :k] = (X.T @ H / s2).T; J[:, k, k] = s.tr[i] + (H * H).sum(0) / s2; V = np.linalg.inv(J); t = (a @ B) / (1 - r); g = np.column_stack([a[None] / (1 - r)[:, None], t / (1 - r)]); return dict(L=L, t=t, se=np.sqrt(np.einsum("ki,kij,kj->k", g, V, g)), c=1.96, B=B, r=r)
+    def sem(s, Y, a):
+        WY = s.W @ Y; S = np.array([((U := Y - r * WY) - b @ (p @ U)).__pow__(2).sum(0) for r, b, p in zip(s.G, s.BX, s.PE)]); i, l, L = s.som(s.ld[:, None] - s.n / 2 * np.log(S / s.n)); B = np.empty((len(a), Y.shape[1])); se = np.empty(Y.shape[1])
+        for j in np.unique(i): m = i == j; B[:, m] = s.PE[j] @ (Y[:, m] - s.G[j] * WY[:, m]); se[m] = np.sqrt(S[j, m] / s.n * (a @ np.linalg.inv(s.BX[j].T @ s.BX[j]) @ a))
+        if len(l) == 1: b = s.X - l[0] * (s.W @ s.X); B = np.linalg.lstsq(b, Y - l[0] * WY, rcond=None)[0]                  # une seule carte : au sommet exact
+        return dict(L=L, t=a @ B, se=se, c=1.96, B=B, r=l)
+    def tout(s, Y): a = np.array([0, 0, 1.]); b = np.array([0, 0, 1., 0, 1]); return [s.mco(Y, s.X, a), s.mco(Y, s.XL, b), s.lag(Y, s.X, a), s.sem(Y, a), s.lag(Y, s.XL, b)]
+AT = {k: ATELIER(w, X) for k, w in FAM.items()}
+def fisher(F, a, b): x = np.linspace(0, 1, 200001)[1:-1]; f = x ** (a / 2 - 1) * (1 - x) ** (b / 2 - 1); s = np.cumsum(f); return 1 - np.interp(a * F / (a * F + b), x, s / s[-1])          # probabilité de dépasser F
+
+print("\n2. Trois études, quatorze matrices, cinq modèles"); SEN = {}; AIC = lambda L: -2 * L + 2 * KP + 2 * KP * (KP + 1) / (N - KP - 1)
+for q, y in Y.items():
+    T = []
+    for k, a in AT.items():
+        m = a.tout(y[:, None]); L = np.array([float(z["L"][0]) for z in m]) - N / 2 * (1 + math.log(2 * math.pi)); c = AIC(L); t = np.array([float(z["t"][0]) for z in m]); se = np.array([float(z["se"][0]) for z in m]); p = np.exp(-(c - c.min()) / 2); p /= p.sum(); tm = p @ t; sm = p @ np.sqrt(se ** 2 + (t - tm) ** 2); s0, s1 = (np.exp(-2 / N * m[j]["L"][0]) for j in (0, 1)); F = (s0 - s1) / 2 / (s1 / (N - 5)); T.append(dict(c=c, t=t, se=se, tm=tm, sm=sm, pwx=float(fisher(F, 2, N - 5)), r=float(m[2]["r"][0])))
+    cc = np.array([z["c"] for z in T]); w = np.exp(-(cc[:, 1:] - cc.min()) / 2); w0 = math.exp(-(cc[0, 0] - cc.min()) / 2); tt = np.array([z["t"] for z in T]); ss = np.array([z["se"] for z in T]); S = w.sum() + w0; te = ((w * tt[:, 1:]).sum() + w0 * tt[0, 0]) / S; sg = ((w * np.sqrt(ss[:, 1:] ** 2 + (tt[:, 1:] - te) ** 2)).sum() + w0 * math.sqrt(ss[0, 0] ** 2 + (tt[0, 0] - te) ** 2)) / S
+    SEN[q] = dict(T=T, w=w / S, te=te, sg=sg); print(f"   {q}\n      {'matrice':<27} vainqueur   AICc du vainqueur  p des voisines  effet total : SLX          SAR          moyenne")
+    for k, z in zip(AT, T): print(f"      {k:<27} {NOM[z['c'].argmin()]:<10} {z['c'].min():10.1f} {z['pwx']:18.4f} {z['t'][1]:18.2f} ({z['se'][1]:.2f}) {z['t'][2]:6.2f} ({z['se'][2]:.2f}) {z['tm']:6.2f} ({z['sm']:.2f})")
+    print(f"      moyenne des 57 essais : {te:.2f} ({sg:.2f}) ; poids par matrice : " + ", ".join(f"{k} {v:.2f}" for k, v in zip(AT, SEN[q]['w'].sum(1)) if v > .05))
+
+print("\n3. Une fausse W garde ce que les deux W ont en commun"); x = X[:, 2]; COM = {}
+for k, w in FAM.items(): G = np.column_stack([un, x, w @ x]); u = np.linalg.lstsq(G, W @ x, rcond=None)[0]; COM[k] = u[1], u[2], np.corrcoef(W @ x, w @ x)[0, 1]
+print("   ce que devient un effet des voisines de 1 : " + " ; ".join(f"{k} : {b:.2f} (chez soi {a:+.2f})" for k, (a, b, c) in COM.items()))
+y = Y["industrie"]; b0 = np.linalg.lstsq(X, y, rcond=None)[0]; sg0 = math.sqrt(((y - X @ b0) ** 2).mean()); mu = (X @ b0)[:, None]; be = b0[2]; FAUX = {}
+for t, (r, th, j) in {"SLX": (0, 1, 1), "SAR": (.5, 0, 2)}.items():
+    v = np.linalg.solve(np.eye(N) - r * W, mu + th * (W @ (mu - b0[0])) + sg0 * h.normal(size=(N, 4000))); vrai = be * (1 + th) / (1 - r); LL = []
+    for k, a in AT.items(): m = a.mco(v, a.XL, np.array([0, 0, 1., 0, 1])) if j == 1 else a.lag(v, X, np.array([0, 0, 1.])); LL.append(m["L"]); FAUX[t, k] = float(m["t"].mean() / vrai), 100 * float(np.mean(np.abs(m["t"] - vrai) <= m["c"] * m["se"])), float(m["r"].mean())
+    LL = np.array(LL); FAUX[t] = 100 * np.mean(LL.argmax(0) == 0); print(f"   vérité {t}, contiguïté : la vraisemblance la retrouve {FAUX[t]:.0f} fois sur 100\n      " + "\n      ".join(f"{k:<27} effet total moyen / vrai {FAUX[t, k][0]:.2f} ; intervalle juste {FAUX[t, k][1]:.0f} %" + (f" ; rho moyen {FAUX[t, k][2]:.2f}" if j == 2 else "") for k in AT))
+
+
+# La validation : on cache la wilaya i, et peut-être d'autres. On estime sur le reste, puis on prédit i avec tout ce qui reste visible.
+o1 = C > 0; o2 = o1 | ((C @ C) > 0); CACHE = {"elle seule": np.eye(N, dtype=bool), "et ses voisines": np.eye(N, dtype=bool) | o1, "et les voisines des voisines": np.eye(N, dtype=bool) | o2, "et toute sa zone": zone[:, None] == zone[None]}
+class EXAMEN:
+    """Prédit chaque wilaya cachée. Vraisemblance exacte des wilayas visibles ; X est connue partout."""
+    def __init__(s, W, X, pas=.025): s.W, s.X, s.XL, s.n = W, X, np.column_stack([X, W @ X[:, 1:]]), len(W); s.G = np.arange(-.9, .9001, pas); I = np.eye(s.n); s.A = [np.linalg.inv(I - r * W) for r in s.G]; s.O = [a @ a.T for a in s.A]
+    def lin(s, Y, X, cache): P = np.empty_like(Y); [P.__setitem__(i, X[i] @ np.linalg.lstsq(X[~c], Y[~c], rcond=None)[0]) for i, c in enumerate(cache)]; return P
+    def spa(s, Y, nom, cache):
+        X = s.XL if nom == "SDM" else s.X; P = np.empty_like(Y); vus = {}
+        for i, c in enumerate(cache):
+            v = np.flatnonzero(~c); cle = c.tobytes()
+            if cle not in vus:                                                                               # mêmes wilayas visibles : même estimation
+                b = np.full(Y.shape[1], -np.inf); vus[cle] = R = np.empty((s.n, Y.shape[1]))
+                for a, O in zip(s.A, s.O):
+                    M = X if nom == "SEM" else a @ X; L = np.linalg.cholesky(O[np.ix_(v, v)]); Li = np.linalg.inv(L); Ms, Ys = Li @ M[v], Li @ Y[v]; B = np.linalg.lstsq(Ms, Ys, rcond=None)[0]; U = Ys - Ms @ B; l = -len(v) / 2 * np.log((U * U).sum(0)) - np.log(np.diag(L)).sum(); k = l > b
+                    if k.any(): R[:, k] = M @ B[:, k] + O[:, v] @ (Li.T @ U[:, k]); b = np.maximum(b, l)
+            P[i] = vus[cle][i]
+        return P
+    def copie(s, Y, cache): P = np.empty_like(Y); [P.__setitem__(i, Y[np.array([j for j in np.argsort(dist[i], kind="stable") if not c[j]][:4])].mean(0)) for i, c in enumerate(cache)]; return P
+    def moyenne(s, Y, cache): return np.array([Y[~c].mean(0) for c in cache])
+    def tout(s, Y, cache): return {"moyenne": s.moyenne(Y, cache), "copie de 4": s.copie(Y, cache), "régression": s.lin(Y, s.X, cache), "SLX": s.lin(Y, s.XL, cache), **{k: s.spa(Y, k, cache) for k in ("SAR", "SEM", "SDM")}}
+
+print("\n4. Trois études, quatre examens : erreur moyenne de prévision (racine du carré moyen, en logarithmes)"); EX = EXAMEN(W, X, .005); VAL = {}
+YY = np.column_stack(list(Y.values()))
+for e, c in CACHE.items():
+    P = EX.tout(YY, c); print(f"   cachée : {e} ({c.sum(1).mean():.1f} wilayas en moyenne)")
+    for j, q in enumerate(Y): VAL[q, e] = {k: YY[:, j] - p[:, j] for k, p in P.items()}; print(f"      {q:<10} " + ", ".join(f"{k} {rac(v):.3f}" for k, v in VAL[q, e].items()))
+print("   L'avance est-elle nette ? Gain sur la régression, en erreur carrée moyenne, et son écart-type entre wilayas"); GAIN = {}
+for q in Y:
+    for e in CACHE:
+        z = VAL[q, e]; o = {}
+        for k in ("SLX", "SAR", "SEM", "SDM"): d = z["régression"] ** 2 - z[k] ** 2; o[k] = d.mean(), d.std(ddof=1) / math.sqrt(N), int((d > 0).sum())
+        GAIN[q, e] = o; print(f"      {q:<10} {e:<29} : " + ", ".join(f"{k} {a:+.3f} ({b:.3f}), mieux pour {c} wilayas" for k, (a, b, c) in o.items()))
+print("   Où se trompe-t-on le plus ? (SLX pour les PME, SAR pour l'industrie, régression pour l'eau ; elle seule cachée)")
+for q, k in (("PME", "SLX"), ("industrie", "SAR"), ("eau", "régression")): v = VAL[q, "elle seule"][k]; o = np.argsort(-np.abs(v))[:5]; print(f"      {q:<10} " + ", ".join(f"{nom[i]} {v[i]:+.2f} (facteur {math.exp(v[i]):.2f})" for i in o) + f" ; part du carré total : {100*(v[o]**2).sum()/(v**2).sum():.0f} %")
+print("   La même note avec les autres matrices (elle seule cachée)"); VW = {}
+for k, w in FAM.items(): z = EXAMEN(w, X, .02); a, b = z.lin(YY, z.XL, CACHE["elle seule"]), z.spa(YY, "SAR", CACHE["elle seule"]); VW[k] = rac(YY - a, 0), rac(YY - b, 0); print(f"      {k:<27} SLX " + " ".join(f"{v:.3f}" for v in VW[k][0]) + " ; SAR " + " ".join(f"{v:.3f}" for v in VW[k][1]))
+
+print("   Pourquoi le seuil de 722 km échoue : levier h de chaque wilaya dans le SLX"); LEV = {}
+for k in ("Contiguïté", "Seuil de 722 km"):
+    Z = np.column_stack([X, FAM[k] @ X[:, 1:]]); H = Z @ np.linalg.pinv(Z); g = np.diag(H); o = np.argsort(-g)[:3]; e = {q: ((y - H @ y) / (1 - g)) for q, y in Y.items()}; LEV[k] = g, e, [(b[-2:], b) for b in (np.linalg.lstsq(Z[np.arange(N) != i], Y["eau"][np.arange(N) != i], rcond=None)[0] for i in [*o, N])]; t = [b[2] + b[4] for _, b in LEV[k][2]]
+    print(f"      {k:<16} : " + ", ".join(f"{nom[i]} h = {g[i]:.2f}, erreur eau {e['eau'][i]:+.2f}, part du carré {100*e['eau'][i]**2/(e['eau']@e['eau']):.0f} %, effet total sans elle {u:.2f}" for i, u in zip(o, t)) + f" ; avec toutes {t[-1]:.2f}")
+
+print("\n5. Que mesure chaque examen ? Données simulées, contiguïté"); K = 400; E5 = EXAMEN(W, X, .05); SIM = {}; I = np.eye(N)
+for t, (l, r) in {"SEM, force 0,7": (.7, 0), "SAR, force 0,5": (0, .5)}.items():
+    f = lambda: np.linalg.solve(I - r * W, mu + np.linalg.solve(I - l * W, sg0 * h.normal(size=(N, K)))); u, v = f(), f(); o = {}
+    for e, c in CACHE.items(): o[e] = {k: float(rac(u - p)) for k, p in E5.tout(u, c).items()}
+    vide = [np.zeros(N, bool)]; B = np.linalg.lstsq(X, u, rcond=None)[0]; BL = np.linalg.lstsq(E5.XL, u, rcond=None)[0]; ne = {"moyenne": np.tile(u.mean(0), (N, 1)), "régression": X @ B, "SLX": E5.XL @ BL}
+    for k in ("SAR", "SEM", "SDM"):                                                                         # un pays neuf : mêmes X, chocs neufs, aucune voisine connue
+        XX = E5.XL if k == "SDM" else X; b = np.full(K, -np.inf); R = np.empty((N, K))
+        for a, O in zip(E5.A, E5.O): M = XX if k == "SEM" else a @ XX; Li = np.linalg.inv(np.linalg.cholesky(O)); B = np.linalg.lstsq(Li @ M, Li @ u, rcond=None)[0]; U = Li @ (u - M @ B); q = -N / 2 * np.log((U * U).sum(0)) + np.log(np.diag(Li)).sum(); g = q > b; R[:, g] = M @ B[:, g]; b = np.maximum(b, q)
+        ne[k] = R
+    o["pays neuf (vérité)"] = {k: float(rac(v - p)) for k, p in ne.items()}; SIM[t] = o; print(f"   vérité {t}")
+    for e, z in o.items(): print(f"      {e:<29} " + ", ".join(f"{k} {x:.2f}" for k, x in z.items()))
+
+print("\n6. Une variable inutile, mais en taches : quel examen la garde ?"); GAR = {}; K = 3000
+for l in (0, .7, .9):
+    n_ = {k: 0 for k in ("AICc", *CACHE)}; g3 = {c: [np.flatnonzero(~z) for z in m] for c, m in CACHE.items()}
+    for _ in range(K):
+        z = np.linalg.solve(I - .9 * W, h.normal(size=N)); u = mu[:, 0] + np.linalg.solve(I - l * W, sg0 * h.normal(size=N)); X3 = np.column_stack([X, (z - z.mean()) / z.std()]); H0, H1 = X @ np.linalg.pinv(X), X3 @ np.linalg.pinv(X3); e0, e1 = u - H0 @ u, u - H1 @ u; ai = lambda e, k: N * np.log(e @ e) + 2 * k + 2 * k * (k + 1) / (N - k - 1); n_["AICc"] += ai(e1, 5) < ai(e0, 4)
+        for c, m in CACHE.items():                                                                           # raccourci : on n'estime qu'une fois, avec la matrice chapeau
+            if c == "elle seule": a, b = e0 / (1 - np.diag(H0)), e1 / (1 - np.diag(H1))
+            else: a, b = (np.array([np.linalg.solve(np.eye(q.sum()) - H[np.ix_(q, q)], e[q])[np.flatnonzero(q).searchsorted(i)] for i, q in enumerate(m)]) for H, e in ((H0, e0), (H1, e1)))
+            n_[c] += b @ b < a @ a
+    GAR[l] = {k: 100 * v / K for k, v in n_.items()}; print(f"   force des erreurs {l} : gardée " + ", ".join(f"{k} {v:.0f} %" for k, v in GAR[l].items()))
+```
+
+Sortie :
+
+```{.default}
+1. Six communes sur une route, en trois paires (exemple inventé)
+   je cache une commune : copier la plus proche [ 3.  2.  7.  6.  8. 10.], erreur 1.41 ; prendre la moyenne [6.8 6.6 6.  5.8 5.2 5.6], erreur 3.32
+   je cache la paire : copier la plus proche [ 6.  6.  3. 10.  7.  7.], erreur 2.97 ; prendre la moyenne [7.75 7.75 5.75 5.75 4.5  4.5 ], erreur 4.08
+
+2. Trois études, quatorze matrices, cinq modèles
+   PME
+      matrice                     vainqueur   AICc du vainqueur  p des voisines  effet total : SLX          SAR          moyenne
+      Contiguïté                  SLX              23.2             0.0002              -0.86 (0.14)  -0.54 (0.15)  -0.84 (0.13)
+      Contiguïté, ordres 1 et 2   SLX              32.0             0.0124              -0.98 (0.28)  -0.70 (0.29)  -0.90 (0.29)
+      3 plus proches              SLX              34.6             0.0393              -0.69 (0.14)  -0.49 (0.11)  -0.63 (0.15)
+      4 plus proches              SLX              35.6             0.0635              -0.75 (0.15)  -0.55 (0.15)  -0.63 (0.18)
+      5 plus proches              SLX              32.0             0.0123              -0.84 (0.16)  -0.59 (0.17)  -0.78 (0.18)
+      6 plus proches              SLX              30.9             0.0076              -0.89 (0.17)  -0.64 (0.20)  -0.84 (0.17)
+      8 plus proches              SDM              32.3             0.0162              -0.82 (0.21)  -0.59 (0.19)  -0.77 (0.18)
+      10 plus proches             SLX              34.5             0.0384              -0.84 (0.24)  -0.65 (0.24)  -0.73 (0.25)
+      Seuil de 722 km             SDM              34.8             0.0578              -1.24 (0.42)  -0.61 (0.29)  -0.99 (0.40)
+      Distance inverse            SLX              34.3             0.0345              -1.61 (0.61)  -0.65 (0.37)  -1.22 (0.61)
+      Distance inverse, carré     SLX              33.9             0.0294              -1.02 (0.26)  -0.59 (0.20)  -0.88 (0.30)
+      Distance inverse, cube      SLX              35.2             0.0517              -0.81 (0.18)  -0.53 (0.14)  -0.68 (0.22)
+      4 plus proches, route       SLX              33.0             0.0194              -0.80 (0.16)  -0.61 (0.18)  -0.72 (0.20)
+      Route inverse, carré        SLX              33.5             0.0245              -1.08 (0.26)  -0.67 (0.25)  -0.94 (0.33)
+      moyenne des 57 essais : -0.84 (0.14) ; poids par matrice : Contiguïté 0.91
+   industrie
+      matrice                     vainqueur   AICc du vainqueur  p des voisines  effet total : SLX          SAR          moyenne
+      Contiguïté                  SDM              74.0             0.0020              -1.38 (0.24)  -1.32 (0.40)  -1.43 (0.36)
+      Contiguïté, ordres 1 et 2   SLX              70.4             0.0003              -1.25 (0.42)  -1.81 (0.79)  -1.23 (0.40)
+      3 plus proches              SLX              76.5             0.0037              -1.20 (0.21)  -1.00 (0.22)  -1.19 (0.22)
+      4 plus proches              SLX              78.4             0.0089              -1.33 (0.23)  -1.18 (0.30)  -1.27 (0.29)
+      5 plus proches              SLX              74.2             0.0013              -1.36 (0.25)  -1.36 (0.37)  -1.37 (0.27)
+      6 plus proches              SLX              70.5             0.0003              -1.30 (0.26)  -1.44 (0.42)  -1.30 (0.26)
+      8 plus proches              SLX              72.4             0.0006              -1.17 (0.32)  -1.53 (0.50)  -1.17 (0.31)
+      10 plus proches             SLX              73.0             0.0008              -1.19 (0.35)  -1.70 (0.60)  -1.17 (0.34)
+      Seuil de 722 km             régression       83.8             0.7316              -1.31 (0.73)  -0.96 (0.41)  -0.93 (0.26)
+      Distance inverse            SLX              73.8             0.0011              -1.94 (0.92)  -1.65 (0.98)  -1.87 (0.87)
+      Distance inverse, carré     SLX              77.7             0.0064              -1.68 (0.41)  -1.22 (0.41)  -1.62 (0.44)
+      Distance inverse, cube      SLX              79.7             0.0159              -1.42 (0.29)  -1.06 (0.26)  -1.33 (0.33)
+      4 plus proches, route       SLX              73.8             0.0011              -1.33 (0.24)  -1.24 (0.32)  -1.35 (0.26)
+      Route inverse, carré        SLX              76.8             0.0044              -1.77 (0.41)  -1.34 (0.48)  -1.75 (0.46)
+      moyenne des 57 essais : -1.31 (0.37) ; poids par matrice : Contiguïté 0.08, Contiguïté, ordres 1 et 2 0.28, 6 plus proches 0.26, 8 plus proches 0.10, 10 plus proches 0.08, Distance inverse 0.05, 4 plus proches, route 0.06
+   eau
+      matrice                     vainqueur   AICc du vainqueur  p des voisines  effet total : SLX          SAR          moyenne
+      Contiguïté                  SAR              67.7             0.1941              -0.18 (0.23)   0.07 (0.22)   0.02 (0.22)
+      Contiguïté, ordres 1 et 2   SLX              65.6             0.0128              -0.16 (0.40)   0.02 (0.27)  -0.15 (0.39)
+      3 plus proches              régression       70.2             0.6645               0.05 (0.20)   0.03 (0.15)   0.04 (0.15)
+      4 plus proches              régression       70.2             0.1776               0.09 (0.22)   0.03 (0.19)   0.04 (0.18)
+      5 plus proches              SAR              69.3             0.2456              -0.05 (0.24)   0.04 (0.23)   0.02 (0.20)
+      6 plus proches              SAR              67.9             0.0973              -0.02 (0.25)   0.02 (0.27)  -0.01 (0.25)
+      8 plus proches              SAR              67.0             0.0562               0.25 (0.30)   0.06 (0.31)   0.09 (0.29)
+      10 plus proches             SLX              65.7             0.0133               0.50 (0.33)   0.07 (0.34)   0.33 (0.42)
+      Seuil de 722 km             SLX              62.2             0.0028              -1.31 (0.56)   0.12 (0.32)  -1.11 (0.76)
+      Distance inverse            régression       70.2             0.1370               1.50 (0.89)   0.05 (0.27)   0.50 (0.77)
+      Distance inverse, carré     régression       70.2             0.3247               0.59 (0.39)   0.04 (0.20)   0.11 (0.25)
+      Distance inverse, cube      régression       70.2             0.6232               0.26 (0.27)   0.03 (0.18)   0.05 (0.17)
+      4 plus proches, route       SAR              69.2             0.4740               0.11 (0.24)   0.05 (0.22)   0.04 (0.19)
+      Route inverse, carré        régression       70.2             0.5225               0.45 (0.40)   0.05 (0.19)   0.08 (0.20)
+      moyenne des 57 essais : -0.55 (0.86) ; poids par matrice : Contiguïté, ordres 1 et 2 0.10, 8 plus proches 0.06, 10 plus proches 0.13, Seuil de 722 km 0.53
+
+3. Une fausse W garde ce que les deux W ont en commun
+   ce que devient un effet des voisines de 1 : Contiguïté : 1.00 (chez soi +0.00) ; Contiguïté, ordres 1 et 2 : 1.08 (chez soi +0.19) ; 3 plus proches : 0.48 (chez soi +0.10) ; 4 plus proches : 0.62 (chez soi +0.09) ; 5 plus proches : 0.74 (chez soi +0.08) ; 6 plus proches : 0.77 (chez soi +0.11) ; 8 plus proches : 0.79 (chez soi +0.17) ; 10 plus proches : 0.74 (chez soi +0.20) ; Seuil de 722 km : 0.76 (chez soi +0.29) ; Distance inverse : 2.19 (chez soi +0.15) ; Distance inverse, carré : 0.97 (chez soi +0.10) ; Distance inverse, cube : 0.65 (chez soi +0.09) ; 4 plus proches, route : 0.58 (chez soi +0.14) ; Route inverse, carré : 0.91 (chez soi +0.12)
+   vérité SLX, contiguïté : la vraisemblance la retrouve 54 fois sur 100
+      Contiguïté                  effet total moyen / vrai 1.00 ; intervalle juste 95 %
+      Contiguïté, ordres 1 et 2   effet total moyen / vrai 1.17 ; intervalle juste 93 %
+      3 plus proches              effet total moyen / vrai 0.84 ; intervalle juste 79 %
+      4 plus proches              effet total moyen / vrai 0.88 ; intervalle juste 89 %
+      5 plus proches              effet total moyen / vrai 0.94 ; intervalle juste 95 %
+      6 plus proches              effet total moyen / vrai 0.97 ; intervalle juste 95 %
+      8 plus proches              effet total moyen / vrai 1.00 ; intervalle juste 96 %
+      10 plus proches             effet total moyen / vrai 1.00 ; intervalle juste 96 %
+      Seuil de 722 km             effet total moyen / vrai 1.31 ; intervalle juste 90 %
+      Distance inverse            effet total moyen / vrai 1.75 ; intervalle juste 78 %
+      Distance inverse, carré     effet total moyen / vrai 1.11 ; intervalle juste 94 %
+      Distance inverse, cube      effet total moyen / vrai 0.93 ; intervalle juste 94 %
+      4 plus proches, route       effet total moyen / vrai 0.92 ; intervalle juste 94 %
+      Route inverse, carré        effet total moyen / vrai 1.14 ; intervalle juste 93 %
+   vérité SAR, contiguïté : la vraisemblance la retrouve 55 fois sur 100
+      Contiguïté                  effet total moyen / vrai 0.95 ; intervalle juste 86 % ; rho moyen 0.43
+      Contiguïté, ordres 1 et 2   effet total moyen / vrai 1.11 ; intervalle juste 88 % ; rho moyen 0.37
+      3 plus proches              effet total moyen / vrai 0.77 ; intervalle juste 60 % ; rho moyen 0.29
+      4 plus proches              effet total moyen / vrai 0.83 ; intervalle juste 73 % ; rho moyen 0.33
+      5 plus proches              effet total moyen / vrai 0.87 ; intervalle juste 79 % ; rho moyen 0.35
+      6 plus proches              effet total moyen / vrai 0.91 ; intervalle juste 82 % ; rho moyen 0.36
+      8 plus proches              effet total moyen / vrai 0.94 ; intervalle juste 84 % ; rho moyen 0.33
+      10 plus proches             effet total moyen / vrai 0.95 ; intervalle juste 83 % ; rho moyen 0.31
+      Seuil de 722 km             effet total moyen / vrai 0.92 ; intervalle juste 75 % ; rho moyen 0.16
+      Distance inverse            effet total moyen / vrai 1.52 ; intervalle juste 91 % ; rho moyen 0.43
+      Distance inverse, carré     effet total moyen / vrai 1.06 ; intervalle juste 87 % ; rho moyen 0.40
+      Distance inverse, cube      effet total moyen / vrai 0.85 ; intervalle juste 75 % ; rho moyen 0.32
+      4 plus proches, route       effet total moyen / vrai 0.85 ; intervalle juste 76 % ; rho moyen 0.34
+      Route inverse, carré        effet total moyen / vrai 1.07 ; intervalle juste 88 % ; rho moyen 0.41
+
+4. Trois études, quatre examens : erreur moyenne de prévision (racine du carré moyen, en logarithmes)
+   cachée : elle seule (1.0 wilayas en moyenne)
+      PME        moyenne 0.412, copie de 4 0.380, régression 0.349, SLX 0.303, SAR 0.366, SEM 0.414, SDM 0.313
+      industrie  moyenne 0.698, copie de 4 0.613, régression 0.565, SLX 0.509, SAR 0.488, SEM 0.515, SDM 0.480
+      eau        moyenne 0.482, copie de 4 0.470, régression 0.497, SLX 0.509, SAR 0.457, SEM 0.459, SDM 0.467
+   cachée : et ses voisines (5.9 wilayas en moyenne)
+      PME        moyenne 0.426, copie de 4 0.445, régression 0.376, SLX 0.320, SAR 0.360, SEM 0.367, SDM 0.316
+      industrie  moyenne 0.733, copie de 4 0.828, régression 0.598, SLX 0.523, SAR 0.557, SEM 0.601, SDM 0.519
+      eau        moyenne 0.497, copie de 4 0.453, régression 0.505, SLX 0.534, SAR 0.501, SEM 0.500, SDM 0.521
+   cachée : et les voisines des voisines (14.3 wilayas en moyenne)
+      PME        moyenne 0.443, copie de 4 0.515, régression 0.397, SLX 0.324, SAR 0.378, SEM 0.421, SDM 0.336
+      industrie  moyenne 0.758, copie de 4 0.933, régression 0.635, SLX 0.534, SAR 0.610, SEM 0.638, SDM 0.530
+      eau        moyenne 0.526, copie de 4 0.464, régression 0.549, SLX 0.584, SAR 0.546, SEM 0.544, SDM 0.585
+   cachée : et toute sa zone (18.8 wilayas en moyenne)
+      PME        moyenne 0.439, copie de 4 0.433, régression 0.380, SLX 0.306, SAR 0.367, SEM 0.352, SDM 0.315
+      industrie  moyenne 0.819, copie de 4 0.744, régression 0.726, SLX 0.637, SAR 0.673, SEM 0.787, SDM 0.709
+      eau        moyenne 0.506, copie de 4 0.430, régression 0.506, SLX 0.550, SAR 0.473, SEM 0.471, SDM 0.520
+   L'avance est-elle nette ? Gain sur la régression, en erreur carrée moyenne, et son écart-type entre wilayas
+      PME        elle seule                    : SLX +0.030 (0.023), mieux pour 26 wilayas, SAR -0.012 (0.012), mieux pour 27 wilayas, SEM -0.049 (0.013), mieux pour 16 wilayas, SDM +0.024 (0.025), mieux pour 26 wilayas
+      PME        et ses voisines               : SLX +0.039 (0.026), mieux pour 28 wilayas, SAR +0.012 (0.008), mieux pour 26 wilayas, SEM +0.007 (0.007), mieux pour 25 wilayas, SDM +0.042 (0.026), mieux pour 29 wilayas
+      PME        et les voisines des voisines  : SLX +0.053 (0.034), mieux pour 27 wilayas, SAR +0.015 (0.010), mieux pour 23 wilayas, SEM -0.019 (0.011), mieux pour 22 wilayas, SDM +0.045 (0.035), mieux pour 27 wilayas
+      PME        et toute sa zone              : SLX +0.050 (0.033), mieux pour 22 wilayas, SAR +0.009 (0.007), mieux pour 25 wilayas, SEM +0.020 (0.012), mieux pour 23 wilayas, SDM +0.045 (0.033), mieux pour 21 wilayas
+      industrie  elle seule                    : SLX +0.061 (0.041), mieux pour 25 wilayas, SAR +0.081 (0.044), mieux pour 27 wilayas, SEM +0.054 (0.040), mieux pour 29 wilayas, SDM +0.089 (0.047), mieux pour 26 wilayas
+      industrie  et ses voisines               : SLX +0.084 (0.048), mieux pour 24 wilayas, SAR +0.048 (0.031), mieux pour 24 wilayas, SEM -0.003 (0.027), mieux pour 23 wilayas, SDM +0.089 (0.050), mieux pour 23 wilayas
+      industrie  et les voisines des voisines  : SLX +0.119 (0.059), mieux pour 25 wilayas, SAR +0.032 (0.025), mieux pour 22 wilayas, SEM -0.003 (0.017), mieux pour 21 wilayas, SDM +0.123 (0.062), mieux pour 26 wilayas
+      industrie  et toute sa zone              : SLX +0.122 (0.053), mieux pour 25 wilayas, SAR +0.074 (0.021), mieux pour 35 wilayas, SEM -0.093 (0.039), mieux pour 26 wilayas, SDM +0.025 (0.050), mieux pour 22 wilayas
+      eau        elle seule                    : SLX -0.012 (0.023), mieux pour 24 wilayas, SAR +0.038 (0.026), mieux pour 26 wilayas, SEM +0.037 (0.024), mieux pour 27 wilayas, SDM +0.029 (0.028), mieux pour 27 wilayas
+      eau        et ses voisines               : SLX -0.029 (0.031), mieux pour 25 wilayas, SAR +0.004 (0.009), mieux pour 28 wilayas, SEM +0.006 (0.009), mieux pour 31 wilayas, SDM -0.016 (0.030), mieux pour 26 wilayas
+      eau        et les voisines des voisines  : SLX -0.040 (0.038), mieux pour 25 wilayas, SAR +0.003 (0.009), mieux pour 29 wilayas, SEM +0.006 (0.013), mieux pour 30 wilayas, SDM -0.040 (0.040), mieux pour 25 wilayas
+      eau        et toute sa zone              : SLX -0.046 (0.030), mieux pour 26 wilayas, SAR +0.032 (0.019), mieux pour 32 wilayas, SEM +0.035 (0.018), mieux pour 32 wilayas, SDM -0.014 (0.024), mieux pour 27 wilayas
+   Où se trompe-t-on le plus ? (SLX pour les PME, SAR pour l'industrie, régression pour l'eau ; elle seule cachée)
+      PME        Tipaza +0.99 (facteur 2.69), Illizi +0.82 (facteur 2.27), Tindouf +0.65 (facteur 1.92), El Tarf -0.54 (facteur 0.58), Bejaia +0.44 (facteur 1.56) ; part du carré total : 58 %
+      industrie  Bechar -1.26 (facteur 0.28), Tipaza +1.19 (facteur 3.29), Constantine +1.12 (facteur 3.08), Bejaia +0.87 (facteur 2.40), Alger -0.84 (facteur 0.43) ; part du carré total : 50 %
+      eau        Illizi +1.57 (facteur 4.79), Djelfa -1.09 (facteur 0.33), Adrar +0.85 (facteur 2.35), Tamanrasset +0.72 (facteur 2.05), Tindouf +0.71 (facteur 2.03) ; part du carré total : 46 %
+   La même note avec les autres matrices (elle seule cachée)
+      Contiguïté                  SLX 0.303 0.509 0.509 ; SAR 0.366 0.488 0.457
+      Contiguïté, ordres 1 et 2   SLX 0.339 0.492 0.465 ; SAR 0.350 0.516 0.471
+      3 plus proches              SLX 0.338 0.522 0.514 ; SAR 0.358 0.556 0.521
+      4 plus proches              SLX 0.342 0.529 0.499 ; SAR 0.349 0.519 0.493
+      5 plus proches              SLX 0.331 0.505 0.499 ; SAR 0.344 0.514 0.474
+      6 plus proches              SLX 0.329 0.483 0.486 ; SAR 0.343 0.508 0.460
+      8 plus proches              SLX 0.332 0.493 0.480 ; SAR 0.351 0.513 0.452
+      10 plus proches             SLX 0.342 0.495 0.465 ; SAR 0.345 0.513 0.446
+      Seuil de 722 km             SLX 0.465 0.766 0.580 ; SAR 0.368 0.580 0.467
+      Distance inverse            SLX 0.337 0.503 0.493 ; SAR 0.348 0.549 0.483
+      Distance inverse, carré     SLX 0.336 0.526 0.504 ; SAR 0.349 0.563 0.491
+      Distance inverse, cube      SLX 0.339 0.539 0.514 ; SAR 0.351 0.570 0.498
+      4 plus proches, route       SLX 0.335 0.510 0.513 ; SAR 0.339 0.526 0.476
+      Route inverse, carré        SLX 0.336 0.522 0.507 ; SAR 0.346 0.552 0.502
+   Pourquoi le seuil de 722 km échoue : levier h de chaque wilaya dans le SLX
+      Contiguïté       : Tindouf h = 0.30, erreur eau +0.71, part du carré 4 %, effet total sans elle -0.11, Adrar h = 0.26, erreur eau +0.73, part du carré 4 %, effet total sans elle -0.16, Djelfa h = 0.21, erreur eau -1.33, part du carré 14 %, effet total sans elle -0.09 ; avec toutes -0.18
+      Seuil de 722 km  : Tamanrasset h = 0.83, erreur eau +1.64, part du carré 17 %, effet total sans elle 0.36, Tindouf h = 0.73, erreur eau -2.09, part du carré 27 %, effet total sans elle -2.40, Adrar h = 0.38, erreur eau +0.33, part du carré 1 %, effet total sans elle -1.30 ; avec toutes -1.31
+
+5. Que mesure chaque examen ? Données simulées, contiguïté
+   vérité SEM, force 0,7
+      elle seule                    moyenne 0.80, copie de 4 0.67, régression 0.68, SLX 0.69, SAR 0.55, SEM 0.52, SDM 0.53
+      et ses voisines               moyenne 0.84, copie de 4 0.86, régression 0.73, SLX 0.75, SAR 0.70, SEM 0.67, SDM 0.70
+      et les voisines des voisines  moyenne 0.87, copie de 4 1.00, régression 0.77, SLX 0.85, SAR 0.78, SEM 0.75, SDM 0.83
+      et toute sa zone              moyenne 0.88, copie de 4 0.94, régression 0.74, SLX 0.78, SAR 0.71, SEM 0.68, SDM 0.72
+      pays neuf (vérité)            moyenne 0.87, régression 0.78, SLX 0.80, SAR 0.79, SEM 0.77, SDM 0.79
+   vérité SAR, force 0,5
+      elle seule                    moyenne 0.82, copie de 4 0.69, régression 0.62, SLX 0.61, SAR 0.53, SEM 0.55, SDM 0.55
+      et ses voisines               moyenne 0.86, copie de 4 0.91, régression 0.65, SLX 0.65, SAR 0.62, SEM 0.64, SDM 0.64
+      et les voisines des voisines  moyenne 0.90, copie de 4 1.08, régression 0.68, SLX 0.70, SAR 0.66, SEM 0.68, SDM 0.71
+      et toute sa zone              moyenne 0.93, copie de 4 1.01, régression 0.66, SLX 0.68, SAR 0.63, SEM 0.66, SDM 0.66
+      pays neuf (vérité)            moyenne 0.84, régression 0.64, SLX 0.64, SAR 0.63, SEM 0.65, SDM 0.64
+
+6. Une variable inutile, mais en taches : quel examen la garde ?
+   force des erreurs 0 : gardée AICc 12 %, elle seule 16 %, et ses voisines 19 %, et les voisines des voisines 22 %, et toute sa zone 23 %
+   force des erreurs 0.7 : gardée AICc 40 %, elle seule 44 %, et ses voisines 29 %, et les voisines des voisines 27 %, et toute sa zone 34 %
+   force des erreurs 0.9 : gardée AICc 55 %, elle seule 59 %, et ses voisines 39 %, et les voisines des voisines 32 %, et toute sa zone 43 %
+```

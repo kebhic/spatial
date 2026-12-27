@@ -1,0 +1,476 @@
+---
+title: "Robustesse à W et validation spatiale"
+subtitle: "Tests, diagnostics et choix de modèle, chapitre 8"
+description: "L'examen : on change d'examinateur, puis on éloigne l'élève de ses voisins. Que reste-t-il du résultat ?"
+author: "Hicham Kebieche"
+date: 2026-12-27
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO5-08-validation.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez essayer un résultat avec d'autres $W$, et juger une prévision sans tricher.
+
+**Il faut savoir** [choisir $W$](../ECO2/08-choisir-w.qmd) et lire un [AICc](07-criteres.qmd).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO5-08-validation.pdf) et [le diaporama](../../telechargements/ECO5-08-diaporama.pdf).
+:::
+:::
+
+## L'intuition : l'examen
+
+Un élève a une bonne note. Est-il bon ? Deux doutes sont permis.
+
+**Premier doute : l'examinateur.** Peut-être cet examinateur est-il très gentil. On fait donc passer l'élève devant **plusieurs** examinateurs. S'il réussit partout, on le croit.
+
+**Second doute : le voisin.** Peut-être le voisin de table a-t-il **soufflé** la réponse. On éloigne donc l'élève de ses voisins, et l'on recommence. Si la note tombe, elle ne venait pas de lui.
+
+Votre modèle est cet élève. L'examinateur, c'est la matrice $W$. Le voisin de table, c'est la wilaya voisine. Sur une carte, les voisines se ressemblent : elles soufflent toujours un peu.
+
+## Les définitions
+
+On garde la famille de 14 matrices d'[ECO2, chapitre 8](../ECO2/08-choisir-w.qmd). Elle a été fixée **avant** ce volume. C'est important : on ne choisit pas ses examinateurs après la note.
+
+::: {#def-examen}
+## L'examen, ou validation croisée
+
+Pour chaque territoire $i$, on choisit un groupe à cacher, $G_i$, qui contient $i$. On estime le modèle sans les $y$ de ce groupe. On prédit $y_i$ : c'est $\hat y_i^{(-G_i)}$. L'**erreur d'examen** est
+$$
+E = \sqrt{\frac1n\sum_{i=1}^n\bigl(y_i - \hat y_i^{(-G_i)}\bigr)^2} .
+$$
+Si $G_i = \{i\}$, c'est la validation **ordinaire** (*leave-one-out*). Si $G_i$ contient aussi des voisines, c'est une validation **spatiale**.
+:::
+
+Les variables explicatives $X$ restent connues partout. Seul $y$ est caché.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+| Je cache… | La question posée |
+|:--------------|:-------------------------|
+| la wilaya seule | Puis-je boucher **un trou** dans ma carte ? |
+| la wilaya et ses voisines | Puis-je prédire **loin** de ce que je connais ? |
+| toute sa zone | Ce que j'apprends au Nord vaut-il au Sud ? |
+
+: Trois examens, trois questions {#tbl-questions8}
+
+Un SAR ou un SEM se sert des voisines visibles. Notons $v$ les territoires visibles, $m$ la moyenne prévue par le modèle, et $\Omega = [(I - \rho W)'(I - \rho W)]^{-1}$ la forme des liens entre territoires. La meilleure prévision ajoute ce que soufflent les visibles [@goulard2017] :
+$$
+\hat y_i = m_i + \Omega_{iv}\,\Omega_{vv}^{-1}\,(y_v - m_v) .
+$$
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Six communes, à la main
+
+Six communes sont sur une route, en trois paires. Les nombres sont **inventés**.
+
+| Commune | A | B | C | D | E | F |
+|:-----|--:|--:|--:|--:|--:|--:|
+| Kilomètre | 0 | 1 | 10 | 11 | 20 | 21 |
+| $y$ | 2 | 3 | 6 | 7 | 10 | 8 |
+| On cache une commune : A copie B… | 3 | 2 | 7 | 6 | 8 | 10 |
+| On cache la paire : A copie C… | 6 | 6 | 3 | 10 | 7 | 7 |
+
+: Un élève qui copie la plus proche commune visible {#tbl-main8}
+
+**Premier examen.** Les erreurs sont 1, 1, 1, 1, 2 et 2. La somme des carrés est 12. Donc $E = \sqrt{12/6} = 1{,}41$. Une note superbe !
+
+**Second examen.** Les erreurs sont 4, 3, 3, 3, 3 et 1. La somme des carrés est 53. Donc $E = \sqrt{53/6} = 2{,}97$.
+
+**Un élève naïf** répond toujours la moyenne des visibles. Il fait 3,32, puis 4,08.
+
+**Conclusion.** Copier semblait diviser l'erreur par 2,4. Loin des voisins, copier ne la divise que par 1,4.
+
+## Ce qui est toujours vrai
+
+::: {#prp-souffleur}
+## Combien souffle un voisin ?
+
+Deux erreurs $\varepsilon_i$ et $\varepsilon_j$ sont normales, de moyenne nulle, de variance $\sigma^2$ et de corrélation $c$. Si l'on voit $\varepsilon_j$, la meilleure prévision de $\varepsilon_i$ est $c\,\varepsilon_j$, et son erreur a pour variance $\sigma^2(1 - c^2)$. Si l'on ne voit rien, l'erreur a pour variance $\sigma^2$.
+:::
+
+::: {.proof}
+Posons $u = \varepsilon_i - c\,\varepsilon_j$. Sa covariance avec $\varepsilon_j$ est $c\sigma^2 - c\sigma^2 = 0$. Les deux sont normales, donc indépendantes. Voir $\varepsilon_j$ n'apprend rien sur $u$. Et la variance de $u$ est $\sigma^2 - 2c^2\sigma^2 + c^2\sigma^2 = \sigma^2(1 - c^2)$.
+:::
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+::: {#prp-raccourci}
+## Un examen sans refaire les calculs
+
+Dans une régression, soit $H = X(X'X)^{-1}X'$, et $\hat\varepsilon$ les résidus. Si l'on cache $i$ seule, l'erreur d'examen est
+$$
+y_i - \hat y_i^{(-i)} = \frac{\hat\varepsilon_i}{1 - h_{ii}} .
+$$
+:::
+
+::: {.proof}
+Remplaçons $y_i$ par sa prévision $\hat y_i^{(-i)}$. Ce point est maintenant **sur** la droite estimée sans lui : la droite ne bouge pas. Or les valeurs prévues sont $H$ fois les données. Changer $y_i$ de $-d$, avec $d = y_i - \hat y_i^{(-i)}$, change la prévision en $i$ de $-h_{ii}d$. Donc $\hat y_i^{(-i)} = \hat y_i - h_{ii}d$. On obtient $d = \hat\varepsilon_i + h_{ii}d$.
+:::
+
+Le nombre $h_{ii}$ s'appelle le **levier** (*leverage*). Près de 1, le territoire tire la droite à lui. Son résidu est petit, mais son erreur d'examen est grande.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+::: {#prp-fausse}
+## Une fausse W garde ce que les deux W ont en commun
+
+Le vrai modèle est $y = a + bx + \theta Wx + \varepsilon$, où $\varepsilon$ est de moyenne nulle. On utilise une autre matrice $\tilde W$. Soit
+$$
+Wx = \alpha + d\,x + c\,\tilde Wx + u
+$$
+la régression de la bonne moyenne des voisines sur la mauvaise. Alors, en moyenne, l'estimation donne $b + \theta d$ pour $x$, et $\theta c$ pour $\tilde Wx$.
+:::
+
+::: {.proof}
+On remplace $Wx$ dans le vrai modèle. La pente de $x$ devient $b + \theta d$, celle de $\tilde Wx$ devient $\theta c$, et le reste devient $\theta u + \varepsilon$. Le terme $u$ est orthogonal à la constante, à $x$ et à $\tilde Wx$. Il ne change donc aucune pente. Et $\varepsilon$ est nul en moyenne.
+:::
+
+La pente des voisines garde la part $c$. L'effet total devient $b + \theta(c + d)$. Il bouge **moins**, car une partie perdue chez les voisines revient chez soi. Si $c + d = 1$, il ne bouge pas du tout.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Changer d'examinateur
+
+### Quatorze matrices, trois études
+
+Pour chaque matrice, on estime les cinq modèles. On calcule l'effet total de l'analphabétisme, en moyenne pondérée par l'AICc ([chapitre 7](07-criteres.qmd)).
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![L’effet total de l’analphabétisme avec 14 matrices, moyenne des cinq modèles, et son intervalle à 95 %. Point plein : l’intervalle ne contient pas zéro.](../../images/eco5-examinateurs.svg){#fig-examinateurs fig-alt="Trois panneaux de quatorze points. PME : tous les points sont à gauche de zéro, entre −0,6 et −1,2. Industrie : tous à gauche de zéro, entre −0,9 et −1,9. Eau : des points des deux côtés de zéro, et tous les intervalles contiennent zéro."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![L’effet total de l’analphabétisme avec 14 matrices, moyenne des cinq modèles, et son intervalle à 95 %. Point plein : l’intervalle ne contient pas zéro.](../../images/eco5-examinateurs.pdf){#fig-examinateurs width=98%}
+:::
+
+| | PME | Industrie | Eau |
+|:----------------|--------:|--------:|--------:|
+| Le test des voisines passe sous 5 % | 11 sur 14 | **13 sur 14** | 3 sur 14 |
+| Signe de l'effet total | toujours − | toujours − | − ou + |
+| Vainqueur à l'AICc | avec $WX$, 14 fois | avec $WX$, 13 fois | SLX, SAR ou régression |
+| Effet total, moyenne des 57 essais | −0,84 (0,14) | −1,31 (0,37) | −0,55 (0,86) |
+
+: Que reste-t-il quand on change de W ? {#tbl-familles}
+
+Il y a 57 essais : 14 matrices pour quatre modèles, et la régression, qui n'a pas de $W$.
+
+**PME et industrie : reçues.** Les voisines comptent avec presque toutes les matrices, et le signe ne change jamais. **Eau : ajournée.** Le signe dépend de la matrice, le vainqueur aussi, et les 14 intervalles contiennent zéro.
+
+Une nuance pour l'industrie. Avec la contiguïté, le [chapitre 7](07-criteres.qmd) hésitait entre SDM et SAR. Avec douze autres matrices, le SLX gagne. L'écho du SAR est la partie **fragile**. L'instruction des voisines est la partie **solide**.
+
+### L'effet bouge moins que la pente
+
+Est-ce normal ? Simulons des cartes où la **vraie** matrice est la contiguïté. Estimons avec les autres.
+
+| Matrice utilisée | Part gardée $c$ | SLX : effet total | SAR : $\hat\rho$ moyen | SAR : effet total |
+|:------------|--:|--:|--:|--:|
+| Contiguïté, la vraie | 1,00 | 1,00 | 0,43 | 0,95 |
+| 3 plus proches | 0,48 | 0,84 | 0,29 | 0,77 |
+| 6 plus proches | 0,77 | 0,97 | 0,36 | 0,91 |
+| 10 plus proches | 0,74 | 1,00 | 0,31 | 0,95 |
+| Seuil de 722 km | 0,76 | **1,31** | 0,16 | 0,92 |
+| Distance inverse | **2,19** | **1,75** | 0,43 | **1,52** |
+
+: Effet total estimé, divisé par le vrai. 4 000 cartes simulées, vrai $\rho = 0{,}5$ pour le SAR. La part $c$ est calculée pour l'analphabétisme seul {#tbl-mythe}
+
+@lesage2014 parlent d'un « mythe » : selon eux, si le modèle est bon, la théorie n'explique guère pourquoi les **effets** seraient sensibles à $W$. Nos simulations leur donnent en partie raison. Avec 12 matrices sur 14, l'effet total moyen reste entre 0,77 et 1,17 fois le vrai. La pente des voisines, elle, perd parfois la moitié. Mais les matrices **très denses** trompent vraiment.
+
+Leçon pratique : comparez les **effets**, pas les $\rho$.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+### Le champion qui rate l'examen
+
+Pour l'eau, un résultat étonne. Le meilleur AICc des 57 essais est celui du SLX avec le seuil de 722 km : 62,2, contre 67,7 pour le meilleur modèle de la contiguïté. Son effet total est −1,31. Faut-il y croire ?
+
+Avec ce seuil, une wilaya du Nord a presque toutes les autres comme voisines. La moyenne des voisines est donc presque la même partout, sauf dans le grand Sud. Regardons les leviers.
+
+| Seuil de 722 km, eau | Levier | Effet total sans elle |
+|:------------|--:|--:|
+| Tamanrasset | **0,83** | **+0,36** |
+| Tindouf | 0,73 | −2,40 |
+| Adrar | 0,38 | −1,30 |
+| Avec les 48 | | −1,31 |
+
+: Deux wilayas décident presque seules {#tbl-levier}
+
+Retirez Tamanrasset, et l'effet change de signe. Et à l'examen, ce champion est le **dernier** des 14 SLX : son erreur est de 0,580, contre 0,509 avec la contiguïté.
+
+**L'AICc note la carte telle qu'elle est. L'examen demande si l'on sait prédire une wilaya absente.** Ce sont deux questions différentes. Ici, l'examen a évité une erreur.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Éloigner l'élève de ses voisines
+
+### Trois études, deux examens
+
+On revient à la contiguïté. On cache la wilaya seule, puis avec ses voisines. On ajoute deux élèves sans modèle : celui qui répond la **moyenne**, et celui qui **copie** la moyenne des quatre plus proches wilayas visibles.
+
+| | Moyenne | Copie | Régression | SLX | SAR | SEM | SDM |
+|:-------|--:|--:|--:|--:|--:|--:|--:|
+| **Elle seule** | | | | | | | |
+| PME | 0,412 | 0,380 | 0,349 | **0,303** | 0,366 | 0,414 | 0,313 |
+| Industrie | 0,698 | 0,613 | 0,565 | 0,509 | 0,488 | 0,515 | **0,480** |
+| Eau | 0,482 | 0,470 | 0,497 | 0,509 | **0,457** | 0,459 | 0,467 |
+| **Et ses voisines** | | | | | | | |
+| PME | 0,426 | 0,445 | 0,376 | 0,320 | 0,360 | 0,367 | **0,316** |
+| Industrie | 0,733 | 0,828 | 0,598 | 0,523 | 0,557 | 0,601 | **0,519** |
+| Eau | 0,497 | **0,453** | 0,505 | 0,534 | 0,501 | 0,500 | 0,521 |
+
+: Erreur d'examen, en logarithmes. En gras, la plus petite de la ligne {#tbl-examens}
+
+Une erreur de 0,303 en logarithme veut dire : on se trompe en général d'un facteur $e^{0{,}303} = 1{,}35$.
+
+**PME.** Le SLX et le SDM gagnent aux deux examens. Le modèle n'a pas besoin qu'on lui souffle.
+
+**Industrie.** La copie passe de 0,613 à 0,828 : elle vivait des voisines. Le SAR passe de 0,488 à 0,557. Le SLX bouge à peine, de 0,509 à 0,523. Une partie de la note du SAR était **soufflée**.
+
+**Eau.** La régression ne fait **pas mieux que la moyenne**, aux deux examens. Rien ne montre qu'urbanisation et analphabétisme aident à prédire les crédits d'eau.
+
+### La carte des erreurs
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Emploi industriel, SAR : combien de fois plus, ou moins, que prévu ? À gauche, la wilaya seule est cachée. À droite, ses voisines aussi.](../../images/eco5-souffleur.svg){#fig-souffleur fig-alt="Deux cartes. Béchar est très en dessous de la prévision, Tipaza et Constantine très au-dessus. Quand on cache aussi les voisines, davantage de wilayas prennent une couleur forte."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Emploi industriel, SAR : combien de fois plus, ou moins, que prévu ? À gauche, la wilaya seule est cachée. À droite, ses voisines aussi.](../../images/eco5-souffleur.pdf){#fig-souffleur width=96%}
+:::
+
+Cinq wilayas font la **moitié** du carré total : Béchar, Tipaza, Constantine, Béjaïa et Alger. Béchar a 0,28 fois l'emploi prévu, Tipaza 3,3 fois. Le modèle ne connaît ni les ports, ni les anciennes zones industrielles.
+
+### L'avance est-elle nette ?
+
+Pas toujours. Pour chaque wilaya, on compare le carré de l'erreur de la régression et celui du SLX.
+
+| Gain moyen du SLX sur la régression | PME | Industrie | Eau |
+|:------------|-------:|-------:|-------:|
+| Elle seule | 0,030 (0,023) | 0,061 (0,041) | −0,012 (0,023) |
+| Et ses voisines | 0,039 (0,026) | 0,084 (0,048) | −0,029 (0,031) |
+| Et toute sa zone | 0,050 (0,033) | **0,122 (0,053)** | −0,046 (0,030) |
+
+: Gain en erreur carrée, et son écart-type calculé comme si les wilayas étaient indépendantes {#tbl-gain}
+
+Un seul gain dépasse deux fois son écart-type. Contre la **moyenne**, c'est plus clair : le SLX gagne 0,078 (0,020) pour les PME et 0,228 (0,079) pour l'industrie, la wilaya seule cachée.
+
+Un examen avec 48 élèves est **bruyant**. Il peut refuser un mauvais modèle. Il sépare mal deux bons modèles.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez l'étude, l'élève et l'examen. Cachez de plus en plus de wilayas. Qui garde sa note ? Qui copiait ?
+
+```{=html}
+<section class="atelier" aria-label="L’examen : cacher une wilaya, puis ses voisines">
+<div class="at-reg">
+<div><label for="xa-s">Étude</label><select id="xa-s"><option value="industrie">Emploi industriel 2014</option><option value="PME">Densité de PME 2022</option><option value="eau">Crédits d’eau 2006-2017</option></select></div>
+<div><label for="xa-m">Élève sur la carte</label><select id="xa-m"><option value="0">moyenne</option><option value="1">copie de 4</option><option value="2">régression</option><option value="3">SLX</option><option value="4" selected>SAR</option><option value="5">SEM</option><option value="6">SDM</option></select></div>
+<div><label for="xa-e">Je cache</label><select id="xa-e"><option value="0">la wilaya seule</option><option value="1">et ses voisines</option><option value="2">et les voisines des voisines</option><option value="3">et toute sa zone</option></select></div>
+</div>
+<svg id="xa-h" viewBox="0 0 560 292" role="img" aria-label="Erreur d’examen des sept élèves."></svg>
+<svg id="xa-svg" role="img" aria-label="Carte : valeur observée divisée par la valeur prévue."></svg>
+<ul class="no-leg"><li><i style="background:#0B6170"></i>moins de la moitié du prévu</li><li><i style="background:#8FC3CC"></i>un peu moins</li><li><i style="background:#F7F9F7"></i>bien prévu, à 25 % près</li><li><i style="background:#F3B08A"></i>un peu plus</li><li><i style="background:#C9500F"></i>plus du double</li></ul>
+<p class="at-dit" id="xa-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco5-08.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Que mesure chaque examen ?
+
+### Un trou, ou un pays neuf ?
+
+Simulons 400 cartes avec un vrai SEM de force 0,7. On connaît la vérité : on fabrique aussi un **pays neuf**, avec les mêmes $X$, des chocs neufs, et aucune voisine connue.
+
+| Élève | Elle seule | Et ses voisines | Et les voisines des voisines | Pays neuf, la vérité |
+|:-------|--:|--:|--:|--:|
+| Régression | 0,68 | 0,73 | 0,77 | **0,78** |
+| SAR | 0,55 | 0,70 | 0,78 | **0,79** |
+| SEM | 0,52 | 0,67 | 0,75 | **0,77** |
+
+: Erreur d'examen, et vraie erreur dans un pays neuf. Données simulées {#tbl-neuf}
+
+**Pour un pays neuf, l'examen ordinaire est trop gentil.** Il annonce 0,52 au SEM. La vérité est 0,77. En cachant les voisines des voisines, on trouve 0,75.
+
+**Pour boucher un trou, l'examen ordinaire est le bon.** Les voisines seront là. L'examen spatial serait alors trop **sévère**. Il n'y a pas de meilleur examen. Il y a une question, puis l'examen qui lui ressemble.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+### La variable inutile qui passe l'examen
+
+On ajoute une variable **inutile**, mais en taches, comme beaucoup de variables de géographie. Quel juge la garde par erreur ?
+
+| Force des erreurs | AICc | Elle seule | Et ses voisines | Voisines des voisines |
+|:--------|--:|--:|--:|--:|
+| 0 | **12 %** | 16 % | 19 % | 22 % |
+| 0,7 | 40 % | 44 % | 29 % | **27 %** |
+| 0,9 | 55 % | 59 % | 39 % | **32 %** |
+
+: Part des cartes où la variable inutile est gardée dans une régression. 3 000 cartes simulées {#tbl-inutile}
+
+Quand les erreurs se ressemblent entre voisines, l'AICc de la régression et l'examen ordinaire gardent la variable inutile une fois sur deux, ou presque. L'examen spatial fait mieux. Il n'est pas parfait. Et si les erreurs sont indépendantes, il fait **moins** bien que l'AICc.
+
+### Les pièges
+
+**Choisir ses examinateurs après la note.** La liste des $W$ s'écrit avant.
+
+**Prendre 14 matrices jumelles.** Cinq et six plus proches voisines, c'est presque le même examinateur. Il faut des mécanismes **différents** : frontière, distance, route.
+
+**Garder le $W$ qui a la meilleure note.** Dans nos simulations, la vraisemblance ne retrouve la vraie matrice que 55 fois sur 100.
+
+**Régler le modèle avec l'examen, puis publier la note.** Si l'on choisit le modèle par l'examen, sa note est un peu trop belle. C'est le problème du [chapitre 5](05-strategies.qmd).
+
+**Laisser fuir la réponse.** Si $Wy$ est calculé **avant** de cacher, le modèle a vu la réponse.
+
+::: {.callout-important title="Que faire, alors ?"}
+1. Écrivez la question : un trou, ou un lieu neuf ?
+2. Fixez 5 à 10 matrices de mécanismes différents, **avant**.
+3. Donnez l'effet total pour toutes, avec sa marge.
+4. Faites passer deux examens : ordinaire et spatial. Comparez toujours à la **moyenne**.
+5. Montrez la carte des erreurs, et les leviers.
+:::
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait l'exemple, les 14 matrices, les quatre examens et les simulations.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco5-08-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco5-08-r.qmd >}}
+
+:::
+
+Le programme R refait quatre matrices et deux examens, avec un autre calcul du maximum. Il trouve les mêmes nombres, à 0,001 près. Les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Un résultat est solide s'il survit à d'autres $W$ raisonnables. Une prévision est solide si elle survit loin des voisines. Ce sont deux preuves différentes. Il faut les deux.
+
+**Sens économique.** Pour les PME et l'industrie, on peut dire à un décideur : là où les wilayas autour sont peu instruites, il y a moins d'entreprises, quelle que soit la façon de définir « autour ». Pour l'eau, on doit lui dire : nos variables n'expliquent pas la répartition des crédits. Il faut d'autres données.
+
+**Ce que l'on ne peut pas conclure.** Bien prédire n'est pas expliquer. Un modèle peut réussir tous les examens grâce à une cause cachée. La robustesse à $W$ ne prouve **aucune** causalité.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+**Limites.**
+
+- Les variables $X$ sont supposées connues partout, même dans un pays neuf.
+- La force de l'écho est cherchée entre −0,95 et 0,95 pour les effets, et entre −0,9 et 0,9 pour les examens.
+- Le « pays neuf » est une copie de l'Algérie, avec les mêmes $X$. Un vrai pays neuf serait plus difficile.
+- Les simulations utilisent des chocs normaux et des forces choisies par nous.
+- Les écarts-types de la @tbl-gain ignorent les liens entre wilayas.
+- Les variables explicatives datent de 2008, et les études de 2014, 2022 et 2006 à 2017.
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet.
+
+## Exercices
+
+{{< include exercices/_08.qmd >}}
+
+## Pour aller plus loin
+
+@stone1974 a posé les bases de la validation croisée. @roberts2017 expliquent que, si l'on ignore les liens entre données, on sous-estime l'erreur de prévision, et recommandent de cacher des blocs. @lerest2014 cachent un point et son entourage pour choisir des variables : c'est notre deuxième examen. @wadoux2021 ne sont pas d'accord : pour juger une **carte**, ils rejettent la validation spatiale et recommandent un vrai tirage au hasard de lieux à contrôler. @goulard2017 comparent les façons de prédire avec un SAR.
+
+Le volume suivant, ECO6, regarde les effets de plus près : qui reçoit, qui donne, et qui reçoit en retour.
+
+```{=latex}
+\needspace{30\baselineskip}
+```
+
+## À retenir
+
+1. On essaie plusieurs $W$, fixées **avant**, et l'on compare les **effets**.
+2. Un effet qui garde son signe et sa taille est **solide**. Un effet qui change de signe n'est pas un résultat.
+3. Sur une carte, les voisines **soufflent**. Il faut parfois les cacher.
+4. Un trou : examen ordinaire. Un lieu neuf : examen spatial.
+5. On compare toujours à la **moyenne**. Un modèle qui la bat à peine n'a rien appris.
+6. Un levier proche de 1 peut décider seul. On le regarde.
+
+### Le volume en une page
+
+| Chapitre | L'outil | Ce qu'il dit |
+|:--|:-----|:----------|
+| [1](01-moran-residus.qmd) | Moran sur les résidus | Il y a de la fumée. Il ne dit pas où est le feu |
+| [2](02-lagrange.qmd) | Multiplicateur de Lagrange | Une pente au pied de la colline : quel modèle essayer |
+| [3](03-robustes.qmd) | Versions robustes | On enlève le bruit de l'autre modèle |
+| [4](04-wald-rapport.qmd) | Wald, rapport, facteurs communs | Le SEM est-il permis ? |
+| [5](05-strategies.qmd) | Monter ou descendre | Le chemin change la réponse |
+| [6](06-variances-jumeaux.qmd) | Variances et jumeaux | Les thermomètres sont-ils égaux ? |
+| [7](07-criteres.qmd) | AICc, BIC, moyenne | Chaque paramètre se paie |
+| 8 | Autres $W$, examens | Que reste-t-il du résultat ? |
+
+: Les huit chapitres du volume {#tbl-volume5}
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+| Trois études, un verdict | PME | Industrie | Eau |
+|:------------|:------|:------|:------|
+| Fumée dans la régression | non | oui | oui |
+| Les voisines comptent | 11 $W$ sur 14 | 13 sur 14 | 3 sur 14 |
+| Vainqueur du BIC, sans une wilaya | ne change jamais | change 10 fois | 12 fois |
+| SLX contre moyenne, examen ordinaire | fait mieux | fait mieux | **ne fait pas mieux** |
+| Verdict | instruction des voisines : **solide** | voisines solides, écho fragile | **on ne sait pas** |
+
+: Ce que huit chapitres nous ont appris de nos trois cartes {#tbl-verdict}
+
+« On ne sait pas » est un résultat. Il évite une fausse politique.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

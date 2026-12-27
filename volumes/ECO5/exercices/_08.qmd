@@ -1,0 +1,108 @@
+### Exercices fondamentaux {.unnumbered}
+
+**Exercice 1.** Quatre communes sont sur une route, en deux paires : A et B, puis C et D. On a $y = (4,\ 5,\ 9,\ 10)$. Entre les paires, B et C sont les plus proches. (a) Un élève copie la plus proche commune visible. On cache une commune à la fois. Calculez $E$. (b) On cache la paire. Calculez $E$. (c) Calculez les deux $E$ de l'élève qui répond la moyenne des visibles. (d) Concluez.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+(a) Les quatre erreurs valent 1. Donc $E = 1$.
+
+(b) A et B copient C (9) ; C et D copient B (5). Les erreurs sont 5, 4, 4 et 5. $E = \sqrt{82/4} = 4{,}53$.
+
+(c) Une commune cachée : les moyennes sont 8, 7,67, 6,33 et 6, et $E = 3{,}40$. La paire cachée : les moyennes sont 9,5 et 4,5, et $E = 5{,}02$.
+
+(d) Avec un voisin visible, copier divise l'erreur par 3,4. Sans lui, par 1,1 seulement.
+:::
+
+**Exercice 2.** Vrai ou faux ? Justifiez.
+
+(a) Un résultat obtenu avec 5, 6 et 7 plus proches voisines est robuste à $W$.
+(b) Le modèle qui a le meilleur AICc prédit le mieux une wilaya absente.
+(c) La validation spatiale est toujours meilleure que l'ordinaire.
+(d) Dans une régression, on peut cacher chaque territoire sans refaire 48 estimations.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+(a) **Faux.** Ces trois matrices sont presque jumelles. Il faut d'autres mécanismes.
+
+(b) **Faux.** Pour l'eau, le champion de l'AICc est le dernier des SLX à l'examen (@tbl-levier).
+
+(c) **Faux.** Elle est trop sévère si l'on veut seulement boucher un trou.
+
+(d) **Vrai.** C'est la @prp-raccourci.
+:::
+
+**Exercice 3.** Une régression a trois paramètres de moyenne et 48 wilayas. La wilaya P a un résidu de 0,50 et un levier de 0,10. La wilaya Q a un résidu de 0,30 et un levier de 0,70. (a) Calculez les deux erreurs d'examen. (b) Laquelle est la moins bien prédite ? (c) Le levier moyen vaut $3/48$. Calculez-le. (d) Que faites-vous de Q ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+(a) P : $0{,}50/0{,}90 = 0{,}56$. Q : $0{,}30/0{,}30 = 1{,}00$.
+
+(b) Q, alors que son résidu est le plus petit.
+
+(c) 0,0625. Le levier de Q est onze fois plus grand.
+
+(d) On ne la supprime pas en silence. On donne le résultat avec elle, et sans elle.
+:::
+
+### Exercices intermédiaires {.unnumbered}
+
+**Exercice 4.** Le vrai modèle est $y = a + bx + \theta Wx + \varepsilon$, avec $b = -0{,}5$ et $\theta = -0{,}6$. On utilise une autre matrice, pour laquelle $d = 0{,}10$ et $c = 0{,}60$ (@prp-fausse). (a) Que valent, en moyenne, les deux pentes estimées ? (b) Calculez l'effet total vrai et l'effet total estimé. (c) Quelle part garde-t-on dans chaque cas ? (d) Que faut-il comparer d'une matrice à l'autre ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+(a) Chez soi : $-0{,}5 - 0{,}6 \times 0{,}10 = -0{,}56$. Chez les voisines : $-0{,}6 \times 0{,}60 = -0{,}36$.
+
+(b) Vrai : −1,10. Estimé : −0,92.
+
+(c) 60 % de la pente des voisines, mais 84 % de l'effet total.
+
+(d) L'effet total.
+:::
+
+**Exercice 5.** Deux wilayas voisines ont des erreurs de variance 1 et de corrélation $c = 0{,}6$. (a) Quelle est l'erreur moyenne de prévision si la voisine est visible ? (b) Si elle est cachée ? (c) De combien l'examen ordinaire est-il trop gentil pour un lieu neuf ? (d) Refaites le calcul avec $c = 0{,}9$.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 5"}
+(a) $\sqrt{1 - 0{,}36} = 0{,}80$.
+
+(b) 1.
+
+(c) Il annonce 0,80 au lieu de 1 : 20 % de trop peu.
+
+(d) $\sqrt{1 - 0{,}81} = 0{,}44$ : 56 % de trop peu.
+:::
+
+**Exercice 6.** Regardez l'eau dans les @tbl-familles et @tbl-examens. (a) Pourquoi dit-on que l'effet de l'analphabétisme n'est pas un résultat ? (b) La régression bat-elle la moyenne ? Que veut dire cela ? (c) Le SAR fait mieux avec les voisines visibles. Est-ce une preuve d'influence entre wilayas ? (d) Quelles données chercheriez-vous ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 6"}
+(a) Son signe change avec la matrice, et sa marge (0,86) est plus grande que lui (−0,55).
+
+(b) Non : 0,497 contre 0,482. Rien ne montre que les deux variables aident à prédire les crédits d'eau.
+
+(c) Non. Le SEM fait aussi bien (0,459). Des voisines qui se ressemblent soufflent, quelle que soit la cause.
+
+(d) Par exemple les barrages, la pluie, les surfaces irriguées et les besoins de chaque wilaya.
+:::
+
+### Exercices avancés {.unnumbered}
+
+**Exercice 7 (démonstration).** On cache un groupe $G$ de territoires dans une régression. Soit $H_{GG}$ le bloc de $H$ pour ce groupe, et $\hat\varepsilon_G$ ses résidus. (a) On remplace $y_G$ par sa prévision $\hat y_G^{(-G)}$. Pourquoi l'estimation ne bouge-t-elle pas ? (b) Notons $d = y_G - \hat y_G^{(-G)}$. Montrez que $d = \hat\varepsilon_G + H_{GG}d$. (c) Déduisez-en $d$. (d) Quand la formule n'existe-t-elle pas ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 7"}
+(a) Les points ajoutés sont exactement sur le plan estimé sans eux. Ils ajoutent zéro à la somme des carrés. Le minimum reste au même endroit.
+
+(b) Les prévisions sont $H$ fois les données. Changer $y_G$ de $-d$ change celles du groupe de $-H_{GG}d$. Donc $\hat y_G^{(-G)} = \hat y_G - H_{GG}d$. On soustrait de $y_G$.
+
+(c) $d = (I - H_{GG})^{-1}\hat\varepsilon_G$.
+
+(d) Quand $I - H_{GG}$ n'a pas d'inverse : sans le groupe, une pente ne peut plus être estimée.
+:::
+
+**Exercice 8 (recherche).** Un article prédit le revenu de 300 communes, toutes prises dans dix wilayas. Il cache des communes au hasard et annonce une erreur très faible. Il propose ensuite une carte des 1 541 communes d'Algérie. (a) Quelle question pose l'examen de l'auteur ? (b) Quelle question pose sa carte ? (c) Quel examen demandez-vous ? (d) Que propose @wadoux2021, et que faudrait-il pour le faire ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 8"}
+(a) Peut-on boucher un trou au milieu de communes connues ?
+
+(b) Peut-on prédire dans 38 wilayas jamais vues ?
+
+(c) Cacher une **wilaya entière** à la fois, et comparer à la moyenne.
+
+(d) Tirer des communes au hasard dans tout le pays, mesurer leur revenu, et comparer. Il faut des données nouvelles : c'est plus cher, mais c'est la vraie réponse.
+:::
+
+**Vérifier les corrigés.** Le fichier `volumes/ECO5/code/08-exercices.py` refait tous ces calculs.
