@@ -1,0 +1,157 @@
+```{.python}
+"""ECO5, chapitre 2 : la pente sous les pieds. Tests du multiplicateur de Lagrange pour le SEM, le SAR et les deux ensemble. NumPy, quelques secondes.
+   Depuis la racine du dépôt :  python volumes/ECO5/code/02.py"""
+import csv, math
+import numpy as np
+D = "donnees/"; h = np.random.default_rng(502); K1, K2 = 3.841459, 5.991465                               # seuils à 5 % du khi-deux, 1 et 2 degrés
+P1 = lambda v: math.erfc(math.sqrt(max(v, 0) / 2)); P2 = lambda v: math.exp(-v / 2)                       # probabilités critiques, 1 et 2 degrés
+
+class LM:
+    """Trois tests au pied de la colline : on n'estime que la régression ordinaire. Y peut contenir plusieurs cartes, une par colonne."""
+    def __init__(s, W, X): s.W, s.X = W, X; s.n, s.k = X.shape; s.Q = np.linalg.qr(X)[0]; s.T = np.sum(W * W) + np.sum(W * W.T)
+    def M(s, Y): return Y - s.Q @ (s.Q.T @ Y)
+    def __call__(s, Y):
+        E = s.M(Y); s2 = (E * E).mean(0); F = Y - E; G = s.M(s.W @ F); D = (G * G).sum(0) / s2
+        dl = (E * (s.W @ E)).sum(0) / s2; dr = (E * (s.W @ Y)).sum(0) / s2; pur = dr - dl                    # pentes ; la différence est e'W(Xb)/s2
+        dd = np.where(D > 1e-9, D, np.nan); return dict(dl=dl, dr=dr, T=s.T, D=D, err=dl ** 2 / s.T, lag=dr ** 2 / (D + s.T), deux=dl ** 2 / s.T + pur ** 2 / dd)
+
+print("1. Quatre communes sur une route, y = (6, 4, 1, 1) (exemple inventé)"); L4 = np.array([[0, 1, 0, 0], [.5, 0, .5, 0], [0, .5, 0, .5], [0, 0, 1, 0]]); y4 = np.array([6., 4, 1, 1]); MAIN = {}
+for t, x in (("constante", np.ones((4, 1))), ("constante et distance", np.column_stack([np.ones(4), [1., 2, 3, 4]]))): MAIN[t] = q = LM(L4, x)(y4); print(f"   {t:<22} pente lambda {q['dl']:.2f}, pente rho {q['dr']:.2f} ; T = {q['T']:.2f}, D = {q['D']:.2f} ; LM erreurs {q['err']:.2f}, LM influence {q['lag']:.2f}")
+
+def lire(f): return list(csv.DictReader(open(D + f, encoding="utf8")))
+T0 = lire("algerie/wilayas_2008.csv"); code, nom = [q["code"] for q in T0], [q["wilaya"] for q in T0]; N = 48; pop, urb, ana = (np.array([float(q[k]) for q in T0]) for k in ("population", "urbanisation", "analphabetisme")); C = np.zeros((N, N))
+for q in lire("algerie/contiguite_48.csv"): i, j = code.index(q["code_i"]), code.index(q["code_j"]); C[i, j] = C[j, i] = 1
+W = C / C.sum(1, keepdims=True); un = np.ones(N); X = np.column_stack([un, urb / 10, ana / 10]); XL = np.column_stack([X, W @ X[:, 1:]])
+def par_code(l, k): d = {q["code"]: float(q[k]) for q in l}; return np.array([d[c] for c in code])
+eau = np.zeros(N)
+for q in lire("eau/credits_48.csv"): eau[code.index(q["code"])] += float(q["consommation_kda"])
+Y = {"PME": par_code([q for q in lire("pme/pme_48.csv") if q["periode"] == "2022-12"], "pme"), "industrie": par_code(lire("pme/industrie_2014.csv"), "emploi"), "eau": eau}; Y = {k: np.log(1000 * v / pop) for k, v in Y.items()}
+S = lambda r, u: np.linalg.solve(np.eye(N) - r * W, u); MOD = {"constante": un[:, None], "deux variables": X, "et leurs voisines": XL}; TST = {k: LM(W, x) for k, x in MOD.items()}
+
+print("\n2. Trois études : statistique, puis probabilité critique (khi-deux ; simulée avec les coefficients estimés, 9 999 cartes)"); ETU = {}
+for q, y in Y.items():
+    for m, t in TST.items():
+        r = t(y); F = y - t.M(y); s = math.sqrt((t.M(y) ** 2).mean()); z = t(F[:, None] + s * h.normal(size=(N, 9999))); ETU[q, m] = r = {k: float(v) for k, v in r.items()}
+        for k in ("err", "lag", "deux"): r["p" + k] = P2(r[k]) if k == "deux" else P1(r[k]); r["s" + k] = (1 + (z[k] >= r[k] - 1e-9).sum()) / 10000
+        print(f"   {q:<10} {m:<18} " + " ; ".join(f"{n} {r[k]:5.2f} ({r['p'+k]:.3f}, {r['s'+k]:.3f})" for k, n in (("err", "erreurs"), ("lag", "influence"), ("deux", "les deux")) if not (m == "constante" and k == "deux")) + f" ; T {r['T']:.1f}, D {r['D']:.1f}")
+
+print("\n3. La colline entière : la parabole posée au pied annonce-t-elle le sommet ?"); om = np.linalg.eigvals(W).real; GR = np.linspace(-.95, .95, 1901); ld = np.log(1 - GR[:, None] * om).sum(1); COL = {}
+def colline(y, X, lag):                                                                                      # log-vraisemblance concentrée, nulle au pied
+    o = []
+    for r, l in zip(GR, ld):
+        B = np.eye(N) - r * W; Z = X if lag else B @ X; u = B @ y; u = u - Z @ np.linalg.lstsq(Z, u, rcond=None)[0]; o.append(l - N / 2 * math.log(u @ u))
+    return np.array(o) - o[950]
+for q, y in Y.items():
+    for k, lag in (("err", False), ("lag", True)): c = colline(y, X, lag); i = c.argmax(); r = ETU[q, "deux variables"]; COL[q, k] = c, GR[i], 2 * c[i]; print(f"   {q:<10} {'influence' if lag else 'erreurs':<10} sommet en {GR[i]:5.2f} ; double du gain réel {2*c[i]:5.2f} ; annoncé par la pente (LM) {r[k]:5.2f}")
+
+print("\n4. Onze mondes, 10 000 cartes : part des cartes où chaque test sonne (5 %), modèle avec les deux variables"); K = 10000; t = TST["deux variables"]; y = Y["industrie"]; b = np.linalg.lstsq(X, y, rcond=None)[0]; s = math.sqrt(((y - X @ b) ** 2).mean()); mu = (X @ b)[:, None]; e = lambda: s * h.normal(size=(N, K)); x3 = S(.7, h.normal(size=(N, K))); x3 = (x3 - x3.mean(0)) / x3.std(0); PUI = {}
+MON = {"rien": mu + e(), "erreurs dépendantes, 0,3": mu + S(.3, e()), "erreurs dépendantes, 0,5": mu + S(.5, e()), "influence, 0,3": S(.3, mu + e()), "influence, 0,5": S(.5, mu + e()), "les deux, 0,3 et 0,3": S(.3, mu + S(.3, e())), "effet direct des voisines (SLX)": mu + (W @ X[:, 1:] @ b[1:])[:, None] + e(), "variable oubliée, en taches": mu + s * x3 + e(), "influence, variables deux fois plus fortes": S(.5, X[:, :1] * b[0] + 2 * X[:, 1:] @ b[1:, None] + e()), "erreurs 0,5, variables deux fois plus fortes": X[:, :1] * b[0] + 2 * X[:, 1:] @ b[1:, None] + S(.5, e()), "opposition, -0,5": mu + S(-.5, e())}
+def bilan(u): z = t(u); a, c = z["err"] > K1, z["lag"] > K1; return [100 * v for v in (a.mean(), c.mean(), (z["deux"] > K2).mean(), (a & c).mean(), (z["lag"] > z["err"])[a | c].mean())]
+for n, u in MON.items(): PUI[n] = v = bilan(u); print(f"   {n:<42} erreurs {v[0]:3.0f} % ; influence {v[1]:3.0f} % ; les deux ensemble {v[2]:3.0f} % ; ils sonnent tous deux {v[3]:3.0f} % ; si l'un sonne, « influence » est le plus grand {v[4]:3.0f} %")
+
+print("\n5. Fausses alertes au seuil de 5 %, 20 000 cartes"); K = 20000; G = np.argsort(par_code(lire("algerie/points_48.csv"), "lat_centre"))[:12]; f = np.ones(N); f[G] = 4; FA = {}; T10 = LM(W, np.column_stack([un, S(.7, h.normal(size=(N, 10)))]))
+A = np.tril(W + W.T, -1)                                                                                     # chaque couple de voisines une seule fois
+def mesuree(t, Y): E = t.M(Y); g = E * (A @ E); return g.sum(0) ** 2 / (g * g).sum(0)                         # pente divisée par sa secousse mesurée, et non supposée
+LOI = {"normale": lambda: h.normal(size=(N, K)), "très irrégulière (log-normale)": lambda: np.exp(h.normal(size=(N, K))), "petites wilayas agitées": lambda: h.normal(size=(N, K)) / np.sqrt(pop / pop.mean())[:, None], "quart sud, 4 fois plus agité": lambda: h.normal(size=(N, K)) * f[:, None]}
+for n, g in LOI.items(): u = g(); u = u / u.std() * s; z, z10 = t(mu + u), T10(u); FA[n] = [100 * np.mean(v) for v in (z["err"] > K1, z["lag"] > K1, z["deux"] > K2, mesuree(t, mu + u) > K1, z10["err"] > K1, z10["dl"] / math.sqrt(t.T) > 1.645)]; print(f"   chocs de loi {n:<32} erreurs {FA[n][0]:4.1f} %, influence {FA[n][1]:4.1f} %, les deux {FA[n][2]:4.1f} % ; erreurs, secousse mesurée {FA[n][3]:4.1f} % ; avec 10 variables {FA[n][4]:4.1f} %")
+z = t(mu + s * h.normal(size=(N, K))); PEN = z["dl"].mean(), z["dl"].std(), math.sqrt(t.T), z["dr"].mean(), z["dr"].std(), math.sqrt(t.T + float(np.median(z["D"]))); print(f"   pente lambda sans dépendance : moyenne {PEN[0]:.2f}, secousse {PEN[1]:.2f}, formule {PEN[2]:.2f} ; pente rho : {PEN[3]:.2f}, {PEN[4]:.2f}, {PEN[5]:.2f}")
+MES = 100 * np.mean(mesuree(t, MON["erreurs dépendantes, 0,5"]) > K1); print(f"   le test à secousse mesurée voit des erreurs dépendantes (0,5) dans {MES:.0f} % des cartes ; pour les trois études : " + ", ".join(f"{q} {P1(float(mesuree(t, y[:, None])[0])):.3f}" for q, y in Y.items())); PMES = {q: P1(float(mesuree(t, y[:, None])[0])) for q, y in Y.items()}
+
+print("\n6. Après un SAR : reste-t-il une dépendance des erreurs ? (Anselin, 1988)"); tab = []
+for r in GR: A1 = W @ np.linalg.inv(np.eye(N) - r * W); tab.append((np.sum(W.T * A1) + np.sum(W * A1), np.sum(A1.T * A1) + np.sum(A1 * A1), np.trace(A1)))
+tab = np.array(tab)
+def apres(Y):                                                                                                # estime le SAR, puis teste ses erreurs : la secousse tient compte de rho estimé
+    a, c = t.M(Y), t.M(W @ Y); i = (ld[:, None] - N / 2 * np.log((a * a).sum(0) - 2 * GR[:, None] * (a * c).sum(0) + GR[:, None] ** 2 * (c * c).sum(0))).argmax(0); r = GR[i]; E = a - r * c; s2 = (E * E).mean(0); U = Y - r * (W @ Y); F = U - t.M(U)
+    croise, trA, tr1 = tab[i].T; g = np.empty(Y.shape[1])
+    for j in np.unique(i): k = i == j; A1 = W @ np.linalg.inv(np.eye(N) - GR[j] * W); m = t.M(A1 @ F[:, k]); g[k] = (m * m).sum(0)
+    info = trA + g / s2 - 2 * tr1 ** 2 / N; return r, ((E * (W @ E)).sum(0) / s2) ** 2 / (t.T - croise ** 2 / info)     # 1 / info : variance de rho estimé
+APS = {}
+for q, y in Y.items(): r, v = apres(y[:, None]); APS[q] = float(r[0]), float(v[0]), P1(float(v[0])); print(f"   {q:<10} rho {r[0]:.2f} ; LM {v[0]:.2f} ; p {APS[q][2]:.2f}")
+K = 4000; APR = [100 * np.mean(apres(u)[1] > K1) for u in (S(.5, mu + s * h.normal(size=(N, K))), S(.5, mu + S(.5, s * h.normal(size=(N, K)))))]; print(f"   SAR juste (0,5) : fausses alertes {APR[0]:.1f} % ; avec en plus des erreurs dépendantes (0,5) : il sonne dans {APR[1]:.0f} % des cartes")
+
+print("\n7. Le plus grand des deux a-t-il raison ? Écart « influence moins erreurs » observé, et ce que donneraient 10 000 cartes d'un SEM ou d'un SAR estimés sur les mêmes données"); K = 10000; ECA = {}
+for q, y in Y.items():
+    r = ETU[q, "deux variables"]; d = r["lag"] - r["err"]; o = []
+    for k in ("err", "lag"): g = COL[q, k][1]; B = np.eye(N) - g * W; Z = B @ X if k == "err" else X; u = B @ y; bb = np.linalg.lstsq(Z, u, rcond=None)[0]; ss = math.sqrt(((u - Z @ bb) ** 2).mean()); m0 = (X @ bb)[:, None]; v = ss * h.normal(size=(N, K)); w = t(m0 + S(g, v) if k == "err" else S(g, m0 + v)); i = w["lag"] - w["err"]; o += [100 * np.mean(i >= d), 100 * np.mean(i > 0)]
+    ECA[q] = [d] + o; print(f"   {q:<10} écart {d:5.2f} ; un SEM fait au moins autant dans {o[0]:.0f} % des cartes (écart positif : {o[1]:.0f} %) ; un SAR dans {o[2]:.0f} % (positif : {o[3]:.0f} %)")
+
+print("\n8. Qui fait pencher le sol ? Emploi industriel, part de chaque wilaya dans les deux morceaux de la pente"); y = Y["industrie"]; e = t.M(y); s2 = e @ e / N; F = y - e; v = W @ F; PART = e * (W @ e) / s2, e * (v - v.mean()) / s2
+for n, p in zip(("erreurs (e'We)", "caractéristiques des voisines (e'Wŷ)"), PART): o = np.argsort(-p); print(f"   {n:<38} total {p.sum():5.2f} ; " + ", ".join(f"{nom[i]} {p[i]:.1f}" for i in o[:5]) + " ... " + ", ".join(f"{nom[i]} {p[i]:.1f}" for i in o[-3:][::-1]))
+R2 = {}
+for q, y in Y.items(): e = t.M(y); g = t.M(W @ (y - e)); R2[q] = N * (e @ g) ** 2 / ((e @ e) * (g @ g)); print(f"   {q:<10} n fois le R2 de l'ajout de Wŷ : {R2[q]:.2f} ; « les deux » moins « erreurs » : {ETU[q, 'deux variables']['deux'] - ETU[q, 'deux variables']['err']:.2f}")
+print("   Le test à secousse mesurée dépend de l'ordre des wilayas ; p sur 1 000 ordres tirés au hasard (5 %, médiane, 95 %) :"); ORD = {}
+for q, y in Y.items():
+    e = t.M(y); o = []
+    for _ in range(1000): i = h.permutation(N); g = e[i] * (np.tril((W + W.T)[np.ix_(i, i)], -1) @ e[i]); o.append(P1(g.sum() ** 2 / (g * g).sum()))
+    ORD[q] = np.quantile(o, [.05, .5, .95]); print(f"   {q:<10} " + ", ".join(f"{v:.3f}" for v in ORD[q]))
+```
+
+Sortie :
+
+```{.default}
+1. Quatre communes sur une route, y = (6, 4, 1, 1) (exemple inventé)
+   constante              pente lambda 1.89, pente rho 1.89 ; T = 5.50, D = 0.00 ; LM erreurs 0.65, LM influence 0.65
+   constante et distance  pente lambda -2.71, pente rho -1.11 ; T = 5.50, D = 1.44 ; LM erreurs 1.34, LM influence 0.18
+
+2. Trois études : statistique, puis probabilité critique (khi-deux ; simulée avec les coefficients estimés, 9 999 cartes)
+   PME        constante          erreurs  7.56 (0.006, 0.003) ; influence  7.56 (0.006, 0.003) ; T 20.9, D 0.0
+   PME        deux variables     erreurs  0.03 (0.869, 0.868) ; influence  1.51 (0.219, 0.221) ; les deux  7.57 (0.023, 0.021) ; T 20.9, D 7.0
+   PME        et leurs voisines  erreurs  1.88 (0.170, 0.186) ; influence  1.46 (0.227, 0.246) ; les deux  1.94 (0.378, 0.423) ; T 20.9, D 2.7
+   industrie  constante          erreurs 19.99 (0.000, 0.000) ; influence 19.99 (0.000, 0.000) ; T 20.9, D 0.0
+   industrie  deux variables     erreurs  5.65 (0.017, 0.012) ; influence 10.91 (0.001, 0.001) ; les deux 11.41 (0.003, 0.002) ; T 20.9, D 9.0
+   industrie  et leurs voisines  erreurs  3.52 (0.060, 0.054) ; influence  4.98 (0.026, 0.020) ; les deux  5.73 (0.057, 0.055) ; T 20.9, D 2.0
+   eau        constante          erreurs  6.32 (0.012, 0.008) ; influence  6.32 (0.012, 0.008) ; T 20.9, D 0.0
+   eau        deux variables     erreurs  5.09 (0.024, 0.015) ; influence  5.88 (0.015, 0.010) ; les deux  6.35 (0.042, 0.035) ; T 20.9, D 0.7
+   eau        et leurs voisines  erreurs  3.06 (0.080, 0.081) ; influence  4.15 (0.042, 0.039) ; les deux  6.91 (0.032, 0.032) ; T 20.9, D 0.5
+
+3. La colline entière : la parabole posée au pied annonce-t-elle le sommet ?
+   PME        erreurs    sommet en -0.14 ; double du gain réel  0.11 ; annoncé par la pente (LM)  0.03
+   PME        influence  sommet en  0.25 ; double du gain réel  1.67 ; annoncé par la pente (LM)  1.51
+   industrie  erreurs    sommet en  0.53 ; double du gain réel  6.90 ; annoncé par la pente (LM)  5.65
+   industrie  influence  sommet en  0.52 ; double du gain réel 10.89 ; annoncé par la pente (LM) 10.91
+   eau        erreurs    sommet en  0.44 ; double du gain réel  4.91 ; annoncé par la pente (LM)  5.09
+   eau        influence  sommet en  0.41 ; double du gain réel  5.00 ; annoncé par la pente (LM)  5.88
+
+4. Onze mondes, 10 000 cartes : part des cartes où chaque test sonne (5 %), modèle avec les deux variables
+   rien                                       erreurs   4 % ; influence   5 % ; les deux ensemble   5 % ; ils sonnent tous deux   2 % ; si l'un sonne, « influence » est le plus grand  55 %
+   erreurs dépendantes, 0,3                   erreurs  18 % ; influence  16 % ; les deux ensemble  16 % ; ils sonnent tous deux  11 % ; si l'un sonne, « influence » est le plus grand  39 %
+   erreurs dépendantes, 0,5                   erreurs  53 % ; influence  48 % ; les deux ensemble  49 % ; ils sonnent tous deux  42 % ; si l'un sonne, « influence » est le plus grand  32 %
+   influence, 0,3                             erreurs  18 % ; influence  31 % ; les deux ensemble  26 % ; ils sonnent tous deux  16 % ; si l'un sonne, « influence » est le plus grand  76 %
+   influence, 0,5                             erreurs  52 % ; influence  78 % ; les deux ensemble  71 % ; ils sonnent tous deux  51 % ; si l'un sonne, « influence » est le plus grand  86 %
+   les deux, 0,3 et 0,3                       erreurs  62 % ; influence  71 % ; les deux ensemble  64 % ; ils sonnent tous deux  57 % ; si l'un sonne, « influence » est le plus grand  63 %
+   effet direct des voisines (SLX)            erreurs   3 % ; influence  32 % ; les deux ensemble  74 % ; ils sonnent tous deux   1 % ; si l'un sonne, « influence » est le plus grand  95 %
+   variable oubliée, en taches                erreurs  39 % ; influence  37 % ; les deux ensemble  34 % ; ils sonnent tous deux  31 % ; si l'un sonne, « influence » est le plus grand  41 %
+   influence, variables deux fois plus fortes erreurs  48 % ; influence  98 % ; les deux ensemble  96 % ; ils sonnent tous deux  48 % ; si l'un sonne, « influence » est le plus grand  98 %
+   erreurs 0,5, variables deux fois plus fortes erreurs  53 % ; influence  33 % ; les deux ensemble  48 % ; ils sonnent tous deux  28 % ; si l'un sonne, « influence » est le plus grand  19 %
+   opposition, -0,5                           erreurs  47 % ; influence  36 % ; les deux ensemble  34 % ; ils sonnent tous deux  29 % ; si l'un sonne, « influence » est le plus grand  36 %
+
+5. Fausses alertes au seuil de 5 %, 20 000 cartes
+   chocs de loi normale                          erreurs  4.0 %, influence  4.7 %, les deux  4.5 % ; erreurs, secousse mesurée  5.3 % ; avec 10 variables 12.1 %
+   chocs de loi très irrégulière (log-normale)   erreurs  2.4 %, influence  3.7 %, les deux  3.6 % ; erreurs, secousse mesurée  5.5 % ; avec 10 variables 10.8 %
+   chocs de loi petites wilayas agitées          erreurs  6.7 %, influence  9.9 %, les deux 14.1 % ; erreurs, secousse mesurée  3.1 % ; avec 10 variables 15.5 %
+   chocs de loi quart sud, 4 fois plus agité     erreurs 14.3 %, influence 16.5 %, les deux 21.8 % ; erreurs, secousse mesurée  3.3 % ; avec 10 variables 21.0 %
+   pente lambda sans dépendance : moyenne -1.45, secousse 4.24, formule 4.57 ; pente rho : -1.43, 5.43, 5.56
+   le test à secousse mesurée voit des erreurs dépendantes (0,5) dans 43 % des cartes ; pour les trois études : PME 0.902, industrie 0.048, eau 0.044
+
+6. Après un SAR : reste-t-il une dépendance des erreurs ? (Anselin, 1988)
+   PME        rho 0.25 ; LM 5.87 ; p 0.02
+   industrie  rho 0.52 ; LM 1.24 ; p 0.27
+   eau        rho 0.41 ; LM 0.17 ; p 0.68
+   SAR juste (0,5) : fausses alertes 5.6 % ; avec en plus des erreurs dépendantes (0,5) : il sonne dans 24 % des cartes
+
+7. Le plus grand des deux a-t-il raison ? Écart « influence moins erreurs » observé, et ce que donneraient 10 000 cartes d'un SEM ou d'un SAR estimés sur les mêmes données
+   PME        écart  1.49 ; un SEM fait au moins autant dans 8 % des cartes (écart positif : 46 %) ; un SAR dans 18 % (positif : 62 %)
+   industrie  écart  5.27 ; un SEM fait au moins autant dans 2 % des cartes (écart positif : 40 %) ; un SAR dans 20 % (positif : 82 %)
+   eau        écart  0.79 ; un SEM fait au moins autant dans 22 % des cartes (écart positif : 57 %) ; un SAR dans 27 % (positif : 64 %)
+
+8. Qui fait pencher le sol ? Emploi industriel, part de chaque wilaya dans les deux morceaux de la pente
+   erreurs (e'We)                         total 10.86 ; Tipaza 1.7, Alger 1.2, Adrar 1.2, Blida 0.9, Ouargla 0.9 ... Tindouf -1.4, Constantine -0.9, El Bayadh -0.2
+   caractéristiques des voisines (e'Wŷ)   total  7.20 ; Bechar 1.4, Boumerdes 1.4, Tipaza 1.1, Bejaia 1.0, El Oued 0.7 ... Tiaret -0.9, Skikda -0.4, Saida -0.4
+   PME        n fois le R2 de l'ajout de Wŷ : 7.54 ; « les deux » moins « erreurs » : 7.54
+   industrie  n fois le R2 de l'ajout de Wŷ : 5.76 ; « les deux » moins « erreurs » : 5.76
+   eau        n fois le R2 de l'ajout de Wŷ : 1.26 ; « les deux » moins « erreurs » : 1.26
+   Le test à secousse mesurée dépend de l'ordre des wilayas ; p sur 1 000 ordres tirés au hasard (5 %, médiane, 95 %) :
+   PME        0.888, 0.899, 0.907
+   industrie  0.008, 0.028, 0.060
+   eau        0.022, 0.077, 0.124
+```

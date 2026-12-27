@@ -1,0 +1,485 @@
+---
+title: "Les tests du multiplicateur de Lagrange"
+subtitle: "Tests, diagnostics et choix de modèle, chapitre 2"
+description: "Rester au pied de la colline, et sentir la pente sous ses pieds. Trois tests, une seule régression."
+author: "Hicham Kebieche"
+date: 2026-12-27
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO5-02-lagrange.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez calculer les tests pour un SEM, pour un SAR et pour les deux ensemble, les lire, et dire ce qu'ils ne tranchent pas.
+
+**Il faut savoir** ce qu'est une [vraisemblance](../ECO4/02-vraisemblance.qmd) et un [indice de Moran des résidus](01-moran-residus.qmd).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO5-02-lagrange.pdf) et [le diaporama](../../telechargements/ECO5-02-diaporama.pdf).
+:::
+:::
+
+## L'intuition : la pente sous les pieds
+
+Vous êtes au pied d'une colline, dans le brouillard. Vous ne voyez pas le sommet. Faut-il monter ?
+
+Vous n'avez pas besoin de grimper pour répondre. **Sentez le sol sous vos pieds.** S'il est plat, vous êtes déjà au sommet, ou presque. S'il penche fort, il y a quelque chose plus haut.
+
+La colline est la **vraisemblance** : plus on est haut, mieux le modèle explique les données. Le pied est la **régression ordinaire**, sans espace. Une direction mène au SEM. Une autre mène au SAR.
+
+Le test du **multiplicateur de Lagrange** mesure la pente au pied. On n'estime ni le SEM ni le SAR. Une seule régression suffit.
+
+Il reste une question. Le sol n'est jamais parfaitement plat : le hasard le fait toujours pencher un peu. Il faut donc comparer la pente à sa **secousse** habituelle.
+
+## Les définitions
+
+La régression est $y = X\beta + \varepsilon$. Elle a $n$ territoires et $k$ colonnes dans $X$. Les résidus sont $e = My$, avec $M = I_n - X(X'X)^{-1}X'$. Les valeurs prévues sont $\hat y = Xb$. La variance estimée est $s^2 = e'e/n$. La matrice $W$ est normalisée par ligne.
+
+::: {#def-pente}
+## La pente
+
+La **pente** $d$ est la dérivée de la log-vraisemblance, prise au pied, c'est-à-dire quand le paramètre testé vaut 0. On l'appelle aussi le **score**.
+:::
+
+::: {#def-lm}
+## Le test
+
+Soit $V$ la variance de la pente quand il n'y a pas de dépendance. La statistique est
+$$
+LM = \frac{d^2}{V} .
+$$
+Sans dépendance, et si $n$ est grand, elle suit une loi du **khi-deux** à 1 degré : le carré d'une variable normale centrée, de variance 1.
+:::
+
+Au seuil de 5 %, le test sonne si $LM > 3{,}84$. Pour deux paramètres testés ensemble, le khi-deux a 2 degrés, et le seuil est 5,99.
+
+Le nom vient d'un calcul ancien, dû à Lagrange. On cherche le meilleur point **sous une contrainte** : ici, « pas d'espace ». Le multiplicateur mesure combien cette contrainte nous coûte.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Quatre communes, à la main
+
+Reprenons la route A – B – C – D du chapitre 1, avec $y = (6, 4, 1, 1)'$ et la distance $x = (1, 2, 3, 4)'$. Les données sont **inventées**.
+
+**Étape 1 : la régression.** Les valeurs prévues sont $\hat y = (5{,}7 ;\ 3{,}9 ;\ 2{,}1 ;\ 0{,}3)'$. Les résidus sont $e = (0{,}3 ;\ 0{,}1 ;\ -1{,}1 ;\ 0{,}7)'$. Donc $s^2 = 1{,}80/4 = 0{,}45$.
+
+**Étape 2 : la pente vers le SEM.** On compare chaque résidu à la moyenne des résidus voisins. Le chapitre 1 a donné $e'We = -1{,}22$. La pente est
+$$
+d_\lambda = \frac{e'We}{s^2} = \frac{-1{,}22}{0{,}45} = -2{,}71 .
+$$
+
+**Étape 3 : la pente vers le SAR.** On compare chaque résidu à la moyenne des **valeurs** voisines, $Wy = (4 ;\ 3{,}5 ;\ 2{,}5 ;\ 1)'$ :
+$$
+d_\rho = \frac{e'Wy}{s^2} = \frac{1{,}20 + 0{,}35 - 2{,}75 + 0{,}70}{0{,}45} = \frac{-0{,}50}{0{,}45} = -1{,}11 .
+$$
+
+**Étape 4 : les secousses.** Pour $\lambda$, la variance ne dépend que de la carte. On additionne les carrés des poids, ce qui fait 3. On ajoute les produits $w_{ij}w_{ji}$, ce qui fait 2,5. Donc $T = 5{,}5$.
+
+Pour $\rho$, on ajoute un second terme, $D = 1{,}44$. Il mesure ce que les variables des voisines apportent de neuf. Son calcul est dans l'exercice 6.
+
+**Étape 5 : les tests.**
+$$
+LM_\lambda = \frac{2{,}71^2}{5{,}5} = 1{,}34, \qquad LM_\rho = \frac{1{,}11^2}{5{,}5 + 1{,}44} = 0{,}18 .
+$$
+
+Les deux sont sous 3,84. Le sol est presque plat. On ne monte pas.
+
+Quatre communes sont bien trop peu pour un vrai test. L'exemple sert à voir le calcul.
+
+## Ce qui est toujours vrai
+
+::: {#prp-pentes}
+## Les deux pentes
+
+$$
+d_\lambda = \frac{e'We}{s^2}, \qquad d_\rho = \frac{e'Wy}{s^2} .
+$$
+:::
+
+::: {.proof}
+La première est démontrée au [chapitre 1](01-moran-residus.qmd). Pour la seconde, la log-vraisemblance du SAR est, à une constante près,
+$$
+\ln\det(I_n - \rho W) - \frac n2\ln\sigma^2 - \frac{(y - \rho Wy - X\beta)'(y - \rho Wy - X\beta)}{2\sigma^2} .
+$$
+Sa dérivée en $\rho = 0$ est $-\operatorname{tr}(W) + \dfrac{(y - X\beta)'Wy}{\sigma^2}$. Or $\operatorname{tr}(W) = 0$. Au pied, $y - Xb = e$ et $\sigma^2 = s^2$.
+:::
+
+Il n'y a rien de mystérieux. Le test du SEM demande : mes erreurs ressemblent-elles aux **erreurs** voisines ? Le test du SAR demande : mes erreurs ressemblent-elles aux **valeurs** voisines ?
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+::: {#prp-secousse}
+## Les deux secousses
+
+Sans dépendance, et si $n$ est grand, les variances des pentes sont proches de
+$$
+V_\lambda = T = \operatorname{tr}(W'W + W^2), \qquad V_\rho = T + D, \qquad D = \frac{(W\hat y)'M(W\hat y)}{s^2} .
+$$
+:::
+
+::: {.proof}
+Soit $\varepsilon$ le vrai choc. On néglige ici l'écart entre $e$ et $\varepsilon$ dans le terme $e'We$, qui est petit si $n$ est grand.
+
+*Pour $\lambda$.* $\varepsilon'W\varepsilon = \sum_{i \neq j} w_{ij}\varepsilon_i\varepsilon_j$. Deux produits sont liés seulement s'ils concernent le même couple. La variance est donc $\sigma^4\sum_{i,j}(w_{ij}^2 + w_{ij}w_{ji}) = \sigma^4T$. On divise par $\sigma^4$.
+
+*Pour $\rho$.* $Wy = WX\beta + W\varepsilon$, donc $e'Wy = \varepsilon'MWX\beta + e'W\varepsilon$. Le second morceau a la variance $\sigma^4T$, comme avant. Le premier a la variance $\sigma^2(WX\beta)'M(WX\beta)$. Les deux ne sont pas corrélés, car $\operatorname{E}(\varepsilon_h\varepsilon_i\varepsilon_j) = 0$ dès que $i \neq j$. On additionne, et l'on divise par $\sigma^4$.
+:::
+
+La preuve ne demande pas des chocs normaux. Elle demande des chocs indépendants et de **même variance**. Gardons cela en tête pour les pièges.
+
+::: {#prp-moran}
+## Moran, encore
+
+$LM_\lambda = \dfrac{n^2I^2}{T}$, où $I$ est l'indice de Moran des résidus.
+:::
+
+::: {.proof}
+$d_\lambda = \dfrac{e'We}{e'e/n} = nI$.
+:::
+
+Le test du SEM est donc le détecteur de fumée du chapitre 1, élevé au carré. @burridge1980 l'a montré. Le carré a un prix : le test ne distingue plus la ressemblance de l'opposition.
+
+::: {#prp-difference}
+## Ce qui sépare les deux tests
+
+$$
+d_\rho - d_\lambda = \frac{e'W\hat y}{s^2} .
+$$
+Si le modèle ne contient qu'une constante, les deux tests donnent **exactement le même nombre**.
+:::
+
+::: {.proof}
+$y = \hat y + e$, donc $e'Wy = e'W\hat y + e'We$. Avec une constante seule, $\hat y$ est le même partout. Sa moyenne chez les voisins est donc encore la même constante, et $e'W\hat y = 0$ car la somme des résidus est nulle. De même, $D = 0$.
+:::
+
+::: {.callout-important title="Une conséquence à retenir"}
+Sans variable explicative, ces tests ne peuvent **pas** séparer une influence d'une dépendance des erreurs. Ce sont les caractéristiques des voisines qui font la différence. Plus elles varient sur la carte, mieux on distingue.
+:::
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+::: {#prp-deux}
+## Tester les deux ensemble
+
+La statistique pour $\lambda = 0$ **et** $\rho = 0$ est
+$$
+LM_{\rho\lambda} = LM_\lambda + \frac{(d_\rho - d_\lambda)^2}{D} .
+$$
+Le second terme vaut $n$ fois le $R^2$ obtenu en expliquant $e$ par $X$ et $W\hat y$.
+:::
+
+::: {.proof}
+La preuve précédente montre que $d_\rho = d_\lambda + g$, où $g = e'W\hat y/s^2$ a la variance $D$ et n'est pas corrélé à $d_\lambda$. On a donc deux pentes sans lien, $d_\lambda$ et $g$. Le test commun additionne leurs carrés réduits, $d_\lambda^2/T + g^2/D$.
+
+Pour le $R^2$ : comme $X'e = 0$, ajouter $W\hat y$ explique la part $\dfrac{(e'MW\hat y)^2}{(e'e)\,(W\hat y)'M(W\hat y)}$ de $e'e$. On multiplie par $n$, et l'on trouve $g^2/D$.
+:::
+
+Voilà un résultat utile. Le second terme cherche si les **valeurs prévues des voisines** expliquent encore quelque chose. Ce n'est pas seulement un test du SAR : un effet **direct** des caractéristiques voisines le fait aussi sonner.
+
+::: {#prp-parabole}
+## Ce que la pente annonce
+
+Traçons au pied une parabole qui a la même pente $d$ que la colline, et une courbure $V$. Son sommet est en $d/V$, à la hauteur $LM/2$.
+:::
+
+::: {.proof}
+La parabole est $d\,r - \tfrac12Vr^2$. Elle est maximale en $r = d/V$, où elle vaut $\tfrac12\,d^2/V$.
+:::
+
+Le test est donc un **pari** : la colline ressemble à cette parabole. Près du pied, le pari est bon. Loin du pied, il peut être faux.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Application : trois études
+
+Le modèle contient l'urbanisation et l'analphabétisme. Puis on ajoute ces deux variables chez les voisines.
+
+| Étude et modèle | Erreurs | Influence | Les deux |
+|:-----------|------:|------:|------:|
+| **PME**, deux variables | 0,03 (0,87) | 1,51 (0,22) | **7,57 (0,02)** |
+| PME, et les voisines | 1,88 (0,17) | 1,46 (0,23) | 1,94 (0,38) |
+| **Industrie**, deux variables | 5,65 (0,017) | **10,91 (0,001)** | 11,41 (0,003) |
+| Industrie, et les voisines | 3,52 (0,060) | 4,98 (0,026) | 5,73 (0,057) |
+| **Eau**, deux variables | 5,09 (0,024) | 5,88 (0,015) | 6,35 (0,042) |
+| Eau, et les voisines | 3,06 (0,080) | 4,15 (0,042) | 6,91 (0,032) |
+
+: Statistique $LM$, et probabilité critique entre parenthèses. 48 wilayas {#tbl-etudes}
+
+**Les PME nous réservent une surprise.** Aucun des deux tests ne sonne seul. Le test commun, lui, sonne. Pourquoi ? Son second terme vaut 7,54 : les valeurs prévues des voisines expliquent encore quelque chose. On ajoute les caractéristiques des voisines, et tout se tait. C'est la marque d'un **effet direct** des voisines, celui que le détecteur du chapitre 1 ne voyait pas. Ce n'est pas une preuve : une variable oubliée qui leur ressemble ferait pareil.
+
+**Pour l'industrie, la pente est deux fois plus forte du côté de l'influence.** Après l'ajout des voisines, elle reste au-dessus du seuil de ce côté, mais de peu.
+
+**Pour l'eau, les deux tests disent presque la même chose.** 5,88 contre 5,09 : ce n'est pas une décision, c'est une hésitation.
+
+### Voir la colline
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Emploi industriel. En traits pleins, les deux collines réelles. En tirets, les paraboles posées au pied. Le test sonne si la parabole dépasse la ligne horizontale.](../../images/eco5-collines.svg){#fig-collines fig-alt="Deux courbes. La colline de l’influence monte à 5,4 pour rho égal à 0,52, et sa parabole monte à la même hauteur. La colline des erreurs monte à 3,5 et sa parabole à 2,8. Les deux paraboles dépassent le seuil de 1,92."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Emploi industriel. En traits pleins, les deux collines réelles. En tirets, les paraboles posées au pied. Le test sonne si la parabole dépasse la ligne horizontale.](../../images/eco5-collines.pdf){#fig-collines width=84%}
+:::
+
+Le tableau suivant compare le pari et la réalité. Le « double du gain réel » demande d'estimer le SEM ou le SAR.
+
+| | Annoncé par la pente | Double du gain réel | Sommet |
+|:---------|--:|--:|--:|
+| Industrie, erreurs | 5,65 | 6,90 | $\lambda = 0{,}53$ |
+| Industrie, influence | 10,91 | 10,89 | $\rho = 0{,}52$ |
+| Eau, erreurs | 5,09 | 4,91 | $\lambda = 0{,}44$ |
+| Eau, influence | 5,88 | 5,00 | $\rho = 0{,}41$ |
+
+: Le pari de la parabole, avec les deux variables {#tbl-pari}
+
+Les ordres de grandeur sont bons. Aucun verdict ne change ici.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+### Qui fait pencher le sol ?
+
+La pente vers le SAR est une somme de deux morceaux, et chaque morceau est une somme sur les 48 wilayas. On peut donc les dessiner.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Emploi industriel : la part de chaque wilaya dans les deux morceaux de la pente vers le SAR.](../../images/eco5-pente.svg){#fig-pente fig-alt="Deux cartes. À gauche, le morceau des erreurs : Tipaza, Alger, Adrar, Blida et Ouargla poussent vers le haut, Tindouf et Constantine vers le bas. À droite, le morceau des caractéristiques voisines : Béchar, Boumerdès, Tipaza et Béjaïa poussent vers le haut, Tiaret vers le bas."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Emploi industriel : la part de chaque wilaya dans les deux morceaux de la pente vers le SAR.](../../images/eco5-pente.pdf){#fig-pente width=96%}
+:::
+
+À gauche, les deux foyers du chapitre 1 : la région d'Alger et le Sud. À droite, une autre géographie. Boumerdès et Béjaïa ont plus d'industrie que prévu, et des voisines dont les **caractéristiques** sont favorables. À Béchar, c'est l'inverse : moins d'industrie que prévu, et des voisines défavorables.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez une étude, ou fabriquez un monde. Regardez les deux collines et leurs paraboles.
+
+```{=html}
+<section class="atelier" aria-label="La pente sous les pieds">
+<div class="at-reg">
+<div><label for="la-s">Données</label><select id="la-s"><option value="industrie">Emploi industriel 2014</option><option value="PME">Densité de PME 2022</option><option value="eau">Crédits d’eau 2006-2017</option><option value="sim">Un monde simulé</option></select></div>
+<div><label for="la-m">Modèle</label><select id="la-m"><option value="0">constante seule</option><option value="2" selected>deux variables</option><option value="4">deux variables, et les voisines</option></select></div>
+<div><label for="la-l">Vrai λ (monde simulé) : <output id="la-lo"></output></label><input type="range" id="la-l" min="0" max="0.8" step="0.1" value="0"></div>
+<div><label for="la-r">Vrai ρ (monde simulé) : <output id="la-ro"></output></label><input type="range" id="la-r" min="0" max="0.8" step="0.1" value="0.5"></div>
+<div><button type="button" id="la-n">Nouvelle carte simulée</button></div>
+</div>
+<svg id="la-h" viewBox="0 0 560 300" role="img" aria-label="Deux collines de vraisemblance et leurs paraboles."></svg>
+<ul class="no-leg"><li><i style="background:var(--c4)"></i>erreurs (SEM)</li><li><i style="background:var(--choc)"></i>influence (SAR)</li><li>tirets : ce que la pente annonce</li></ul>
+<svg id="la-svg" role="img" aria-label="Carte des 48 wilayas : résidus de la régression ordinaire."></svg>
+<ul class="no-leg"><li><i style="background:#0B6170"></i>bien moins que prévu</li><li><i style="background:#8FC3CC"></i>moins</li><li><i style="background:#F7F9F7"></i>comme prévu</li><li><i style="background:#F3B08A"></i>plus</li><li><i style="background:#C9500F"></i>bien plus que prévu</li></ul>
+<p class="at-dit" id="la-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco5-02.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Que valent ces tests ?
+
+Fabriquons des mondes dont nous connaissons la vérité, avec les variables et les chocs de l'industrie. On teste au seuil de 5 %.
+
+| Monde | Erreurs | Influence | Les deux |
+|:---------------|--:|--:|--:|
+| Rien | 4 % | 5 % | 5 % |
+| Erreurs dépendantes, $\lambda = 0{,}3$ | 18 % | 16 % | 16 % |
+| **Erreurs dépendantes**, $\lambda = 0{,}5$ | **53 %** | **48 %** | 49 % |
+| Influence, $\rho = 0{,}3$ | 18 % | 31 % | 26 % |
+| **Influence**, $\rho = 0{,}5$ | **52 %** | **78 %** | 71 % |
+| Les deux, 0,3 et 0,3 | 62 % | 71 % | 64 % |
+| **Effet direct des voisines** | 3 % | 32 % | **74 %** |
+| Variable oubliée, en taches | 39 % | 37 % | 34 % |
+
+: Part des cartes où chaque test sonne. 10 000 cartes de 48 wilayas par monde. Données simulées {#tbl-mondes6}
+
+**Chaque test entend le feu du voisin.** Dans le monde des erreurs dépendantes, il n'y a aucune influence. Pourtant, le test de l'influence sonne dans 48 % des cartes. L'inverse est vrai aussi : 52 %.
+
+**Le test commun voit le feu sans fumée.** L'effet direct des voisines, presque invisible au chapitre 1, est vu dans 74 % des cartes. Mais le test ne dit pas son nom.
+
+**Pour des erreurs qui se ressemblent, Moran voit mieux.** Au chapitre 1, il sonnait dans 73 % des cartes avec $\lambda = 0{,}5$, contre 53 % ici. Il ne regarde qu'un côté, et il corrige la valeur attendue. Le test $LM_\lambda$ regarde les deux côtés, sans corriger.
+
+### « Le plus grand gagne »
+
+Une habitude est répandue : on calcule les deux tests, et l'on choisit le modèle dont le test est le plus grand. Que vaut-elle ?
+
+| Vérité | « Influence » est le plus grand |
+|:---------------|--:|
+| Erreurs dépendantes, $\lambda = 0{,}5$ | 32 % (erreur) |
+| Les mêmes erreurs, variables deux fois plus fortes | 19 % (erreur) |
+| Influence, $\rho = 0{,}5$ | 86 % (juste) |
+| La même influence, variables deux fois plus fortes | 98 % (juste) |
+| Une variable oubliée, ni l'un ni l'autre | 41 % |
+
+: Parmi les cartes où au moins un test sonne {#tbl-gagne}
+
+La règle est meilleure que le hasard. Mais elle se trompe une fois sur trois quand la vérité est un SEM. Et quand la vérité est une variable oubliée, elle donne quand même une réponse. **Une règle qui répond toujours n'est pas une règle qui sait.**
+
+Elle s'améliore quand les variables sont fortes. C'est la leçon de la @prp-difference.
+
+### Et pour nos données ?
+
+On peut faire mieux que comparer deux nombres. On demande : un SEM pourrait-il produire un tel écart ? On estime le SEM, on simule 10 000 cartes, et l'on compte.
+
+| | Écart observé | Un SEM en fait autant | Un SAR en fait autant |
+|:-----|--:|--:|--:|
+| Industrie | 5,3 | **2 %** | 20 % |
+| Eau | 0,8 | 22 % | 27 % |
+
+: L'écart « influence moins erreurs ». Cartes simulées avec le SEM ou le SAR estimés {#tbl-ecart}
+
+**Pour l'industrie**, un SEM pur produit rarement un tel écart. Les caractéristiques ou les valeurs des voisines comptent. **Pour l'eau**, l'écart ne nous apprend rien : les deux modèles le produisent aussi souvent.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Les pièges
+
+### Des chocs de taille inégale
+
+La secousse $T$ suppose des chocs de même variance. Que se passe-t-il sinon ? Ici, il n'y a **aucune** dépendance.
+
+| Chocs indépendants | Erreurs | Influence | Les deux |
+|:-----------|--:|--:|--:|
+| Loi normale | 4,0 % | 4,7 % | 4,5 % |
+| Loi très irrégulière | 2,4 % | 3,7 % | 3,6 % |
+| Petites wilayas plus agitées | 6,7 % | **9,9 %** | **14,1 %** |
+| Quart sud, 4 fois plus agité | **14,3 %** | **16,5 %** | **21,8 %** |
+
+: Fausses alertes au seuil de 5 %. Données simulées {#tbl-fausses}
+
+Le test commun est le plus fragile. Il additionne deux erreurs.
+
+Un remède existe : **mesurer** la secousse, au lieu de la supposer. On écrit la pente comme une somme de $n$ morceaux, $g_i = e_i\sum_{j<i}(w_{ij} + w_{ji})e_j$, et l'on calcule $\bigl(\sum g_i\bigr)^2/\sum g_i^2$. C'est l'idée de @born2011. Avec elle, les fausses alertes du quart sud passent de 14,3 % à 3,3 %.
+
+Mais ce remède a un défaut que nous avons mesuré : les morceaux dépendent de l'**ordre** des wilayas dans le fichier. Nous avons tiré 1 000 ordres au hasard. Neuf fois sur dix, la probabilité critique de l'industrie est entre 0,008 et 0,060, et celle de l'eau entre 0,022 et 0,124. Avec 48 territoires, il faut donc donner cet intervalle, et non un seul nombre.
+
+### Beaucoup de variables
+
+Au chapitre 1, la valeur attendue de l'indice baissait quand le modèle grossissait. $LM_\lambda$ ignore cette baisse. Avec dix variables en taches et 48 wilayas, il sonne pour rien dans environ **12 %** des cartes (un seul jeu de variables simulées). Il croit voir une opposition entre voisins. Dans un tel cas, on simule la loi du test, ou l'on revient à l'indice de Moran avec sa valeur attendue.
+
+### Faire deux tests, et garder celui qui sonne
+
+Chaque test a 5 % de fausses alertes. Mais la chance que **l'un des deux** sonne est plus grande : environ 7 % ici. On peut commencer par le test commun, qui pose une seule question.
+
+### Tester après un SAR
+
+On a estimé un SAR. Reste-t-il une dépendance dans ses erreurs ? Le chapitre 1 a montré que la formule ordinaire se tait trop. @anselin1988lm donne la bonne secousse :
+$$
+LM = \frac{(e'We/s^2)^2}{T - c^2v}, \qquad c = \operatorname{tr}\bigl[(W^2 + W'W)(I_n - \hat\rho W)^{-1}\bigr] .
+$$
+Ici, $e$ et $s^2$ viennent du SAR, et $v$ est la variance estimée de $\hat\rho$. Le terme $c^2v$ dit que $\hat\rho$ a déjà absorbé une partie de la ressemblance.
+
+Dans nos simulations, ce test a 5,6 % de fausses alertes. Il voit des erreurs dépendantes ajoutées ($\lambda = 0{,}5$) dans 24 % des cartes. C'est peu : avec 48 wilayas, séparer $\rho$ et $\lambda$ est difficile.
+
+| | PME | Industrie | Eau |
+|:--------|--:|--:|--:|
+| $\hat\rho$ | 0,25 | 0,52 | 0,41 |
+| $LM$ sur les erreurs du SAR | **5,87** | 1,24 | 0,17 |
+| Probabilité critique | **0,02** | 0,27 | 0,68 |
+
+: Reste-t-il quelque chose après un SAR ? {#tbl-apres2}
+
+Pour les PME, le test sonne. Regardons le signe : l'indice des erreurs est **négatif**. Au chapitre 1, nous ne cherchions qu'une ressemblance, et rien ne sonnait. Ici, le test au carré voit une opposition. Le SAR force une influence que les données ne demandent pas, et les erreurs se défendent. C'est un signe de **mauvais modèle**, pas une découverte sur les PME.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait l'exemple, les trois études, les collines, les mondes simulés et les pièges.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco5-02-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco5-02-r.qmd >}}
+
+:::
+
+En R, la fonction s'appelle `spdep::lm.RStests`. RS signifie *Rao's score*, l'autre nom de ces tests. Dans les anciens programmes, elle s'appelait `lm.LMtests`. Après un SAR, `spatialreg::lagsarlm` donne le test sur les erreurs. Les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Un grand $LM$ dit : au pied, la vraisemblance monte vite dans cette direction. Partir de la régression ordinaire améliorerait le modèle. Il ne dit pas que cette direction est la **bonne** : une autre monte peut-être plus haut.
+
+**Sens économique.** Le test de l'influence sonne pour l'industrie. Cela ne prouve pas que les usines d'une wilaya en créent chez la voisine. Le même signal peut venir des caractéristiques des voisines, ou d'une variable oubliée. Il faut un **mécanisme** : des fournisseurs, des trajets, un marché commun.
+
+**Ce que l'on ne peut pas conclure.** On ne choisit pas un modèle avec deux nombres. Un test qui sonne ouvre une enquête. Il ne la ferme pas.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- Tous les résultats dépendent de $W$.
+- Le khi-deux est une approximation pour $n$ grand. Pour nos trois études, une simulation donne des probabilités voisines.
+- Les mondes simulés utilisent une seule carte et deux variables.
+- Les variables explicatives datent de 2008, et les études de 2014, 2022 et 2006 à 2017.
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet.
+
+## Exercices
+
+{{< include exercices/_02.qmd >}}
+
+## Pour aller plus loin
+
+@rao1948 a eu l'idée de tester par la pente. @breusch1980 ont montré combien elle est commode en économétrie : souvent, une simple régression sur les résidus suffit. @burridge1980 a fait le lien avec l'indice de Moran. @anselin1988lm a étendu ces tests aux modèles spatiaux. @florax2003 discutent les manières d'enchaîner les tests pour choisir un modèle.
+
+Chaque test entend le feu du voisin. Peut-on fabriquer un test de l'influence qui reste **sourd** aux erreurs dépendantes ? Oui, et nous avons déjà la clé : le second terme de la @prp-deux. C'est le sujet du chapitre 3.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. Le test mesure la **pente au pied** de la colline, et la compare à sa secousse. Une seule régression suffit.
+2. Vers le SEM, on compare les erreurs aux **erreurs** voisines. Vers le SAR, aux **valeurs** voisines.
+3. Sans variable explicative, les deux tests sont **identiques**.
+4. Chaque test entend le feu du voisin. « Le plus grand gagne » se trompe souvent.
+5. Le test commun peut sonner seul : c'est souvent un **effet direct** des voisines.
+6. Des chocs de taille inégale font sonner pour rien, surtout le test commun.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
