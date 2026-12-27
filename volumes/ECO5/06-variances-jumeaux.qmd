@@ -1,0 +1,421 @@
+---
+title: "Hétéroscédasticité et multicolinéarité"
+subtitle: "Tests, diagnostics et choix de modèle, chapitre 6"
+description: "Des thermomètres inégaux, et des jumeaux : deux défauts qui ne trompent pas de la même façon."
+author: "Hicham Kebieche"
+date: 2026-12-27
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO5-06-variances-jumeaux.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez tester si les chocs ont la même taille, et dire si deux variables se confondent.
+
+**Il faut savoir** lire un [test de Lagrange](02-lagrange.qmd) et un [SLX](../ECO3/02-slx.qmd).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO5-06-variances-jumeaux.pdf) et [le diaporama](../../telechargements/ECO5-06-diaporama.pdf).
+:::
+:::
+
+## L'intuition : des thermomètres et des jumeaux
+
+**Des thermomètres inégaux.** Vous mesurez la température dans 48 villes. Certains thermomètres sont précis. D'autres se trompent de dix degrés. Vous faites la moyenne. Elle est juste, mais votre **marge d'erreur** est fausse si vous croyez que tous les appareils se valent. C'est l'**hétéroscédasticité** : la taille des chocs change d'un lieu à l'autre.
+
+**Des jumeaux.** Un gâteau a disparu. Deux jumeaux étaient dans la cuisine, toujours ensemble. Vous savez que le gâteau a été mangé. Vous ne savez pas par **lequel**. C'est la **multicolinéarité** : deux variables bougent ensemble, et l'on ne peut pas séparer leurs effets.
+
+Les deux défauts sont très différents. Le premier fausse la **marge**. Le second dit la vérité : la marge est grande, et elle est juste.
+
+Dans l'espace, ces deux défauts sont partout. Les petits territoires ont souvent de plus grands chocs. Et une variable ressemble à celle de ses voisines : $X$ et $WX$ sont des jumeaux.
+
+Les **remèdes** au premier défaut sont dans [ECO4, chapitre 7](../ECO4/07-robustesse.qmd). Ici, nous apprenons à **diagnostiquer**.
+
+## Les définitions
+
+Le modèle est $y = X\beta + \varepsilon$, avec $n$ territoires. Les résidus sont $e$, et $s^2 = e'e/n$. On pose $g_i = e_i^2/s^2$ : la taille de la surprise $i$, comparée à la moyenne. La moyenne des $g_i$ vaut 1.
+
+::: {#def-bp}
+## Tests de Breusch-Pagan et de Koenker
+
+On choisit des variables $z$ qui pourraient expliquer la taille des chocs. On régresse $g$ sur $z$ et une constante. Soit $S$ la somme des carrés expliquée, et $R^2$ la part expliquée.
+$$
+BP = \frac S2, \qquad K = nR^2 .
+$$
+Si les chocs ont la même taille, et si $n$ est grand, les deux suivent un khi-deux. Le nombre de degrés est le nombre de variables $z$.
+:::
+
+::: {#def-vif}
+## Facteur d'inflation de la variance
+
+Soit $R_j^2$ la part de la variable $j$ expliquée par les **autres** variables. Le facteur est
+$$
+F_j = \frac{1}{1 - R_j^2} .
+$$
+On l'appelle souvent VIF (*variance inflation factor*).
+:::
+
+Un facteur de 1 veut dire : aucune confusion. Un facteur de 4 veut dire : la variance de la pente est 4 fois plus grande que si la variable était seule. La marge est donc **deux** fois plus grande.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Deux exemples à la main
+
+### Les thermomètres
+
+Quatre communes ont pour résidus $e = (1 ;\ -1 ;\ 3 ;\ -3)'$. Les deux dernières sont petites : $z = (0, 0, 1, 1)'$. Les données sont **inventées**.
+
+**Étape 1.** Les carrés sont 1, 1, 9 et 9. Leur moyenne est $s^2 = 5$. Donc $g = (0{,}2 ;\ 0{,}2 ;\ 1{,}8 ;\ 1{,}8)'$.
+
+**Étape 2.** La régression de $g$ sur $z$ est parfaite : $R^2 = 1$. La somme expliquée est $S = 4 \times 0{,}8^2 = 2{,}56$.
+
+**Étape 3.** $BP = 2{,}56/2 = 1{,}28$ et $K = 4 \times 1 = 4$.
+
+Le seuil est 3,84. Koenker sonne, Breusch-Pagan se tait. Les données sont les mêmes ! La section suivante dit pourquoi.
+
+### Les jumeaux
+
+Deux variables ont une variance de 1 et une corrélation $r = 0{,}9$. On compte les variances en unités de $\sigma^2/n$.
+
+| | Pente de l'une | Somme des deux pentes | Différence |
+|:------|--:|--:|--:|
+| $r = 0$ | 1 | 2 | 2 |
+| $r = 0{,}9$ | 5,26 | **1,05** | **20** |
+
+: Ce que l'on sait des jumeaux {#tbl-jumeaux}
+
+Avec des jumeaux, chaque pente est mal connue. La **différence** est très mal connue : qui a mangé le gâteau ? Mais la **somme** est mieux connue qu'avant : le gâteau a bien été mangé.
+
+## Ce qui est toujours vrai
+
+::: {#prp-koenker}
+## Deux tests, une seule différence
+
+$BP$ est le test du multiplicateur de Lagrange pour des chocs **normaux**. Soit $v = \frac1n\sum_i(g_i - 1)^2$. Alors
+$$
+K = BP \times \frac2v .
+$$
+:::
+
+::: {.proof}
+Écrivons la variance $\sigma^2(1 + z_i'\alpha)$. La log-vraisemblance contient $-\frac12\sum_i\ln(1 + z_i'\alpha) - \frac{1}{2\sigma^2}\sum_i\frac{e_i^2}{1 + z_i'\alpha}$. Sa pente en $\alpha = 0$ est $\frac12\sum_i(g_i - 1)z_i$. Pour des chocs normaux, $g_i$ a une variance proche de 2. La variance de la pente est donc proche de $\frac12\sum_i(z_i - \bar z)(z_i - \bar z)'$. Le carré de la pente, divisé par cette variance, donne $S/2$.
+
+Pour l'égalité : $R^2 = \dfrac{S}{nv}$, donc $K = nR^2 = \dfrac Sv = \dfrac S2 \times \dfrac2v$.
+:::
+
+Breusch-Pagan **suppose** que la variance de $g$ vaut 2, comme pour une loi normale. Koenker la **mesure**. Si quelques chocs sont énormes, $v$ est grand, et Breusch-Pagan sonne trop. @koenker1981 a proposé cette correction.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+::: {#prp-vif}
+## Ce qui fait une marge
+
+$$
+\operatorname{Var}(b_j) = \frac{\sigma^2}{n\,\operatorname{var}(x_j)} \times F_j .
+$$
+:::
+
+::: {.proof}
+La pente $b_j$ est celle d'une régression de $y$ sur la partie de $x_j$ que les autres variables n'expliquent pas. Cette partie a pour somme des carrés $n\operatorname{var}(x_j)(1 - R_j^2)$. La variance d'une pente simple est $\sigma^2$ divisé par cette somme.
+:::
+
+La marge dépend donc de **quatre** choses : le bruit $\sigma^2$, le nombre de territoires $n$, la variété de $x_j$, et le facteur $F_j$. **Le facteur n'est qu'un des quatre.** Un facteur de 10 avec un million d'observations ne gêne personne. Un facteur de 1,5 avec 20 territoires peut être fatal. C'est pourquoi un seuil fixe, comme 5 ou 10, n'a pas de sens en soi. @obrien2007 met en garde contre ces règles toutes faites.
+
+::: {#prp-jumeaux}
+## Ce que l'on sait des jumeaux
+
+Deux variables centrées, de variance 1 et de corrélation $r$. En unités de $\sigma^2/n$,
+$$
+\operatorname{Var}(b_1 + b_2) = \frac{2}{1 + r}, \qquad \operatorname{Var}(b_1 - b_2) = \frac{2}{1 - r} .
+$$
+:::
+
+::: {.proof}
+La matrice des variances est l'inverse de $\begin{pmatrix}1 & r\\ r & 1\end{pmatrix}$, soit $\frac{1}{1 - r^2}\begin{pmatrix}1 & -r\\ -r & 1\end{pmatrix}$. Donc $\operatorname{Var}(b_1 \pm b_2) = \frac{2 \mp 2r}{1 - r^2}$, et $1 - r^2 = (1 - r)(1 + r)$.
+:::
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+::: {#prp-moranx}
+## Dans l'espace, le jumeau s'appelle Moran
+
+Soit $x$ centrée, et $I_x$ son indice de Moran. La pente de la régression de $Wx$ sur $x$ est $I_x$. La corrélation entre $x$ et $Wx$ est
+$$
+r = I_x\,\frac{\operatorname{sd}(x)}{\operatorname{sd}(Wx)} .
+$$
+:::
+
+::: {.proof}
+La pente est $\dfrac{x'Wx}{x'x} = I_x$. Une corrélation est une pente multipliée par le rapport des écarts-types.
+:::
+
+Une variable qui change doucement sur la carte a un grand $I_x$. Elle ressemble à ses voisines. **Plus une variable est spatiale, plus son effet propre et celui des voisines se confondent.** Ce n'est pas un défaut des données. C'est la géographie.
+
+## Application : trois études
+
+Le modèle est le SLX, avec l'urbanisation et l'analphabétisme, chez soi et chez les voisines.
+
+### Les chocs ont-ils la même taille ?
+
+| Les chocs dépendent-ils de… | PME | Industrie | Eau |
+|:------------|--:|--:|--:|
+| la population : Breusch-Pagan | **0,001** | 0,90 | **0,004** |
+| la population : Koenker | **0,019** | 0,91 | **0,009** |
+| les variables, leurs carrés et leur produit : Koenker | 0,35 | 0,46 | **0,030** |
+
+: Probabilités critiques. En gras : sous 5 % {#tbl-het}
+
+Pour les PME et l'eau, les petites wilayas semblent avoir de plus grands chocs. ECO4 l'avait déjà vu. Regardons la carte.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![La taille des surprises dans le SLX : la valeur absolue du résidu, en écarts-types.](../../images/eco5-surprises.svg){#fig-surprises fig-alt="Deux cartes. Pour les PME, Tipaza (3,5) et Illizi (2,7) ont les plus grandes surprises. Pour l’eau, Illizi (2,9) et Djelfa (2,4)."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![La taille des surprises dans le SLX : la valeur absolue du résidu, en écarts-types.](../../images/eco5-surprises.pdf){#fig-surprises width=96%}
+:::
+
+**Une wilaya revient deux fois : Illizi.** C'est l'avant-dernière par la population. Retirons-la, et refaisons le test de Koenker.
+
+| | PME | Eau |
+|:----------|--:|--:|
+| Avec les 48 wilayas | 0,019 | 0,009 |
+| Sans Illizi | **0,50** | **0,68** |
+| Variance de la moitié la moins peuplée, sur l'autre | 4,0 | 1,3 |
+| La même, sans Illizi | 3,4 | 1,0 |
+| La même, sans Illizi ni Tipaza | 1,9 | 0,9 |
+
+: Que reste-t-il sans Illizi ? Les deux premières lignes sont la probabilité du test de Koenker sur la population {#tbl-illizi}
+
+**Le test tenait à une seule wilaya.** Pour l'eau, il ne reste rien sans Illizi. La phrase « les petites wilayas ont de plus grands chocs » y est trop forte. Il faut écrire : « Illizi est très surprenante », et chercher pourquoi. Pour les PME, une différence demeure, mais la moitié vient de Tipaza, et le test ne la voit plus.
+
+Cela ne supprime pas le problème. Une surprise géante fausse aussi les marges. Mais le remède n'est pas le même : on étudie Illizi et Tipaza, avant de modéliser la variance par la population.
+
+### Les variables se confondent-elles ?
+
+| | Urbanisation | Analphabétisme |
+|:---------|--:|--:|
+| Indice de Moran | 0,05 | 0,26 |
+| Corrélation avec les voisines | 0,10 | 0,47 |
+| Facteur, chez soi | 1,4 | 1,8 |
+| Facteur, chez les voisines | 1,1 | 1,4 |
+
+: Les jumeaux dans nos données {#tbl-facteurs6}
+
+**Nos jumeaux ne se ressemblent pas tant que cela.** Le plus grand facteur est 1,8. Il multiplie la marge par 1,3. Dans nos études, la multicolinéarité n'est **pas** le vrai problème.
+
+Un autre outil dit pourtant le contraire. L'**indice de conditionnement** de @belsley1991 vaut 40, et l'on lit souvent que 30 est une alerte. D'où vient l'écart ? De la constante. Nos pourcentages sont tous positifs et loin de zéro : ils ressemblent à une colonne de 1. Une fois les variables centrées, l'indice tombe à **2,3**. L'alerte ne concernait que la constante, qui ne nous intéresse pas ici.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+### Lire les deux pentes, puis leur somme
+
+| Analphabétisme | PME | Industrie | Eau |
+|:---------|--:|--:|--:|
+| Chez soi | −0,32 (0,10) | −0,69 (0,17) | 0,15 (0,16) |
+| Chez les voisines | −0,54 (0,16) | −0,68 (0,27) | −0,33 (0,26) |
+| **Total** | **−0,86 (0,14)** | **−1,38 (0,24)** | −0,18 (0,23) |
+| Total, marge robuste HC3 | (0,15) | (0,26) | (0,28) |
+
+: Pentes et écarts-types dans le SLX {#tbl-pentes6}
+
+**Le total est mieux connu que la part des voisines.** Pour les PME, 0,14 contre 0,16. C'est l'effet des jumeaux : les deux pentes ont une corrélation de −0,49, et leurs erreurs se compensent dans la somme.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Densité de PME : les couples de pentes compatibles avec les données, à 95 %. L’ellipse penche : si l’une est plus forte, l’autre est plus faible.](../../images/eco5-ellipse.svg){#fig-ellipse fig-alt="Une ellipse penchée vers la gauche, centrée sur −0,32 et −0,54. Elle ne touche pas le point zéro. Une droite en tirets montre les couples dont la somme vaut −0,86."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Densité de PME : les couples de pentes compatibles avec les données, à 95 %. L’ellipse penche : si l’une est plus forte, l’autre est plus faible.](../../images/eco5-ellipse.pdf){#fig-ellipse width=70%}
+:::
+
+Pour l'eau, rien n'est clair. Ce n'est pas la faute des jumeaux, dont le facteur est le même. C'est le **bruit** : ces deux variables expliquent mal les crédits d'eau.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez une variable, ou fabriquez-en une. Regardez-la, puis regardez sa jumelle. L'ellipse en tirets est la marge **promise** par la formule ordinaire. L'ellipse pleine est la **vraie**.
+
+```{=html}
+<section class="atelier" aria-label="Les jumeaux">
+<div class="at-reg">
+<div><label for="ju-s">Variable</label><select id="ju-s"><option value="1">analphabétisme</option><option value="0">urbanisation</option><option value="sim">variable fabriquée</option></select></div>
+<div><label for="ju-l">Douceur de la variable fabriquée : <output id="ju-lo"></output></label><input type="range" id="ju-l" min="0" max="0.95" step="0.05" value="0.9"></div>
+<div><label for="ju-k">Petites wilayas : chocs plus grands ? <output id="ju-ko"></output></label><input type="range" id="ju-k" min="0" max="1.5" step="0.25" value="0"></div>
+<div><button type="button" id="ju-n">Nouvelle variable</button></div>
+</div>
+<div class="ju-deux"><figure><figcaption>Chez soi, <i>x</i></figcaption><svg id="ju-a" role="img" aria-label="Carte de la variable."></svg></figure><figure><figcaption>Voisines, <i>Wx</i></figcaption><svg id="ju-b" role="img" aria-label="Carte de la moyenne des voisines."></svg></figure></div>
+<ul class="no-leg"><li><i style="background:#0B6170"></i>bien sous la moyenne</li><li><i style="background:#8FC3CC"></i>dessous</li><li><i style="background:#F7F9F7"></i>moyenne</li><li><i style="background:#F3B08A"></i>dessus</li><li><i style="background:#C9500F"></i>bien au-dessus</li></ul>
+<svg id="ju-h" viewBox="0 0 420 340" role="img" aria-label="Ellipses de confiance des deux pentes."></svg>
+<p class="at-dit" id="ju-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco5-06.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Que valent les tests ?
+
+On fabrique 20 000 cartes par monde, avec le modèle à deux variables. On compte combien de fois chaque test sonne.
+
+| Monde | $BP$, population | Koenker, population | Koenker, latitude | Moran |
+|:-----------|--:|--:|--:|--:|
+| Chocs normaux, même taille | 4 % | 5 % | 5 % | 5 % |
+| Loi très irrégulière | **12 %** | 6 % | 5 % | 5 % |
+| Erreurs dépendantes, $\lambda = 0{,}5$ | 6 % | 7 % | 8 % | 73 % |
+| Erreurs dépendantes, $\lambda = 0{,}8$ | 10 % | 12 % | **18 %** | 98 % |
+| Petites wilayas plus agitées | 87 % | 85 % | 71 % | **11 %** |
+| Quart sud 2 fois plus agité | 44 % | 37 % | 55 % | 10 % |
+
+: Part des cartes où $p < 5\ \%$. Données simulées {#tbl-tests6}
+
+**Breusch-Pagan se trompe avec une loi irrégulière** : 12 % de fausses alertes. Koenker résiste. Préférez Koenker.
+
+**Chaque test entend l'autre défaut.** Avec des erreurs dépendantes et des chocs de même taille, Koenker sonne à tort dans 18 % des cartes pour une variable $z$ douce, comme la latitude. Pourquoi ? Une tache de grands résidus ressemble à une zone agitée. Et Moran sonne deux fois trop quand les petites wilayas sont agitées.
+
+**Un $z$ juste compte plus que tout.** Le même test sonne à 85 % ou 71 %, selon la variable choisie.
+
+## Les faux remèdes
+
+### Retirer un jumeau
+
+« Ma variable voisine n'est pas significative, et son facteur est élevé. Je la retire. » Que se passe-t-il ? Fabriquons un monde où les voisines comptent, avec les pentes de l'industrie. Le vrai effet total est −1,38.
+
+| Ce que l'on fait | Intervalles justes |
+|:--------------|--:|
+| On garde les deux | **95 %** |
+| On retire toujours les voisines | **16 %** |
+| On les retire si elles ne « sortent » pas | 72 % |
+
+: Part des intervalles à 95 % qui contiennent le vrai effet total. 20 000 cartes {#tbl-retirer}
+
+Sans sa jumelle, la variable prend une partie de son effet : elle annonce −0,89 en moyenne. **La marge est devenue petite, et la réponse est devenue fausse.** On a échangé un doute honnête contre une erreur précise.
+
+### Remplir la valise
+
+Avec 48 wilayas, chaque variable ajoutée avec sa jumelle coûte cher. Voici ce que l'on sait de l'effet **total** d'une variable, quand on en met $p$.
+
+| Variables $p$ | 1 | 2 | 4 | 6 | 10 |
+|:----------|--:|--:|--:|--:|--:|
+| Pentes à estimer | 3 | 5 | 9 | 13 | 21 |
+| Facteur des voisines | 1,7 | 1,8 | 2,3 | 3,0 | 5,4 |
+| Marge du total | 0,23 | 0,25 | 0,30 | 0,36 | **0,55** |
+
+: Variables simulées, douces sur la carte (0,7). Écart-type du total pour un choc de taille 1. Médiane de 1 000 tirages {#tbl-valise6}
+
+Avec dix variables, le facteur est de 5,4. Il reste sous le fameux seuil de 10. Pourtant, la marge du total a plus que **doublé**. Le seuil de 10 n'a rien vu.
+
+### Le troisième jumeau
+
+Dans un SDM, il y a trois jumeaux : $X$, $WX$ et $Wy$. Pour les PME, les estimations de $\rho$ et de la pente des voisines ont une corrélation de 0,57. Pour l'industrie, de 0,55. Quand l'une monte, l'autre monte. C'est pourquoi le SDM hésite entre « influence » et « effet direct », et pourquoi un total est plus sûr que ses morceaux.
+
+::: {.callout-important title="Que faire, alors ?"}
+1. **Garder** les jumeaux si la théorie les demande.
+2. Donner le **total**, avec sa marge. Donner aussi les deux pentes, et dire qu'elles se confondent.
+3. Mettre **peu** de variables, choisies avant.
+4. Pour les chocs inégaux : la marge robuste, et une carte des plus grandes surprises.
+5. Refaire le calcul **sans** la wilaya la plus surprenante.
+:::
+
+Il existe des méthodes qui rétrécissent les pentes, comme la régression *ridge* [@hoerl1970]. Elles prédisent souvent mieux. Mais elles sont **biaisées** exprès, et leurs intervalles demandent beaucoup de soin.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les exemples, les tests, les trois études, les simulations et la carte.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco5-06-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco5-06-r.qmd >}}
+
+:::
+
+En R, `lmtest::bptest` fait le test de Koenker par défaut. Le facteur d'inflation est la diagonale de l'inverse de la matrice des corrélations. Les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** L'hétéroscédasticité fausse la marge : on la corrige. La multicolinéarité ne fausse rien : elle dit que les données ne savent pas répondre à **cette** question. On pose une meilleure question, comme le total.
+
+**Sens économique.** « L'analphabétisme agit-il chez soi, ou chez les voisines ? » Pour une politique nationale, le total suffit. Pour une politique locale, il faut les deux pentes, et l'incertitude est réelle. Il faut la montrer au décideur.
+
+**Ce que l'on ne peut pas conclure.** Un test de Koenker qui se tait ne prouve pas des chocs égaux : il n'a regardé que $z$. Un facteur faible ne prouve pas que le modèle est bon.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- Les simulations utilisent une seule carte, et des forces choisies par nous.
+- Retirer Illizi change la carte des voisins : Ouargla et Tamanrasset ont une voisine de moins.
+- Les tests supposent des chocs indépendants. Nous avons vu qu'ils se trompent sinon.
+- Tous les résultats dépendent de $W$.
+- Les variables explicatives datent de 2008, et les études de 2014, 2022 et 2006 à 2017.
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet.
+
+## Exercices
+
+{{< include exercices/_06.qmd >}}
+
+## Pour aller plus loin
+
+@breusch1979 ont proposé le test, @koenker1981 sa correction. @anselingriffith1988 demandent si les effets spatiaux comptent vraiment dans une régression. @kelejianrobinson1998 proposent un test pour les deux défauts à la fois. @belsley1991 explique ses diagnostics de colinéarité. @obrien2007 discute les seuils du facteur d'inflation.
+
+Nous savons tester et diagnostiquer. Mais comment **comparer** des modèles qui ne sont pas emboîtés, comme un SAR et un SEM ? C'est le sujet du chapitre 7.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. Des chocs inégaux faussent la **marge**. Des jumeaux donnent une marge grande, mais **juste**.
+2. Préférez **Koenker** à Breusch-Pagan.
+3. Regardez **quelle** wilaya fait sonner le test. Ici, c'était Illizi.
+4. Plus une variable est douce sur la carte, plus elle se confond avec ses voisines.
+5. Les jumeaux cachent chaque pente, mais pas leur **somme**.
+6. Retirer un jumeau rend la réponse précise et **fausse**.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
