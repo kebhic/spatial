@@ -27,6 +27,7 @@ def renvois(t, k):
     t = re.sub(r"\]\((\d\d)-[\w-]+\.qmd#(def|prp|fig|tbl)-([\w-]+)\)", lambda m: f"](§{m[2]}-c{int(m[1])}-{m[3]})", t)          # vers un énoncé d'un autre chapitre
     t = re.sub(r"(#|@)(def|prp|fig|tbl)-", rf"\1\2-c{k}-", t).replace("](§", "](#")
     t = re.sub(r"chapitre (\d+), exercice (\d)", r"exercice \1.\2", t)
+    t = re.sub(r"chapitre (\d+) \(exercice (\d)\)", r"chapitre \1 (exercice \1.\2)", t)
     t = re.sub(r"([Ee]xercice) (\d)(?!\.?\d)", rf"\1 {k}.\2", t)
     t = re.sub(r"\b(section) (\d)(?!\.?\d)", rf"\1 {k}.\2", t)
     t = re.sub(r"\]\((\d\d)-[\w-]+\.qmd\)", lambda m: f"](#sec-c{int(m[1])})", t)
