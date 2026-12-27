@@ -1,0 +1,411 @@
+---
+title: "Hétéroscédasticité et erreurs robustes à l'espace"
+subtitle: "Estimer un modèle spatial, chapitre 7"
+description: "Des chocs de tailles différentes, des avis qui se copient : quand faut-il s'inquiéter, et que vaut le mot « robuste » avec 48 wilayas ?"
+author: "Hicham Kebieche"
+date: 2026-12-27
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO4-07-robustesse.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez dire si des variances inégales faussent votre $\hat\rho$, le corriger, et choisir une marge d'erreur quand les voisins se ressemblent.
+
+**Il faut savoir** ce qu'est un écho ([chapitre 1](01-moindres-carres.qmd)) et un moment ([chapitre 6](06-moments.qmd)). La formule de Conley est dans [ECO1, chapitre 5](../ECO1/05-effets-dependance.qmd).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO4-07-robustesse.pdf) et [le diaporama](../../telechargements/ECO4-07-diaporama.pdf).
+:::
+:::
+
+## L'intuition : la voix forte et les avis copiés
+
+**Première histoire.** Des gens parlent dans une vallée. Vous écoutez, et vous essayez de savoir s'ils se répondent. Un homme a une voix très forte, et il se tient là où l'écho est le plus fort. Sa voix revient. Vous croyez que ses voisins lui répondent. **Vous avez pris un écho pour une conversation.**
+
+Si cet homme se tient dans un endroit sans écho, sa voix forte ne vous trompe pas. Le problème n'est pas la voix forte. C'est la voix forte **au mauvais endroit**.
+
+**Seconde histoire.** Vous demandez leur avis à quatre personnes. Deux ont copié sur les deux autres. Vous croyez avoir quatre avis. Vous en avez **deux**. Votre moyenne est bonne, mais votre certitude est trop grande.
+
+La première histoire parle de $\hat\rho$ : il peut être **faux**. La seconde parle de la marge d'erreur : elle peut être **trop petite**. Ce sont deux maladies différentes, avec deux remèdes différents.
+
+## Les définitions
+
+::: {#def-hetero}
+## Hétéroscédasticité
+
+Les chocs sont **hétéroscédastiques** (*heteroskedastic*) quand leur variance change d'un territoire à l'autre : $\operatorname{Var}(\varepsilon_i) = \sigma_i^2$.
+:::
+
+Le mot est long, l'idée est courte : certains territoires sont plus **agités** que d'autres. Une petite wilaya perd une usine, et son taux d'emploi chute. Dans une grande, on ne voit rien.
+
+::: {#def-dependance}
+## Erreurs dépendantes
+
+Les erreurs sont **dépendantes dans l'espace** quand celles de deux territoires proches se ressemblent : $\operatorname{E}(u_iu_j) \neq 0$.
+:::
+
+::: {#def-robuste}
+## Marge robuste
+
+Une marge est **robuste** à un défaut si elle reste juste, sur une grande carte, même en présence de ce défaut. Il faut toujours dire **robuste à quoi**.
+:::
+
+## À la main
+
+### Trois communes, et une voix forte
+
+Reprenons la route A – B – C du chapitre 4, avec $\rho = 0{,}5$. Les échos valent $\tfrac13$, $\tfrac23$ et $\tfrac13$. Leur moyenne est $\tfrac49$. La commune B, au milieu, a l'écho le plus fort.
+
+La vraisemblance retire à chaque commune l'écho **moyen**. Pour chaque commune, il reste donc un écart, multiplié par la variance de son choc :
+
+| | A | B | C | Somme |
+|:-----|--:|--:|--:|--:|
+| Écho moins la moyenne | $-\tfrac19$ | $+\tfrac29$ | $-\tfrac19$ | 0 |
+| Variances 1, 1, 1 | −0,11 | 0,22 | −0,11 | **0** |
+| Variances 1, **4**, 1 | −0,11 | **0,89** | −0,11 | **+0,67** |
+| Variances **4**, 1, **4** | −0,44 | 0,22 | −0,44 | **−0,67** |
+
+: L'erreur de la vraisemblance, avant toute estimation. Exemple inventé {#tbl-route7}
+
+La somme devrait être nulle. Si B, l'endroit à fort écho, est agité, elle est positive : on croit entendre plus d'influence qu'il n'y en a. Si ce sont A et C, elle est négative : on en entend moins.
+
+### Quatre avis, dont deux copies
+
+Quatre villages donnent $y = (6, 6, 2, 2)$. Le deuxième copie le premier, le quatrième copie le troisième. La moyenne est 4, et les écarts sont $e = (2, 2, -2, -2)$. Quelle est la marge de la moyenne ?
+
+- **Formule ordinaire.** $\sqrt{\dfrac{16/3}{4}} = 1{,}15$.
+- **Formule de White.** On additionne les carrés : $\dfrac{\sqrt{4 + 4 + 4 + 4}}{4} = 1$.
+- **Avec les copies.** On ajoute les produits des couples qui se copient. Chaque couple compte deux fois : $\dfrac{\sqrt{16 + 8 + 8}}{4} = 1{,}41$.
+
+La dernière marge est $\sqrt2$ fois celle de White. C'est exactement la marge que White donnerait avec **deux** avis, 6 et 2.
+
+## Ce qui est toujours vrai
+
+### Pour $\hat\rho$
+
+Notons $A = W(I_n - \rho W)^{-1}$, dont la diagonale contient les échos, et $\bar A$ leur moyenne. On néglige $M$, et les chocs sont indépendants.
+
+::: {#prp-lien}
+## Seule compte la rencontre de la voix et de l'écho
+
+L'équation de la vraisemblance contient le terme $\varepsilon'(A - \bar AI_n)\varepsilon$. À la vraie valeur, sa moyenne est
+$$
+\sum_i\sigma_i^2\,(A_{ii} - \bar A) = n \times \operatorname{Cov}(\text{variance}, \text{écho}),
+$$
+où la covariance est calculée sur les $n$ territoires.
+:::
+
+::: {.proof}
+Les chocs sont indépendants et de moyenne nulle, donc $\operatorname{E}(\varepsilon'B\varepsilon) = \sum_i\sigma_i^2B_{ii}$. On prend $B = A - \bar AI_n$. Comme la somme des $A_{ii} - \bar A$ est nulle, on peut remplacer $\sigma_i^2$ par $\sigma_i^2 - \overline{\sigma^2}$ : c'est $n$ fois la covariance.
+:::
+
+Des variances inégales ne sont donc **pas** toujours un danger. Il faut qu'elles suivent l'écho. Sur une carte où tous les échos sont égaux, comme le lac, le danger est nul.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+::: {#prp-diagonale}
+## Le remède : une diagonale nulle
+
+Si la matrice $B$ est fixe et de diagonale nulle, alors $\operatorname{E}(\varepsilon'B\varepsilon) = 0$, **quelles que soient** les variances et les lois des chocs.
+:::
+
+::: {.proof}
+$\operatorname{E}(\varepsilon'B\varepsilon) = \sum_i\sigma_i^2B_{ii} = 0$.
+:::
+
+Au chapitre 6, il suffisait d'une **trace** nulle : les erreurs pouvaient se compenser. Ici, on demande que **chaque** terme de la diagonale soit nul. Personne n'écoute sa propre voix. C'est l'idée des moments robustes [@lin2010].
+
+Nos résidus sont $M\varepsilon$, pas $\varepsilon$. On retire donc à $P$ une matrice diagonale $D$, choisie pour que la diagonale de $M(P - D)M$ soit nulle. C'est un système linéaire, que nos programmes résolvent.
+
+::: {#prp-poids}
+## Des marges sans hypothèse sur la loi
+
+Soit $B$ symétrique, de diagonale nulle, et des chocs indépendants. Alors
+$$
+\operatorname{Var}(\varepsilon'B\varepsilon) = 2\sum_{i \neq j}B_{ij}^2\,\sigma_i^2\sigma_j^2 .
+$$
+De plus, $\varepsilon'B\varepsilon$ n'est pas corrélé avec un moment linéaire $h'\varepsilon$, pour **toute loi**.
+:::
+
+::: {.proof}
+$\varepsilon'B\varepsilon = 2\sum_{i<j}B_{ij}\varepsilon_i\varepsilon_j$. Deux couples différents donnent des produits non corrélés, et $\operatorname{Var}(\varepsilon_i\varepsilon_j) = \sigma_i^2\sigma_j^2$. La variance est donc $4\sum_{i<j}B_{ij}^2\sigma_i^2\sigma_j^2$. Pour le second point, chaque terme $\operatorname{E}(\varepsilon_k\varepsilon_i\varepsilon_j)$ avec $i \neq j$ est nul : un des trois chocs est toujours seul.
+:::
+
+L'aplatissement $\kappa$ du chapitre 4 a disparu : il n'agissait que par la diagonale. En pratique, on remplace $\sigma_i^2$ par le carré du résidu.
+
+### Pour la marge d'une pente
+
+Dans une régression, chaque pente est une somme pondérée : $\hat\beta - \beta = \sum_i\ell_iu_i$, où les poids $\ell_i$ viennent de $X$.
+
+::: {#prp-sandwich}
+## Trois marges, une formule
+
+$$
+\operatorname{Var}(\hat\beta) = \sum_i\ell_i^2\operatorname{Var}(u_i) + \sum_{i \neq j}\ell_i\ell_j\operatorname{E}(u_iu_j) .
+$$
+La formule de **White** garde seulement la première somme. Celle de **Conley** ajoute les couples proches.
+:::
+
+::: {.proof}
+C'est la variance d'une somme.
+:::
+
+La seconde somme est grande et positive quand les erreurs **et** les poids $\ell_i$ se ressemblent entre voisins. Si seules les erreurs forment des taches, les produits $\ell_i\ell_j$ changent de signe et se compensent. **Il faut deux taches pour tromper White** : une dans l'erreur, une dans la variable.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+::: {#prp-zero}
+## Écouter tout le monde, c'est n'entendre rien
+
+Si l'on compte **tous** les couples avec un poids de 1, la marge calculée avec les résidus est exactement **zéro**.
+:::
+
+::: {.proof}
+Le calcul donne $\sum_i\sum_j\ell_i\ell_je_ie_j = \bigl(\sum_i\ell_ie_i\bigr)^2$. Les $\ell_i$ sont des combinaisons des colonnes de $X$, et les résidus vérifient $X'e = 0$. La somme est donc nulle.
+:::
+
+Une portée trop grande ne rend pas le calcul plus prudent. Elle le rend **aveugle**.
+
+## Application
+
+### Les petites wilayas sont-elles plus agitées ?
+
+On régresse les carrés des résidus sur le logarithme de la population : c'est le test de @koenker1981.
+
+| | Densité de PME | Emploi industriel | Crédits d'eau |
+|:---------|--:|--:|--:|
+| Probabilité du test | **0,011** | 0,93 | **0,002** |
+| Variance des 24 petites, sur celle des 24 grandes | 3,0 | 1,4 | 1,5 |
+| Corrélation entre écho et variance | 0,19 | 0,19 | −0,11 |
+| Vraisemblance : $\hat\rho$ | 0,25 (0,17) | 0,52 (0,14) | 0,41 (0,17) |
+| Moments du chapitre 6 | 0,51 (0,22) | 0,75 (0,15) | 0,58 (0,16) |
+| **Moments robustes** | 0,38 (0,22) | 0,69 (0,16) | 0,53 (0,15) |
+
+: Variances inégales dans nos trois études. Écarts-types entre parenthèses {#tbl-taille}
+
+**Oui, pour les PME et l'eau.** Les petites wilayas ont des chocs plus grands. Est-ce grave pour $\hat\rho$ ? La @prp-lien donne la bonne question : ces wilayas ont-elles aussi un fort écho ?
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Densité de PME : la taille des chocs et la force de l'écho ne dessinent pas la même carte.](../../images/eco4-voixecho.svg){#fig-voixecho fig-alt="Deux cartes. À gauche, le carré du résidu de chaque wilaya, en multiple de la moyenne. À droite, son écho. Les wilayas foncées ne sont pas les mêmes."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Densité de PME : la taille des chocs et la force de l'écho ne dessinent pas la même carte.](../../images/eco4-voixecho.pdf){#fig-voixecho width=96%}
+:::
+
+Non. Les deux cartes se ressemblent peu : la corrélation est de 0,19. Le danger est faible, et les moments robustes changent peu les résultats de l'industrie et de l'eau. Pour les PME, ils passent de 0,51 à 0,38, un écart plus petit que la marge.
+
+### Une alerte à corriger
+
+Au chapitre 6, le test $J$ refusait le SAR pour les PME. **Mais il supposait des chocs de même taille.** Refaisons le calcul en laissant la variance dépendre de la population, comme dans les données.
+
+| Test | Statistique | Aussi grand si les variances sont égales | Aussi grand si elles suivent la population |
+|:----|--:|--:|--:|
+| $J$ du chapitre 6 | 12,8 | 1,4 % | 3,7 % |
+| $J$ robuste | 7,9 | 10,7 % | 11,9 % |
+
+: Le refus du SAR pour les PME, revu. 20 000 et 5 000 cartes simulées {#tbl-alerte}
+
+**L'alerte est plus faible que nous ne l'avions dit.** Avec les poids robustes, on ne refuse plus. Les deux témoins restent éloignés, et l'enquête du chapitre 5 pointe toujours vers un effet direct. Mais ce sont des indices, pas une preuve.
+
+### Quelle marge pour le SLX ?
+
+Pour les PME, nous préférons le SLX : les caractéristiques des voisines y agissent directement. Voici la pente de l'analphabétisme **des voisines**, avec trois marges.
+
+| | Densité de PME | Emploi industriel | Crédits d'eau |
+|:---------|--:|--:|--:|
+| Pente | **−0,54** | −0,68 | −0,33 |
+| Marge ordinaire | 0,16 | 0,27 | 0,26 |
+| Marge de White | 0,18 | 0,31 | 0,28 |
+| Marge de Conley, 300 km | 0,16 | 0,31 | 0,23 |
+| **Vraie dispersion, par simulation** | **0,19** | 0,28 | 0,29 |
+
+: Quatre marges pour la même pente. White est calculé dans sa version HC2 {#tbl-marges}
+
+La dernière ligne vient d'une expérience. On fabrique 20 000 cartes avec les pentes estimées, des variances qui suivent la population, et la dépendance mesurée dans les résidus. On regarde ensuite comment la pente varie vraiment.
+
+Pour les PME, **toutes les marges sont un peu trop petites**, et celle de Conley plus que celle de White. Avec la vraie dispersion, le rapport est $-0{,}54/0{,}19 = -2{,}8$. La conclusion tient. Pour l'industrie, il est de −2,4. Pour l'eau, −1,1 : on ne peut rien conclure.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Changez la portée de Conley. La carte montre quelles wilayas comptent avec celle que vous choisissez. La courbe montre la marge. Que devient-elle quand on écoute tout le pays ?
+
+```{=html}
+<section class="atelier" aria-label="La portée de Conley et la marge d’une pente">
+<div class="at-reg">
+<div><label for="cy-s">Étude</label><select id="cy-s"><option value="PME">Densité de PME 2022</option><option value="industrie">Emploi industriel 2014</option><option value="eau">Crédits d’eau 2006-2017</option></select></div>
+<div><label for="cy-k">Pente</label><select id="cy-k"><option value="0">Analphabétisme</option><option value="1" selected>Analphabétisme des voisines</option><option value="2">Urbanisation</option><option value="3">Urbanisation des voisines</option></select></div>
+<div><label for="cy-w">Wilaya</label><select id="cy-w"></select></div>
+<div><label for="cy-h">Portée : <output id="cy-ho" for="cy-h">300 km</output></label><input type="range" id="cy-h" min="0" max="3000" step="50" value="300"></div>
+</div>
+<svg id="cy-svg" role="img" aria-label="Carte des 48 wilayas : poids de chacune avec la wilaya choisie."></svg>
+<ul class="no-leg"><li><i style="background:var(--c0)"></i>poids 0</li><li><i style="background:var(--c1)"></i>moins de 0,25</li><li><i style="background:var(--c2)"></i>0,25 à 0,5</li><li><i style="background:var(--c3)"></i>0,5 à 0,75</li><li><i style="background:var(--c4)"></i>0,75 et plus</li></ul>
+<svg id="cy-c" viewBox="0 0 540 240" role="img" aria-label="Marge de Conley selon la portée."></svg>
+<ul class="no-leg"><li><i style="background:var(--c4)"></i>marge de Conley</li><li><i style="background:var(--choc)"></i>marge sans aucun voisin</li></ul>
+<p class="at-dit" id="cy-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco4-07.js" defer></script>
+```
+
+Le poids baisse en ligne droite avec la distance entre chefs-lieux, et vaut zéro à la portée. Une portée de 0 donne la formule de White dans sa version la plus simple (HC0), un peu plus petite que la version HC2 du tableau.
+:::
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Les pièges
+
+### Quand la voix forte est au mauvais endroit
+
+Fabriquons une carte où l'écho est très inégal : 100 villes en damier, et 4 villages autour de chacune. Un village n'a qu'une voisine, sa ville. L'écho est de 0,35 pour une ville, et de 0,08 pour un village. La vraie influence est 0,5, et la variable est faible ($\beta = 0{,}3$).
+
+| Qui est agité ? | Vraisemblance | Moments du chapitre 6 | **Moments robustes** |
+|:------|--:|--:|--:|
+| Personne | 0,50 (94 %) | 0,50 (94 %) | 0,50 (94 %) |
+| Les villages, variance 4 fois plus grande | **0,45 (62 %)** | **0,42 (85 %)** | 0,50 (95 %) |
+| Les villes, variance 4 fois plus grande | 0,52 (99 %) | **0,52 (72 %)** | 0,50 (96 %) |
+
+: Médiane de $\hat\rho$ et, entre parenthèses, part des intervalles à 95 % qui sont justes. 500 territoires, données simulées {#tbl-villages}
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Trois méthodes sur la carte des villes et des villages : la médiane et la moitié centrale des estimations.](../../images/eco4-villages.svg){#fig-villages fig-alt="Quand personne n’est agité, les trois méthodes sont centrées sur 0,5. Quand les villages sont agités, la vraisemblance et les moments du chapitre 6 tombent vers 0,45 et 0,42. Les moments robustes restent à 0,5."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Trois méthodes sur la carte des villes et des villages : la médiane et la moitié centrale des estimations.](../../images/eco4-villages.pdf){#fig-villages width=84%}
+:::
+
+Quand les villages sont agités, la vraisemblance descend à 0,45, et son intervalle n'est juste que 62 fois sur 100. **Les moments robustes ne bougent pas.** Ce cas ressemble à beaucoup de cartes réelles : des petites communes instables autour d'une ville.
+
+Avec une variable plus forte ($\beta = 1$), l'erreur de la vraisemblance est plus petite : 0,48. Le signal protège.
+
+### Robuste, mais pas avec 48 wilayas
+
+Refaisons l'expérience sur l'Algérie, avec le modèle de l'industrie et des variances très liées à l'écho (corrélation 0,8 ou −0,8).
+
+| Qui est agité ? | Vraisemblance | Moments robustes |
+|:------|--:|--:|
+| Personne | 0,44 (89 %) | 0,55 (87 %) |
+| Les petites wilayas | 0,45 (85 %) | 0,55 (85 %) |
+| Les wilayas à fort écho | 0,47 (90 %) | 0,55 (86 %) |
+| Les wilayas à faible écho | 0,40 (83 %) | 0,56 (88 %) |
+
+: Médiane et part des intervalles justes. 48 wilayas, $\rho = 0{,}5$, données simulées {#tbl-48}
+
+**Aucune méthode n'atteint 95 %.** Les moments robustes résistent aux variances inégales, mais ils estiment beaucoup de choses avec peu de données. Le mot « robuste » décrit une grande carte. Sur une petite, il rassure à tort.
+
+### Quelle portée choisir ?
+
+Prenons des erreurs et une variable qui forment toutes les deux des taches ($\lambda = 0{,}5$).
+
+| Territoires | Ordinaire | White | Portée 2 | Portée 4 | Portée 8 | Portée 16 |
+|--:|--:|--:|--:|--:|--:|--:|
+| 49 | 92 % | 91 % | 89 % | 84 % | | |
+| 400 | 90 % | 90 % | **92 %** | **92 %** | 89 % | 82 % |
+| 2 500 | 89 % | 88 % | 91 % | **92 %** | **92 %** | 91 % |
+
+: Part des intervalles à 95 % qui sont justes. Portée en cases, damiers, données simulées {#tbl-portee}
+
+Trois leçons.
+
+1. **Avec 49 territoires, Conley fait pire que rien.** ECO1 l'avait vu ; c'est confirmé.
+2. **Une carte plus grande ne guérit pas White.** Il reste à 88 % avec 2 500 cases : son défaut ne disparaît pas avec les données.
+3. **La portée doit grandir avec la carte, mais moins vite qu'elle.** Trop courte, elle oublie des couples. Trop longue, elle devient aveugle : c'est la @prp-zero.
+
+Pour les PME, la marge passe de 0,16 à 300 km, à 0,11 à 1 500 km, puis à 0,04 à 10 000 km. La vraie dispersion est de 0,19. **Un chercheur pressé choisira la portée qui lui plaît.** Annoncez-la donc avant de calculer, et montrez-en plusieurs.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les deux exemples, les tests, les moments robustes et les marges. Il réutilise les fonctions des chapitres 5 et 6.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco4-07-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco4-07-r.qmd >}}
+
+:::
+
+En R, `spatialreg::bptest.Sarlm` fait le test de Koenker sur un SAR. Les moments robustes et les marges sont écrits à la main. Les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Il y a deux questions. Des variances inégales faussent-elles $\hat\rho$ ? Seulement si elles suivent l'écho. La marge d'une pente est-elle trop petite ? Oui, si les erreurs et la variable forment toutes les deux des taches.
+
+**Sens économique.** L'agitation des petites wilayas n'est pas seulement un défaut à corriger. C'est un **fait** : à Tindouf, quelques entreprises de plus ou de moins changent tout le taux. Une politique évaluée sur une petite wilaya a un résultat plus incertain.
+
+**Ce que l'on ne peut pas conclure.** Une marge robuste ne répare ni une variable oubliée, ni un mauvais modèle. Elle dit seulement : « si le modèle est bon, voici mon incertitude ».
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- Le test de Koenker ne regarde que la population. La variance peut dépendre d'autre chose.
+- La « vraie dispersion » vient d'un monde simulé, construit avec nos propres estimations. Elle est plus honnête que les formules, pas certaine.
+- La @prp-lien néglige la correction $M$, et parle de la moyenne d'une équation, pas directement de $\hat\rho$.
+- Les moments robustes supposent des chocs indépendants. Avec des erreurs dépendantes **et** des variances inégales, il faut un modèle plus riche [@kelejian2010].
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet.
+
+## Exercices
+
+{{< include exercices/_07.qmd >}}
+
+## Pour aller plus loin
+
+@white1980 a proposé la marge robuste aux variances inégales, @conley1999 celle qui ajoute les territoires proches, et @kelejian2007 étudient cette seconde idée dans un cadre spatial. @lin2010 traitent les moments d'un SAR à variances inconnues. @kelejian2010 ajoutent la dépendance des erreurs.
+
+Ce chapitre dit souvent « sur une grande carte ». Mais que veut dire « grande » ? Plus de territoires, ou des territoires plus petits ? Ce n'est pas la même chose. C'est le sujet du chapitre 8.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. Des variances inégales faussent $\hat\rho$ seulement si elles **suivent l'écho**.
+2. Le remède est une **diagonale nulle** : personne n'écoute sa propre voix.
+3. Pour les PME, l'alerte du chapitre 6 s'affaiblit quand on tient compte des petites wilayas agitées.
+4. White est trompé quand l'erreur **et** la variable forment des taches.
+5. Une portée trop longue rend la marge de Conley **aveugle**, pas prudente.
+6. Avec 48 wilayas, « robuste » ne suffit pas. On **simule** sa propre carte.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
