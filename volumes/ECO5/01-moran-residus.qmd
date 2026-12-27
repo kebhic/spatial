@@ -1,0 +1,380 @@
+---
+title: "Moran sur les résidus"
+subtitle: "Tests, diagnostics et choix de modèle, chapitre 1"
+description: "Un détecteur de fumée : il dit qu'il y a un problème, pas lequel. Quand sonne-t-il pour rien, et quand se tait-il à tort ?"
+author: "Hicham Kebieche"
+date: 2026-12-27
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO5-01-moran-residus.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez tester les résidus d'une régression, dire ce que le test prouve, et éviter ses fausses alertes.
+
+**Il faut savoir** lire un [indice de Moran](../ECO1/01-moindres-carres.qmd), un [SAR, un SEM et un SLX](../ECO3/01-famille.qmd).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO5-01-moran-residus.pdf) et [le diaporama](../../telechargements/ECO5-01-diaporama.pdf).
+:::
+:::
+
+## L'intuition : le détecteur de fumée
+
+Un détecteur de fumée sonne dans votre maison. Que savez-vous ? **Qu'il y a de la fumée.** Vous ne savez pas d'où elle vient. C'est peut-être un incendie. C'est peut-être du pain grillé.
+
+Et s'il ne sonne pas ? Il y a peut-être un feu **sans fumée**, ou dans une pièce fermée.
+
+L'indice de Moran des résidus est ce détecteur. Il cherche une chose : des erreurs voisines qui se **ressemblent**. Quand il sonne, votre modèle a oublié quelque chose qui a une forme sur la carte. Il ne dit pas quoi.
+
+Ce chapitre répond à trois questions. Comment régler l'appareil ? Quand sonne-t-il pour rien ? Quand se tait-il à tort ?
+
+## Les définitions
+
+La régression est $y = X\beta + \varepsilon$, avec $n$ territoires et $k$ colonnes dans $X$, constante comprise. Les résidus sont $e = My$, avec $M = I_n - X(X'X)^{-1}X'$. La matrice $W$ est normalisée par ligne, sans territoire isolé.
+
+::: {#def-indice}
+## Indice de Moran des résidus
+
+$$
+I = \frac{e'We}{e'e} .
+$$
+:::
+
+L'indice compare chaque résidu à la moyenne des résidus voisins. Il est grand si les voisins se trompent dans le même sens.
+
+::: {#def-test}
+## Le test
+
+L'**hypothèse testée** est : les chocs sont indépendants et de même variance. La **probabilité critique** $p$ est la probabilité, sous cette hypothèse, d'obtenir un indice au moins aussi grand que celui observé.
+:::
+
+On regarde un seul côté, les **grandes** valeurs, car en économie les erreurs voisines se ressemblent bien plus souvent qu'elles ne s'opposent.
+
+::: {#def-puissance}
+## Puissance et fausse alerte
+
+Une **fausse alerte** est un test qui sonne alors que l'hypothèse est vraie. La **puissance** est la probabilité de sonner quand il y a vraiment quelque chose.
+:::
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Quatre communes, à la main
+
+Quatre communes A, B, C, D se suivent sur une route. On observe $y = (6, 4, 1, 1)'$. Les données sont **inventées**.
+
+**Étape 1 : un modèle pauvre.** On ne met qu'une constante. La moyenne est 3, donc $e = (3, 1, -2, -2)'$. Les moyennes des voisins sont $We = (1 ;\ 0{,}5 ;\ -0{,}5 ;\ -2)'$. Alors
+$$
+I = \frac{3 \times 1 + 1 \times 0{,}5 + 2 \times 0{,}5 + 2 \times 2}{9 + 1 + 4 + 4} = \frac{8{,}5}{18} = 0{,}47 .
+$$
+Les voisins se ressemblent. Le détecteur s'inquiète.
+
+**Étape 2 : un modèle plus riche.** On ajoute la distance à la capitale, $x = (1, 2, 3, 4)'$. La pente est −1,8, et il reste $e = (0{,}3 ;\ 0{,}1 ;\ -1{,}1 ;\ 0{,}7)'$. Alors $We = (0{,}1 ;\ -0{,}4 ;\ 0{,}4 ;\ -1{,}1)'$, et
+$$
+I = \frac{0{,}03 - 0{,}04 - 0{,}44 - 0{,}77}{0{,}09 + 0{,}01 + 1{,}21 + 0{,}49} = \frac{-1{,}22}{1{,}80} = -0{,}68 .
+$$
+
+**La fumée a disparu.** Il n'y avait pas de lien entre voisins : il y avait une **variable oubliée**, la distance.
+
+**Étape 3 : attention au zéro.** L'indice −0,68 semble très négatif. Mais sans aucune dépendance, sa valeur moyenne est ici de **−0,70**. Il est donc normal. On ne compare pas l'indice à 0 : on le compare à sa valeur attendue.
+
+## Ce qui est toujours vrai
+
+::: {#prp-pivot}
+## Ni les pentes ni la variance ne comptent
+
+Si l'hypothèse est vraie, l'indice ne dépend ni de $\beta$ ni de $\sigma$ :
+$$
+I = \frac{\varepsilon'MWM\varepsilon}{\varepsilon'M\varepsilon} .
+$$
+:::
+
+::: {.proof}
+$e = My = M\varepsilon$, car $MX = 0$. Remplacer $\varepsilon$ par $\sigma\eta$, où $\eta$ a une variance de 1, multiplie le numérateur et le dénominateur par $\sigma^2$, qui se simplifie.
+:::
+
+C'est une chance rare. On peut fabriquer des chocs normaux de variance 1, calculer l'indice, et recommencer 9 999 fois. On obtient la vraie loi de l'indice **pour cette carte et ces variables**, sans rien estimer. Si $m$ cartes ont un indice au moins aussi grand que le nôtre, la probabilité critique est $\dfrac{1 + m}{10\,000}$. Pour des chocs normaux, ce test est exact, même avec 48 wilayas.
+
+::: {#prp-moments}
+## Moyenne et variance
+
+Si les chocs sont normaux, avec $S = \tfrac12(MWM + MW'M)$ et $q = n - k$,
+$$
+\operatorname{E}(I) = \frac{\operatorname{tr}(MW)}{q}, \qquad
+\operatorname{Var}(I) = \frac{2\operatorname{tr}(S^2) + \operatorname{tr}(MW)^2}{q(q+2)} - \operatorname{E}(I)^2 .
+$$
+:::
+
+::: {.proof}
+On admet que, pour des chocs normaux, le rapport $I$ est indépendant de son dénominateur $e'e$. Donc $\operatorname{E}(I) = \operatorname{E}(e'We)/\operatorname{E}(e'e)$, et de même pour les carrés. On calcule les quatre moyennes : $\operatorname{E}(e'We) = \sigma^2\operatorname{tr}(S)$, $\operatorname{E}(e'e) = \sigma^2q$, $\operatorname{E}[(e'We)^2] = \sigma^4\bigl(2\operatorname{tr}(S^2) + \operatorname{tr}(S)^2\bigr)$ et $\operatorname{E}[(e'e)^2] = \sigma^4q(q+2)$. Enfin, $\operatorname{tr}(S) = \operatorname{tr}(MWM) = \operatorname{tr}(MW)$.
+:::
+
+C'est la formule de @cliff1972. On en tire $z = \dfrac{I - \operatorname{E}(I)}{\sqrt{\operatorname{Var}(I)}}$, que l'on compare à une loi normale. C'est plus rapide que la simulation, mais seulement approché.
+
+Avec une seule constante, $\operatorname{E}(I) = -\frac{1}{n-1}$, la valeur bien connue. **Avec des variables, elle est différente**, et souvent plus basse.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+::: {#prp-pente}
+## Le meilleur détecteur pour un petit feu
+
+La pente de la log-vraisemblance d'un SEM au point $\lambda = 0$ est égale à $n\,I$.
+:::
+
+::: {.proof}
+À $\beta$ et $\sigma^2$ fixés, la log-vraisemblance du SEM est
+$$
+\ln\det(I_n - \lambda W) - \frac{(u - \lambda Wu)'(u - \lambda Wu)}{2\sigma^2} + \text{constante}, \qquad u = y - X\beta .
+$$
+Sa dérivée en $\lambda = 0$ est $-\operatorname{tr}(W) + \dfrac{u'Wu}{\sigma^2}$. Or $\operatorname{tr}(W) = 0$. Au maximum sans dépendance, $u = e$ et $\sigma^2 = e'e/n$. Il reste $n\,\dfrac{e'We}{e'e} = nI$.
+:::
+
+L'indice de Moran n'est donc pas une recette arbitraire. Il mesure dans quel sens la vraisemblance veut partir. @king1981 a montré qu'il est, en un sens précis, le meilleur test pour de **petites** dépendances des erreurs.
+
+Mais d'autres défauts font monter la même pente. **Un bon détecteur de SEM n'est pas un détecteur de SEM seulement.**
+
+::: {#prp-local}
+## Où est la fumée ?
+
+Soit $\tilde e_i$ le résidu $i$ divisé par $\sqrt{e'e/n}$. Alors $I$ est la moyenne des $n$ **contributions** $\tilde e_i\,(W\tilde e)_i$.
+:::
+
+::: {.proof}
+$\dfrac1n\sum_i\tilde e_i(W\tilde e)_i = \dfrac1n \cdot \dfrac{e'We}{e'e/n} = I$.
+:::
+
+On peut donc dessiner l'indice sur la carte. C'est l'idée des indices locaux de @anselin1995.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+## Application : trois études, un modèle qui s'enrichit
+
+| Modèle | Densité de PME | Emploi industriel | Crédits d'eau |
+|:--------|------:|------:|------:|
+| Constante seule | 0,26 (0,002) | 0,43 (< 0,001) | 0,24 (0,004) |
+| + urbanisation | 0,32 (< 0,001) | 0,46 (< 0,001) | 0,21 (0,008) |
+| + analphabétisme | **−0,02 (0,41)** | 0,23 (0,004) | 0,21 (0,006) |
+| + les deux chez les voisines | −0,13 (0,85) | 0,18 (0,011) | 0,17 (0,016) |
+
+: Indice de Moran des résidus, et probabilité critique exacte entre parenthèses. 48 wilayas {#tbl-enrichir}
+
+**Pour les PME, la fumée s'éteint.** Les wilayas voisines se ressemblaient parce qu'elles ont des niveaux d'instruction proches. Une fois l'analphabétisme dans le modèle, il ne reste rien. Aucun modèle spatial des erreurs n'est nécessaire.
+
+**Pour l'industrie et l'eau, le détecteur sonne encore**, même avec les caractéristiques des voisines. Quelque chose manque : une influence, une cause cachée, une variable. Le test ne tranche pas.
+
+Regardez aussi la deuxième ligne. Pour les PME, ajouter l'urbanisation fait **monter** l'indice. Un meilleur modèle n'a pas toujours moins de fumée : on a retiré un peu de bruit, et la forme se voit mieux.
+
+### Où est la fumée ?
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Emploi industriel : les résidus, puis la contribution de chaque wilaya à l'indice.](../../images/eco5-fumee.svg){#fig-fumee fig-alt="Deux cartes. À gauche, les résidus : positifs autour d’Alger et à Tindouf, négatifs dans le Sud-Ouest et au centre. À droite, les contributions : fortes à Tipaza, Alger, Adrar, Blida et Ouargla, très négatives à Tindouf et Constantine."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Emploi industriel : les résidus, puis la contribution de chaque wilaya à l'indice.](../../images/eco5-fumee.pdf){#fig-fumee width=96%}
+:::
+
+Dix wilayas font 89 % de l'indice. Il y a **deux foyers**. Autour d'Alger, à Tipaza et Blida, il y a plus d'industrie que prévu. Dans le Sud, à Adrar, Ouargla et Ghardaïa, il y en a moins.
+
+Tindouf fait le contraire : elle a plus d'emploi industriel que prévu, au milieu de voisines qui en ont moins. Elle fait **baisser** l'indice.
+
+La carte donne des idées que le nombre ne donne pas. Le premier foyer ressemble à l'effet d'une métropole. Le second fait penser à la distance, ou au désert. Ce sont des **variables à essayer**, avant tout modèle compliqué.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Ajoutez des variables, et regardez la fumée. L'histogramme montre 999 cartes sans dépendance. Le trait orange est votre indice.
+
+```{=html}
+<section class="atelier" aria-label="Le détecteur de fumée">
+<div class="at-reg">
+<div><label for="mo-s">Étude</label><select id="mo-s"><option value="PME">Densité de PME 2022</option><option value="industrie">Emploi industriel 2014</option><option value="eau">Crédits d’eau 2006-2017</option></select></div>
+<fieldset class="at-cases"><legend>Variables du modèle</legend>
+<label><input type="checkbox" id="mo-0"> urbanisation</label> <label><input type="checkbox" id="mo-1"> analphabétisme</label> <label><input type="checkbox" id="mo-2"> urbanisation des voisines</label> <label><input type="checkbox" id="mo-3"> analphabétisme des voisines</label></fieldset>
+</div>
+<svg id="mo-svg" role="img" aria-label="Carte des 48 wilayas : résidus du modèle choisi."></svg>
+<ul class="no-leg"><li><i style="background:#0B6170"></i>bien moins que prévu</li><li><i style="background:#8FC3CC"></i>moins</li><li><i style="background:#F7F9F7"></i>comme prévu</li><li><i style="background:#F3B08A"></i>plus</li><li><i style="background:#C9500F"></i>bien plus que prévu</li></ul>
+<svg id="mo-h" viewBox="0 0 540 180" role="img" aria-label="Répartition de l’indice sans dépendance."></svg>
+<ul class="no-leg"><li><i style="background:var(--c2)"></i>sans dépendance</li><li><i style="background:var(--choc)"></i>votre modèle</li></ul>
+<p class="at-dit" id="mo-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco5-01.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Que voit le détecteur ?
+
+Fabriquons dix mondes, avec les variables et les chocs de l'industrie. Dans chacun, on estime la même régression, puis on teste.
+
+| Monde | Le test sonne | Indice médian |
+|:-------------|--:|--:|
+| Rien | 5 % | −0,03 |
+| Erreurs dépendantes, $\lambda = 0{,}3$ | 37 % | 0,09 |
+| Erreurs dépendantes, $\lambda = 0{,}5$ | 73 % | 0,20 |
+| Erreurs dépendantes, $\lambda = 0{,}8$ | 98 % | 0,45 |
+| **Influence**, $\rho = 0{,}5$ | **73 %** | 0,19 |
+| **Variable oubliée**, en taches | **61 %** | 0,15 |
+| Variable oubliée, sans tache | 5 % | −0,04 |
+| Une courbe prise pour une droite | 14 % | 0,04 |
+| **Effet direct des voisines** | **4 %** | −0,03 |
+| Opposition entre voisins, $\lambda = -0{,}5$ | 0 % | −0,18 |
+
+: Part des cartes où $p < 5\ \%$. 10 000 cartes de 48 wilayas par monde. Données simulées {#tbl-mondes5}
+
+**Trois feux différents donnent la même fumée.** Des erreurs dépendantes, une influence et une variable oubliée donnent presque le même indice. Le nombre 0,20 ne dit pas lequel.
+
+**Un feu ne fume pas.** L'effet direct des voisines est réel dans ce monde, et le test ne voit rien. Pourquoi ? Les caractéristiques des voisines ressemblent à celles de la wilaya. La régression en absorbe donc une partie. Ce qui reste est petit, et il est mal rangé pour être vu : son propre indice est nul. Ce résultat vaut pour **ces** variables. Avec d'autres, le test pourrait sonner.
+
+**Un faible feu passe souvent inaperçu.** Avec $\lambda = 0{,}3$ et 48 wilayas, le test se tait près de deux fois sur trois.
+
+::: {.callout-important title="La règle à retenir"}
+« Le test ne sonne pas » ne veut pas dire « il n'y a pas d'espace dans mes données ». « Le test sonne » ne veut pas dire « je dois estimer un SEM ».
+:::
+
+## Les pièges
+
+### La mauvaise valeur attendue
+
+Certains comparent l'indice des résidus à $-\frac{1}{n-1}$, comme pour une variable ordinaire. Avec peu de variables, l'erreur est petite. Elle grandit avec le modèle.
+
+| Variables, en taches | 0 | 2 | 5 | 10 |
+|:------|--:|--:|--:|--:|
+| Valeur attendue moyenne | −0,021 | −0,039 | −0,063 | **−0,097** |
+| Fausses alertes, test naïf | | 4,4 % | | **0,6 %** |
+
+: 48 wilayas. Avec 0 variable, la valeur est $-\frac{1}{47}$ {#tbl-attendu}
+
+Avec dix variables, le test naïf ne sonne presque plus. Il ne protège pas : il est **sourd**.
+
+Une autre erreur est de mélanger les résidus au hasard sur la carte. Les résidus ne sont pas interchangeables : la régression les a liés entre eux. Ici, l'écart est faible : pour l'industrie, le modèle complet donne 0,018 par mélange, au lieu de 0,011. Mais la bonne méthode n'est pas plus longue : on simule des **chocs**, et l'on refait la régression.
+
+### La chaleur sans fumée
+
+Le test suppose des chocs de **même taille**. Que se passe-t-il s'ils sont indépendants, mais plus grands à certains endroits ?
+
+| Chocs indépendants | 2 variables | 10 variables |
+|:---------|--:|--:|
+| Loi normale | 4,8 % | 5,1 % |
+| Loi très irrégulière | 4,3 % | 4,7 % |
+| Petites wilayas plus agitées | **10,5 %** | **15,1 %** |
+| Le quart sud du pays, 4 fois plus agité | **16,0 %** | **18,5 %** |
+
+: Fausses alertes du test exact, au seuil de 5 % {#tbl-chaleur}
+
+La **forme** de la loi compte peu. La **taille** des chocs compte beaucoup. Quand quelques voisines ont de grands chocs, elles dominent le calcul, et l'indice devient très variable. Il n'y a aucune dépendance, et le détecteur sonne deux ou trois fois trop souvent.
+
+Pour nos données, ce danger est réel. Le [chapitre 7 d'ECO4](../ECO4/07-robustesse.qmd) a montré que les petites wilayas ont des chocs plus grands pour l'eau. Une probabilité de 0,016 y est donc moins convaincante qu'elle n'en a l'air.
+
+### Tester après un modèle spatial
+
+On estime un SAR, puis on teste ses résidus avec la formule ordinaire. **C'est une erreur**, et elle est fréquente. Le SAR a choisi $\rho$ pour retirer la ressemblance entre voisins. L'indice de ses résidus est donc presque nul par construction.
+
+| Résidus d'un SAR juste, 48 wilayas | Formule ordinaire | Réalité simulée |
+|:--------|--:|--:|
+| Écart-type de l'indice | 0,088 | **0,059** |
+| Fausses alertes | 5 % annoncés | **1,9 %** |
+| Détecte des erreurs dépendantes ajoutées ($\lambda = 0{,}5$) | 20 % | **36 %** avec un test refait |
+
+: Le test ordinaire après un SAR. Données simulées {#tbl-apres}
+
+La formule croit l'indice plus variable qu'il n'est. Elle se tait trop. Le remède est simple : on simule des cartes avec le SAR **estimé**, on réestime sur chacune, et l'on compare. Pour nos trois études, ce test refait donne 0,98, 0,83 et 0,68. Rien ne sonne.
+
+@anselin1997 donnent une version du test faite pour ces cas, quand on estime par instruments. Le chapitre 2 donnera une autre solution, sans simulation.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait l'exemple, les trois études, les dix mondes et les pièges.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco5-01-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco5-01-r.qmd >}}
+
+:::
+
+En R, `spdep::lm.morantest` calcule la valeur attendue et la variance **avec les variables**. `lm.morantest.exact` donne la probabilité exacte, sans simulation. Évitez `moran.test` sur des résidus : cette fonction ignore la régression. Les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Le test compare votre indice à ce que donnerait le hasard, avec votre carte et vos variables. Un petit $p$ dit : les erreurs ont une forme que le hasard explique mal, **ou** leur taille varie d'un lieu à l'autre.
+
+**Sens économique.** Une fumée est souvent une bonne nouvelle : elle montre où chercher. Avant d'ajouter un $\rho$ ou un $\lambda$, on regarde la carte des résidus. On se demande quelle réalité a cette forme : une métropole, un port, une vallée, un désert.
+
+**Ce que l'on ne peut pas conclure.** Le test ne choisit pas le modèle, et ne montre aucune influence entre territoires. Il ne dit pas non plus que vos pentes sont justes.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- Tous les résultats dépendent de $W$. Un détecteur placé dans la mauvaise pièce n'entend rien ([ECO2, chapitre 8](../ECO2/08-choisir-w.qmd)).
+- Les mondes simulés utilisent une seule carte et deux variables.
+- L'exactitude du test suppose des chocs normaux et de même variance.
+- Les variables explicatives datent de 2008, et les études de 2014, 2022 et 2006 à 2017.
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet.
+
+## Exercices
+
+{{< include exercices/_01.qmd >}}
+
+## Pour aller plus loin
+
+@moran1950 a proposé l'indice. @cliff1972 l'ont adapté aux résidus d'une régression. @king1981 a étudié sa qualité pour de petites dépendances. @anselinrey1991 comparent sa puissance à celle d'autres tests, par simulation.
+
+Le détecteur sonne. Il faut maintenant savoir **quel** feu brûle. D'autres tests posent des questions plus précises : est-ce une influence, ou une dépendance des erreurs ? C'est le sujet du chapitre 2.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. L'indice de Moran des résidus est un **détecteur de fumée** : il dit qu'il y a un problème, pas lequel.
+2. On le compare à sa valeur attendue **avec les variables**, pas à 0.
+3. Sa loi ne dépend ni des pentes ni de la variance. Une simulation donne donc un test exact pour des chocs normaux.
+4. Une influence, des erreurs dépendantes et une variable oubliée donnent la **même fumée**.
+5. Des chocs plus grands dans une région le font sonner **pour rien**.
+6. Après un modèle spatial, la formule ordinaire se tait trop. On refait le test par simulation.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

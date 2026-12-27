@@ -1,0 +1,56 @@
+1. Quatre communes sur une route, y = (6, 4, 1, 1) (exemple inventé)
+   constante              résidus [ 3.  1. -2. -2.] ; moyennes des voisins [ 1.   0.5 -0.5 -2. ] ; indice 0.472 ; valeur attendue -0.333
+   constante et distance  résidus [ 0.3  0.1 -1.1  0.7] ; moyennes des voisins [ 0.1 -0.4  0.4 -1.1] ; indice -0.678 ; valeur attendue -0.700
+
+2. Trois études, un modèle de plus en plus riche
+   PME        constante              indice  0.26 ; attendu -0.021 (0.090) ; z  3.14 ; p normale 0.001, exacte 0.002, mélange 0.003
+   PME        + urbanisation         indice  0.32 ; attendu -0.023 (0.090) ; z  3.79 ; p normale 0.000, exacte 0.000, mélange 0.001
+   PME        + analphabétisme       indice -0.02 ; attendu -0.030 (0.088) ; z  0.16 ; p normale 0.436, exacte 0.414, mélange 0.450
+   PME        + les voisines (SLX)   indice -0.13 ; attendu -0.038 (0.089) ; z -1.04 ; p normale 0.851, exacte 0.854, mélange 0.906
+   industrie  constante              indice  0.43 ; attendu -0.021 (0.090) ; z  4.95 ; p normale 0.000, exacte 0.000, mélange 0.000
+   industrie  + urbanisation         indice  0.46 ; attendu -0.023 (0.090) ; z  5.41 ; p normale 0.000, exacte 0.000, mélange 0.000
+   industrie  + analphabétisme       indice  0.23 ; attendu -0.030 (0.088) ; z  2.90 ; p normale 0.002, exacte 0.004, mélange 0.005
+   industrie  + les voisines (SLX)   indice  0.18 ; attendu -0.038 (0.089) ; z  2.45 ; p normale 0.007, exacte 0.011, mélange 0.018
+   eau        constante              indice  0.24 ; attendu -0.021 (0.090) ; z  2.89 ; p normale 0.002, exacte 0.004, mélange 0.004
+   eau        + urbanisation         indice  0.21 ; attendu -0.023 (0.090) ; z  2.61 ; p normale 0.005, exacte 0.008, mélange 0.009
+   eau        + analphabétisme       indice  0.21 ; attendu -0.030 (0.088) ; z  2.77 ; p normale 0.003, exacte 0.006, mélange 0.007
+   eau        + les voisines (SLX)   indice  0.17 ; attendu -0.038 (0.089) ; z  2.31 ; p normale 0.010, exacte 0.016, mélange 0.027
+
+3. La valeur attendue baisse quand le modèle grossit
+    0 variables en taches : attendu -0.021, écart-type 0.090 (naïf : -0.021)
+    2 variables en taches : attendu -0.039, écart-type 0.088 (naïf : -0.021)
+    5 variables en taches : attendu -0.063, écart-type 0.084 (naïf : -0.021)
+   10 variables en taches : attendu -0.097, écart-type 0.078 (naïf : -0.021)
+
+4. Fausses alertes à 5 %, sans dépendance, 20 000 cartes
+   chocs de loi normale                          2 variables : exact 4.8 %, naïf 4.4 % ; 10 variables : exact 5.1 %, naïf 0.6 %
+   chocs de loi très irrégulière (log-normale)   2 variables : exact 4.3 %, naïf 4.0 % ; 10 variables : exact 4.7 %, naïf 0.6 %
+   chocs de loi petites wilayas agitées          2 variables : exact 10.5 %, naïf 9.8 % ; 10 variables : exact 15.1 %, naïf 3.9 %
+   chocs de loi un quart de la carte agité       2 variables : exact 16.0 %, naïf 15.3 % ; 10 variables : exact 18.5 %, naïf 6.5 %
+
+5. Que voit le détecteur ? Part des cartes où p < 5 %, modèle avec les deux variables, 10 000 cartes
+   rien                                 5 % ; indice médian -0.03
+   erreurs dépendantes, 0,3            37 % ; indice médian 0.09
+   erreurs dépendantes, 0,5            73 % ; indice médian 0.20
+   erreurs dépendantes, 0,8            98 % ; indice médian 0.45
+   influence, 0,5 (SAR)                73 % ; indice médian 0.19
+   effet direct des voisines (SLX)      4 % ; indice médian -0.03
+   variable oubliée, en taches         61 % ; indice médian 0.15
+   variable oubliée, sans tache         5 % ; indice médian -0.04
+   courbe prise pour une droite        14 % ; indice médian 0.04
+   opposition entre voisins, -0,5       0 % ; indice médian -0.18
+
+6. Après un SAR, l'indice ordinaire est trompé : cartes SAR (rho = 0,5), résidus du SAR estimé
+   indice : moyenne -0.009, écart-type 0.059 ; formule ordinaire : -0.030 et 0.088 ; fausses alertes 1.9 % à droite, 0.2 % à gauche
+   Loi refaite par simulation, pour nos trois études :
+   PME        rho 0.25 ; indice -0.106 ; z ordinaire -0.86 ; p refaite 0.98
+   industrie  rho 0.53 ; indice -0.055 ; z ordinaire -0.28 ; p refaite 0.83
+   eau        rho 0.41 ; indice -0.010 ; z ordinaire 0.22 ; p refaite 0.68
+   un SAR avec en plus des erreurs dépendantes (0,5) : le test ordinaire le voit dans 20 % des cartes, le test refait dans 36 %
+
+7. Où est la fumée ? Emploi industriel, modèle avec les deux variables
+   contributions les plus fortes : Tipaza 1.74, Alger 1.18, Adrar 1.16, Blida 0.93, Ouargla 0.93, Ghardaia 0.85 ; somme / 48 = 0.226
+   les plus négatives : Tindouf -1.43, Constantine -0.95, El Bayadh -0.17, Médea -0.17
+   les 10 plus fortes font 89 % du total
+
+8. Pourquoi l'effet direct est-il invisible ? Une fois X retiré, il ne reste de WX que 0.43 écart-type de choc (indice 0.00), contre 0.97 pour la variable oubliée
