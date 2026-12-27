@@ -113,7 +113,7 @@ def apa(k):
     if "journal" in f:
         q = f"{f['title']}. *{f['journal']}*" + (f", *{f['volume']}*" if "volume" in f else "") + (f"({f['number']})" if "number" in f else "") + (f", {f['pages']}" if "pages" in f else "")
     else: q = f"*{f['title']}*. {f['publisher']}"
-    return f"{au} ({f['year']}). {q}. <https://doi.org/{f['doi']}>".replace(". . ", ". ").replace("?.", "?").replace("?*. ", "?* ")
+    return f"{au} ({f['year']}). {q}. <{'https://doi.org/' + f['doi'] if 'doi' in f else f['url']}>".replace(". . ", ". ").replace("?.", "?").replace("?*. ", "?* ")
 ecrire("bibliographie.qmd", re.sub(r"@@(\w+)@@", lambda m: apa(m[1]), s))
 (R / "_variables.yml").write_text(f"""chiffres: "{len(B)} bibliothèques, {len(V)} volumes et {chapitres(V)} chapitres"\nnref: "{len(E)}"\nautres: "{chapitres(V) - 1}"\n""", encoding="utf8")
 print(f"Registre correct : {len(V)} volumes, {chapitres(V)} chapitres, {len(E)} références.")

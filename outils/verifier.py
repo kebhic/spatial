@@ -30,6 +30,7 @@ if "--web" in sys.argv:
     n = lambda s: re.sub(r"\W", "", s).lower()
     for k, c in re.findall(r"@\w+\{(\w+),(.*?)\n\}", (R / "bibliographie/references.bib").read_text(encoding="utf8"), re.S):
         g = lambda x: re.search(rf"  {x} = \{{+(.*?)\}}+,?\n", c + "\n")[1]
+        if "  doi = " not in c: continue                # pas de DOI : la notice ne se contrôle pas chez Crossref
         for essai in range(6):                     # Crossref limite le rythme des demandes
             try: j = json.load(urllib.request.urlopen("https://api.crossref.org/works/" + g("doi"), timeout=30))["message"]; break
             except urllib.error.URLError: time.sleep(5)

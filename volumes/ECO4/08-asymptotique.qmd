@@ -1,0 +1,389 @@
+---
+title: "Propriétés asymptotiques"
+subtitle: "Estimer un modèle spatial, chapitre 8"
+description: "Que veut dire « une grande carte » ? Zoomer n'est pas marcher, et trop de voisins font taire la carte."
+author: "Hicham Kebieche"
+date: 2026-12-27
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO4-08-asymptotique.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez dire si plus de données vous apprendront vraiment plus de choses, et reconnaître une carte où aucune méthode ne peut marcher.
+
+**Il faut savoir** ce que sont le signal et la carte ([chapitre 2](02-vraisemblance.qmd)) et l'effectif équivalent ([ECO1, chapitre 1](../ECO1/01-moindres-carres.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO4-08-asymptotique.pdf) et [le diaporama](../../telechargements/ECO4-08-diaporama.pdf).
+:::
+:::
+
+## L'intuition : zoomer ou marcher
+
+Vous photographiez une forêt pour connaître la taille moyenne de ses arbres. Votre photo n'est pas assez précise. Vous avez deux solutions.
+
+**Zoomer.** Vous prenez une photo plus nette du même endroit. Vous voyez mieux chaque feuille. Mais vous voyez toujours **les mêmes arbres**.
+
+**Marcher.** Vous avancez, et vous photographiez d'autres arbres. Vous apprenez quelque chose de nouveau.
+
+Les deux solutions donnent plus de pixels. Une seule donne plus d'arbres.
+
+En économie, passer de 48 wilayas à 1 541 communes, c'est **zoomer** : c'est le même pays. Ajouter la Tunisie et le Maroc, c'est **marcher**. Les formules des chapitres précédents disent « sur une grande carte ». Elles pensent presque toujours à la marche.
+
+## Les définitions
+
+Un estimateur est **convergent** (*consistent*) s'il s'approche de la vraie valeur quand le nombre $n$ de territoires grandit. Mais une carte peut grandir de deux façons.
+
+::: {#def-croissant}
+## Domaine croissant
+
+Le **domaine est croissant** (*increasing domain*) quand on ajoute de nouveaux lieux, toujours plus loin, sans rapprocher les anciens.
+:::
+
+::: {#def-zoom}
+## Domaine fixe
+
+Le **domaine est fixe** (*infill*) quand on ajoute des lieux **entre** les anciens. Les distances diminuent, le pays ne change pas.
+:::
+
+Il y a une troisième façon de grandir, propre aux modèles spatiaux : le nombre de voisins peut grandir aussi.
+
+::: {#def-voisins}
+## Nombre de voisins
+
+On note $h$ le nombre de voisins d'un territoire. Il peut rester **fixe**, comme pour des frontières, ou **grandir avec $n$**, comme pour une matrice où tout le monde est voisin.
+:::
+
+## À la main
+
+### Tout le monde est voisin de tout le monde
+
+Quatre villages donnent $y = (5, 1, 3, 3)$. Chacun est voisin des trois autres. Les moyennes des voisins sont
+$$
+Wy = \bigl(\tfrac73, \tfrac{11}{3}, 3, 3\bigr) .
+$$
+
+Retirons les moyennes, comme le fait toute régression avec une constante :
+
+| | A | B | C | D |
+|:-----|--:|--:|--:|--:|
+| Écart de $y$ | 2 | −2 | 0 | 0 |
+| Écart de $Wy$ | $-\tfrac23$ | $+\tfrac23$ | 0 | 0 |
+
+: Un village et la moyenne de tous les autres. Exemple inventé {#tbl-complet}
+
+**La seconde ligne est toujours la première, divisée par −3.** C'est vrai pour n'importe quels nombres : si A est au-dessus de la moyenne, les autres sont en dessous. $Wy$ ne contient donc aucune information nouvelle. On ne peut pas estimer $\rho$, même avec les meilleures données du monde.
+
+### La capitale voisine de tous
+
+Une capitale a tous les villages pour voisins, et chaque village n'a que la capitale. Il n'y a pas de variable, et $\rho = 0{,}5$. Avec beaucoup de villages, la moyenne de leurs chocs est presque nulle. Notons $c$ la capitale et $v$ la moyenne des villages :
+$$
+c = 0{,}5\,v + \varepsilon_c, \qquad v = 0{,}5\,c .
+$$
+On remplace : $c = 0{,}25\,c + \varepsilon_c$, donc $c = \tfrac43\varepsilon_c$ et $v = \tfrac23\varepsilon_c$.
+
+**La moyenne du pays dépend d'un seul choc.** Sa variance est $\bigl(\tfrac23\bigr)^2 = 0{,}44$, avec cent villages ou avec un million. Ajouter des villages n'apprend rien.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Ce qui est toujours vrai
+
+::: {#prp-zoom}
+## Zoomer ne suffit pas
+
+Des mesures de même variance $\sigma^2$ ont une corrélation qui dépend de la distance. La variance de leur moyenne est $\sigma^2\,\bar r$, où $\bar r$ est la corrélation **moyenne** de tous les couples, chacun compté aussi avec lui-même. Si l'on zoome, $\bar r$ tend vers la corrélation moyenne de deux points pris au hasard dans la région. Si les corrélations sont positives, cette limite **n'est pas nulle**.
+:::
+
+::: {.proof}
+La variance d'une moyenne est la moyenne des covariances :
+$$
+\operatorname{Var}(\bar y) = \frac{\sigma^2}{n^2}\sum_i\sum_jr_{ij} .
+$$
+Quand les points remplissent la région, cette moyenne devient la moyenne sur tous les couples de points de la région. Une moyenne de nombres positifs est positive.
+:::
+
+@lahiri1996 démontre un résultat plus général : en domaine fixe, et sous des conditions courantes, les moindres carrés d'une régression spatiale ne convergent pas vers la vraie valeur.
+
+::: {#prp-vitesse}
+## La carte s'épuise quand les voisins sont nombreux
+
+Supposons $W$ symétrique : chaque territoire a $h$ voisins, avec un poids $\tfrac1h$. Alors l'information de la carte vérifie
+$$
+I_C \leq \frac{2}{(1 - |\rho|)^2}\cdot\frac{n}{h} .
+$$
+:::
+
+::: {.proof}
+$A = W(I - \rho W)^{-1}$ est symétrique, et ses valeurs propres sont $\dfrac{\omega_i}{1 - \rho\omega_i}$, avec $|\omega_i| \leq 1$. Donc
+$$
+I_C \leq \operatorname{tr}(A^2) + \operatorname{tr}(A'A) = 2\sum_i\frac{\omega_i^2}{(1 - \rho\omega_i)^2} \leq \frac{2}{(1 - |\rho|)^2}\sum_i\omega_i^2 .
+$$
+Enfin, $\sum_i\omega_i^2 = \operatorname{tr}(W^2) = \sum_{i,j}w_{ij}^2 = nh \times \dfrac{1}{h^2} = \dfrac nh$.
+:::
+
+Ce qui compte n'est donc pas $n$, mais $\dfrac nh$. Trois cas se présentent.
+
+| Voisins | Exemple | $n/h$ | Marge de $\hat\rho$ par la carte |
+|:----|:-------|:--|:-----|
+| $h$ fixe | Frontières | grandit comme $n$ | divisée par 2 si $n$ est multiplié par 4 |
+| $h$ grandit lentement | Un nombre de voisins égal à la racine de $n$ | grandit lentement | baisse, mais plus lentement |
+| $h$ grandit comme $n$ | Distance inverse sans limite | reste bornée | **ne baisse plus** |
+
+: Trois façons de grandir {#tbl-trois}
+
+@lee2004 a établi ces vitesses pour la vraisemblance. Le signal peut aider aussi, mais il s'affaiblit de la même façon : la moyenne d'un grand nombre de voisins varie peu d'un lieu à l'autre.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+::: {#prp-complet}
+## Une carte complète ne dit rien
+
+Si chacun est voisin de tous les autres avec un poids $\frac{1}{n-1}$, et si le modèle a une constante, alors $MWy = -\dfrac{1}{n-1}My$. L'influence $\rho$ **n'est pas identifiée**.
+:::
+
+::: {.proof}
+$W = \dfrac{1}{n-1}(\mathbf 1\mathbf 1' - I)$, et $M\mathbf 1 = 0$. Donc $MW = -\dfrac{1}{n-1}M$. Le modèle devient $\bigl(1 + \tfrac{\rho}{n-1}\bigr)My = M\varepsilon$ : changer $\rho$ ou changer $\sigma$ a exactement le même effet sur $My$.
+:::
+
+### La liste de contrôle
+
+Pour que la vraisemblance soit convergente et de loi presque normale, on demande en général quatre choses. Nous les admettons ; les démonstrations sont dans @lee2004 et, pour les outils, dans @kelejian2001 et @jenish2009.
+
+1. **Marcher** : de nouveaux lieux, pas les mêmes de plus près.
+2. **Peu de voisins** : $h$ petit devant $n$.
+3. **Pas de superstar** : aucune ville n'a une influence sans limite sur tout le pays. En termes techniques, les sommes des colonnes de $W$ restent bornées.
+4. **Une influence sous 1** : $|\rho| < 1$, pour que les chocs s'éteignent.
+
+La capitale voisine de tous casse la condition 3. La carte complète casse la condition 2. Les communes d'un même pays cassent souvent la condition 1.
+
+## Application
+
+### Le même pays, de plus près
+
+Prenons un carré de 1 000 km de côté, et un phénomène dont la ressemblance baisse avec la distance : $r = e^{-d/150}$, avec $d$ en kilomètres. On veut sa moyenne.
+
+| | 16 points | 64 | 256 | 1 024 | 2 500 |
+|:------|--:|--:|--:|--:|--:|
+| **Zoomer** : vraie marge | 0,349 | 0,313 | 0,307 | 0,306 | **0,306** |
+| Zoomer : avis indépendants | 8 | 10 | 11 | 11 | **11** |
+| **Marcher** : vraie marge | 0,349 | 0,188 | 0,098 | 0,050 | **0,032** |
+| Marcher : avis indépendants | 8 | 28 | 105 | 405 | **976** |
+
+: La marge de la moyenne, en écarts-types. Zoomer : 1 000 km de côté, de plus en plus de points. Marcher : un point tous les 250 km, un carré de plus en plus grand. Calcul exact {#tbl-zoom}
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Zoomer ou marcher : la vraie marge de la moyenne, et celle que la formule ordinaire annonce.](../../images/eco4-zoom.svg){#fig-zoom fig-alt="Deux dessins. Quand on zoome, la vraie marge reste à 0,31 alors que la marge annoncée tombe vers 0,02. Quand on marche, les deux baissent ensemble."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Zoomer ou marcher : la vraie marge de la moyenne, et celle que la formule ordinaire annonce.](../../images/eco4-zoom.pdf){#fig-zoom width=92%}
+:::
+
+**Avec 2 500 points au lieu de 256, zoomer n'apporte presque rien.** On a toujours 11 avis. Mais la formule ordinaire annonce une marge de 0,02, environ seize fois trop petite. Elle croit que chaque point est nouveau.
+
+### Zoomer change aussi l'influence
+
+Prenons le même phénomène, et mesurons-le avec des mailles de plus en plus fines. À chaque fois, on estime un SAR entre cases voisines.
+
+| Côté d'une case | Nombre de cases | $\hat\rho$ médian |
+|--:|--:|--:|
+| 250 km | 16 | 0,10 |
+| 125 km | 64 | 0,53 |
+| 62,5 km | 256 | 0,78 |
+| 40 km | 625 | 0,87 |
+
+: Un seul phénomène, quatre influences. Données simulées {#tbl-maille}
+
+**Le phénomène n'a pas changé. L'influence estimée, si.** Deux cases voisines de 40 km sont presque au même endroit : elles se ressemblent beaucoup. Donc notre $\hat\rho = 0{,}52$ pour l'emploi industriel vaut pour les **wilayas**. Il ne dit rien des communes.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+### Combien de voisins pour nos wilayas ?
+
+Gardons les 48 wilayas et le modèle de l'industrie, avec $\rho = 0{,}5$. Changeons seulement le nombre $k$ de voisins : les $k$ chefs-lieux les plus proches.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Les voisins de Béjaïa : les 4 plus proches, puis les 24 plus proches.](../../images/eco4-voisins.svg){#fig-voisins fig-alt="Deux cartes. À gauche, quatre wilayas autour de Béjaïa sont colorées. À droite, la moitié des wilayas du pays le sont, tout le Nord-Est et le Centre."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Les voisins de Béjaïa : les 4 plus proches, puis les 24 plus proches.](../../images/eco4-voisins.pdf){#fig-voisins width=92%}
+:::
+
+| $k$ | Marge théorique | $\hat\rho$ médian | Dispersion | Au bord | Données réelles |
+|--:|--:|--:|--:|--:|--:|
+| 2 | 0,10 | 0,47 | 0,11 | 0 % | 0,15 |
+| 4 | 0,13 | 0,45 | 0,15 | 0 % | 0,38 |
+| 8 | 0,17 | 0,38 | 0,23 | 0 % | 0,47 |
+| 16 | 0,23 | **0,23** | 0,43 | 3 % | 0,47 |
+| 24 | 0,28 | **−0,01** | 0,69 | 15 % | 0,49 |
+| 40 | 0,34 | −0,99 | 0,00 | 79 % | −0,44 |
+| 47 | 0,35 | **−0,99** | 0,00 | **100 %** | −0,99 |
+
+: 4 000 cartes simulées, vraie valeur 0,5. « Au bord » : l'estimation touche la limite du domaine essayé, de −0,995 à 0,995 {#tbl-k}
+
+Avec 4 voisins, la vraisemblance travaille assez bien. Avec 16, elle est très dispersée et tirée vers le bas. Avec 47, la carte est complète : **le logiciel donne toujours −0,99**, la limite du domaine. Ce nombre n'est pas un résultat. C'est la @prp-complet.
+
+**Regardez aussi la marge théorique.** Avec 47 voisins, elle annonce 0,35, comme si l'on savait quelque chose. La formule du chapitre 2 néglige la constante, et ici la constante prend tout.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Ajoutez des voisins. Regardez la carte se remplir, et les estimations se perdre.
+
+```{=html}
+<section class="atelier" aria-label="Le nombre de voisins et la vraisemblance">
+<div class="at-reg">
+<div><label for="ga-k">Nombre de voisins : <output id="ga-ko" for="ga-k">4</output></label><input type="range" id="ga-k" min="0" max="11" step="1" value="3"></div>
+<div><label for="ga-r">Vraie influence ρ : <output id="ga-ro" for="ga-r">0,50</output></label><input type="range" id="ga-r" min="-0.5" max="0.8" step="0.1" value="0.5"></div>
+<div><label for="ga-w">Wilaya</label><select id="ga-w"></select></div>
+</div>
+<div class="at-boutons"><button type="button" id="ga-go">Tirer 300 cartes</button></div>
+<svg id="ga-svg" role="img" aria-label="Carte des 48 wilayas : voisines de la wilaya choisie."></svg>
+<ul class="no-leg"><li><i style="background:var(--c4)"></i>wilaya choisie</li><li><i style="background:var(--c2)"></i>ses voisines</li></ul>
+<svg id="ga-h" viewBox="0 0 540 180" role="img" aria-label="Répartition des estimations de l’influence."></svg>
+<ul class="no-leg"><li><i style="background:var(--c2)"></i>300 estimations</li><li><i style="background:var(--choc)"></i>vraie valeur</li></ul>
+<p class="at-dit" id="ga-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco4-08.js" defer></script>
+```
+
+La variable est l'urbanisation de 2008, centrée et réduite, avec $\beta = 1$. Les chocs sont simulés, de variance 1.
+:::
+
+## Les pièges
+
+### Trois façons de grandir, trois vitesses
+
+| | $n$ | $\hat\rho$ moyen | Dispersion | Intervalles justes |
+|:--------|--:|--:|--:|--:|
+| **4 voisins**, damier | 100 | 0,472 | 0,095 | 92 % |
+| | 400 | 0,494 | 0,047 | 95 % |
+| | 1 600 | 0,499 | **0,023** | 95 % |
+| **Racine de $n$** : 14 voisins | 200 | 0,456 | 0,108 | 89 % |
+| 28 voisins | 800 | 0,482 | **0,072** | 93 % |
+| **40 % de la carte** : 20 voisins | 50 | 0,098 | 0,445 | 65 % |
+| 80 voisins | 200 | 0,252 | 0,342 | 74 % |
+| 320 voisins | 800 | 0,224 | **0,376** | 74 % |
+
+: La vraie influence est 0,5, avec $\beta = \sigma = 1$. Données simulées {#tbl-vitesses}
+
+Avec 4 voisins, la règle classique tient : quatre fois plus de territoires, **deux fois** moins d'erreur. Avec la racine de $n$, quatre fois plus de territoires divisent l'erreur par 1,5 seulement. Avec 40 % de la carte, 800 territoires ne font **pas mieux** que 200.
+
+### La superstar
+
+Refaisons le calcul avec la capitale voisine de tous.
+
+| Territoires | Marge annoncée | Vraie dispersion | $\hat\rho$ moyen | Intervalles justes |
+|--:|--:|--:|--:|--:|
+| 50 | 0,103 | 0,191 | 0,21 | 40 % |
+| 200 | 0,053 | 0,161 | 0,04 | 0 % |
+| 800 | **0,026** | **0,153** | −0,02 | **0 %** |
+
+: Une étoile, vraie influence 0,5. Données simulées {#tbl-etoile}
+
+**Plus on a de données, plus on se trompe avec assurance.** Tous les villages ont le même voisin. La constante du modèle absorbe donc l'effet de la capitale, et il ne reste presque rien pour estimer $\rho$. La formule de la marge, elle, ne le sait pas.
+
+Les vraies cartes ressemblent parfois à cela : des réseaux de transport centrés sur Alger, des flux financiers, des migrations vers une métropole.
+
+### « J'ai 1 541 communes, donc c'est précis »
+
+Si les communes étaient de **nouvelles** wilayas, l'écart-type de l'influence industrielle passerait de 0,14 à 0,024. Pour une marge à 95 % de 0,10, il faudrait 336 territoires de ce genre, et 558 pour les PME.
+
+Mais les communes découpent le même pays. Si leurs chocs se ressemblent à courte distance, le vrai gain est plus petit, et l'influence mesurée n'est plus la même (@tbl-maille). **Il faut mesurer la ressemblance des résidus avant d'annoncer une précision.**
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les calculs exacts et les simulations. Il réutilise les données et la vraisemblance du chapitre 5.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco4-08-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco4-08-r.qmd >}}
+
+:::
+
+Une matrice des plus proches voisins n'est pas symétrique : ses valeurs propres peuvent être complexes. Le programme Python prend leur module dans le déterminant ; `spatialreg::lagsarlm` le fait aussi. Les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** « Asymptotique » veut dire : si l'on avait beaucoup plus de données **du même genre**. La précision dépend du nombre d'avis indépendants, pas du nombre de lignes du fichier.
+
+**Sens économique.** Acheter des données plus fines coûte cher. La question à poser est simple : vont-elles montrer d'**autres** situations, ou les mêmes de plus près ? Pour mesurer l'effet d'une politique nationale, ajouter des années ou des pays apprend parfois plus que d'ajouter des communes.
+
+**Ce que l'on ne peut pas conclure.** Zoomer n'est pas inutile. Des communes permettent de voir des mécanismes locaux, comme un trajet quotidien vers le travail. Elles changent la question, et pas seulement la précision.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- La liste de contrôle est simplifiée, et ses démonstrations sont admises.
+- La @prp-vitesse suppose une matrice symétrique, et ne donne qu'un maximum.
+- Le phénomène du @tbl-zoom est inventé. La portée de 150 km n'est pas mesurée sur l'Algérie.
+- Les nombres de territoires annoncés supposent une carte et un signal du même genre que les nôtres.
+- Les propriétés asymptotiques ne disent pas à partir de **quel** $n$ elles sont utiles. Seule une simulation le dit.
+
+## Exercices
+
+{{< include exercices/_08.qmd >}}
+
+## Pour aller plus loin
+
+@lee2004 est la référence pour la vraisemblance d'un SAR. Il montre que la vitesse dépend du nombre de voisins. @kelejian2001 et @jenish2009 donnent des théorèmes de limite pour des données spatiales. @lahiri1996 étudie le domaine fixe.
+
+La théorie dit ce qui se passe quand $n$ est grand. Pour 48 wilayas, elle ne tranche pas. Il faut comparer les méthodes sur notre carte, avec un protocole honnête. C'est le sujet du chapitre 9.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. **Zoomer** montre les mêmes arbres. **Marcher** en montre d'autres.
+2. La précision vient du nombre d'avis indépendants, pas du nombre de lignes.
+3. L'influence $\rho$ dépend du découpage. Celle des wilayas n'est pas celle des communes.
+4. Ce qui compte pour la carte, c'est $n/h$. Trop de voisins la font taire.
+5. Si tout le monde est voisin de tout le monde, $\rho$ n'est pas identifiée. Le logiciel donne quand même un nombre.
+6. Une capitale voisine de tous rend les intervalles faux, et de plus en plus sûrs d'eux.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
