@@ -1,0 +1,123 @@
+### Exercices fondamentaux {.unnumbered}
+
+**Exercice 1.** La vraie valeur est 0,4. Une méthode donne, en quatre essais : 0,2 ; 0,3 ; 0,3 ; 0,4. (a) Calculez la moyenne et le biais. (b) Calculez l'erreur quadratique moyenne. (c) Vérifiez la @prp-eqm. (d) Une autre méthode n'a aucun biais, et une dispersion de 0,2. Laquelle préférez-vous ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 1"}
+(a) La moyenne est 0,3. Le biais est −0,1.
+
+(b) $\dfrac{0{,}04 + 0{,}01 + 0{,}01 + 0}{4} = 0{,}015$.
+
+(c) Le carré de la dispersion est $\dfrac{0{,}01 + 0 + 0 + 0{,}01}{4} = 0{,}005$. Et $0{,}1^2 + 0{,}005 = 0{,}015$.
+
+(d) La première : la racine de son erreur est 0,12, contre 0,20.
+:::
+
+**Exercice 2.** Un article annonce, avec 200 essais : « Notre intervalle à 95 % est juste dans 93 % des cas, donc notre méthode est imparfaite. » (a) Calculez la marge à 95 % de ce pourcentage, si la vraie couverture est de 95 %. (b) La conclusion est-elle fondée ? (c) Combien d'essais faut-il pour une marge de 0,5 point ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 2"}
+(a) $1{,}96\sqrt{0{,}95 \times 0{,}05/200} = 0{,}030$, soit 3 points.
+
+(b) Non. 93 % est à deux points de 95 %, moins que la marge.
+
+(c) $R = 0{,}95 \times 0{,}05 \times (1{,}96/0{,}005)^2 \approx 7\,300$.
+:::
+
+**Exercice 3.** Vrai ou faux ? Justifiez.
+
+(a) La méthode sans biais est toujours la meilleure.
+(b) Une simulation prouve qu'une méthode marche.
+(c) Donner les mêmes cartes à toutes les méthodes est injuste, car leurs erreurs sont liées.
+(d) La correction par simulation protège contre un mauvais modèle.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 3"}
+(a) **Faux.** La vraisemblance est biaisée, et elle a la plus petite erreur dans le @tbl-avec.
+
+(b) **Faux.** Elle montre ce qui se passe dans les mondes essayés.
+
+(c) **Faux.** C'est l'inverse : ce lien rend la comparaison plus précise (@prp-paires).
+
+(d) **Faux.** Elle suppose que le SAR est vrai.
+:::
+
+### Exercices intermédiaires {.unnumbered}
+
+**Exercice 4.** Votre étude donne $\hat\rho = 0{,}43$, avec 48 territoires. La simulation donne ces bornes :
+
+| Vraie valeur $r$ | $q_{2{,}5}$ | Médiane | $q_{97{,}5}$ |
+|--:|--:|--:|--:|
+| 0 | −0,46 | −0,06 | 0,30 |
+| 0,2 | −0,26 | 0,13 | 0,45 |
+| 0,5 | 0,08 | 0,43 | 0,67 |
+| 0,8 | 0,52 | 0,75 | 0,88 |
+
+: Bornes d'un modèle inventé
+
+(a) Quelle est l'estimation corrigée ? (b) Parmi les quatre valeurs, lesquelles sont dans l'intervalle corrigé ? (c) Peut-on écarter une influence nulle ? (d) Pourquoi les bornes se resserrent-elles vers le haut ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 4"}
+(a) **0,5** : c'est la valeur dont la médiane est 0,43.
+
+(b) 0,2 (car $-0{,}26 \leq 0{,}43 \leq 0{,}45$) et 0,5. Pas 0, car $0{,}43 > 0{,}30$. Pas 0,8, car $0{,}43 < 0{,}52$.
+
+(c) Oui, au seuil de 5 %, **si** le modèle est un SAR.
+
+(d) Une influence forte laisse plus de traces sur la carte, donc plus d'information. Et les réponses ne peuvent pas dépasser 1.
+:::
+
+**Exercice 5.** Une clé se trompe dans 24 % des cas, l'autre dans 55 % (monde « cause cachée », 48 wilayas). (a) Si les deux erreurs étaient indépendantes, quelle part ouvrirait le coffre ? (b) On observe 17 %. Pourquoi plus ? (c) Dans quel cas les deux clés ne servent-elles à rien ? (d) Citez un prix à payer.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 5"}
+(a) $0{,}24 \times 0{,}55 = 0{,}13$, soit 13 %.
+
+(b) Les deux méthodes reçoivent la même carte. Une carte trompeuse trompe souvent les deux.
+
+(c) Si les deux méthodes ont la même faiblesse, ou si le monde contient les deux défauts à la fois : on passe à 44 %.
+
+(d) On manque plus de vraies influences : 38 % de détection, contre 61 % pour les instruments seuls.
+:::
+
+**Exercice 6.** Écrivez le plan d'une simulation qui répond à cette question : « Avec les 1 541 communes, faut-il préférer les moments à la vraisemblance ? » Donnez le but, trois mondes, la cible, les méthodes, les mesures et le nombre d'essais.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 6"}
+**But.** Comparer précision, couverture et temps de calcul sur la vraie carte des communes.
+
+**Mondes.** Un SAR à chocs égaux. Un SAR où les petites communes sont plus agitées. Une cause cachée, sans influence : ce monde est là pour voir les méthodes échouer.
+
+**Cible.** L'influence $\rho$.
+
+**Méthodes.** Vraisemblance, moments, moments robustes. Les mêmes cartes pour les trois.
+
+**Mesures.** Erreur médiane, couverture, fausses alertes, secondes par carte. On compte aussi les échecs du programme.
+
+**Essais.** 2 000 par monde : la marge d'une couverture est alors de 1 point.
+:::
+
+### Exercices avancés {.unnumbered}
+
+**Exercice 7 (démonstration).** On compare deux méthodes sur $R$ cartes. Leurs erreurs ont la même variance $v$ et une corrélation $c$. (a) Donnez la variance de la différence des moyennes, avec les mêmes cartes, puis avec des cartes différentes. (b) Combien de fois plus d'essais faut-il dans le second cas ? (c) Calculez pour $c = 0{,}28$, notre cas, et pour $c = 0{,}9$. (d) Quand les mêmes cartes seraient-elles un mauvais choix ?
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 7"}
+(a) $\dfrac{2v(1 - c)}{R}$ et $\dfrac{2v}{R}$.
+
+(b) $\dfrac{1}{1 - c}$ fois plus.
+
+(c) 1,4 fois et 10 fois.
+
+(d) Si $c$ était négatif : une carte bonne pour l'une serait mauvaise pour l'autre. C'est rare.
+:::
+
+**Exercice 8 (recherche).** Un collègue écrit : « L'influence entre wilayas est de 0,52, significative au seuil de 1 %. Il faut donc créer une zone industrielle à Sétif, qui entraînera Béjaïa. » Écrivez votre rapport, en utilisant les neuf chapitres du volume.
+
+::: {.callout-tip collapse="true" title="Corrigé de l'exercice 8"}
+**Le nombre.** Avec 48 wilayas, la vraisemblance est tirée vers le bas. Corrigée, elle donne 0,59, mais l'intervalle va de 0,28 à 0,84. On ne connaît pas l'influence avec précision.
+
+**Le modèle.** La vraisemblance voit une influence dans 53 % des cartes où il n'y a qu'une cause cachée, et dans 38 % de celles où il n'y a qu'un effet direct. Le résultat ne prouve donc pas une influence. Les instruments donnent 1,08, une valeur impossible.
+
+**La règle des deux clés.** Le coffre s'ouvre de justesse. Une influence est possible, pas établie.
+
+**Le découpage.** Ce nombre vaut pour des wilayas. Il ne dit rien d'une zone de quelques kilomètres.
+
+**La décision.** Un nombre moyen pour tout le pays ne dit pas ce qui se passerait à Béjaïa. Il faut une étude du projet : fournisseurs, emplois, routes, et si possible la comparaison avec des zones déjà créées ailleurs.
+:::
+
+**Vérifier les corrigés.** Le fichier `volumes/ECO4/code/09-exercices.py` refait tous ces calculs.

@@ -1,0 +1,422 @@
+---
+title: "Simulations de Monte-Carlo : comparer les estimateurs"
+subtitle: "Estimer un modèle spatial, chapitre 9"
+description: "Un banc d'essai honnête : six méthodes, huit mondes, les mêmes cartes pour toutes. Personne ne gagne partout."
+author: "Hicham Kebieche"
+date: 2026-12-27
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO4-09-monte-carlo.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez construire une simulation honnête, choisir une méthode pour votre carte, et corriger une estimation faite sur 48 territoires.
+
+**Il faut savoir** ce que font la vraisemblance ([chapitre 2](02-vraisemblance.qmd)), les instruments ([chapitre 5](05-instruments.qmd)) et les moments ([chapitre 6](06-moments.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO4-09-monte-carlo.pdf) et [le diaporama](../../telechargements/ECO4-09-diaporama.pdf).
+:::
+:::
+
+## L'intuition : le simulateur de vol
+
+Un pilote n'apprend pas à gérer une panne avec de vrais passagers. Il va dans un **simulateur**. Là, on choisit la panne. On connaît la bonne réponse. Et l'on peut recommencer mille fois.
+
+Avec de vraies données, nous sommes en vol : nous ne connaissons pas la vraie influence. Avec une simulation, **c'est nous qui la fixons**. On fabrique une carte avec $\rho = 0{,}5$, on la donne à la méthode, et l'on regarde si elle trouve 0,5. Puis on recommence.
+
+Mais un simulateur peut mentir aussi. Si l'on n'essaie que le beau temps, tous les pilotes sont bons. Une simulation honnête essaie aussi les mondes où sa méthode préférée échoue.
+
+## Les définitions
+
+::: {#def-mc}
+## Simulation de Monte-Carlo
+
+Une **simulation de Monte-Carlo** fabrique un grand nombre $R$ d'échantillons à partir d'un modèle connu, applique une méthode à chacun, et étudie les $R$ réponses.
+:::
+
+::: {#def-mesures}
+## Biais, dispersion, erreur
+
+Soit $\hat\rho_1, \dots, \hat\rho_R$ les réponses, et $\rho$ la vraie valeur. Le **biais** est l'écart entre leur moyenne et $\rho$. La **dispersion** est leur écart-type. L'**erreur quadratique moyenne** (*mean squared error*) est la moyenne des $(\hat\rho_r - \rho)^2$.
+:::
+
+::: {#def-couverture}
+## Couverture et fausse alerte
+
+La **couverture** est la part des intervalles à 95 % qui contiennent la vraie valeur. Une **fausse alerte** est une influence déclarée alors qu'il n'y en a pas.
+:::
+
+Quand quelques réponses sont très grandes, la moyenne et l'écart-type deviennent trompeurs. C'est souvent le cas des instruments. Nous utilisons alors la **médiane** et l'erreur **médiane** : la moitié des réponses se trompent moins, la moitié plus.
+
+```{=latex}
+\needspace{22\baselineskip}
+```
+
+## À la main : deux tireurs
+
+La vraie valeur est 0,5. Deux méthodes font cinq essais. Les nombres sont **inventés**.
+
+| Essai | 1 | 2 | 3 | 4 | 5 | Moyenne |
+|:----|--:|--:|--:|--:|--:|--:|
+| Méthode A | 0,4 | 0,4 | 0,5 | 0,3 | 0,4 | 0,4 |
+| Méthode B | 0,2 | 0,8 | 0,5 | 0,9 | 0,1 | **0,5** |
+
+: Deux méthodes, cinq essais {#tbl-tireurs}
+
+**Méthode A.** Le biais est $0{,}4 - 0{,}5 = -0{,}1$. L'erreur quadratique est
+$$
+\frac{0{,}01 + 0{,}01 + 0 + 0{,}04 + 0{,}01}{5} = 0{,}014, \quad\text{de racine } 0{,}12 .
+$$
+
+**Méthode B.** Le biais est nul. L'erreur quadratique est
+$$
+\frac{0{,}09 + 0{,}09 + 0 + 0{,}16 + 0{,}16}{5} = 0{,}10, \quad\text{de racine } 0{,}32 .
+$$
+
+B vise juste **en moyenne**, mais chaque tir est loin. A vise un peu à côté, mais reste proche. Pour une seule étude, on préfère A. **Sans biais ne veut pas dire bon.**
+
+## Ce qui est toujours vrai
+
+::: {#prp-eqm}
+## L'erreur a deux morceaux
+
+L'erreur quadratique moyenne est le carré du biais, plus le carré de la dispersion.
+:::
+
+::: {.proof}
+Notons $m$ la moyenne des réponses. $\hat\rho_r - \rho = (\hat\rho_r - m) + (m - \rho)$. On élève au carré, et l'on fait la moyenne : le double produit disparaît, car la moyenne des $\hat\rho_r - m$ est nulle.
+:::
+
+Pour A : $0{,}1^2 + 0{,}063^2 = 0{,}014$.
+
+::: {#prp-essais}
+## Combien d'essais ?
+
+Un pourcentage $p$ calculé sur $R$ essais indépendants a un écart-type de $\sqrt{\dfrac{p(1-p)}{R}}$.
+:::
+
+::: {.proof}
+C'est l'écart-type d'une moyenne de $R$ variables indépendantes, qui valent 1 avec la probabilité $p$, et 0 sinon.
+:::
+
+Pour une couverture de 95 %, la marge est de 4,3 points avec 100 essais, de 1,4 avec 1 000, et de 0,4 avec 10 000. **Avec 100 essais, on ne distingue pas 95 % de 91 %.**
+
+::: {#prp-paires}
+## Les mêmes cartes pour tous
+
+Soit $a$ et $b$ les erreurs de deux méthodes. Si elles reçoivent les mêmes cartes, la variance de leur différence est
+$$
+\operatorname{Var}(a) + \operatorname{Var}(b) - 2\operatorname{Cov}(a, b) .
+$$
+Avec des cartes différentes, le dernier terme disparaît.
+:::
+
+::: {.proof}
+C'est la variance d'une différence. Des cartes tirées séparément ont une covariance nulle.
+:::
+
+Deux coureurs comparés le même jour, sur la même piste, sont mieux comparés que deux coureurs dont l'un a couru sous la pluie.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+::: {#prp-inversion}
+## Retourner la simulation
+
+Pour chaque valeur $r$, on simule la méthode, et l'on note $q_{2{,}5}(r)$ et $q_{97{,}5}(r)$, les bornes entre lesquelles tombent 95 % des réponses. On observe $\hat\rho$. L'ensemble des $r$ tels que $q_{2{,}5}(r) \leq \hat\rho \leq q_{97{,}5}(r)$ contient la vraie valeur dans **95 %** des cas, même sur une petite carte.
+:::
+
+::: {.proof}
+La vraie valeur $\rho$ est dans l'ensemble si et seulement si $\hat\rho$ tombe entre $q_{2{,}5}(\rho)$ et $q_{97{,}5}(\rho)$. Par construction, cela arrive dans 95 % des cas.
+:::
+
+Il faut que le modèle simulé soit le bon, avec les bonnes pentes et la bonne variance. En pratique, on les estime. @andrews1993 a construit des estimateurs et des intervalles exacts, de la même famille, pour des séries temporelles.
+
+## Le plan, écrit avant les résultats
+
+@morris2019 proposent un plan en cinq points. Voici le nôtre.
+
+| Question | Notre choix |
+|:-----|:------------|
+| **But** | Quelle méthode pour une carte de 48 wilayas ? |
+| **Mondes** | Quatre avec influence ($\rho = 0{,}5$), quatre sans |
+| **Cible** | L'influence $\rho$ |
+| **Méthodes** | Les six du volume, sur les mêmes cartes |
+| **Mesures** | Erreur médiane, couverture, fausses alertes |
+
+: Le plan de la simulation {#tbl-plan}
+
+Les six méthodes sont les moindres carrés, la vraisemblance, les instruments ($WX$, $W^2X$), les moments du chapitre 6, les moments robustes du chapitre 7, et la **vraisemblance prudente** : celle d'un modèle qui contient aussi $WX$, le SDM.
+
+Les pentes et la variance viennent de l'emploi industriel. Nous fabriquons 10 000 cartes par monde.
+
+## Application : le tournoi
+
+### Quand l'influence existe
+
+| Méthode | $\hat\rho$ médian | Erreur médiane | Couverture | La trouve |
+|:------|--:|--:|--:|--:|
+| Moindres carrés | 0,63 | 0,18 | 85 % | 81 % |
+| **Vraisemblance** | 0,43 | **0,11** | 91 % | 77 % |
+| Instruments | 0,61 | 0,20 | 93 % | 61 % |
+| Moments | 0,55 | 0,12 | 90 % | 86 % |
+| Moments robustes | 0,55 | 0,13 | 86 % | 87 % |
+| Vraisemblance prudente | 0,38 | 0,15 | 88 % | 55 % |
+
+: 48 wilayas, vraie influence 0,5. « La trouve » : part des cartes où l'influence est déclarée {#tbl-avec}
+
+La vraisemblance a la plus petite erreur, alors qu'elle est **biaisée** : elle ressemble à la méthode A. Les moments la suivent de près. Les instruments paient leur prix.
+
+Changeons maintenant de monde.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![L'erreur médiane de chaque méthode dans chaque monde. Plus la case est foncée, plus l'erreur est grande.](../../images/eco4-tournoi.svg){#fig-tournoi fig-alt="Un tableau de six méthodes et huit mondes. La vraisemblance a les plus petites erreurs dans les quatre mondes avec influence. Dans le monde de l’effet direct, seule la vraisemblance prudente garde une petite erreur. Dans le monde des deux, toutes les méthodes se trompent."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![L'erreur médiane de chaque méthode dans chaque monde. Plus la case est foncée, plus l'erreur est grande.](../../images/eco4-tournoi.pdf){#fig-tournoi width=98%}
+:::
+
+Dans les quatre mondes avec influence, la vraisemblance reste première. Même des chocs inégaux ne changent pas l'ordre. **Mais regardez les trois dernières colonnes.**
+
+### Quand l'influence n'existe pas
+
+| Fausses alertes, 48 wilayas | Rien | Cause cachée | Effet direct | Les deux |
+|:-------|--:|--:|--:|--:|
+| Moindres carrés | 14 % | 60 % | 45 % | 90 % |
+| Vraisemblance | 9 % | 53 % | 38 % | 87 % |
+| Instruments | **5 %** | 24 % | **77 %** | 82 % |
+| Moments | 9 % | 70 % | 66 % | 92 % |
+| Moments robustes | 12 % | 73 % | 63 % | 91 % |
+| Vraisemblance prudente | 11 % | 55 % | **10 %** | 52 % |
+| **Deux clés** | **1 %** | **17 %** | **1 %** | 44 % |
+
+: Part des cartes où l'on déclare une influence qui n'existe pas. On attend 5 % {#tbl-sans}
+
+**La championne du premier tableau se trompe souvent ici.** Avec une cause cachée, elle voit une influence une fois sur deux.
+
+Les instruments résistent mieux à la cause cachée, et pas du tout à l'effet direct. La vraisemblance prudente fait le contraire. D'où une idée : la règle des **deux clés**. Un coffre s'ouvre seulement avec deux clés différentes. On déclare une influence seulement si les instruments **et** la vraisemblance prudente la voient, avec le même signe.
+
+Avec 400 territoires, la règle est très nette :
+
+| Fausses alertes, 400 territoires | Rien | Cause cachée | Effet direct | Les deux |
+|:-------|--:|--:|--:|--:|
+| Vraisemblance | 6 % | 100 % | 88 % | 100 % |
+| Instruments | 5 % | 7 % | 100 % | 99 % |
+| Vraisemblance prudente | 6 % | 100 % | 5 % | 100 % |
+| **Deux clés** | **0 %** | **6 %** | **2 %** | **99 %** |
+
+: Les mêmes mondes sur un damier. Données simulées {#tbl-grand}
+
+Les deux clés ont un prix : avec 48 wilayas, elles trouvent une vraie influence 38 fois sur 100 seulement. Et elles ont une **limite** : si une cause cachée et un effet direct agissent ensemble, chacun trompe une clé, et le coffre s'ouvre. **Aucune méthode de ce volume ne résiste à ce monde.**
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+### Peut-on voir le monde sur la carte ?
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Trois mondes, les mêmes chocs. Une seule de ces cartes contient une influence.](../../images/eco4-mondes.svg){#fig-mondes fig-alt="Trois cartes simulées des 48 wilayas, qui se ressemblent beaucoup."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Trois mondes, les mêmes chocs. Une seule de ces cartes contient une influence.](../../images/eco4-mondes.pdf){#fig-mondes width=98%}
+:::
+
+Non. Les trois cartes viennent des **mêmes** chocs et des mêmes variables. À gauche, une influence. Au milieu, une cause cachée. À droite, un effet direct. L'œil ne les sépare pas, et les tests hésitent. Il faut une **théorie**, comme au [chapitre 10 d'ECO3](../ECO3/10-theorie.qmd).
+
+### Corriger la vraisemblance
+
+Sur 48 wilayas, la vraisemblance donne 0,43 au lieu de 0,50, et ses intervalles sont justes dans 91 % des cas. Nous savons maintenant le mesurer. **Donc nous savons le corriger**, avec la @prp-inversion.
+
+| Vraie influence | Ordinaire : médiane | Couverture | Corrigée : médiane | Couverture |
+|--:|--:|--:|--:|--:|
+| 0 | −0,06 | 92 % | 0,01 | **95 %** |
+| 0,3 | 0,23 | 91 % | 0,30 | **95 %** |
+| 0,5 | 0,43 | 91 % | 0,50 | **95 %** |
+| 0,7 | 0,64 | 91 % | 0,70 | **95 %** |
+
+: Contrôle sur 10 000 cartes nouvelles, 48 wilayas {#tbl-controle}
+
+Ce contrôle est favorable : les cartes nouvelles viennent du modèle qui a servi à corriger. Avec les courbes d'une **autre** étude, celle des PME, la couverture reste de 95 à 96 %. C'est rassurant.
+
+Voici nos trois études, corrigées.
+
+| | Vraisemblance | Intervalle ordinaire | **Corrigée** | Intervalle corrigé |
+|:-------|--:|:-:|--:|:-:|
+| Densité de PME | 0,25 | −0,09 à 0,59 | **0,32** | −0,07 à 0,66 |
+| Emploi industriel | 0,52 | 0,26 à 0,79 | **0,59** | 0,28 à 0,84 |
+| Crédits d'eau | 0,41 | 0,08 à 0,74 | **0,50** | 0,11 à 0,82 |
+
+: L'influence estimée, corrigée par simulation, **si le SAR est le bon modèle** {#tbl-corrige}
+
+La fin de cette légende est importante. La correction répare la **petite carte**. Elle ne répare pas un mauvais modèle.
+
+### Et les deux clés, sur nos données ?
+
+| | Instruments | Vraisemblance prudente | Deux clés |
+|:-------|--:|--:|:--|
+| Densité de PME | 1,18 (0,36) | −0,30 (0,22) | **Fermé** |
+| Emploi industriel | 1,08 (0,24) | 0,34 (0,17) | Ouvert, de justesse |
+| Crédits d'eau | 0,93 (0,31) | 0,39 (0,17) | Ouvert |
+
+: La règle des deux clés dans nos trois études {#tbl-cles}
+
+Pour les PME, l'influence n'est pas établie. C'est la conclusion de tout le volume. Pour l'industrie et l'eau, une influence est **possible**. Mais les instruments donnent des valeurs proches de 1 ou au-dessus, et le mélange « cause cachée et effet direct » ouvre aussi le coffre 44 fois sur 100. Nous ne pouvons pas l'écarter.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez un monde, puis lancez des essais. Regardez les pourcentages se stabiliser. Combien d'essais faut-il pour croire un classement ?
+
+```{=html}
+<section class="atelier" aria-label="Le banc d’essai des méthodes">
+<div class="at-reg">
+<div><label for="mc-m">Monde</label><select id="mc-m"><option value="SAR">Influence ρ = 0,5</option><option value="rien">Rien</option><option value="SEM">Cause cachée</option><option value="SLX">Effet direct</option><option value="SDEM">Les deux</option></select></div>
+</div>
+<div class="at-boutons"><button type="button" id="mc-1">1 essai</button> <button type="button" id="mc-20">20 essais</button> <button type="button" id="mc-500">500 essais</button> <button type="button" id="mc-0">Recommencer</button></div>
+<svg id="mc-svg" role="img" aria-label="Carte des 48 wilayas : dernier résultat simulé."></svg>
+<ul class="no-leg"><li><i style="background:var(--c0)"></i>très faible</li><li><i style="background:var(--c1)"></i>faible</li><li><i style="background:var(--c2)"></i>moyen</li><li><i style="background:var(--c3)"></i>élevé</li><li><i style="background:var(--c4)"></i>très élevé</li></ul>
+<div style="overflow-x:auto" tabindex="0" role="region" aria-label="Résultats"><table class="table" id="mc-t"><thead><tr><th scope="col">Méthode</th><th scope="col">Médiane</th><th scope="col">Erreur</th><th scope="col">Voit une influence</th></tr></thead><tbody></tbody></table></div>
+<p class="at-dit" id="mc-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco4-09.js" defer></script>
+```
+
+La variable est l'urbanisation, avec $\beta = 1$, des chocs de variance 1, $\lambda = 0{,}5$ et $\theta = 0{,}5$ selon le monde. Pour les deux vraisemblances, « voit une influence » utilise le test du rapport de vraisemblance.
+:::
+
+## Les pièges
+
+### Trop peu d'essais
+
+Dans nos 10 000 cartes, la vraisemblance bat les moments : l'erreur moyenne est de 0,137 contre 0,148. Que verrait un chercheur pressé ?
+
+| Essais | Mauvais classement, mêmes cartes | Mauvais classement, cartes différentes |
+|--:|--:|--:|
+| 20 | **38 %** | 39 % |
+| 100 | 22 % | 28 % |
+| 500 | 3 % | 9 % |
+
+: Risque de classer les deux méthodes à l'envers {#tbl-classement}
+
+Avec 20 essais, il se trompe presque quatre fois sur dix. **Un classement sans marge d'erreur n'est pas un résultat.**
+
+### Le monde sur mesure
+
+Si nous n'avions simulé que des SAR, ce chapitre dirait : « utilisez toujours la vraisemblance ». Si nous n'avions simulé que des SLX, il dirait : « utilisez toujours le modèle prudent ». **Chaque méthode gagne dans son propre monde.** Quand vous lisez une simulation, demandez d'abord : qui a choisi les mondes ?
+
+@das2003 trouvent, par simulation, que des doubles moindres carrés généralisés sont presque aussi précis que la vraisemblance. Sur nos 48 wilayas, les doubles moindres carrés le sont beaucoup moins. Les deux résultats peuvent être vrais : leur méthode et leurs mondes ne sont pas les nôtres, et le signal de nos variables est faible.
+
+### Oublier les échecs
+
+Un programme échoue parfois : une matrice ne s'inverse pas, une réponse touche le bord. Si l'on jette ces cas en silence, on ne garde que les beaux jours. On les **compte**, et on les **publie**.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Quelle méthode choisir ?
+
+| Situation | Conseil |
+|:--------|:-----------|
+| La théorie dit « influence », petite carte | Vraisemblance, **corrigée par simulation** |
+| Très grande carte | Moments : presque aussi précis, sans déterminant |
+| Petits territoires agités, écho inégal | Moments robustes, si $n$ est grand |
+| Les caractéristiques des voisins comptent peut-être | Vraisemblance prudente, ou SLX sans influence |
+| On veut **établir** une influence | Les deux clés, puis une vraie source de variation extérieure |
+| Presque tout le monde est voisin de tout le monde | Aucune : changer de question ([chapitre 8](08-asymptotique.qmd)) |
+
+: Un guide, pas une règle {#tbl-guide}
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait le tournoi, l'expérience sur le nombre d'essais, et la correction. Il réutilise toutes les méthodes du volume.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco4-09-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco4-09-r.qmd >}}
+
+:::
+
+Le programme R refait une partie du tournoi avec `lagsarlm` et `stsls`, sur 300 cartes et ses propres tirages. Ses résultats sont proches des nôtres, à quelques points près. C'est normal : avec 300 essais, la marge d'une couverture est de 2,5 points, et celle d'une part de 60 % est de 5,5 points. Le reste n'est fait qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** Une simulation ne prouve pas qu'une méthode est bonne. Elle dit comment elle se comporte dans les mondes essayés.
+
+**Sens économique.** Le coût d'une erreur n'est pas toujours le même. Croire à une influence qui n'existe pas peut faire dépenser de l'argent public dans une wilaya, en attendant un effet sur les autres qui ne viendra jamais. Si ce coût est grand, on préfère les deux clés, même si l'on manque de vraies influences.
+
+**Ce que l'on ne peut pas conclure.** Nos huit mondes ne sont pas tous les mondes. Il manque des influences qui changent d'une région à l'autre, des données fausses, des effets avec retard.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+**Limites.**
+
+- Le tournoi utilise une seule vraie influence, 0,5, et une seule carte réelle.
+- La règle des deux clés est une proposition de ce manuel. Nous l'avons essayée dans huit mondes, pas démontrée.
+- La correction suppose un SAR à chocs normaux et de même variance.
+- Dans les tableaux, une différence d'un point ne veut rien dire.
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet.
+
+## Exercices
+
+{{< include exercices/_09.qmd >}}
+
+## Pour aller plus loin
+
+@morris2019 donnent un guide complet, en accès libre, pour construire et présenter une simulation. @das2003 comparent des méthodes spatiales sur des échantillons finis. @andrews1993 traite les intervalles exacts dans les séries temporelles.
+
+**Fin du volume.** Nous savons estimer un modèle spatial, mesurer notre incertitude, et reconnaître quand une carte se tait. Une question reste ouverte. Comment choisir **entre** les modèles, avec des tests et des critères ? C'est le sujet du volume suivant.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## À retenir
+
+1. Dans une simulation, on connaît la vérité. C'est un **simulateur de vol**.
+2. On écrit le plan **avant**, et l'on essaie des mondes où sa méthode échoue.
+3. Sans biais ne veut pas dire bon : l'erreur, c'est le biais **et** la dispersion.
+4. La vraisemblance gagne quand l'influence existe. Elle donne beaucoup de fausses alertes quand elle n'existe pas.
+5. **Deux clés** valent mieux qu'une. Mais une cause cachée et un effet direct ensemble les trompent.
+6. Sur une petite carte, la simulation sert aussi à **corriger** l'estimation et son intervalle.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
