@@ -1,0 +1,435 @@
+---
+title: "Effets fixes"
+subtitle: "Panels spatiaux, chapitre 2"
+description: "Remettre la balance à zéro avant de peser. Ce que l'on gagne, et ce que l'on perd."
+author: "Hicham Kebieche"
+date: 2026-12-28
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO7-02-effets-fixes.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez estimer un modèle spatial avec des effets de territoire et d'année, et dire ce qu'il ne peut plus voir.
+
+**Il faut savoir** ce que sont le visage, la lumière et le reste ([chapitre 1](01-panel.qmd)), et comment on estime un SAR ([ECO4, chapitre 2](../ECO4/02-vraisemblance.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO7-02-effets-fixes.pdf) et [le diaporama](../../telechargements/ECO7-02-diaporama.pdf).
+:::
+:::
+
+## L'intuition : la balance du marché
+
+Au marché, chaque marchand a sa balance. Aucune n'est bien réglée. L'une ajoute 200 grammes, l'autre en retire 100. Personne ne le dit.
+
+Vous pesez le même sac chez deux marchands. Vous trouvez deux poids. Le sac n'a pas changé : c'est la **balance** qui change.
+
+Que faire ? Restez chez **un seul** marchand, et pesez deux sacs. L'erreur est la même les deux fois. Dans la **différence**, elle disparaît.
+
+C'est ce que fait le bouton « zéro » d'une balance. On l'appelle la **tare**.
+
+- Une wilaya a sa balance : son climat, son histoire, sa place sur la carte. C'est l'**effet de wilaya**.
+- Certains jours, l'humidité dérègle toutes les balances ensemble. C'est l'**effet d'année**.
+
+On remet donc à zéro deux fois. Mais attention : après la tare, on ne sait plus rien du poids du **plateau**. Ce qui ne change jamais a disparu avec l'erreur.
+
+## Les définitions
+
+::: {#def-modele}
+## Le SAR à effets fixes
+
+Pour l'année $t$,
+$$
+y_t = \rho\,Wy_t + X_t\beta + \mu + \alpha_t 1 + \varepsilon_t .
+$$
+
+- $y_t$ est la colonne des $N$ territoires, et $W$ la matrice de voisinage, normalisée par ligne.
+- $\mu$ contient un nombre par **territoire** : son effet fixe.
+- $\alpha_t$ est un nombre par **année** : son effet fixe. $1$ est la colonne de uns.
+- $\varepsilon_t$ est l'erreur.
+:::
+
+« Fixe » veut dire : un nombre inconnu, que l'on estime, **sans rien supposer sur lui**. Il peut être lié à $x$. C'est toute sa force.
+
+::: {#def-tare}
+## La tare
+
+Tarer une variable, c'est retirer la moyenne de chaque territoire et celle de chaque année :
+$$
+\tilde z_{it} = z_{it} - \bar z_{i\cdot} - \bar z_{\cdot t} + \bar z .
+$$
+C'est le **reste** du chapitre 1. On parle aussi de transformation *within*.
+:::
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Trois communes, à la main
+
+Trois communes, trois années. $x$ est un nombre d'aides, $y$ un nombre d'entreprises. Les nombres sont **inventés** : une aide de plus donne exactement **2** entreprises de plus. Mais chaque commune et chaque année ajoutent leur propre erreur de balance.
+
+| $x$ ; $y$ | Année 1 | Année 2 | Année 3 | Moyenne |
+|:------------|-----:|-----:|-----:|-----:|
+| A | 3 ; 36 | 2 ; 34 | 4 ; 44 | **3 ; 38** |
+| B | 4 ; 26 | 5 ; 28 | 9 ; 42 | **6 ; 32** |
+| C | 8 ; 16 | 8 ; 16 | 11 ; 28 | **9 ; 20** |
+| Moyenne | **5 ; 26** | **5 ; 26** | **8 ; 38** | **6 ; 30** |
+
+: Trois balances déréglées {#tbl-main}
+
+**Sans tare.** La pente est $-1{,}08$. Les aides « détruisent » des entreprises. C'est faux.
+
+**On tare.** Pour A, l'année 1 : $x$ donne $3 - 3 - 5 + 6 = 1$, et $y$ donne $36 - 38 - 26 + 30 = 2$. Une aide de plus que d'habitude, deux entreprises de plus que d'habitude.
+
+| $\tilde x$ ; $\tilde y$ | Année 1 | Année 2 | Année 3 |
+|:------------|-----:|-----:|-----:|
+| A | 1 ; 2 | 0 ; 0 | −1 ; −2 |
+| B | −1 ; −2 | 0 ; 0 | 1 ; 2 |
+| C | 0 ; 0 | 0 ; 0 | 0 ; 0 |
+
+: Après la tare {#tbl-tare}
+
+La pente est **2**. Et regardez C : elle n'apprend plus rien. Ses aides ont suivi exactement la moyenne.
+
+**Une seule tare suffit-elle ?** Non. Si l'on retire seulement les communes, on trouve 3,64. Si l'on retire seulement les années, on trouve $-2{,}66$. Il faut les **deux**.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Les trois communes. À gauche, les nombres lus sur la balance. À droite, après la tare.](../../images/eco7-balance.svg){#fig-balance fig-alt="À gauche, trois groupes de points ; chaque groupe monte, mais la droite commune descend, de pente −1,08. À droite, tous les points sont sur une droite montante de pente 2."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Les trois communes. À gauche, les nombres lus sur la balance. À droite, après la tare.](../../images/eco7-balance.pdf){#fig-balance width=84%}
+:::
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+## Ce qui est toujours vrai
+
+::: {#prp-fwl}
+## Tarer ou ajouter des indicatrices, c'est pareil
+
+La pente des moindres carrés avec une indicatrice par territoire et une par année est la pente de $\tilde y$ sur $\tilde x$.
+:::
+
+::: {.proof}
+Une régression multiple peut se faire en deux temps : on retire de $y$ et de $x$ ce que les indicatrices expliquent, puis on régresse le reste sur le reste [@frisch1933]. Dans un panel cylindré, ce que les indicatrices expliquent est $\bar z_{i\cdot} + \bar z_{\cdot t} - \bar z$.
+:::
+
+::: {#prp-sar}
+## Et avec un écho ?
+
+Quand on remplace $\mu$, $\alpha_t$, $\beta$ et $\sigma^2$ par leurs meilleures valeurs, la log-vraisemblance du SAR devient, à une constante près,
+$$
+\ell(\rho) = T\,\ln\lvert I_N - \rho W\rvert - \frac{NT}{2}\ln S(\rho),
+$$
+où $S(\rho)$ est la somme des carrés des restes de la régression de $\tilde y - \rho\,\widetilde{Wy}$ sur $\tilde x$.
+:::
+
+::: {.proof}
+Pour $\rho$ fixé, $z = y - \rho Wy$ suit une régression ordinaire, avec des indicatrices. D'après la @prp-fwl, ses restes sont ceux de $\tilde z$ sur $\tilde x$. Or la tare est linéaire : $\tilde z = \tilde y - \rho\,\widetilde{Wy}$. Le déterminant de $I_T \otimes (I_N - \rho W)$ est $\lvert I_N - \rho W\rvert^T$. On remplace $\sigma^2$ par $S(\rho)/NT$.
+:::
+
+L'ordre compte : on calcule **d'abord** $Wy$, et l'on tare **ensuite**.
+
+::: {#prp-perdu}
+## Ce qui ne bouge pas est perdu
+
+Si une variable $q_i$ ne change jamais, son coefficient $\gamma$ ne peut pas être estimé avec des effets de territoire.
+:::
+
+::: {.proof}
+Pour tout nombre $c$, on a $q_i\gamma + \mu_i = q_i(\gamma + c) + (\mu_i - c\,q_i)$. Les deux écritures donnent les mêmes données. Rien ne permet de choisir $c$.
+:::
+
+L'analphabétisme de 2008, la distance à la mer, le désert : tout cela est dans $\mu$. On ne les a pas supprimés. On ne peut plus les **séparer**.
+
+::: {#prp-lumiere}
+## Une lumière oubliée ressemble à un écho parfait
+
+Si $W$ est normalisée par ligne, l'effet d'année vérifie
+$$
+W(\alpha_t 1) = 1 \times (\alpha_t 1).
+$$
+:::
+
+::: {.proof}
+Chaque ligne de $W$ a pour somme 1, donc $W1 = 1$.
+:::
+
+Quand tout le pays monte de 10 %, mes voisines montent de 10 %, et moi aussi. On croit voir un écho de force 1. Il n'y a qu'un **jour humide**. C'est la même chose, en moins parfait, pour des visages qui se ressemblent entre voisines.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Application : les projets ANSEJ et les PME
+
+L'ANSEJ a aidé des jeunes à créer une petite entreprise. Les bulletins donnent le **cumul** des projets financés, par wilaya. Là où il y a plus de projets, y a-t-il plus de PME ?
+
+Nous avons 11 dates, de fin 2007 à fin 2015, et 48 wilayas : 528 lignes. $x$ est le logarithme des projets pour 1 000 habitants, $y$ celui des PME.
+
+### Que reste-t-il après la tare ?
+
+| Part de la variation, en % | Entre wilayas | Entre dates | Le reste |
+|:------------------|---------:|---------:|---------:|
+| Projets ANSEJ | 29 | 67 | **3,9** |
+| PME | 75 | 23 | **2,3** |
+
+: Les étages des deux variables {#tbl-etages}
+
+La tare jette plus de 95 % de la variation. Il faut le savoir avant de lire la suite.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+### Quatre modèles, quatre réponses
+
+| Effets fixes | Pente (écart-type) | Écho $\hat\rho$ du SAR |
+|:----------------------|-----------------:|---------------------:|
+| Aucun | 0,40 (0,04) | 0,28 (0,18 à 0,37) |
+| Wilaya | 0,30 (0,02) | **0,68** (0,62 à 0,75) |
+| Date | 0,55 (0,10) | 0,41 (0,31 à 0,50) |
+| Wilaya et date | **−0,08** (0,06) | **0,17** (0,05 à 0,29) |
+
+: PME et projets ANSEJ. La pente vient d'une régression sans écho, et son écart-type est calculé par bloc de wilaya. Entre parenthèses, à droite, l'intervalle à 95 % donné par la vraisemblance {#tbl-quatre}
+
+**La pente disparaît.** Sans tare, 10 % de projets en plus vont avec environ 4 % de PME en plus. Après les deux tares, le lien est nul ou un peu négatif : il n'est plus distinct de zéro.
+
+**Regardez la deuxième ligne.** Avec les seuls effets de wilaya, la pente est de 0,30, et l'écart-type est tout petit. On pourrait s'arrêter là, content du résultat. Mais les projets et les PME ont **tous deux** monté partout, chaque année. C'est le jour humide, et non l'aide.
+
+**L'écho fond.** Il passe de 0,41 à 0,17 quand on retire les visages. Il montait à 0,68 quand on oubliait les dates.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+### D'où viennent ces échos ?
+
+Faisons un essai. On fabrique un monde **sans aucun écho** : on garde les vrais visages et la vraie lumière des PME, et l'on ajoute un reste tiré au hasard. Puis on estime $\rho$, sans variable $x$.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![À gauche, la pente des projets ANSEJ, avec sa marge à 95 %. À droite, l’écho : le point plein est l’estimation, le rond vide est ce que l’on trouve en moyenne dans un monde sans aucun écho.](../../images/eco7-quatre.svg){#fig-quatre fig-alt="Quatre lignes : aucun effet, wilaya, date, wilaya et date. À gauche, les trois premières pentes sont positives, la dernière touche zéro. À droite, les ronds vides sont à 0,63, 0,90, 0,49 et −0,05 : seul le dernier est près de zéro."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![À gauche, la pente des projets ANSEJ, avec sa marge à 95 %. À droite, l’écho : le point plein est l’estimation, le rond vide est ce que l’on trouve en moyenne dans un monde sans aucun écho.](../../images/eco7-quatre.pdf){#fig-quatre width=92%}
+:::
+
+Sans les deux tares, un monde sans écho donne quand même $\hat\rho = 0{,}49$, $0{,}63$ ou $0{,}90$. **Un grand $\hat\rho$ en panel ne prouve donc rien, tant que l'on n'a pas retiré les visages et la lumière.**
+
+Avec les deux tares, on trouve $-0{,}05$ en moyenne. C'est presque zéro, mais pas tout à fait. Ce petit défaut a un nom : ce sera le [chapitre 4](../../catalogue.qmd#eco7).
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+### La carte de ce que l'on a retiré
+
+Après l'estimation, on retrouve l'effet de chaque wilaya :
+$$
+\hat\mu_i + \text{constante} = \bar y_{i\cdot} - \hat\rho\,\overline{(Wy)}_{i\cdot} - \bar x_{i\cdot}\hat\beta .
+$$
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![PME, juin 2014. À gauche, le niveau, pour 1 000 habitants. Au centre, l’effet de wilaya, en logarithme. À droite, ce qui reste après la tare.](../../images/eco7-tare.svg){#fig-tare fig-alt="Trois cartes. À gauche et au centre, presque le même dessin : Tindouf, Illizi et le littoral sont foncés, les Hauts Plateaux sont clairs ou orange. À droite, la carte est presque blanche."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![PME, juin 2014. À gauche, le niveau, pour 1 000 habitants. Au centre, l’effet de wilaya, en logarithme. À droite, ce qui reste après la tare.](../../images/eco7-tare.pdf){#fig-tare width=98%}
+:::
+
+La carte du centre ressemble à celle de gauche : la corrélation entre l'effet et le niveau moyen est de 0,99. Les effets les plus forts sont à Tipaza, Tindouf, Illizi et Béjaïa. Les plus faibles sont à Djelfa et Oum El Bouaghi. Presque toute la géographie des PME est dans **la tare**.
+
+C'est la carte la plus intéressante, et le modèle ne l'explique pas. Il la met de côté.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Retirez les effets un par un. Regardez la pente, l'écho et la carte. Que reste-t-il à la fin ?
+
+```{=html}
+<section class="atelier" aria-label="La balance : retirer les effets de wilaya et de date, et regarder la pente, l'écho et la carte">
+<div class="at-reg">
+<div><label for="ba-e">Étude</label><select id="ba-e"><option value="ansej">Projets ANSEJ et PME</option><option value="eau">Crédits d'eau et PME</option></select></div>
+<div><label for="ba-i">Effets de wilaya</label><select id="ba-i"><option value="0">On les laisse</option><option value="1">On les retire</option></select></div>
+<div><label for="ba-a">Effets de date</label><select id="ba-a"><option value="0">On les laisse</option><option value="1">On les retire</option></select></div>
+<div><label for="ba-t">Carte, date : <output id="ba-to"></output></label><input type="range" id="ba-t" min="0" max="10" step="1" value="10"></div>
+<div><label for="ba-w">Wilaya (ou toucher la carte)</label><select id="ba-w"></select></div>
+</div>
+<svg id="ba-svg" role="img" aria-label="Carte des PME après la tare choisie, à la date choisie."></svg>
+<ul class="no-leg" id="ba-leg"></ul>
+<svg id="ba-h" viewBox="0 0 560 270" role="img" aria-label="Nuage de points après la tare choisie, avec la droite de régression."></svg>
+<p class="at-dit" id="ba-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco7-02.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Les pièges
+
+### « L'écho de 0,17 a une étoile »
+
+L'intervalle va de 0,05 à 0,29. Mais ce calcul suppose que le reste est neuf à chaque date. Or une wilaya se ressemble d'une année à l'autre ([chapitre 1](01-panel.qmd)).
+
+Reprenons le monde sans écho, avec les deux tares.
+
+| Le reste, dans un monde sans écho | Fausses étoiles pour $\rho$ |
+|:------------------------------------|--:|
+| Neuf à chaque date | 13 % |
+| Garde 90 % d'une année à l'autre | **39 %** |
+
+: L'étoile de $\rho$ est trop généreuse {#tbl-etoile}
+
+Dans le second monde, on trouve un écho de 0,17 ou plus dans 4 % des essais. Notre 0,17 est donc un **indice**, et non une preuve. Avec l'inertie dans le modèle, l'écho des PME était presque nul ([ECO6, chapitre 7](../ECO6/07-temps.qmd)).
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+### « Les effets fixes règlent tout »
+
+Ils règlent les erreurs **permanentes**. Pas les autres.
+
+- **Ce qui change avec le temps.** Une route ouverte en 2011 aide les projets et les PME de la même wilaya. Aucune tare ne l'enlève.
+- **Le sens de la flèche.** Si l'ANSEJ donne plus là où il manque des entreprises, la pente est négative, même quand l'aide est utile.
+- **Le délai.** Une aide peut agir trois ans plus tard.
+
+### « Une petite erreur de mesure, ce n'est pas grave »
+
+Après la tare, elle devient grave.
+
+::: {#prp-bruit}
+## L'erreur de mesure pèse sur le reste
+
+Si $x$ est mesuré avec une erreur au hasard de variance $\sigma_u^2$, la pente tend, quand $N$ et $T$ sont grands, vers
+$$
+\beta \times \frac{\sigma_{\tilde x}^2}{\sigma_{\tilde x}^2 + \sigma_u^2},
+$$
+où $\sigma_{\tilde x}^2$ est la variance du **reste** de $x$, et non sa variance totale.
+:::
+
+::: {.proof}
+La pente estimée est $\sum\tilde y(\tilde x + \tilde u)/\sum(\tilde x + \tilde u)^2$. L'erreur est indépendante de $x$ et de $y$ : le haut tend vers $\beta\sigma_{\tilde x}^2$, et le bas vers $\sigma_{\tilde x}^2 + \sigma_u^2$.
+:::
+
+Fixons la vraie pente à 0,50, avec les vrais projets ANSEJ. Ajoutons une erreur au hasard.
+
+| Erreur sur les projets | Pente sans tare | Pente après les deux tares |
+|:-----------------------|-----------:|-----------------:|
+| 5 % | 0,50 | 0,46 |
+| 10 % | 0,49 | **0,36** |
+| 20 % | 0,47 | **0,20** |
+
+: Une vraie pente de 0,50, mesurée avec du bruit {#tbl-bruit}
+
+La même erreur, qui ne se voyait pas sans tare, efface plus de la moitié de la pente. @griliches1986 ont étudié ce problème, et montré comment des écarts de durées différentes aident à le repérer. Une pente nulle après la tare peut donc venir du **bruit**.
+
+::: {.callout-important title="Que faire, alors ?"}
+1. Donnez les quatre modèles : aucun effet, territoire, date, les deux.
+2. Dites quelle part de la variation reste après la tare.
+3. Calculez $Wy$ d'abord. Tarez ensuite.
+4. Ne croyez pas un $\hat\rho$ sans effets d'année.
+5. Montrez la carte des effets : c'est ce que votre modèle n'explique pas.
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les trois communes, les quatre modèles, la carte des effets, le monde sans écho et l'erreur de mesure.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco7-02-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco7-02-r.qmd >}}
+
+:::
+
+Les deux programmes donnent les mêmes pentes, les mêmes marges et les mêmes échos. R met une indicatrice par wilaya et par date. Python tare. C'est la @prp-sar, vérifiée sur de vraies données. Les simulations ne sont qu'en Python.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Interpréter
+
+**Sens statistique.** Les effets fixes retirent tout ce qui est permanent, sans le nommer. Le prix est double : on perd les variables fixes, et l'on travaille avec les 2 à 4 % qui restent.
+
+**Sens économique.** La question a changé. Sans tare : « les wilayas où il y a beaucoup de projets ont-elles beaucoup de PME ? » Avec les deux tares : « quand une wilaya reçoit plus de projets **que d'habitude**, et plus **que les autres**, a-t-elle plus de PME ? » À la première question, oui. À la seconde, on ne voit rien.
+
+**Ce que l'on ne peut pas conclure.** Nous n'avons pas montré que l'ANSEJ était inutile. La marge va de −0,20 à 0,04, le temps est court, et le reste est mince.
+
+```{=latex}
+\needspace{10\baselineskip}
+```
+
+**Limites.**
+
+- Une PME, ici, est une entreprise privée ayant une personnalité morale. Un projet ANSEJ n'est pas toujours compté parmi elles.
+- Les projets sont un cumul depuis le début du dispositif. Ils ne disent pas lesquels ont survécu.
+- Les 11 dates ne sont pas régulières : il n'y a rien entre juin 2009 et juin 2011.
+- Fin 2015, le nombre de PME baisse à Tamanrasset et à Naâma, sans explication. Sans cette date, la pente reste de −0,08.
+- La population est celle de 2008.
+
+## Exercices
+
+{{< include exercices/_02.qmd >}}
+
+## Pour aller plus loin
+
+@elhorst2003 décrit l'estimation des panels spatiaux à effets fixes, et son livre [@elhorst2014] la reprend pas à pas. @lee2010 étudient ce que devient le maximum de vraisemblance quand il y a beaucoup d'effets à estimer : c'est la source du chapitre 4. Le paquet `splm` les programme en R [@millo2012].
+
+Les effets fixes jettent tout ce qui sépare les wilayas. Est-ce toujours nécessaire ? Si les balances étaient déréglées **au hasard**, on pourrait garder une partie de cette information. C'est le sujet du chapitre 3.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. Un effet fixe est une balance déréglée. La tare l'efface.
+2. Il faut **deux** tares : le territoire et l'année.
+3. Une année oubliée ressemble à un écho. Un visage aussi.
+4. Ce qui ne bouge pas ne peut plus être expliqué.
+5. Ce qui reste est mince, et le bruit y pèse lourd.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
