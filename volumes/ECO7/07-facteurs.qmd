@@ -1,0 +1,448 @@
+---
+title: "Facteurs communs et dépendance transversale"
+subtitle: "Panels spatiaux, chapitre 7"
+description: "Il pleut sur tout le pays, mais les parapluies sont différents. Contagion, ou pluie commune ?"
+author: "Hicham Kebieche"
+date: 2026-12-28
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO7-07-facteurs.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez distinguer un choc commun d'un écho entre voisines, et retirer le premier sans effacer le second.
+
+**Il faut savoir** ce qu'est la tare ([chapitre 2](02-effets-fixes.qmd)), et corriger l'écho ([chapitre 4](04-parametres-incidents.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO7-07-facteurs.pdf) et [le diaporama](../../telechargements/ECO7-07-diaporama.pdf).
+:::
+:::
+
+## L'intuition : la pluie et les parapluies
+
+Il pleut sur toute la ville. Vos deux voisins rentrent mouillés. Se sont-ils mouillés **l'un l'autre** ? Non. C'est la même pluie.
+
+Mais tout le monde n'est pas mouillé pareil. L'un a un grand parapluie, l'autre n'a qu'un journal. La pluie est la même ; l'**effet** est différent.
+
+Au chapitre 2, nous avons retiré « la moyenne du jour ». C'est supposer que tout le monde a le **même** parapluie. Si ce n'est pas vrai, il reste quelque chose : les jours de pluie, ceux qui ont un journal sont plus mouillés que la moyenne, et ceux qui ont un grand parapluie le sont moins.
+
+Et si, dans une rue, tout le monde a un journal ? Alors les voisins sont mouillés **ensemble**. On croit voir une contagion. C'est une pluie, et une rue sans parapluies.
+
+En économie, la pluie est un choc national : le prix du pétrole, une loi, une crise. Le parapluie est la structure de chaque wilaya.
+
+## Les définitions
+
+::: {#def-facteur}
+## Un facteur commun
+
+$$
+y_{it} = \mu_i + \gamma_i\,f_t + e_{it} .
+$$
+
+- $f_t$ : le **facteur**, la pluie de l'année $t$. Il est le même pour tous.
+- $\gamma_i$ : la **sensibilité** du territoire $i$. Elle est grande s'il se mouille facilement.
+- $e_{it}$ : le reste. C'est là que l'on cherche un écho entre voisines.
+:::
+
+L'effet de date du chapitre 2 est le cas où tous les $\gamma_i$ sont égaux. La pente par wilaya du [chapitre 5](05-durbin.qmd) est le cas où $f_t = t$.
+
+::: {#def-forte}
+## Dépendance forte, dépendance faible
+
+La **dépendance transversale** est le fait que des territoires bougent ensemble. Elle est **forte** si la moyenne du pays bouge encore, même avec un très grand nombre de territoires. Elle est **faible** si cette moyenne se calme.
+:::
+
+::: {#def-cd}
+## Le test CD
+
+Soit $\hat r_{ij}$ la corrélation, dans le temps, entre les territoires $i$ et $j$. Le test de Pesaran additionne toutes les paires :
+$$
+CD = \sqrt{\frac{2T}{N(N - 1)}}\;\sum_{i < j}\hat r_{ij} .
+$$
+S'il n'y a aucun lien, $CD$ est presque toujours entre −1,96 et 1,96.
+:::
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Quatre communes sous la pluie, à la main
+
+Quatre communes en ligne : A – B – C – D. Il pleut 1, puis 2, puis 3. A et B se mouillent beaucoup : leur sensibilité est 2. C et D ont un toit : leur sensibilité est 0. Il n'y a **aucun lien** entre communes. Les nombres sont **inventés**.
+
+| | Année 1 | Année 2 | Année 3 | Moyenne |
+|:---------------|-----:|-----:|-----:|-----:|
+| A et B : $2f_t$ | 2 | 4 | 6 | **4** |
+| C et D : $0$ | 0 | 0 | 0 | **0** |
+| Moyenne du pays | **1** | **2** | **3** | **2** |
+
+: La pluie {#tbl-pluie}
+
+**On tare.** Pour A, l'année 1 : $2 - 4 - 1 + 2 = -1$. Pour C : $0 - 0 - 1 + 2 = 1$.
+
+| Après la tare | Année 1 | Année 2 | Année 3 |
+|:---------------|-----:|-----:|-----:|
+| A et B | −1 | 0 | 1 |
+| C et D | 1 | 0 | −1 |
+
+: La tare n'a pas retiré la pluie {#tbl-reste}
+
+La tare a retiré la pluie **moyenne**. Il reste les parapluies.
+
+**Et l'écho ?** L'année 1, la voisine de A est B : elle vaut −1, comme A. Les voisines de B sont A et C : leur moyenne est 0. On multiplie chaque reste par la moyenne de ses voisines, puis on divise par la somme des carrés : on trouve **+0,5**. On croit voir un écho.
+
+**Changeons l'ordre des maisons.** Si les toits alternent (2, 0, 2, 0), le même calcul donne **−1**. On croirait que les voisines se repoussent.
+
+Même pluie, mêmes parapluies, aucun lien. Le faux écho dépend seulement de **qui habite à côté de qui**.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![À gauche, les quatre communes sous la pluie. À droite, après la tare des communes et des années.](../../images/eco7-pluie.svg){#fig-pluie fig-alt="À gauche, la ligne de A et B monte de 2 à 6, celle de C et D reste à 0. À droite, deux lignes se croisent : A et B montent de −1 à 1, C et D descendent de 1 à −1."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![À gauche, les quatre communes sous la pluie. À droite, après la tare des communes et des années.](../../images/eco7-pluie.pdf){#fig-pluie width=84%}
+:::
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+## Ce qui est toujours vrai
+
+::: {#prp-tare}
+## Ce que la tare laisse
+
+Après les deux tares, un facteur commun laisse
+$$
+(\gamma_i - \bar\gamma)(f_t - \bar f).
+$$
+:::
+
+::: {.proof}
+La moyenne de $\gamma_if_t$ dans le temps est $\gamma_i\bar f$, celle de l'année est $\bar\gamma f_t$, et la moyenne générale $\bar\gamma\bar f$. On calcule $\gamma_if_t - \gamma_i\bar f - \bar\gamma f_t + \bar\gamma\bar f$.
+:::
+
+Si les sensibilités des voisines se ressemblent, ce reste se ressemble entre voisines. Son indice de Moran, chaque année, est celui des **parapluies**.
+
+::: {#prp-forte}
+## Un écho se calme, une pluie non
+
+Soit $W$ dont les lignes **et** les colonnes ont pour somme 1. Pour un SAR sans facteur, la variance de la moyenne du pays est
+$$
+\frac{\sigma^2}{N(1 - \rho)^2} .
+$$
+Pour un facteur, elle est au moins $\bar\gamma^2\operatorname{Var}(f_t)$, si $f_t$ et $e_{it}$ sont indépendants.
+:::
+
+::: {.proof}
+$1'(I - \rho W) = (1 - \rho)1'$, donc $1'(I - \rho W)^{-1}\varepsilon = \frac{1}{1 - \rho}1'\varepsilon$. On divise par $N$ et l'on prend la variance. Pour le facteur, la moyenne est $\bar\gamma f_t + \bar e_t$.
+:::
+
+Le premier nombre tend vers zéro quand $N$ grandit. Le second, non. Avec $\rho = 0{,}3$ et 256 cases, l'écart-type de la moyenne est de 0,09 pour un écho, et de 0,98 pour une pluie.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+::: {#prp-moyenne}
+## La moyenne du pays montre la pluie
+
+Si $\bar\gamma \neq 0$ et si $\bar e_t$ devient petit, la moyenne du pays $\bar y_t$ est, à une constante près, proportionnelle à la pluie :
+$$
+\bar y_t \approx \bar\mu + \bar\gamma\,f_t .
+$$
+:::
+
+::: {.proof}
+On prend la moyenne de l'équation sur les territoires.
+:::
+
+C'est l'idée simple et puissante de @pesaran2006. On ne voit pas la pluie, mais on voit la moyenne. Il suffit donc de laisser chaque territoire avoir **sa propre pente** sur la moyenne du pays. On appelle cela les effets communs corrélés (*common correlated effects*).
+
+Une autre voie cherche directement les facteurs qui expliquent le mieux les restes : ce sont les effets fixes interactifs de @bai2009. C'est une analyse en composantes principales.
+
+::: {#prp-cd}
+## Le test CD devient aveugle
+
+Si l'on a retiré la moyenne de chaque date, et si les restes ont tous la même variance, la moyenne des corrélations vaut **toujours** $-\frac{1}{N - 1}$, quels que soient les liens. Alors
+$$
+CD = -\sqrt{\frac{TN}{2(N - 1)}} .
+$$
+:::
+
+::: {.proof}
+Chaque date, la somme des restes est nulle. Son carré aussi : $\sum_i z_{it}^2 + \sum_{i \neq j}z_{it}z_{jt} = 0$. On additionne sur les dates et l'on divise par la variance commune : la somme des corrélations des $N(N - 1)$ paires est $-N$.
+:::
+
+@juodis2022 ont étudié ce défaut, et proposent un test corrigé.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Application : une pluie nationale sur les wilayas
+
+### Tout le monde bouge ensemble
+
+On prend les PME (20 ans) et les crédits d'eau (12 ans), en logarithmes, par habitant. On calcule les corrélations des 1 128 paires de wilayas.
+
+| | Corrélation moyenne | Sans le signe | Test CD |
+|:-----------------------------|------:|------:|------:|
+| PME, données brutes | 0,97 | 0,97 | **146** |
+| PME, après les deux tares | −0,01 | **0,68** | **−1,9** |
+| Eau, données brutes | 0,11 | 0,31 | **13** |
+| Eau, après les deux tares | −0,02 | 0,32 | −2,2 |
+| *Sans aucun lien, environ* | *0* | *0,18 et 0,24* | *0* |
+
+: Le test CD dit « tout va bien » {#tbl-cd}
+
+**Regardez la deuxième ligne.** Après la tare, le test CD des PME est de −1,9. Il ne voit rien. Beaucoup s'arrêteraient là. Mais la corrélation **sans le signe** est de 0,68, contre 0,18 si les wilayas étaient sans lien. Les liens sont partout : la moitié sont positifs, la moitié négatifs, et ils s'annulent.
+
+C'est la @prp-cd. La tare force la moyenne à être proche de zéro. Le test regarde justement la moyenne.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+### La carte des parapluies
+
+Pour chaque wilaya, on calcule la pente de sa série sur la moyenne du pays. C'est sa **sensibilité**. Si elle vaut 1, la wilaya bouge comme le pays.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![La sensibilité de chaque wilaya à la moyenne du pays. À gauche, les PME. À droite, les crédits d’eau.](../../images/eco7-parapluies.svg){#fig-parapluies fig-alt="Deux cartes. À gauche, un dessin en taches : une bonne partie du Centre et de l’Est est au-dessus de 1, l’Ouest et une partie du Sud sont en dessous. À droite, un dessin sans ordre, avec des couleurs fortes partout."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![La sensibilité de chaque wilaya à la moyenne du pays. À gauche, les PME. À droite, les crédits d’eau.](../../images/eco7-parapluies.pdf){#fig-parapluies width=92%}
+:::
+
+**Les PME.** Quand le pays gagne 10 %, Bouira gagne environ 14 %, et Naâma 3 %. Les sensibilités ont un indice de Moran de **0,22**, que le hasard ne dépasse que dans 0,6 % des cas. Les voisines ont des parapluies semblables. Un faux écho est donc à craindre.
+
+**L'eau.** Les sensibilités vont de −1,1 à 3,0, mais sans aucun dessin (Moran −0,04). La pluie existe. Elle ne devrait pas fabriquer d'écho.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+### L'écho, selon ce que l'on retire
+
+| Ce que l'on retire | Écho des PME | Écho de l'eau |
+|:------------------------------------|------------------:|------------------:|
+| Wilaya et date (tous le même parapluie) | **0,38** (0,30 à 0,45) | −0,12 (−0,26 à 0,02) |
+| Moyenne du pays, chacun sa sensibilité | **0,26** (0,16 à 0,36) | −0,12 (−0,27 à 0,02) |
+| 1 facteur | 0,26 (0,16 à 0,35) | −0,02 (−0,16 à 0,12) |
+| 2 facteurs | 0,13 (0,03 à 0,24) | 0,02 (−0,13 à 0,17) |
+| 3 facteurs | **−0,01** (−0,12 à 0,10) | −0,01 (−0,17 à 0,14) |
+
+: Modèle statique, vraisemblance corrigée {#tbl-echo}
+
+**Pour les PME, le tiers de l'écho était une pluie.** Il passe de 0,38 à 0,26. Pour l'eau, retirer la moyenne du pays ne change rien, comme prévu : les parapluies n'avaient pas de dessin.
+
+**Avec trois facteurs, il ne reste rien.** Est-ce la vérité, ou avons-nous retiré trop ? Il faut le tester.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Le remède est-il trop fort ?
+
+On fabrique des mondes avec la carte des 48 wilayas, 19 années, et les vraies sensibilités des PME.
+
+| Écho trouvé (étoiles) | Rien | Pluie seule | Écho de 0,30 seul | Pluie et écho |
+|:-----------------------|----------:|----------:|----------:|----------:|
+| Wilaya et date | 0,00 (5 %) | **0,25 (100 %)** | 0,30 (100 %) | 0,36 (100 %) |
+| Moyenne du pays | 0,00 (4 %) | 0,00 (4 %) | **0,30** (100 %) | **0,30** (100 %) |
+| 1 facteur | 0,00 (4 %) | −0,01 (5 %) | 0,25 (100 %) | 0,27 (100 %) |
+| 2 facteurs | 0,00 (4 %) | −0,01 (5 %) | 0,21 (96 %) | 0,22 (99 %) |
+| 3 facteurs | 0,00 (5 %) | −0,01 (4 %) | **0,18** (89 %) | **0,19** (92 %) |
+
+: 500 mondes par colonne {#tbl-mondes}
+
+**La pluie seule fabrique un écho de 0,25, avec une étoile à chaque fois.** L'effet de date ne protège pas.
+
+**La moyenne du pays est un bon remède.** Elle retire la pluie, et elle rend le vrai écho : 0,30.
+
+**Les facteurs sont un remède fort.** Chaque facteur de plus mange une part du vrai écho. Avec trois, 0,30 devient 0,18. C'est logique : un écho rapproche des voisines, et un facteur peut l'imiter.
+
+Revenons aux PME. Si leur vrai écho était de 0,30, trois facteurs laisseraient environ 0,18, avec une étoile neuf fois sur dix. Nous trouvons −0,01. Le remède, à lui seul, n'explique donc pas cette disparition.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![À gauche, l’écho des PME selon ce que l’on retire. À droite, les mondes simulés : une pluie sans écho, et un vrai écho de 0,30 sans pluie.](../../images/eco7-remede.svg){#fig-remede fig-alt="À gauche, l’écho descend de 0,38 à 0,26, 0,26, 0,13 puis −0,01. À droite, la courbe de la pluie tombe de 0,25 à 0 dès que l’on retire la moyenne du pays ; celle du vrai écho reste à 0,30, puis descend à 0,18 avec trois facteurs."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![À gauche, l’écho des PME selon ce que l’on retire. À droite, les mondes simulés : une pluie sans écho, et un vrai écho de 0,30 sans pluie.](../../images/eco7-remede.pdf){#fig-remede width=92%}
+:::
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+### Et l'élan ?
+
+Au [chapitre 6](06-dynamiques.qmd), compter l'élan suffisait à éteindre l'écho. Mettons les deux ensemble.
+
+| PME, avec $y_{t-1}$ et $Wy_{t-1}$ | Écho | Élan |
+|:------------------------------------|------------------:|-----:|
+| Wilaya et date | 0,01 (−0,09 à 0,12) | 0,90 |
+| Moyennes du pays, chacun sa sensibilité | 0,05 (−0,07 à 0,16) | 0,72 |
+
+: Deux chemins, une même réponse {#tbl-dyn}
+
+Deux méthodes différentes arrivent au même endroit : **pas d'écho visible**. L'élan et la pluie se ressemblent d'ailleurs. Des wilayas qui roulent chacune vers leur niveau ont l'air de réagir, chacune à sa façon, à un même temps qui passe.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Retirez la pluie de plusieurs façons. Regardez une wilaya suivre, ou non, la moyenne du pays. Que reste-t-il de l'écho ?
+
+```{=html}
+<section class="atelier" aria-label="La pluie et les parapluies : retirer un choc commun de plusieurs façons">
+<div class="at-reg">
+<div><label for="pa-e">Étude</label><select id="pa-e"><option value="PME">PME, 2003 à 2022</option><option value="eau">Crédits d'eau, 2006 à 2017</option></select></div>
+<div><label for="pa-k">On retire</label><select id="pa-k"><option value="0">Wilaya et date</option><option value="m">La moyenne du pays, chacun sa sensibilité</option><option value="1">1 facteur</option><option value="2">2 facteurs</option><option value="3">3 facteurs</option></select></div>
+<div><label for="pa-v">La carte montre</label><select id="pa-v"><option value="b">La sensibilité</option><option value="r">Ce qui reste, une année</option></select></div>
+<div><label for="pa-t">Année : <output id="pa-to"></output></label><input type="range" id="pa-t" min="2003" max="2022" step="1" value="2022"></div>
+<div><label for="pa-w">Wilaya (ou toucher la carte)</label><select id="pa-w"></select></div>
+</div>
+<svg id="pa-svg" role="img" aria-label="Carte de la sensibilité, ou de ce qui reste."></svg>
+<ul class="no-leg" id="pa-leg"></ul>
+<svg id="pa-h" viewBox="0 0 560 230" role="img" aria-label="La wilaya choisie, la moyenne du pays, et ce que le modèle retire."></svg>
+<p class="at-dit" id="pa-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco7-07.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Les pièges
+
+### « J'ai des effets de date, donc les chocs nationaux sont réglés »
+
+Seulement si tout le monde a le même parapluie. Tracez la carte des sensibilités avant de le croire.
+
+### « Le test CD est petit, donc il n'y a plus de lien »
+
+Après un effet de date, il est petit **par construction**. Donnez aussi la corrélation moyenne sans le signe, et comparez-la à celle du hasard.
+
+### « Le test CD est grand, donc il y a une contagion »
+
+Non. Il est grand surtout à cause de la pluie. Un écho entre voisines ne lie que quelques paires. @pesaran2015 explique que ce test cherche la dépendance **forte**, et non toute dépendance.
+
+### « Plus de facteurs, c'est plus sûr »
+
+C'est plus sûr contre la pluie, et plus dangereux pour le vrai écho. Avec 20 dates, chaque facteur coûte aussi une date.
+
+### « La moyenne du pays est toujours un bon remède »
+
+Elle ne voit qu'une pluie : celle qui touche le pays en moyenne. Si un choc fait monter le Sud et descendre le Nord d'autant, la moyenne ne bouge pas. Il faut alors des facteurs, ou une variable que l'on mesure.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+::: {.callout-important title="Que faire, alors ?"}
+1. Donnez les corrélations avec **et** sans le signe.
+2. Dessinez la carte des sensibilités. Calculez son indice de Moran.
+3. Retirez d'abord la moyenne du pays, avec une sensibilité par territoire.
+4. Essayez 1, 2, 3 facteurs. Montrez tout.
+5. Simulez un vrai écho : que laisse votre remède ?
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les quatre communes, les corrélations, les sensibilités, les cinq façons de retirer la pluie, et les mondes simulés.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco7-07-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco7-07-r.qmd >}}
+
+:::
+
+Les deux programmes donnent les mêmes corrélations, les mêmes sensibilités et les mêmes échos. R change de repère, dans le temps comme dans l'espace. Les simulations ne sont qu'en Python.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Interpréter
+
+**Sens statistique.** Une pluie est une dépendance **forte** : elle touche tout le monde. Un écho est une dépendance **faible** : il s'efface avec la distance. On retire la première, puis on cherche le second.
+
+**Sens économique.** Les wilayas ne reçoivent pas les chocs nationaux de la même façon, et des voisines se ressemblent sur ce point. Une politique nationale creuse donc des écarts, même si elle est la même pour tous. C'est peut-être le résultat le plus utile de ce chapitre.
+
+**Ce que l'on ne peut pas conclure.** Nous n'avons pas dit **ce qu'est** la pluie. Le pétrole, les lois, la démographie ? La moyenne du pays les mélange. Et une sensibilité n'est pas une cause : elle décrit une façon de bouger.
+
+```{=latex}
+\needspace{10\baselineskip}
+```
+
+**Limites.**
+
+- La moyenne du pays est une moyenne des wilayas, sans tenir compte de leur population.
+- Les PME montent presque toujours. Leur « pluie » est surtout une tendance. Les sensibilités mesurent donc aussi une croissance plus ou moins rapide.
+- Avec 12 années pour l'eau, une sensibilité est mal mesurée.
+- Les facteurs sont estimés avec les mêmes données. Nos intervalles ne comptent pas cette incertitude.
+- Même après trois facteurs, la corrélation des PME sans le signe est de 0,36, le double du hasard. L'élan l'explique sans doute en partie : deux séries lentes se ressemblent facilement.
+- Fin 2015, le nombre de PME baisse sans explication à Tamanrasset et à Naâma. La faible sensibilité de Naâma en vient en partie.
+
+## Exercices
+
+{{< include exercices/_07.qmd >}}
+
+## Pour aller plus loin
+
+@bailey2016 proposent la démarche de ce chapitre en deux étapes : retirer les facteurs par les moyennes, puis chercher les liens. @halleckvega2016 estiment ensemble l'élan, l'écho et les facteurs communs pour le chômage régional. @shi2017 donnent la théorie des panels spatiaux dynamiques à facteurs.
+
+Nous avons laissé chaque wilaya avoir sa sensibilité, mais **un seul** écho pour tout le pays et pour vingt ans. Est-ce raisonnable ? L'écho est-il le même au Nord et au Sud, avant et après 2014 ? C'est le sujet du chapitre 8.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. La même pluie mouille tout le monde, mais pas également.
+2. Un effet de date suppose le même parapluie pour tous.
+3. Si les voisines ont des parapluies semblables, la pluie ressemble à un écho.
+4. Après la tare, le test CD est aveugle. Regardez sans le signe.
+5. Retirez la pluie, mais vérifiez que le remède laisse vivre un vrai écho.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
