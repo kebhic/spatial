@@ -1,0 +1,445 @@
+---
+title: "Panels dynamiques"
+subtitle: "Panels spatiaux, chapitre 6"
+description: "Un vélo garde son élan. Une fois l'élan compté, que reste-t-il de l'écho ?"
+author: "Hicham Kebieche"
+date: 2026-12-28
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO7-06-dynamiques.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez mettre le passé dans un modèle spatial, mesurer l'erreur que cela crée, et la corriger.
+
+**Il faut savoir** ce que sont la tare ([chapitre 2](02-effets-fixes.qmd)) et l'écho corrigé ([chapitre 4](04-parametres-incidents.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO7-06-dynamiques.pdf) et [le diaporama](../../telechargements/ECO7-06-diaporama.pdf).
+:::
+:::
+
+## L'intuition : le vélo et son élan
+
+Vous roulez à vélo. Vous arrêtez de pédaler. Le vélo ne s'arrête pas : il garde son **élan**. Sa vitesse, maintenant, dépend surtout de sa vitesse d'il y a une seconde.
+
+Deux amis roulent côte à côte, à la même allure. Se tiennent-ils par la main ? Pas forcément. Ils sont peut-être partis de la même côte, et ils gardent chacun leur élan.
+
+Pour savoir s'ils se tiennent, ne regardez pas leur **vitesse**. Regardez leurs **coups de pédale**. Quand l'un donne un coup, l'autre avance-t-il aussi ?
+
+Les chapitres 2 à 5 regardaient la vitesse. Ils trouvaient un écho entre wilayas, et une étoile. Mais ils répétaient un avertissement : « l'inertie n'est pas comptée ». Ce chapitre la compte. Nous regardons enfin les coups de pédale.
+
+## Les définitions
+
+::: {#def-dyn}
+## Le SAR dynamique
+
+Pour l'année $t$,
+$$
+y_t = \tau\,y_{t-1} + \rho\,Wy_t + \eta\,Wy_{t-1} + X_t\beta + \mu + \alpha_t 1 + \varepsilon_t .
+$$
+
+- $\tau$ : l'**élan**, ou inertie. Ce que je garde de l'an dernier.
+- $\rho$ : l'écho de la **même** année.
+- $\eta$ : l'écho de l'année d'**avant**.
+- $\varepsilon_t$ : le **choc**, le coup de pédale de l'année.
+- $\mu$ et $\alpha_t$ : les effets fixes. Un modèle **statique** est celui où $\tau = \eta = 0$.
+:::
+
+::: {#def-croisiere}
+## Le régime de croisière
+
+Un territoire est en **régime de croisière** si ses variations autour de son niveau habituel ont toujours la même ampleur. Il faut $|\tau| < 1$, quand il n'y a pas d'écho.
+:::
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Pile ou face, à la main
+
+L'élan se mesure mal, avec des effets fixes. Voyons pourquoi avec un jeu.
+
+Huit communes jouent trois fois à pile ou face. Pile vaut 1, face vaut −1. Il n'y a **aucun élan** : la pièce n'a pas de mémoire. Voici les huit histoires possibles, une par commune.
+
+| Histoire | Première variation $\Delta_1$ | Seconde variation $\Delta_2$ | $\Delta_1\Delta_2$ | $\Delta_1^2$ |
+|:---------------|-------:|-------:|-----:|-----:|
+| 1, 1, 1 | 0 | 0 | 0 | 0 |
+| 1, 1, −1 | 0 | −2 | 0 | 0 |
+| 1, −1, 1 | −2 | 2 | **−4** | 4 |
+| 1, −1, −1 | −2 | 0 | 0 | 4 |
+| −1, 1, 1 | 2 | 0 | 0 | 4 |
+| −1, 1, −1 | 2 | −2 | **−4** | 4 |
+| −1, −1, 1 | 0 | 2 | 0 | 0 |
+| −1, −1, −1 | 0 | 0 | 0 | 0 |
+| **Somme** | 0 | 0 | **−8** | **16** |
+
+: Trois lancers, huit communes {#tbl-pieces}
+
+Avec deux années de résultats, l'effet fixe revient à prendre les **variations** ([chapitre 2](02-effets-fixes.qmd), exercice 7). L'élan trouvé est la pente de $\Delta_2$ sur $\Delta_1$ :
+$$
+\hat\tau = \frac{-8}{16} = -0{,}5 .
+$$
+
+**La vraie valeur est 0. On trouve −0,5.** Ajoutez mille communes : on trouvera encore −0,5.
+
+Pourquoi ? Après un pile, on ne peut que rester ou descendre. Une montée est donc souvent suivie d'une descente. On croit voir un ressort. C'est l'effet fixe qui le fabrique.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+## Ce qui est toujours vrai
+
+::: {#prp-deux}
+## Avec deux années, l'élan disparaît
+
+En régime de croisière, sans écho, avec $T = 2$ et beaucoup de territoires, l'estimation à effets fixes tend vers
+$$
+\hat\tau \to \frac{\tau - 1}{2} .
+$$
+:::
+
+::: {.proof}
+Soit $v$ la variance de $y$, une fois retirés le niveau et l'année. En régime de croisière, la covariance de deux années distantes de $k$ est $\tau^kv$. Donc $E(\Delta_1\Delta_2) = v(\tau - 1 - \tau^2 + \tau) = -v(1 - \tau)^2$, et $E(\Delta_1^2) = 2v(1 - \tau)$. Le rapport est $-(1 - \tau)/2$.
+:::
+
+Si l'élan vaut 0,90, on trouve $-0{,}05$. Quand $T$ est assez grand, l'erreur est proche de $-(1 + \tau)/T$. C'est le résultat de @nickell1981.
+
+::: {#prp-instrument}
+## Pourquoi l'instrument faiblit
+
+En régime de croisière, la covariance entre $y_{t-2}$ et la variation $\Delta y_{t-1} = y_{t-1} - y_{t-2}$ est
+$$
+-(1 - \tau)\,v .
+$$
+:::
+
+::: {.proof}
+$E(y_{t-2}\,y_{t-1}) - E(y_{t-2}^2) = \tau v - v$, une fois le niveau et l'année retirés.
+:::
+
+@anderson1981 ont proposé une idée simple : prendre les variations, et utiliser $y_{t-2}$ comme **instrument**, car il ne connaît pas les chocs des années $t-1$ et $t$. Mais si $\tau$ est proche de 1, cette covariance est proche de zéro. L'instrument ne dit presque plus rien.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+::: {#prp-annees}
+## Dix-neuf ans, ou deux ans ?
+
+Soit deux séries indépendantes, en régime de croisière, avec le même élan $\tau$. Sur une longue période, la variance de la moyenne de leur produit est multipliée par
+$$
+\frac{1 + \tau^2}{1 - \tau^2},
+$$
+par rapport à des années sans élan.
+:::
+
+::: {.proof}
+Le produit de l'année $t$ et celui de l'année $t + k$ ont pour corrélation $\tau^k \times \tau^k = \tau^{2k}$. Le facteur est $1 + 2\sum_{k \geq 1}\tau^{2k} = 1 + \frac{2\tau^2}{1 - \tau^2}$.
+:::
+
+L'écho se mesure avec de tels produits : mon reste, fois celui de mes voisines. Avec $\tau = 0{,}90$, le facteur est **9,5**. Dix-neuf années n'en valent plus que deux. Un modèle statique, lui, croit en avoir dix-neuf. Voilà d'où viennent les fausses étoiles des chapitres 2 et 4.
+
+::: {#prp-but}
+## Où roule chaque territoire
+
+Sans écho, un territoire sans nouveaux chocs roule vers le niveau
+$$
+\frac{\mu_i}{1 - \tau},
+$$
+mesuré par rapport à la moyenne du pays.
+:::
+
+::: {.proof}
+À l'arrivée, $y = \tau y + \mu_i$, une fois l'année retirée. On isole $y$.
+:::
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Des mondes où l'on connaît la réponse
+
+On fabrique 48 wilayas dont l'élan est de 0,90. Il n'y a **aucun écho**. On recommence 1 000 fois.
+
+| Années | Élan trouvé (vrai : 0,90) | Fausse étoile sur l'écho, modèle **statique** | Fausse étoile, modèle **dynamique** |
+|-----:|-----------:|----------------:|----------------:|
+| 2 | −0,04 | 5 % | 6 % |
+| 5 | 0,43 | 12 % | 6 % |
+| 11 | 0,67 | 27 % | 6 % |
+| 19 | 0,77 | **36 %** | **4 %** |
+| 40 | 0,84 | 44 % | 5 % |
+
+: Deux nouvelles, une mauvaise et une bonne {#tbl-monde}
+
+**La mauvaise.** L'élan est trop faible, même avec 19 ans : 0,77 au lieu de 0,90.
+
+**La bonne.** L'étoile de l'écho redevient honnête. Le modèle dynamique se trompe d'élan, mais il compte assez de passé pour que les chocs soient presque neufs chaque année.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Vrai élan : 0,90, aucun écho. À gauche, l’élan trouvé. À droite, les fausses étoiles sur l’écho.](../../images/eco7-elan.svg){#fig-elan fig-alt="À gauche, une courbe monte de −0,04 avec 2 années à 0,84 avec 40, sous une ligne à 0,90. À droite, la courbe orange du modèle statique monte de 5 à 44 pour cent ; la bleue, du modèle dynamique, reste près de 5."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Vrai élan : 0,90, aucun écho. À gauche, l’élan trouvé. À droite, les fausses étoiles sur l’écho.](../../images/eco7-elan.pdf){#fig-elan width=92%}
+:::
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Application : l'écho des PME
+
+### L'écho s'éteint
+
+48 wilayas, fin 2003 à fin 2022. On estime les mêmes années deux fois : sans le passé, puis avec.
+
+| Effets de wilaya et de date | Statique | Dynamique | Dynamique, une pente par wilaya |
+|:----------------------|----------------:|----------------:|----------------:|
+| Écho de l'année $\hat\rho$ | **0,34** (0,26 à 0,42) | **0,01** (−0,09 à 0,12) | 0,03 (−0,08 à 0,14) |
+| Écho de l'an dernier $\hat\eta$ | | −0,01 (0,02) | 0,11 (0,07) |
+| Élan $\hat\tau$ | | 0,90 (0,02) | 0,75 (0,04) |
+| Test de $\rho = 0$ (seuil 3,84) | **59,7** | 0,1 | 0,2 |
+| Erreur type | 0,092 | 0,029 | 0,028 |
+
+: PME, vraisemblance corrigée. Pour $\hat\rho$, l'intervalle à 95 % ; pour les autres, l'écart-type par wilaya {#tbl-pme}
+
+La statistique passe de **59,7 à 0,1**. L'écho n'a pas diminué : il a disparu.
+
+**Mais d'où venait-il ?** Fabriquons 1 000 histoires des PME, **sans aucun écho**, avec l'élan corrigé. On part des vraies valeurs de 2003, et chaque wilaya roule vers son propre niveau, celui que donnent les données. Que trouve le modèle statique dans ces mondes ?
+
+- Un écho de **0,41** en moyenne.
+- Une étoile dans **100 %** des cas.
+- Un écho d'au moins 0,34, comme le nôtre, dans 84 % des cas.
+
+**L'écho statique des PME n'a donc besoin d'aucun lien entre voisines.** Des départs différents, des niveaux visés qui se ressemblent entre voisines, et de l'élan suffisent à le produire.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+### Les coups de pédale sur la carte
+
+Fermons l'écho dans les deux modèles, pour voir ce qu'il aurait à expliquer.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Ce que chaque modèle n’explique pas, quand l’écho est fermé. À gauche et au centre, l’année 2022. À droite, l’indice de Moran du reste, chaque année.](../../images/eco7-chocs.svg){#fig-chocs fig-alt="À gauche, la carte statique a de grandes taches bleues et orange. Au centre, la carte dynamique est presque blanche. À droite, la courbe orange du modèle statique est toujours positive, entre 0,03 et 0,27 ; la bleue du modèle dynamique tourne autour de zéro."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Ce que chaque modèle n’explique pas, quand l’écho est fermé. À gauche et au centre, l’année 2022. À droite, l’indice de Moran du reste, chaque année.](../../images/eco7-chocs.pdf){#fig-chocs width=98%}
+:::
+
+| Le reste | Statique | Dynamique |
+|:----------------------------------|-----:|-----:|
+| Indice de Moran, moyenne des 19 années | 0,15 | **0,00** |
+| Changements de signe en 19 ans, par wilaya | 1,4 | **6,6** |
+
+: La vitesse et les coups de pédale {#tbl-reste}
+
+Dans le modèle statique, une wilaya qui est au-dessus y reste dix ans. Ce n'est pas un reste, c'est un élan. Dans le modèle dynamique, le signe change souvent. Pour une pièce, on attendrait 9 changements.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+### Combien vaut l'élan ?
+
+Nous savons que 0,90 est trop bas. Corrigeons-le de trois façons.
+
+| Méthode | Idée | $\hat\tau$ | Moitié du chemin |
+|:--------------|:-------------------------------------|------:|-----------:|
+| Directe | Aucune correction | 0,904 | 7 ans |
+| Par simulation | Chercher l'élan qui, simulé, redonne 0,904 | **0,947** | 13 ans |
+| Deux moitiés | Comparer 19 ans à deux fois 9 ou 10 ans | 0,978 | 31 ans |
+| Instrument | Variations, avec $y_{t-2}$ | **−10,7** | — |
+
+: Quatre réponses. La dernière colonne : le temps pour combler la moitié d'un écart {#tbl-elan}
+
+**L'instrument s'est effondré.** Un élan de −10,7 n'a aucun sens. Sa force $F$ est de 0,002, alors que l'on souhaite en général au moins 10. C'est la @prp-instrument.
+
+**Les deux moitiés vont trop loin.** L'idée est de @dhaene2015 : si l'erreur est proportionnelle à $1/T$, elle double quand on coupe les données en deux, et l'on peut la retirer. Dans nos mondes simulés, avec un vrai élan de 0,95, cette méthode trouve 1,00 en moyenne. La méthode directe trouve 0,90. Nos wilayas ne sont pas en régime de croisière : elles étaient en train de rattraper.
+
+Il faut donc donner une **fourchette** : l'élan est entre 0,90 et 0,98, sans doute près de 0,95.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+### Vers où roule chaque wilaya ?
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Les PME en 2022 et le chemin qui reste, en logarithme, par rapport au pays. L’élan est de 0,90 au centre, et de 0,95 à droite.](../../images/eco7-but.svg){#fig-but fig-alt="Trois cartes. À gauche, le niveau de 2022. Au centre, le chemin qui reste est petit presque partout. À droite, le même dessin, avec des couleurs plus fortes."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Les PME en 2022 et le chemin qui reste, en logarithme, par rapport au pays. L’élan est de 0,90 au centre, et de 0,95 à droite.](../../images/eco7-but.pdf){#fig-but width=98%}
+:::
+
+La @prp-but donne un niveau visé. Le **dessin** des deux cartes d'écarts se ressemble (corrélation 0,87), mais leur ampleur change beaucoup. Avec un élan de 0,95, Bouira et Tipaza gagneraient encore environ 0,29 par rapport au pays, et Saïda perdrait 0,46. Avec 0,90, l'écart de Saïda n'est que de −0,18.
+
+0,05 de plus sur l'élan, et l'avenir change du simple au double. **Ce n'est pas une prévision.** C'est une mesure de notre ignorance.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Passez du modèle statique au modèle dynamique. Suivez une wilaya. Quand voit-on des taches, et quand voit-on des grains ?
+
+```{=html}
+<section class="atelier" aria-label="La vitesse et les coups de pédale : le reste des PME, sans élan ou avec élan">
+<div class="at-reg">
+<div><label for="ve-m">Modèle</label><select id="ve-m"><option value="0">Statique, sans élan</option><option value="1">Dynamique, avec élan</option></select></div>
+<div><label for="ve-p">Années étudiées</label><select id="ve-p"><option value="0,19">2004 à 2022</option><option value="0,9">2004 à 2012</option><option value="9,19">2013 à 2022</option></select></div>
+<div><label for="ve-t">Carte, année : <output id="ve-to"></output></label><input type="range" id="ve-t" min="2004" max="2022" step="1" value="2022"></div>
+<div><label for="ve-w">Wilaya (ou toucher la carte)</label><select id="ve-w"></select></div>
+</div>
+<svg id="ve-svg" role="img" aria-label="Carte de ce que le modèle n'explique pas, l'année choisie."></svg>
+<ul class="no-leg" id="ve-leg"></ul>
+<svg id="ve-h" viewBox="0 0 560 230" role="img" aria-label="Le reste de la wilaya choisie, année par année."></svg>
+<p class="at-dit" id="ve-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco7-06.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+### Et la piste de l'eau ?
+
+Le [chapitre 5](05-durbin.qmd) laissait une piste : les crédits d'eau des voisines, un an avant les PME. Que devient-elle quand on compte l'élan ?
+
+| Crédits d'eau des voisines | Coefficient | $t$ |
+|:-----------------------------------|----------:|-----:|
+| La même année | 0,003 (0,006) | 0,5 |
+| Un an avant les PME | 0,013 (0,011) | 1,2 |
+| Un an avant, avec une pente par wilaya | 0,018 (0,010) | 1,9 |
+
+: Modèle dynamique, 2006 à 2017 {#tbl-eau}
+
+L'étoile s'éteint. Le signe reste positif dans les trois cas, mais nous ne pouvons rien affirmer.
+
+## Les pièges
+
+### « J'ajoute $y_{t-1}$, et tout est réglé »
+
+On règle l'étoile de l'écho. On ouvre un autre problème : l'élan est trop faible, et tout ce qui en dépend l'est aussi, comme le long terme ou la durée.
+
+### « J'utilise la méthode à la mode, avec ses instruments »
+
+@arellano1991 ont développé l'idée des instruments, avec beaucoup plus d'instruments. Elle a été pensée pour beaucoup d'individus et peu d'années. Avec 48 wilayas et un élan proche de 1, regardez **d'abord** la force de vos instruments. Donnez-la toujours.
+
+### « L'écho a disparu, donc les wilayas sont isolées »
+
+Non. Des voisines visent des niveaux semblables. Cette ressemblance est réelle, et elle est passée dans les effets fixes. Le modèle dit seulement ceci : **le choc d'une année ne se transmet pas**, à cette échelle, avec ce voisinage.
+
+### « L'élan et la pente, c'est pareil »
+
+Une wilaya qui monte lentement a-t-elle de l'élan, ou une pente à elle ? Avec des pentes, l'élan tombe de 0,90 à 0,75. En 19 ans, on ne peut pas trancher. Montrez les deux.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+::: {.callout-important title="Que faire, alors ?"}
+1. Regardez le reste d'une année à l'autre. S'il garde son signe, il y a de l'élan.
+2. Ajoutez $y_{t-1}$ et $Wy_{t-1}$. Regardez ce que devient l'écho.
+3. Corrigez l'élan, par simulation ou par moitiés. Donnez une fourchette.
+4. Simulez un monde sans écho, avec votre élan. Que trouve votre ancien modèle ?
+5. N'écrivez pas de long terme sans cette fourchette.
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les pièces, les mondes simulés, les trois modèles, les quatre élans, la piste de l'eau et les niveaux visés.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco7-06-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco7-06-r.qmd >}}
+
+:::
+
+Les deux programmes donnent les mêmes échos, les mêmes élans et le même instrument. R change de repère, comme au chapitre 4. Les simulations et les corrections ne sont qu'en Python.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Interpréter
+
+**Sens statistique.** Un écho entre vitesses peut naître sans aucun lien entre voisines. Il suffit d'élan et de niveaux visés qui se ressemblent. Seuls les chocs disent si quelque chose se transmet.
+
+**Sens économique.** Les entreprises d'une wilaya dépendent surtout de celles qu'elle avait l'an dernier, et du niveau vers lequel elle roule. D'une année à l'autre, nous ne voyons pas les PME d'une wilaya entraîner celles de sa voisine.
+
+**Ce que l'on ne peut pas conclure.** Nous n'avons pas expliqué **pourquoi** des voisines visent le même niveau. Une contagion très lente, sur trente ans, serait cachée dans $\mu$. Ces données ne peuvent pas la voir.
+
+```{=latex}
+\needspace{10\baselineskip}
+```
+
+**Limites.**
+
+- La simulation « sans écho » utilise les effets de wilaya estimés sur les données. Si un écho ancien les a façonnés, elle en hérite.
+- Le modèle suppose que l'élan est le même partout, et tout le temps. Or il est de 0,91 avant 2012, et de 0,79 après.
+- La force $F$ de l'instrument est calculée pour des erreurs simples. Avec des erreurs liées dans le temps, elle serait différente.
+- Fin 2015, le nombre de PME baisse sans explication à Tamanrasset et à Naâma. Un tel choc compte beaucoup dans un modèle dynamique.
+- Au chapitre 7 d'ECO6, l'écho était de −0,04. Il est ici de 0,01, car la correction du chapitre 4 est faite.
+
+## Exercices
+
+{{< include exercices/_06.qmd >}}
+
+## Pour aller plus loin
+
+@nickell1981 a calculé l'erreur sur l'élan. @yu2008 proposent une correction par le calcul pour les panels spatiaux. @elhorst2010b étudie le cas où il y a peu d'années. @elhorst2012 fait le tour des modèles.
+
+Nous avons retiré l'année avec un effet de date : le même pour toutes les wilayas. Mais un choc national, comme une baisse du pétrole, ne touche pas Hassi Messaoud comme Béjaïa. Que faire quand la lumière du jour n'éclaire pas tout le monde pareil ? C'est le sujet du chapitre 7.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. Regardez les coups de pédale, pas la vitesse.
+2. Avec des effets fixes, l'élan est toujours **trop faible**.
+3. Avec un élan de 0,90, dix-neuf ans en valent deux.
+4. L'écho des PME s'éteint quand on compte l'élan.
+5. Un petit doute sur l'élan devient un grand doute sur l'avenir.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::

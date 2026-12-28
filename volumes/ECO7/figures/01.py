@@ -27,4 +27,4 @@ def pentes(g):
 if __name__ == "__main__":
     os.chdir(R)
     with contextlib.redirect_stdout(io.StringIO()): g = runpy.run_path(str(ICI.parent / "code/01.py"))
-    album(g); annees(g); pentes(g); i = [g["code"].index(w["c"]) for w in f.CARTE["wilayas"]]; Path("js/eco7-01.json").write_text(json.dumps({k: dict(a0=g["AN"][k][0], y=[[round(float(z[j]), 3) for j in i] for z in L]) for k, L in g["PAN"].items()}), encoding="utf8")
+    album(g); annees(g); pentes(g); i = [g["code"].index(w["c"]) for w in f.CARTE["wilayas"]]; Path("js/eco7-01.json").write_text(json.dumps({k: dict(a0=g["AN"][k][0], y=[[round(float(z[j]), 6) for j in i] for z in L]) for k, L in g["PAN"].items()}), encoding="utf8")
