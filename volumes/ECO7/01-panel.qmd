@@ -1,0 +1,387 @@
+---
+title: "Des coupes répétées au panel spatial"
+subtitle: "Panels spatiaux, chapitre 1"
+description: "L'album de famille : les mêmes visages, année après année. Ce que vingt photos disent de plus qu'une seule."
+author: "Hicham Kebieche"
+date: 2026-12-28
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO7-01-panel.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez ce qu'un panel ajoute à une photo, et combien d'informations il contient vraiment.
+
+**Il faut savoir** lire un SAR ([ECO3, chapitre 3](../ECO3/03-sar.qmd)) et un indice de Moran.
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO7-01-panel.pdf) et [le diaporama](../../telechargements/ECO7-01-diaporama.pdf).
+:::
+:::
+
+## L'intuition : l'album de famille
+
+Un photographe s'installe chaque année sur une place. Il prend 48 passants au hasard. Après vingt ans, il a 960 photos. On voit que les gens portent d'autres habits, d'autres coiffures. Mais on ne revoit **jamais** le même visage. Ce sont des **coupes répétées**.
+
+Maintenant, ouvrez un album de famille. Chaque année, on photographie les **mêmes** 48 personnes. On voit qui grandit, qui vieillit, qui change. C'est un **panel**.
+
+Avec les passants, on compare des gens différents. Avec l'album, on compare **chacun à lui-même**. C'est une autre question, et souvent une autre réponse.
+
+Les wilayas sont un album. Nous avons 20 photos de leurs entreprises, de 2003 à 2022, et 12 photos de leurs crédits d'eau, de 2006 à 2017. Jusqu'ici, nous n'en avons presque toujours regardé qu'une.
+
+## Les définitions
+
+On observe $N$ territoires pendant $T$ années. On note $y_{it}$ la valeur du territoire $i$ l'année $t$.
+
+::: {#def-panel}
+## Coupes répétées, panel
+
+- Des **coupes répétées** observent, chaque année, des individus **différents**.
+- Un **panel** observe, chaque année, les **mêmes** individus. Il est **cylindré** (*balanced*) si personne ne manque.
+- Un **panel spatial** ajoute une carte : on sait qui est voisin de qui.
+:::
+
+::: {#def-etages}
+## Les trois étages
+
+Toute valeur se découpe ainsi :
+$$
+y_{it} = \underbrace{\bar y}_{\text{moyenne}} + \underbrace{a_i}_{\text{la wilaya}} + \underbrace{b_t}_{\text{l'année}} + \underbrace{e_{it}}_{\text{le reste}},
+$$
+où $a_i$ est l'écart moyen de la wilaya $i$, et $b_t$ l'écart moyen de l'année $t$.
+:::
+
+- $a_i$ est le **visage** : ce qui ne change pas d'une photo à l'autre.
+- $b_t$ est la **lumière du jour** : ce qui touche toute la famille la même année.
+- $e_{it}$ est l'**humeur** : ce qui est propre à une personne, une année.
+
+Pour les calculs, on empile les années : les 48 wilayas de 2003, puis celles de 2004, et ainsi de suite. La matrice de voisinage du panel est alors $I_T \otimes W$ : une copie de $W$ par année. Elle dit que l'on a des voisines **la même année**, et jamais l'année d'avant.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Deux communes, à la main
+
+Voici deux communes, suivies pendant trois ans. $x$ est un budget, $y$ un nombre d'entreprises. Les nombres sont **inventés**.
+
+| | Année 1 | Année 2 | Année 3 | Moyenne |
+|:------------|--:|--:|--:|--:|
+| A : $x$ ; $y$ | 1 ; 5 | 2 ; 4 | 3 ; 3 | **2 ; 4** |
+| B : $x$ ; $y$ | 5 ; 9 | 6 ; 8 | 7 ; 7 | **6 ; 8** |
+
+: Un petit album {#tbl-main}
+
+**On compare les deux communes.** B a 4 de budget en plus, et 4 entreprises en plus. La pente est $+1$.
+
+**On suit chaque commune.** Chaque année, le budget monte de 1, et une entreprise ferme. La pente est $-1$.
+
+**On mélange tout.** Une régression sur les six points donne $+0{,}71$. C'est un mélange des deux :
+$$
+0{,}857 \times (+1) + 0{,}143 \times (-1) = 0{,}714 .
+$$
+
+Trois nombres, et deux signes. Lequel est le bon ? **Cela dépend de la question.** « Les communes riches en budget ont-elles plus d'entreprises ? » Oui. « Si le budget d'une commune monte, a-t-elle plus d'entreprises ? » Ici, non.
+
+## Ce qui est toujours vrai
+
+::: {#prp-etages}
+## Les étages s'additionnent
+
+Dans un panel cylindré, la variation totale est la somme de trois variations :
+$$
+\sum_{i,t}(y_{it} - \bar y)^2 = T\sum_i a_i^2 + N\sum_t b_t^2 + \sum_{i,t} e_{it}^2 .
+$$
+:::
+
+::: {.proof}
+On développe le carré de $a_i + b_t + e_{it}$. Les produits croisés sont nuls. En effet $\sum_i a_i = 0$ et $\sum_t b_t = 0$, et le reste a une somme nulle pour chaque wilaya et pour chaque année.
+:::
+
+::: {#prp-pentes}
+## La pente mélangée est une moyenne
+
+La pente de $y$ sur $x$, quand on empile tout, est
+$$
+\hat\beta_{\text{tout}} = p_a\,\hat\beta_a + p_b\,\hat\beta_b + p_e\,\hat\beta_e ,
+$$
+où $\hat\beta_a$, $\hat\beta_b$ et $\hat\beta_e$ sont les pentes à chaque étage, et $p_a$, $p_b$, $p_e$ les parts de la variation de **$x$** à chaque étage.
+:::
+
+::: {.proof}
+La pente mélangée est $\sum xy/\sum x^2$, avec des variables centrées. D'après la @prp-etages, appliquée à $xy$ et à $x^2$, chaque somme se découpe en trois. À chaque étage, $\sum xy = \hat\beta_{\text{étage}}\sum x^2$. On divise par le total de $\sum x^2$.
+:::
+
+Une régression empilée répond donc à **trois questions à la fois**, avec des poids que personne n'a choisis.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+::: {#prp-info}
+## Vingt photos ne valent pas vingt pays
+
+Soit $r$ la ressemblance (corrélation) entre deux années d'une même wilaya. Pour une variable $x$ qui ne change pas dans le temps, la variance de la pente est multipliée par
+$$
+1 + (T - 1)\,r ,
+$$
+par rapport à $NT$ observations indépendantes. On suppose les wilayas indépendantes entre elles et de même variance.
+:::
+
+::: {.proof}
+La pente est une somme pondérée des erreurs, avec le poids $x_i$ pour toutes les années de $i$. La somme des $T$ erreurs d'une wilaya a pour variance $T\sigma^2 + T(T - 1)r\sigma^2 = T\sigma^2\bigl(1 + (T - 1)r\bigr)$, au lieu de $T\sigma^2$.
+:::
+
+Si $r = 0$, chaque année est neuve. Si $r = 1$, les vingt photos sont vingt copies : on a 48 informations, et non 960. Ce facteur est connu depuis longtemps pour des données groupées [@moulton1990].
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Application : l'album des wilayas
+
+### Les photos
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Petites et moyennes entreprises pour 1 000 habitants, quatre photos avec la même légende.](../../images/eco7-album.svg){#fig-album fig-alt="Quatre cartes de l’Algérie. En 2003, presque tout est clair. Les couleurs foncent en 2009, puis en 2016. En 2022, Tindouf, Illizi, Ghardaïa et une partie du littoral sont les plus foncés."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Petites et moyennes entreprises pour 1 000 habitants, quatre photos avec la même légende.](../../images/eco7-album.pdf){#fig-album width=98%}
+:::
+
+Le pays passe de 6 à 22 entreprises pour 1 000 habitants (ceux de 2008). Tout le monde monte. Mais le **classement** bouge peu : c'est le même dessin, de plus en plus foncé.
+
+### Où sont les différences ?
+
+| Part de la variation, en % | Entre wilayas (visage) | Entre années (lumière) | Le reste (humeur) |
+|:------------------|-----------:|-----------:|-----------:|
+| PME, 2003 à 2022 | 46 | 51 | **3** |
+| Crédits d'eau, 2006 à 2017 | 51 | 6 | **44** |
+
+: Les trois étages, en logarithmes {#tbl-etages}
+
+**Pour les PME, le visage et la lumière disent presque tout.** Il ne reste que 3 % de changement propre à une wilaya, une année. Un modèle qui utilise seulement cet étage travaille avec très peu de matière.
+
+**Pour l'eau, c'est l'inverse.** Presque la moitié est à l'étage du reste. Les crédits montent et descendent d'une année à l'autre, sans suivre un dessin fixe.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+### Où est la ressemblance entre voisines ?
+
+| Indice de Moran | PME | Eau |
+|:--------------------------------|--:|--:|
+| Le visage ($a_i$) | **0,25** | **0,23** |
+| Le reste ($e_{it}$), en moyenne | 0,16 | −0,07 |
+| Ce qui change d'une année à l'autre, en moyenne | 0,07 | −0,02 |
+
+: Les voisines se ressemblent surtout par ce qui ne change pas {#tbl-moran}
+
+Les wilayas voisines ont des **visages** qui se ressemblent. Mais elles ne bougent presque pas ensemble. Pour l'eau, on ne voit **aucune** ressemblance dans les mouvements.
+
+C'est une information que la photo ne peut pas donner. Sur une photo, un visage et une humeur sont la même chose : une couleur.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+### Vingt photos, vingt réponses
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![À gauche, la pente de l’analphabétisme pour les PME, estimée chaque année. À droite, l’écho ρ d’un SAR, estimé chaque année.](../../images/eco7-annees.svg){#fig-annees fig-alt="À gauche, une courbe descend de −0,26 en 2003 à −0,48 en 2022, très vite jusqu’en 2012, puis lentement. À droite, une courbe part de 0,38 en 2003, reste entre 0,31 et 0,37 jusqu’en 2014, puis descend à 0,25 en 2022."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![À gauche, la pente de l’analphabétisme pour les PME, estimée chaque année. À droite, l’écho ρ d’un SAR, estimé chaque année.](../../images/eco7-annees.pdf){#fig-annees width=92%}
+:::
+
+**La pente a presque doublé.** En 2003, 10 points d'analphabétisme en plus allaient avec 0,26 de moins. En 2022, avec 0,48 de moins. L'écart entre wilayas s'est donc creusé. Attention : l'analphabétisme est celui de 2008 pour toutes les années.
+
+**L'écho a baissé**, de 0,38 à 0,25, surtout après 2014. Une étude faite en 2003 et une autre faite en 2022 n'auraient pas donné le même chiffre. Si l'on empile les 20 années, on trouve 0,32 : une moyenne, qui cache ce mouvement.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Avancez dans le temps. Passez ensuite du niveau au visage, puis au reste. À quel étage les voisines se ressemblent-elles ?
+
+```{=html}
+<section class="atelier" aria-label="L'album : le niveau, le visage et le reste de chaque wilaya, année par année">
+<div class="at-reg">
+<div><label for="al-e">Étude</label><select id="al-e"><option value="PME">PME, 2003 à 2022</option><option value="eau">Crédits d'eau, 2006 à 2017</option></select></div>
+<div><label for="al-v">On regarde</label><select id="al-v"><option value="n">Le niveau de l'année</option><option value="a">Le visage (écart permanent)</option><option value="r">Le reste (écart de l'année)</option></select></div>
+<div><label for="al-t">Année : <output id="al-to"></output></label><input type="range" id="al-t" min="2003" max="2022" step="1" value="2003"></div>
+<div><label for="al-w">Wilaya (ou toucher la carte)</label><select id="al-w"></select></div>
+</div>
+<svg id="al-svg" role="img" aria-label="Carte de la grandeur choisie, l'année choisie."></svg>
+<ul class="no-leg" id="al-leg"></ul>
+<svg id="al-h" viewBox="0 0 560 210" role="img" aria-label="Courbe de la wilaya choisie, comparée à la moyenne des wilayas."></svg>
+<p class="at-dit" id="al-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco7-01.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Les pièges
+
+### « J'ai empilé les données, la pente est de 0,19 »
+
+Les wilayas qui reçoivent plus de crédits d'eau ont-elles plus d'entreprises ? Prenons les douze années communes, 2006 à 2017.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Crédits d’eau et PME, 2006 à 2017, en écarts. À gauche, les wilayas entre elles. À droite, le reste : chaque wilaya, une année donnée.](../../images/eco7-pentes.svg){#fig-pentes fig-alt="Deux nuages de points. À gauche, 48 points et une droite montante, de pente 0,32. À droite, 576 points très aplatis autour d’une droite horizontale, de pente zéro."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Crédits d’eau et PME, 2006 à 2017, en écarts. À gauche, les wilayas entre elles. À droite, le reste : chaque wilaya, une année donnée.](../../images/eco7-pentes.pdf){#fig-pentes width=88%}
+:::
+
+| La question | Étage | Pente | Poids |
+|:------------------------------------|:---------|--:|--:|
+| Les wilayas mieux dotées ont-elles plus de PME ? | Visage | **0,32** | 51 % |
+| Les années mieux dotées ont-elles plus de PME ? | Lumière | 0,46 | 6 % |
+| Quand une wilaya reçoit plus **que d'habitude**, a-t-elle plus de PME ? | Reste | **0,00** | 44 % |
+| Tout mélangé | | 0,19 | |
+
+: Une régression, trois questions {#tbl-pentes}
+
+La pente de 0,19 ne répond à **aucune** de ces questions. À l'étage du reste, le lien disparaît. Les wilayas bien dotées et celles qui ont beaucoup d'entreprises ont peut-être une cause commune : la richesse, la taille des villes, l'histoire. Le [chapitre 2](../../catalogue.qmd#eco7) apprendra à l'enlever.
+
+Et même la pente de 0,00 n'est pas la preuve d'une absence d'effet : une aide peut mettre plusieurs années à agir.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+### « J'ai 960 observations »
+
+On étudie encore les PME et l'analphabétisme, avec les 20 années.
+
+| | Écart-type de la pente |
+|:------------------------------------|--:|
+| 960 lignes traitées comme indépendantes | 0,019 |
+| 48 wilayas, chacune comme un bloc | **0,054** |
+
+: La même pente, −0,39, et deux marges {#tbl-marge}
+
+La ressemblance d'une année à l'autre est de $r = 0{,}90$. D'après la @prp-info, 960 lignes valent alors $960/(1 + 19 \times 0{,}90) = 53$ observations. **Vingt ans de données ne pèsent guère plus qu'une seule année.** Ici, l'écart-type est multiplié par 2,9 et non par 4,3, car les wilayas n'ont pas toutes la même variance.
+
+**Est-ce grave ?** Fabriquons 10 000 variables au hasard, sans aucun lien avec les PME. Un bon test met une étoile dans 5 % des cas.
+
+| Calcul de l'écart-type | Fausses étoiles |
+|:------------------------------------|--:|
+| 960 lignes indépendantes | **66 %** |
+| Par bloc de wilaya | 7 % |
+
+: Des variables qui ne veulent rien dire {#tbl-placebo}
+
+Deux variables inventées sur trois paraissent « significatives ». @bertrand2004 ont montré un problème du même genre avec de fausses politiques, sur des salaires américains.
+
+Et nous n'avons compté ici que la ressemblance dans le **temps**. Les voisines se ressemblent aussi. La vraie marge est sans doute encore plus grande.
+
+### « L'album est complet »
+
+Regardez les photos avant de les coller. Fin 2015, le nombre de PME baisse à Tamanrasset et à Naâma, sans explication dans le bulletin. En 2017, le classeur de l'eau est peut-être incomplet. Un étage du reste rempli d'erreurs de saisie donne des résultats absurdes, avec beaucoup d'étoiles.
+
+::: {.callout-important title="Que faire, alors ?"}
+1. Découpez d'abord chaque variable en trois étages. Donnez les parts.
+2. Écrivez votre question. À quel étage est-elle ?
+3. Ne donnez jamais une pente empilée sans les pentes par étage.
+4. Calculez les marges **par territoire**, pas par ligne.
+5. Estimez aussi année par année : une moyenne peut cacher un mouvement.
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait l'exemple, les étages, les vingt photos, les pentes, les marges et le SAR empilé.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco7-01-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco7-01-r.qmd >}}
+
+:::
+
+Les deux programmes donnent les mêmes nombres. En R, le paquet `splm` est fait pour les panels spatiaux [@millo2012]. Nous l'évitons ici pour que chaque calcul reste visible. Les 10 000 variables au hasard ne sont qu'en Python.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Interpréter
+
+**Sens statistique.** Un panel n'est pas une grande photo. C'est un objet à trois étages. Les étages ont des quantités d'information très différentes.
+
+**Sens économique.** La photo compare des wilayas qui diffèrent en tout. L'album suit chaque wilaya, et enlève ce qui ne change pas : le climat, la distance à la mer, une partie de l'histoire. C'est un grand progrès. Mais il faut que quelque chose **bouge**.
+
+**Ce que l'on ne peut pas conclure.** Le lien nul à l'étage du reste ne prouve pas que l'eau est inutile aux entreprises. Le lien positif entre wilayas ne prouve pas qu'elle est utile. Ni l'un ni l'autre ne dit ce qui arriverait si l'on décidait de donner plus.
+
+\needspace{8\baselineskip}
+
+**Limites.**
+
+- La population est celle de 2008 pour toutes les années.
+- L'urbanisation et l'analphabétisme sont ceux de 2008. Ils ne peuvent rien expliquer à l'étage du reste.
+- Les crédits d'eau sont en dinars courants. L'inflation se retrouve surtout dans l'étage des années.
+- L'organisme d'origine des données d'eau reste à préciser.
+
+## Exercices
+
+{{< include exercices/_01.qmd >}}
+
+## Pour aller plus loin
+
+@elhorst2003 présente les principaux modèles de panel spatial et leur estimation. @anselin2008 en font le tour dans un manuel de référence. @mundlak1978 a montré le lien entre les pentes « entre » et « à l'intérieur » : il servira au chapitre 3. Quand on n'a que des coupes répétées, @deaton1985 montre comment suivre des groupes au lieu d'individus.
+
+Nous avons séparé le visage du reste. Comment estimer un modèle spatial qui n'utilise que le reste, et que perd-on au passage ? C'est le sujet du chapitre 2.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. Un **panel** suit les mêmes territoires. Des coupes répétées, non.
+2. Toute variable a trois étages : le visage, la lumière, le reste.
+3. Une pente empilée **mélange** trois réponses.
+4. 960 lignes ne sont pas 960 informations. Ici, elles en valent une cinquantaine.
+5. Les voisines se ressemblent surtout par ce qui ne change pas.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
