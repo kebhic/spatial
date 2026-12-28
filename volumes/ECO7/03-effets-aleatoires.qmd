@@ -1,0 +1,409 @@
+---
+title: "Effets aléatoires"
+subtitle: "Panels spatiaux, chapitre 3"
+description: "Des copies et des correcteurs sévères. Quand peut-on ne tarer qu'en partie ?"
+author: "Hicham Kebieche"
+date: 2026-12-28
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO7-03-effets-aleatoires.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez ce que suppose un modèle à effets aléatoires, ce qu'il rend possible, et comment vérifier son hypothèse.
+
+**Il faut savoir** ce qu'est la tare ([chapitre 2](02-effets-fixes.qmd)), et ce que sont le visage, la lumière et le reste ([chapitre 1](01-panel.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO7-03-effets-aleatoires.pdf) et [le diaporama](../../telechargements/ECO7-03-diaporama.pdf).
+:::
+:::
+
+## L'intuition : les copies et les correcteurs
+
+Un examen a trois correcteurs. L'un est sévère, l'autre est généreux. Une note mélange donc deux choses : la copie, et le correcteur.
+
+Un étudiant veut savoir si travailler plus donne une meilleure note. Il a deux façons de comparer.
+
+- **Chez un même correcteur.** La sévérité disparaît. C'est la tare du chapitre 2.
+- **D'un correcteur à l'autre.** La sévérité reste. C'est du bruit… ou un piège.
+
+Tout dépend de la façon dont on a **distribué les copies**.
+
+- **Au hasard ?** Alors la sévérité n'a aucun lien avec le travail. La seconde comparaison est moins précise, mais elle est honnête. Il serait dommage de la jeter.
+- **Les meilleurs étudiants chez le plus généreux ?** Alors la seconde comparaison ment.
+
+Les **effets fixes** jettent la seconde comparaison, par prudence. Les **effets aléatoires** la gardent, avec un petit poids. Ils font un pari : les copies ont été distribuées au hasard.
+
+## Les définitions
+
+::: {#def-modele}
+## Le SAR à effets aléatoires
+
+Pour l'année $t$,
+$$
+y_t = \rho\,Wy_t + X_t\beta + \mu + \alpha_t 1 + \varepsilon_t .
+$$
+C'est la même équation qu'au chapitre 2. Mais les $\mu_i$ ne sont plus des nombres quelconques. Ce sont des **tirages au hasard**, de moyenne 0 et de variance $\sigma_\mu^2$, indépendants entre eux, indépendants de $\varepsilon$, et surtout **indépendants de $X$**.
+:::
+
+Au lieu de $N$ nombres à estimer, il n'y en a plus qu'un : $\sigma_\mu^2$. Ici, les effets d'année $\alpha_t$ restent fixes.
+
+::: {#def-demi}
+## La tare partielle
+
+Avec $T$ années, et $\sigma_\varepsilon^2$ la variance de $\varepsilon$, on pose
+$$
+\varphi = \sqrt{\frac{\sigma_\varepsilon^2}{T\sigma_\mu^2 + \sigma_\varepsilon^2}}, \qquad z_{it}^{*} = z_{it} - (1 - \varphi)\,\bar z_{i\cdot} .
+$$
+On retire une **part** de la moyenne du territoire, et non toute la moyenne.
+:::
+
+- $\varphi = 0$ : on retire tout. Ce sont les effets **fixes**.
+- $\varphi = 1$ : on ne retire rien. On empile les données, avec les seuls effets d'année.
+- Entre les deux : les effets **aléatoires**.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Trois correcteurs, à la main
+
+Chaque correcteur a deux copies. $x$ est le nombre d'heures de travail, $y$ la note. Les nombres sont **inventés**. Il n'y a ni année, ni écho.
+
+| $x$ ; $y$ | Copie 1 | Copie 2 | Moyenne |
+|:----------------|-----:|-----:|-----:|
+| Correcteur A | 1 ; 6 | 3 ; 10 | **2 ; 8** |
+| Correcteur B | 3 ; 8 | 5 ; 12 | **4 ; 10** |
+| Correcteur C | 5 ; 10 | 7 ; 14 | **6 ; 12** |
+
+: Six copies {#tbl-main}
+
+**Chez un même correcteur**, 2 heures de plus donnent 4 points de plus. La pente est **2**.
+
+**Entre correcteurs**, 2 heures de plus donnent 2 points de plus. La pente est **1**.
+
+**La demi-tare.** Prenons $\varphi = \tfrac12$. On retire la moitié de chaque moyenne. Pour A : $1 - 1 = 0$ et $6 - 4 = 2$.
+
+| $x^{*}$ ; $y^{*}$ | Copie 1 | Copie 2 |
+|:----------------|-----:|-----:|
+| Correcteur A | 0 ; 2 | 2 ; 6 |
+| Correcteur B | 1 ; 3 | 3 ; 7 |
+| Correcteur C | 2 ; 4 | 4 ; 8 |
+
+: Après la demi-tare {#tbl-demi}
+
+La pente de $y^{*}$ sur $x^{*}$ est $16/10 = \mathbf{1{,}6}$. Elle est entre 1 et 2, et plus près de 2. Sans aucune tare, on trouve 1,27.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Les six copies. À gauche, chaque correcteur a sa droite. À droite, la pente selon la part de la moyenne que l’on retire.](../../images/eco7-copies.svg){#fig-copies fig-alt="À gauche, trois petites droites parallèles, de pente 2, et une droite commune moins raide. À droite, une courbe monte de 1,27, sans tare, à 1,60 à mi-chemin, puis à 2 quand la tare est complète."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Les six copies. À gauche, chaque correcteur a sa droite. À droite, la pente selon la part de la moyenne que l’on retire.](../../images/eco7-copies.pdf){#fig-copies width=84%}
+:::
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+## Ce qui est toujours vrai
+
+::: {#prp-gls}
+## La bonne tare est partielle
+
+Si $\varphi$ est connu, la meilleure estimation linéaire sans biais de $\beta$ est la pente ordinaire de $y^{*}$ sur $x^{*}$.
+:::
+
+::: {.proof}
+Pour un territoire, l'erreur $\mu_i + \varepsilon_{it}$ a pour matrice de variance $\sigma_\varepsilon^2 I_T + \sigma_\mu^2 11'$. Soit $J = 11'/T$. On écrit cette matrice $\sigma_\varepsilon^2(I_T - J) + (T\sigma_\mu^2 + \sigma_\varepsilon^2)J$. Son inverse est proportionnel à $(I_T - J) + \varphi^2J$, dont la racine est $(I_T - J) + \varphi J = I_T - (1 - \varphi)J$. C'est la tare partielle. Après elle, les erreurs sont indépendantes et de même variance : les moindres carrés sont les meilleurs.
+:::
+
+::: {#prp-moyenne}
+## Une moyenne pesée
+
+Avec une seule variable,
+$$
+\hat\beta_{\text{aléa}} = \frac{S_w\,\hat\beta_w + \varphi^2 S_b\,\hat\beta_b}{S_w + \varphi^2 S_b},
+$$
+où $\hat\beta_w$ est la pente **chez un même territoire**, $\hat\beta_b$ la pente **entre territoires**, et $S_w$, $S_b$ les variations de $x$ à ces deux étages.
+:::
+
+::: {.proof}
+On écrit $x^{*}_{it} = (x_{it} - \bar x_{i\cdot}) + \varphi\,\bar x_{i\cdot}$. Les deux morceaux sont orthogonaux. Le premier apporte $S_w$, le second $\varphi^2S_b$. On procède de même pour $\sum x^{*}y^{*}$.
+:::
+
+Pour les copies, $S_w = 6$ et $S_b = 16$ : $(6 \times 2 + \tfrac14 \times 16 \times 1)/(6 + 4) = 1{,}6$.
+
+::: {#prp-mundlak}
+## Le modèle avoue lui-même
+
+Ajoutons au modèle la moyenne $\bar x_{i\cdot}$ de chaque territoire. Pour toute valeur de $\varphi > 0$,
+
+- le coefficient de $x$ devient **exactement** celui des effets fixes, $\hat\beta_w$ ;
+- le coefficient de $\bar x_{i\cdot}$ est $\hat\beta_b - \hat\beta_w$.
+:::
+
+::: {.proof}
+Avec les deux variables, l'étage « chez un même territoire » ne sert qu'à trouver le coefficient de $x$ : c'est $\hat\beta_w$. L'étage « entre » impose que la somme des deux coefficients soit $\hat\beta_b$. $\varphi$ multiplie les deux côtés et disparaît.
+:::
+
+C'est l'idée de @mundlak1978. Si les copies sont distribuées au hasard, les deux pentes sont les mêmes, et le second coefficient est proche de zéro. S'il est loin de zéro, **le pari est perdu**. Avec une seule variable, ce test et celui de @hausman1978 disent la même chose.
+
+::: {#prp-sar}
+## Avec un écho
+
+La log-vraisemblance du SAR à effets aléatoires est, à une constante près,
+$$
+\ell(\rho, \varphi) = T\,\ln\lvert I_N - \rho W\rvert + N\ln\varphi - \frac{NT}{2}\ln S(\rho, \varphi),
+$$
+où $S$ est la somme des carrés des restes de la régression de $y^{*} - \rho\,(Wy)^{*}$ sur $x^{*}$ et les années.
+:::
+
+::: {.proof}
+Le premier terme est celui du chapitre 2. La matrice de variance d'un territoire a pour déterminant $(\sigma_\varepsilon^2)^{T-1}(T\sigma_\mu^2 + \sigma_\varepsilon^2) = (\sigma_\varepsilon^2)^T/\varphi^2$. Pour $N$ territoires, le terme $-\tfrac12\ln$ donne $+N\ln\varphi$. La tare partielle porte sur le temps, et $W$ sur l'espace : l'ordre des deux n'a pas d'importance.
+:::
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Application : les projets ANSEJ, suite
+
+On reprend les 48 wilayas, les 11 dates, les PME et les projets ANSEJ du chapitre 2, en logarithmes et pour 1 000 habitants.
+
+### Une surprise : le modèle tare presque tout
+
+| Modèle (avec effets de date) | Part de la moyenne retirée | Pente |
+|:--------------------------|-----------:|-----------:|
+| Dates seules | 0 % | 0,55 |
+| **Aléatoires** | **95 %** | **−0,07** |
+| Fixes | 100 % | −0,08 |
+
+: Trois tares, sans écho {#tbl-trois}
+
+Les données choisissent $\hat\varphi = 0{,}05$. L'écart-type des visages est de 0,39, celui du reste de 0,07. Les visages sont énormes, et on les a vus 11 fois. Le modèle les connaît donc presque parfaitement, et il les retire.
+
+**Et avec moins de dates ?** Gardons seulement quelques dates, de la première à la dernière.
+
+| Nombre de dates | $\hat\varphi$ | Pente, effets aléatoires | Pente, effets fixes |
+|----------:|-----:|--------------:|-------------:|
+| 2 | 0,23 | **+0,08** | −0,09 |
+| 3 | 0,13 | 0,00 | −0,07 |
+| 5 | 0,09 | −0,04 | −0,08 |
+| 11 | 0,05 | −0,07 | −0,08 |
+
+: Moins on a de dates, plus le choix compte {#tbl-dates}
+
+Avec deux dates, les deux modèles n'ont **pas le même signe**. Avec onze, ils disent presque la même chose. Avec un panel court, le choix du modèle fait la réponse.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![À gauche, la pente des projets ANSEJ selon la part de la moyenne que l’on retire. Les points sont le choix des données. À droite, la vraisemblance de chaque choix, avec 11 dates.](../../images/eco7-curseur.svg){#fig-curseur fig-alt="À gauche, deux courbes partent d’environ 0,5 et descendent vers −0,08 quand la tare est complète. Le point des données est à 77 pour cent avec deux dates, et à 95 pour cent avec onze dates. À droite, une courbe monte jusqu’à un sommet à 95 pour cent, puis tombe à pic."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![À gauche, la pente des projets ANSEJ selon la part de la moyenne que l’on retire. Les points sont le choix des données. À droite, la vraisemblance de chaque choix, avec 11 dates.](../../images/eco7-curseur.pdf){#fig-curseur width=92%}
+:::
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+### Le pari est-il gagné ?
+
+On ajoute la moyenne des projets de chaque wilaya. Son coefficient est de **0,72**, avec une marge de 0,11 : $t = 6{,}7$. La statistique de Hausman est de 13, pour un seuil de 3,84.
+
+**Le pari est perdu.** Les wilayas qui ont beaucoup de projets ont aussi un visage favorable aux PME. Les copies n'ont **pas** été distribuées au hasard.
+
+Et pourtant, la pente de −0,07 est presque la bonne. Ce n'est pas une contradiction. Le modèle se trompe d'hypothèse, mais il ne donne presque aucun poids à l'étage où cette hypothèse compte. Avec deux dates, la même erreur changeait le signe.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+### Ce que l'on gagne : expliquer les visages
+
+Les effets fixes ne pouvaient rien dire de l'analphabétisme : il ne change pas dans nos données. Avec des effets aléatoires, on peut.
+
+| SAR, avec effets de date | Aléatoires | Aléatoires, avec la moyenne |
+|:--------------------------|------------:|------------------:|
+| Projets ANSEJ | −0,06 (0,06) | −0,08 (0,06) |
+| Moyenne des projets de la wilaya | | **0,58** (0,11) |
+| Analphabétisme, 10 points | −0,36 (0,10) | **−0,23** (0,07) |
+| Urbanisation, 10 points | 0,01 (0,05) | 0,00 (0,03) |
+| Écho $\hat\rho$ | 0,19 | 0,18 |
+
+: Un modèle qui garde les visages. Entre parenthèses, l'écart-type par wilaya {#tbl-permanent}
+
+**Regardez l'analphabétisme.** Il passe de −0,36 à −0,23 quand on ajoute la moyenne des projets. Voilà où le pari perdu fait des dégâts : pas sur les projets, mais sur les variables **permanentes**.
+
+La deuxième colonne est un bon compromis. Elle donne la pente des effets fixes pour ce qui bouge, et une description de ce qui ne bouge pas. Une **description** : rien ne garantit que −0,23 soit un effet.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Les visages des PME, en logarithme. À gauche, le visage de chaque wilaya, une fois retiré le lien avec les projets. Au centre, ce que trois variables en expliquent. À droite, ce qui reste inexpliqué.](../../images/eco7-partage.svg){#fig-partage fig-alt="Trois cartes. À gauche, Tindouf, Illizi, Ghardaïa et le littoral sont bleus, les Hauts Plateaux sont orange. Au centre, un dessin proche. À droite, des couleurs plus dispersées : Tipaza, Bordj Bou Arreridj et Tindouf en bleu, El Tarf, Oum El Bouaghi et Saïda en orange."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Les visages des PME, en logarithme. À gauche, le visage de chaque wilaya, une fois retiré le lien avec les projets. Au centre, ce que trois variables en expliquent. À droite, ce qui reste inexpliqué.](../../images/eco7-partage.pdf){#fig-partage width=98%}
+:::
+
+Trois nombres par wilaya (projets moyens, analphabétisme, urbanisation) décrivent **68 %** des différences entre visages. Et ce qui reste a presque perdu sa géographie : l'indice de Moran passe de 0,25 à 0,09. Le chapitre 2 rangeait toute cette carte dans la tare. Ici, on commence à la lire.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Déplacez la tare de 0 à 100 %. Puis appuyez sur le bouton : où les données la placent-elles ? Recommencez avec deux dates.
+
+```{=html}
+<section class="atelier" aria-label="La tare partielle : de zéro à cent pour cent de la moyenne de chaque wilaya">
+<div class="at-reg">
+<div><label for="co-e">Étude</label><select id="co-e"><option value="ansej">Projets ANSEJ et PME</option><option value="eau">Crédits d'eau et PME</option></select></div>
+<div><label for="co-d">Dates gardées</label><select id="co-d"><option value="2">2 dates</option><option value="3">3 dates</option><option value="5">5 dates</option><option value="0" selected>Toutes les dates</option></select></div>
+<div><label for="co-p">Part retirée : <output id="co-po"></output></label><input type="range" id="co-p" min="0" max="100" step="1" value="50"></div>
+<div><label for="co-w">Wilaya (ou toucher la carte)</label><select id="co-w"></select></div>
+</div>
+<div class="at-boutons"><button type="button" id="co-b">Laisser choisir les données</button></div>
+<svg id="co-svg" role="img" aria-label="Carte des PME à la dernière date, après la tare choisie."></svg>
+<ul class="no-leg" id="co-leg"></ul>
+<svg id="co-h" viewBox="0 0 560 250" role="img" aria-label="Pente selon la part de la moyenne retirée."></svg>
+<p class="at-dit" id="co-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco7-03.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Les pièges
+
+### « Le test ne dit rien, donc le pari est gagné »
+
+Faisons l'essai. On garde les vrais projets. On **invente** des visages et un reste, avec le même écart-type de 0,3. La vraie pente est 0,50. On change le lien entre les visages et les projets moyens.
+
+| Lien entre visages et projets | Fixes : moyenne | Fixes : erreur typique | Aléatoires : moyenne | Aléatoires : erreur typique | Le test voit le lien |
+|:----------------|---------:|---------:|----------:|----------:|---------:|
+| 0 | 0,50 | 0,083 | 0,50 | **0,067** | 5 % |
+| 0,2 | 0,50 | 0,087 | 0,56 | 0,087 | **20 %** |
+| 0,5 | 0,50 | **0,085** | 0,66 | 0,171 | 83 % |
+
+: Mille mondes par ligne, 48 wilayas et 11 dates {#tbl-simul}
+
+- **Au hasard**, les effets aléatoires sont plus précis. C'est leur récompense.
+- **Avec un lien fort**, ils se trompent de beaucoup. Le test le voit presque toujours.
+- **Avec un lien faible**, ils se trompent déjà, et le test se tait **quatre fois sur cinq**.
+
+Un test qui se tait n'est pas un certificat.
+
+### « Mes 48 wilayas sont un échantillon »
+
+De quoi ? Un effet aléatoire est tiré d'une urne. Or les 48 wilayas sont **toutes** les wilayas de l'époque. Et l'on ne tire pas Tindouf au hasard à côté de Béchar. Pour des territoires voisins qui couvrent tout un pays, le mot « tirage » est une façon de parler. @elhorst2014 discute ce point. On peut garder le modèle comme un **outil** : une tare partielle, choisie par les données.
+
+### « Les visages sont indépendants entre eux »
+
+Le modèle le suppose. Nos cartes disent le contraire : le Moran des visages est de 0,25. Les marges des variables permanentes sont alors douteuses. @kapoor2007 et @baltagi2003 étudient des modèles où l'erreur elle-même est spatiale.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+::: {.callout-important title="Que faire, alors ?"}
+1. Demandez-vous comment les copies ont été distribuées, **avant** tout test.
+2. Donnez $\hat\varphi$, ou la part retirée. Près de 100 %, les deux modèles disent la même chose.
+3. Ajoutez les moyennes par territoire. Vous aurez les deux modèles en un.
+4. Si votre question porte sur ce qui bouge, les effets fixes suffisent.
+5. Si elle porte sur ce qui ne bouge pas, parlez de description, pas d'effet.
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les copies, la tare partielle, le test, les variables permanentes et les mille mondes.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco7-03-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco7-03-r.qmd >}}
+
+:::
+
+Les deux programmes donnent les mêmes nombres, par deux chemins. En R, `nlme` estime les deux écarts-types sans connaître la tare partielle. Python cherche $\varphi$ sur une grille. Pour le SAR, R tare en partie, puis appelle `lagsarlm`. Le paquet `splm` fait tout cela en une commande [@millo2012]. Les simulations ne sont qu'en Python.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Interpréter
+
+**Sens statistique.** Effets fixes et effets aléatoires ne sont pas deux mondes. C'est **un curseur**, de la tare nulle à la tare complète. Plus on a de dates, et plus les visages sont forts, plus le curseur va vers la tare complète.
+
+**Sens économique.** Les effets fixes disent : « je ne sais pas pourquoi les wilayas diffèrent, je les mets de côté ». Les effets aléatoires avec moyennes disent : « je mets de côté leur lien avec les projets, et je décris le reste ». La seconde phrase est plus riche. Elle est aussi plus fragile.
+
+**Ce que l'on ne peut pas conclure.** Un analphabétisme plus bas va avec plus de PME, même à projets égaux. Cela ne prouve pas qu'une campagne d'alphabétisation créerait des entreprises. D'autres différences permanentes peuvent se cacher derrière.
+
+```{=latex}
+\needspace{10\baselineskip}
+```
+
+**Limites.**
+
+- L'analphabétisme, l'urbanisation et la population sont ceux de 2008.
+- Le reste garde de l'inertie d'une date à l'autre. Le modèle suppose que non. Nos écarts-types par wilaya en tiennent compte, mais pas $\hat\varphi$, ni la statistique de Hausman.
+- Les intervalles entre les 11 dates ne sont pas réguliers.
+- Les limites des données ANSEJ sont celles du [chapitre 2](02-effets-fixes.qmd).
+
+## Exercices
+
+{{< include exercices/_03.qmd >}}
+
+## Pour aller plus loin
+
+@mundlak1978 a proposé d'ajouter les moyennes. @bell2015 défendent les effets aléatoires, écrits de cette façon, contre l'habitude de choisir toujours les effets fixes. @mutl2011 construisent un test de Hausman pour des panels spatiaux. @robinson1991 raconte l'histoire de l'estimation des effets aléatoires, de l'élevage au krigeage.
+
+Les effets fixes demandent un nombre par territoire. Avec 48 wilayas, cela fait 48 nombres à estimer, et la variance de l'erreur en souffre. Que devient l'estimation quand on ajoute des territoires sans ajouter d'années ? C'est le sujet du chapitre 4.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. Effets fixes : tare complète. Effets aléatoires : tare **partielle**.
+2. Le pari : les visages n'ont aucun lien avec $x$.
+3. Avec beaucoup de dates, les deux modèles se rejoignent.
+4. Ajoutez les moyennes par territoire : le modèle avoue si le pari est perdu.
+5. Un test qui se tait ne prouve rien.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
