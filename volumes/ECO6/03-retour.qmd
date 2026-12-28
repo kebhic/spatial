@@ -1,0 +1,401 @@
+---
+title: "Rétroaction : l'effet revient chez soi"
+subtitle: "Effets directs, indirects et totaux, chapitre 3"
+description: "La rumeur : je raconte une histoire à mes voisins. Combien m'en revient-il, et par quels chemins ?"
+author: "Hicham Kebieche"
+date: 2026-12-28
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO6-03-retour.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez mesurer ce qui revient chez soi, et dire pourquoi c'est peu.
+
+**Il faut savoir** lire la matrice $V$ et suivre [le promeneur](02-matrice.qmd).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO6-03-retour.pdf) et [le diaporama](../../telechargements/ECO6-03-diaporama.pdf).
+:::
+:::
+
+## L'intuition : la rumeur
+
+Je raconte une histoire à un ami. Il la raconte à un ami à lui. Et ainsi de suite, jusqu'à ce que quelqu'un l'oublie. **Est-ce qu'elle me revient aux oreilles ?**
+
+Cela dépend de qui ? De moi ? Non. Cela dépend de **mes amis**.
+
+- Si mon ami n'a qu'un ami, moi, l'histoire me revient presque sûrement.
+- Si mon ami a cent amis, elle se perd dans la foule.
+
+Une wilaya qui change est comme moi. Elle touche ses voisines, qui touchent les leurs. Un peu de l'effet revient. C'est la **rétroaction** (*feedback*), que nous appellerons aussi le **retour**.
+
+Ce chapitre répond à trois questions. Combien revient ? Chez qui ? Par quels chemins ?
+
+## Les définitions
+
+On garde $V = (I_n - \rho W)^{-1}$, avec $W$ normalisée par ligne, de diagonale nulle, et $|\rho| < 1$.
+
+::: {#def-retour}
+## Le retour
+
+L'effet direct chez $i$ est $S_{ii}$. Le **retour** chez $i$ est ce qui dépasse la photo :
+$$
+S_{ii} - \beta .
+$$
+Dans un SAR, $S_{ii} = \beta V_{ii}$. Le retour vaut donc $\beta(V_{ii} - 1)$, et $V_{ii} - 1$ est le **taux de retour**.
+:::
+
+::: {#def-boucle}
+## Une boucle
+
+Une **boucle** est un chemin qui part de $i$ et finit en $i$. Une boucle de 2 pas est un aller-retour. Une boucle de 3 pas est un triangle.
+:::
+
+Le taux de retour additionne toutes les boucles :
+$$
+V_{ii} - 1 = \rho^2(W^2)_{ii} + \rho^3(W^3)_{ii} + \rho^4(W^4)_{ii} + \cdots
+$$
+Le premier terme se lit très bien ([ECO2, chapitre 2](../ECO2/02-construire-w.qmd)). Avec des voisinages réciproques, si $s_j$ est le nombre de voisins de $j$, alors
+$$
+(W^2)_{ii} = \text{la moyenne, chez mes voisins } j, \text{ de } \frac{1}{s_j} .
+$$
+Mon propre nombre de voisins n'apparaît **pas**, sauf pour faire la moyenne. C'est la rumeur, en formule.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Trois communes, à la main
+
+On reprend la route A – B – C, avec $\rho = 0{,}5$. Au chapitre 2, on a trouvé $V_{AA} = V_{CC} = 7/6$ et $V_{BB} = 8/6$.
+
+| | A | B | C |
+|:------------------|--:|--:|--:|
+| Mes voisins | B | A et C | B |
+| Combien en ont-ils ? | 2 | 1 et 1 | 2 |
+| Un aller-retour, $\rho^2(W^2)_{ii}$ | 1/8 | 1/4 | 1/8 |
+| Deux allers-retours, $\rho^4(W^4)_{ii}$ | 1/32 | 1/16 | 1/32 |
+| Taux de retour, $V_{ii} - 1$ | **1/6** | **1/3** | **1/6** |
+
+: B a deux voisins, et le plus grand retour {#tbl-main}
+
+**Pourquoi B reçoit-elle le plus ?** Ses amis n'ont qu'elle. Tout ce qu'elle leur donne revient vers elle.
+
+**On vérifie pour B.** À chaque aller-retour, il reste $\rho^2 = 1/4$. La somme est $1/4 + 1/16 + 1/64 + \cdots = 1/3$. C'est juste.
+
+Il n'y a aucune boucle de 3 pas : une route n'a pas de triangle.
+
+## Ce qui est toujours vrai
+
+::: {#prp-chance}
+## Le retour et la chance de revenir
+
+On suppose $0 < \rho < 1$. Soit $q_i$ la chance que le promeneur parti de $i$ **repasse** un jour par $i$. Alors
+$$
+V_{ii} = \frac{1}{1 - q_i} .
+$$
+:::
+
+::: {.proof}
+$V_{ii}$ est le nombre moyen de passages en $i$, départ compris ([chapitre 2](02-matrice.qmd)). Au départ, il y en a un. Avec la chance $q_i$, il revient, et tout recommence. Donc $V_{ii} = 1 + q_iV_{ii}$.
+:::
+
+::: {#prp-plafond}
+## Le plafond du retour
+
+Pour $|\rho| < 1$, on a toujours
+$$
+V_{ii} \leq \frac{1}{1 - \rho^2} .
+$$
+Le plafond est atteint quand tous les voisins de $i$ n'ont que $i$ pour voisin.
+:::
+
+::: {.proof}
+Prenons d'abord $\rho > 0$. Pour revenir, il faut au moins **deux** pas, donc deux fois pile : $q_i \leq \rho^2$. On utilise la @prp-chance. Il y a égalité si le second pas ramène toujours chez $i$. Si $\rho < 0$, chaque terme de la somme des boucles est au plus égal à celui que donne $|\rho|$.
+:::
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+::: {#prp-positif}
+## Le retour renforce toujours
+
+Si le voisinage est réciproque, alors $V_{ii} \geq 1$, **même si $\rho$ est négatif**.
+:::
+
+::: {.proof}
+Comme $W$ vient d'une carte symétrique, elle a les mêmes puissances, sur la diagonale, qu'une matrice symétrique $B$, avec $B_{ij} = \sqrt{w_{ij}w_{ji}}$. Soit $\omega_k$ ses valeurs propres et $u_{ik}$ ses vecteurs propres. Alors $V_{ii} = \sum_k u_{ik}^2/(1 - \rho\omega_k)$. Les poids $u_{ik}^2$ ont pour somme 1, et la moyenne $\sum_k u_{ik}^2\omega_k$ vaut $W_{ii} = 0$. Or $1/(1 - \rho\omega)$ est une courbe **convexe** : sa moyenne dépasse sa valeur à la moyenne (inégalité de Jensen). Donc $V_{ii} \geq 1/(1 - 0) = 1$.
+:::
+
+Cela se comprend. Si je monte et que ma voisine descend, sa baisse me fait **remonter**. L'ennemi de mon ennemi m'aide.
+
+::: {#prp-sdm}
+## Le retour dans un SDM
+
+Si $\rho \neq 0$, le retour chez $i$ est
+$$
+S_{ii} - \beta = \Bigl(\beta + \frac{\theta}{\rho}\Bigr)(V_{ii} - 1) .
+$$
+:::
+
+::: {.proof}
+$S = V(\beta I_n + \theta W)$, donc $S_{ii} = \beta V_{ii} + \theta(VW)_{ii}$. Comme $V(I_n - \rho W) = I_n$, on a $\rho VW = V - I_n$. Donc $(VW)_{ii} = (V_{ii} - 1)/\rho$. On remplace.
+:::
+
+Dans un SAR, le retour a toujours le signe de $\beta$. Dans un SDM, il peut avoir le signe **contraire**. L'effet direct est alors plus petit que $\beta$. Et si $\theta = -\rho\beta$, il n'y a aucun retour : on retrouve le SEM.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Application : le retour chez les 48 wilayas
+
+On prend le SAR de l'emploi industriel, avec $\hat\rho = 0{,}52$. Rappel : cet écho est **fragile** ([ECO5, chapitre 8](../ECO5/08-validation.qmd)).
+
+### Chez qui ?
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Le taux de retour, SAR de l’industrie, ρ = 0,52. À droite : ce qui compte, ce sont les voisines de mes voisines.](../../images/eco6-retours.svg){#fig-retours fig-alt="À gauche, une carte : Guelma, Sidi Bel Abbès, Béchar et Adrar sont les plus foncées, Laghouat et Saïda les plus claires. À droite, 48 points presque alignés sur une droite montante."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Le taux de retour, SAR de l’industrie, ρ = 0,52. À droite : ce qui compte, ce sont les voisines de mes voisines.](../../images/eco6-retours.pdf){#fig-retours width=96%}
+:::
+
+En moyenne, il revient **7,9 %**. Cela va de 5,1 % à Laghouat à 10,8 % à Guelma. Le plafond serait de 38 %.
+
+| Wilaya | Voisines | Voisines de ses voisines, en moyenne | Taux de retour |
+|:-----|--:|--:|--:|
+| Guelma | 6 | 4,3 | **10,8 %** |
+| Sidi Bel Abbès | 7 | 4,6 | 10,4 % |
+| Béchar | 4 | 4,8 | 10,0 % |
+| Saïda | 4 | 7,0 | 5,4 % |
+| Laghouat | 4 | 7,3 | **5,1 %** |
+
+: Béchar et Laghouat ont quatre voisines chacune {#tbl-wilayas}
+
+Béchar et Laghouat ont le même nombre de voisines. Mais celles de Laghouat sont très entourées, comme Djelfa et El Bayadh, qui en ont 8. Ce que Laghouat leur donne se perd.
+
+**La corrélation est frappante.** Avec mon nombre de voisines : 0,00. Avec la moyenne de $1/s_j$ chez mes voisines : 0,95.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+### Par quels chemins ?
+
+| Part du retour moyen, en % | 2 pas | 3 pas | 4 pas | 5 pas | 6 pas |
+|:--------------|--:|--:|--:|--:|--:|
+| $\rho = 0{,}52$ | **72** | 12 | 9 | 3 | 2 |
+| $\rho = 0{,}77$ | 49 | 12 | 14 | 7 | 6 |
+| $\rho = -0{,}52$ | 107 | −18 | 14 | −5 | 3 |
+
+: Les boucles, selon leur longueur {#tbl-boucles}
+
+Avec $\hat\rho = 0{,}52$, presque trois quarts du retour est un simple **aller-retour**. Les triangles donnent 12 % : la carte a 70 trios de wilayas toutes voisines entre elles.
+
+Avec un $\rho$ négatif, les boucles impaires **retirent** quelque chose. Le total reste positif, comme le dit la @prp-positif : 5,3 %.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+### Combien, au juste ?
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Le taux de retour selon ρ, avec la contiguïté : moyenne, plus petit, plus grand, et plafond. En gris, l’intervalle à 95 % de ρ pour l’industrie.](../../images/eco6-boucle.svg){#fig-boucle fig-alt="Quatre courbes partent de zéro et montent. Le plafond monte le plus vite. La moyenne vaut 1 % pour ρ = 0,23, 8 % pour 0,52 et 25 % pour 0,77."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Le taux de retour selon ρ, avec la contiguïté : moyenne, plus petit, plus grand, et plafond. En gris, l’intervalle à 95 % de ρ pour l’industrie.](../../images/eco6-boucle.pdf){#fig-boucle width=84%}
+:::
+
+L'intervalle à 95 % de $\rho$ va de 0,23 à 0,77. Le taux de retour va alors de **1 % à 25 %**. Nous ne le connaissons donc pas bien.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Touchez une wilaya. Combien lui revient-il, et par quelles boucles ? Cherchez deux wilayas qui ont le même nombre de voisines, et des retours très différents. Essayez aussi un $\rho$ négatif.
+
+```{=html}
+<section class="atelier" aria-label="La rumeur : ce qui revient chez soi, boucle par boucle">
+<div class="at-reg">
+<div><label for="rr-w">Wilaya (ou toucher la carte)</label><select id="rr-w"></select></div>
+<div><label for="rr-r">Force ρ : <output id="rr-ro"></output></label><input type="range" id="rr-r" min="-0.95" max="0.95" step="0.001" value="0.524"></div>
+</div>
+<svg id="rr-svg" role="img" aria-label="Carte : taux de retour de chaque wilaya."></svg>
+<ul class="no-leg" id="rr-leg"></ul>
+<svg id="rr-h" viewBox="0 0 560 220" role="img" aria-label="Retour selon la longueur de la boucle."></svg>
+<p class="at-dit" id="rr-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco6-03.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Les pièges
+
+### « Le retour est petit, donc l'espace ne compte pas »
+
+Pour l'industrie, voici où va l'effet total de l'analphabétisme (−1,32 pour 10 points).
+
+| Part de l'effet total | |
+|:------------------|--:|
+| La photo, $\beta$ | 48 % |
+| Le retour chez soi | **4 %** |
+| Ce qui va chez les autres | **49 %** |
+
+: Un petit retour, un grand débordement {#tbl-parts}
+
+L'histoire ne me revient presque pas, parce que les autres l'ont **gardée**. Un petit retour et un grand débordement vont très bien ensemble. (Les arrondis font 101.)
+
+### « Le retour est significatif »
+
+Dans un SAR, le taux de retour ne dépend que de $W$ et de $\rho$. Tester le retour, c'est donc tester $\rho$ une seconde fois. Une étoile de plus n'apporte **aucune** preuve nouvelle.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+### « Le retour renforce toujours l'effet »
+
+C'est vrai pour le SAR. Regardons le SDM.
+
+| Analphabétisme | $\hat\beta$ | Effet direct | Retour | En % de $\hat\beta$ |
+|:------|--:|--:|--:|--:|
+| Industrie, SAR | −0,629 | −0,679 | −0,050 | +8 % |
+| Industrie, SDM | −0,596 | −0,650 | −0,054 | +9 % |
+| PME, SDM | −0,363 | −0,330 | +0,033 | **−9 %** |
+| Eau, SDM | 0,154 | 0,124 | −0,030 | **−19 %** |
+
+: Dans un SDM, le retour peut aller contre $\beta$ {#tbl-sdm}
+
+Pour les PME et l'eau, l'effet direct est **plus petit** que $\hat\beta$. La @prp-sdm le prévoit. Attention : ces retours sont minuscules à côté de leurs marges d'erreur.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+### Le retour dépend du dessin de $W$
+
+Gardons $\rho = 0{,}5$, et changeons seulement $W$.
+
+| Matrice | Retour moyen | Plus petit | Plus grand |
+|:-------------|--:|--:|--:|
+| Contiguïté | 7,0 % | 4,5 % | 9,5 % |
+| 3 plus proches | 8,4 % | **0,0 %** (Adrar) | 13,2 % |
+| 10 plus proches | 3,0 % | 0,3 % | 4,5 % |
+| Seuil de 722 km | 1,8 % | 0,8 % | **14,7 %** (Illizi) |
+| Distance inverse | 1,5 % | 0,3 % | 2,6 % |
+
+: Même $\rho$, autre carte, autre retour {#tbl-w}
+
+Plus il y a de voisins, plus la rumeur se perd. Et avec les 3 plus proches, il ne revient **rien** à Adrar. Elle choisit Béchar, Naâma et Ghardaïa, plus au nord. Elle est choisie par Tamanrasset et Tindouf. Mais aucun chemin ne va du nord vers ces deux-là. Son histoire part vers le sud, et ne remonte jamais.
+
+::: {.callout-important title="Que faire, alors ?"}
+1. Donnez le taux de retour, avec les bornes de $\rho$. Il suffit d'une phrase.
+2. Ne jugez pas l'importance de l'espace sur le retour. Regardez l'effet **indirect**.
+3. Dans un SDM, vérifiez le signe : l'effet direct peut être plus petit que $\hat\beta$.
+4. Ne donnez pas une étoile au retour. Il ne prouve rien de plus que $\rho$.
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Une vieille question d'économie régionale
+
+Les économistes se sont posé la même question avec les tableaux d'entrées-sorties. Une région achète à une autre, qui lui achète en retour. Peut-on étudier la première **seule**, et oublier ce retour ?
+
+@miller1966 le mesure, et @miller1986 donne une borne supérieure à l'erreur que l'on fait en l'oubliant. Selon lui, cette borne est **extrêmement petite** dans beaucoup de cas. @guccione1988 cherchent la meilleure borne possible.
+
+C'est la même leçon que sur notre carte. Tant que $\rho$ n'est pas trop fort, le retour est petit, et on peut le borner sans calculer toute la matrice. Mais il y a une différence : eux **mesurent** les échanges entre régions, et nous, nous les supposons.
+
+## Programmer la même chose
+
+Le programme refait l'exemple, la carte, les boucles, les promeneurs et les autres matrices.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco6-03-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco6-03-r.qmd >}}
+
+:::
+
+En R, le retour est la différence entre `impacts()$direct` et le coefficient. Les deux programmes donnent les mêmes nombres. Les boucles, les promeneurs et les autres matrices ne sont qu'en Python.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Interpréter
+
+**Sens statistique.** Le retour est la différence entre deux nombres très proches. Il est petit, et mal connu. On ne construit pas une conclusion dessus.
+
+**Sens économique.** Une wilaya qui investit ne doit pas compter sur le retour. Dans ce modèle, elle paie toute la dépense, et la moitié du gain part ailleurs. C'est un argument classique pour une aide **nationale** : seul celui qui regarde toute la carte voit tout le gain.
+
+**Ce que l'on ne peut pas conclure.** On ne voit jamais le retour dans les données. Il se **déduit** du modèle. Si le lien entre voisines vient d'une cause commune, il n'y a ni rumeur, ni retour.
+
+**Limites.**
+
+- Tout dépend de $W$. Ici, c'est la contiguïté, sauf dans la @tbl-w.
+- La @prp-positif demande un voisinage réciproque.
+- « Revenir » décrit un calcul. Personne n'a mesuré combien de temps cela prend.
+- Les variables explicatives datent de 2008, et les études de 2014, 2022 et 2006 à 2017.
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet.
+
+## Exercices
+
+{{< include exercices/_03.qmd >}}
+
+## Pour aller plus loin
+
+@lesage2009 définissent l'effet direct comme la moyenne de la diagonale, retours compris. Le [chapitre 3 d'ECO4](../ECO4/03-log-determinant.qmd) montre que les mêmes boucles donnent aussi le log-déterminant.
+
+Nous avons maintenant 48 effets directs, et des milliers d'effets indirects. Comment les résumer sans mentir ? C'est le sujet du chapitre 4.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. Le **retour** est ce qui dépasse la photo : effet direct moins $\beta$.
+2. Il dépend du nombre de voisins de **mes voisins**, pas du mien.
+3. Il ne dépasse jamais $1/(1 - \rho^2) - 1$. Il est souvent bien plus petit.
+4. Un petit retour ne veut pas dire un petit débordement.
+5. Dans un SDM, le retour peut aller **contre** $\beta$.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
