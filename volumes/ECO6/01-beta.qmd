@@ -1,0 +1,397 @@
+---
+title: "Pourquoi β n'est plus l'effet marginal"
+subtitle: "Effets directs, indirects et totaux, chapitre 1"
+description: "La photo et le film : β est la photo du premier instant. L'effet marginal est la fin du film."
+author: "Hicham Kebieche"
+date: 2026-12-28
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO6-01-beta.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez dire ce que mesure $\beta$ dans chaque modèle, et ce qu'il ne mesure pas.
+
+**Il faut savoir** lire un [SAR](../ECO3/03-sar.qmd), un [SLX](../ECO3/02-slx.qmd) et un [SDM](../ECO3/06-sdm.qmd).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO6-01-beta.pdf) et [le diaporama](../../telechargements/ECO6-01-diaporama.pdf).
+:::
+:::
+
+## L'intuition : la photo et le film
+
+Une wilaya ouvre des écoles. L'emploi monte chez elle. Que se passe-t-il ensuite ?
+
+**La photo.** On prend une photo tout de suite. La wilaya a bougé. Toutes les autres sont encore **figées**, comme dans le jeu « un, deux, trois, soleil ».
+
+**Le film.** On laisse le temps passer. Les voisines réagissent. Leurs voisines aussi. Et la première wilaya reçoit un petit retour. À la fin du film, tout le monde a bougé.
+
+Dans une régression ordinaire, personne ne regarde personne. La photo et la fin du film sont **la même image**. On a donc pris l'habitude de lire $\beta$ comme « l'effet ».
+
+Dans un SAR, cette habitude trompe. **$\beta$ est la photo. L'effet est la fin du film.**
+
+Le mot « film » est une image. Nos données sont prises à une seule date : on compare deux équilibres, et l'on ne sait pas combien de temps dure le film. Le [volume](../../catalogue.qmd#eco6) y reviendra, avec le court et le long terme.
+
+## Les définitions
+
+On écrit d'un coup tous les modèles du volume ECO3 :
+$$
+y = \rho Wy + \alpha + x\beta + Wx\,\theta + u .
+$$
+Ici, $x$ est une variable, $W$ est normalisée par ligne, et $|\rho| < 1$. L'erreur $u$ ne dépend pas de $x$. Avec d'autres variables, rien ne change.
+
+::: {#def-photo}
+## La photo : l'effet partiel
+
+On augmente $x_j$ de 1, et l'on **garde fixes** les $y$ de tous les autres territoires. La variation de $y_i$ est l'élément $(i,j)$ de
+$$
+P = \beta I_n + \theta W .
+$$
+Chez soi, c'est $\beta$.
+:::
+
+::: {#def-film}
+## Le film : l'effet marginal
+
+On augmente $x_j$ de 1, et l'on laisse **tous** les $y$ s'ajuster. La variation de $y_i$ est l'élément $(i,j)$ de
+$$
+S = \frac{\partial\,\mathbb E(y \mid x)}{\partial x'} = (I_n - \rho W)^{-1}(\beta I_n + \theta W) .
+$$
+:::
+
+Le tableau $S$ contient $n^2$ nombres. Pour 48 wilayas, cela fait 2 304 effets, et non un seul. On les résume souvent par trois moyennes [@lesage2009] :
+
+- l'**effet direct** : la moyenne de la diagonale, c'est-à-dire chez soi ;
+- l'**effet total** : la moyenne des sommes de lignes, quand tout le monde change ;
+- l'**effet indirect** : le total moins le direct.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Trois communes, à la main
+
+Trois communes sont sur une route : A – B – C. Les nombres sont **inventés** : un SAR avec $\rho = 0{,}5$ et $\beta = 3$.
+
+**On augmente $x$ de 1 en B.**
+
+*La photo.* B gagne 3. A et C n'ont pas bougé.
+
+*Le film.* A et C n'ont qu'une voisine, B. Chacune gagne la moitié de ce que gagne B : $a = c = 0{,}5\,b$. Et B reçoit la moitié de la moyenne de A et C :
+$$
+b = 3 + 0{,}5 \times \frac{a + c}{2} = 3 + 0{,}25\,b , \qquad\text{donc}\qquad b = 4 , \quad a = c = 2 .
+$$
+
+On fait de même pour A et pour C. Voici le tableau complet.
+
+| Qui reçoit ? | $x$ monte en A | $x$ monte en B | $x$ monte en C | Somme |
+|:--|--:|--:|--:|--:|
+| A | **3,5** | 2 | 0,5 | 6 |
+| B | 1 | **4** | 1 | 6 |
+| C | 0,5 | 2 | **3,5** | 6 |
+
+: Le tableau $S$ des effets. La photo, elle, n'a que des 3 sur la diagonale {#tbl-main}
+
+**Où est $\beta = 3$ dans ce tableau ? Nulle part.** L'effet direct moyen est $11/3 = 3{,}67$. L'effet total est 6, le double de $\beta$.
+
+Une surprise de plus. Supposons $x = (0, 3, 0)$, sans aucun bruit. Alors $y = (6, 12, 6)$, à une constante près. Une régression simple de $y$ sur $x$ trouve une pente de $6/3 = 2$. Ce n'est ni 3, ni 3,67, ni 6. La @prp-regression dira pourquoi.
+
+## Ce qui est toujours vrai
+
+::: {#prp-derivee}
+## Du modèle au tableau des effets
+
+Si $|\rho| < 1$, l'effet marginal est $S = (I_n - \rho W)^{-1}P$. Si $P$ n'est pas nul, la photo et le film sont égaux **si et seulement si** $\rho = 0$, dès que $W$ a une diagonale nulle et n'est pas nulle.
+:::
+
+::: {.proof}
+On regroupe les $y$ : $(I_n - \rho W)y = \alpha + Px + u$. La matrice $I_n - \rho W$ a un inverse, car $|\rho| < 1$ et $W$ est normalisée par ligne. Donc $\mathbb E(y \mid x) = (I_n - \rho W)^{-1}(\alpha + Px)$ plus un terme qui ne dépend pas de $x$. On dérive : $S = (I_n - \rho W)^{-1}P$.
+
+Si $S = P$, on multiplie par $I_n - \rho W$ : $P = P - \rho WP$, donc $\rho WP = 0$. Or $P1 = (\beta + \theta)1$, donc $WP1 = (\beta + \theta)1$. Si $\beta + \theta \neq 0$, alors $\rho = 0$. Si $\theta = -\beta$, alors $WP = \beta W(I_n - W)$. Ce produit est nul seulement si $W = W^2$. C'est impossible ici : $W$ a une diagonale nulle, donc sa trace est 0, et une matrice égale à son carré a pour trace son rang, qui n'est pas nul.
+:::
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+::: {#prp-sem}
+## Quand $\beta$ est-il vraiment l'effet ?
+
+On a $S = \beta I_n$, c'est-à-dire « $\beta$ chez soi, et rien ailleurs », **si et seulement si** $\theta = -\rho\beta$.
+:::
+
+::: {.proof}
+$S = \beta I_n$ veut dire $\beta I_n + \theta W = \beta(I_n - \rho W)$, donc $(\theta + \rho\beta)W = 0$. Comme $W$ n'est pas nulle, $\theta = -\rho\beta$.
+:::
+
+Cette condition a un nom : c'est le **facteur commun** ([ECO5, chapitre 4](../ECO5/04-wald-rapport.qmd)). Elle décrit la régression ordinaire et le SEM. Dans tous les autres modèles, $\beta$ ne dit pas tout.
+
+| Modèle | La photo $P$ | Le film $S$ | Que mesure $\beta$ ? |
+|:-----|:----|:-----|:-----------|
+| Régression, SEM | $\beta I_n$ | $\beta I_n$ | L'effet entier |
+| SLX | $\beta I_n + \theta W$ | la même chose | L'effet chez soi seulement |
+| SAR | $\beta I_n$ | $\beta V$ | L'effet avant toute réaction |
+| SDM | $\beta I_n + \theta W$ | $V(\beta I_n + \theta W)$ | L'effet chez soi, avant toute réaction |
+
+: Un même symbole, quatre sens. On note $V = (I_n - \rho W)^{-1}$ {#tbl-sens}
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+::: {#prp-regression}
+## Ce que voit la régression quand un SAR est vrai
+
+Le vrai modèle est un SAR à une variable. On fait la régression ordinaire de $y$ sur $x$. Notons $\tilde x$ la variable centrée. En moyenne, la pente trouvée est
+$$
+\mathbb E(\hat b) = \beta\,\frac{\tilde x'(I_n - \rho W)^{-1}\tilde x}{\tilde x'\tilde x} = \beta\,(1 + \rho\,r_1 + \rho^2 r_2 + \cdots) , \qquad r_k = \frac{\tilde x'W^k\tilde x}{\tilde x'\tilde x} .
+$$
+Le nombre $r_1$ est l'indice de Moran de $x$.
+:::
+
+::: {.proof}
+La pente est $\hat b = \tilde x'y/\tilde x'\tilde x$, et $y = (I_n - \rho W)^{-1}(\alpha 1 + \beta x + u)$. Les vecteurs constants restent constants, car $W1 = 1$ ; $\tilde x$ est centré, donc ils disparaissent. Il reste $\beta\,\tilde x'(I_n - \rho W)^{-1}\tilde x$, et un terme en $u$, nul en moyenne. Enfin, $(I_n - \rho W)^{-1} = I_n + \rho W + \rho^2W^2 + \cdots$ si $|\rho| < 1$.
+:::
+
+**Lisons cette formule.** Si $x$ se répartit au hasard, les $r_k$ sont petits : la régression voit à peu près l'effet **direct**. Si $x$ varie très doucement sur la carte, les $r_k$ sont près de 1 : elle voit presque l'effet **total**. Si les voisines ont des $x$ opposés, elle voit **moins** que $\beta$. C'est le cas de nos trois communes.
+
+La pente de la régression dépend donc de la **forme** de $x$ sur la carte. Aucune des trois lectures habituelles n'est la bonne.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Application : cinq modèles, trois études
+
+### Un même effet, des $\beta$ différents
+
+Voici l'analphabétisme, pour 10 points de plus. Les variables à expliquer sont en logarithmes.
+
+| Industrie | $\hat\beta$ | $\hat\theta$ | $\hat\rho$ ou $\hat\lambda$ | Direct | Indirect | Total |
+|:------|--:|--:|--:|--:|--:|--:|
+| Régression | −0,89 | | | −0,89 | 0 | −0,89 |
+| SLX | −0,69 | −0,68 | | −0,69 | −0,68 | **−1,38** |
+| SAR | −0,63 | | 0,52 | −0,68 | −0,64 | **−1,32** |
+| SEM | −0,60 | | 0,53 | −0,60 | 0 | −0,60 |
+| SDM | −0,60 | −0,43 | 0,34 | −0,65 | −0,92 | **−1,57** |
+
+: Emploi industriel, 48 wilayas {#tbl-industrie}
+
+**Regardez seulement $\hat\beta$.** Le SLX, le SAR, le SEM et le SDM semblent d'accord : de −0,60 à −0,69.
+
+**Regardez le total.** Il va de −0,60 à −1,57. Le SEM et le SDM ont le **même** $\hat\beta$, et des effets totaux très différents.
+
+| Eau | $\hat\beta$ | Direct | Indirect | Total |
+|:------|--:|--:|--:|--:|
+| Régression | 0,04 | 0,04 | 0 | 0,04 |
+| SLX | **0,15** | 0,15 | −0,33 | **−0,18** |
+| SDM | **0,15** | 0,12 | −0,46 | **−0,34** |
+
+: Crédits d'eau : le coefficient et l'effet total ont des signes opposés {#tbl-eau}
+
+Pour l'eau, $\hat\beta$ est positif et l'effet total est négatif. Un lecteur qui s'arrête à $\hat\beta$ écrit le contraire de ce que dit le modèle. Attention : ces effets sont **très imprécis**, et le [volume ECO5](../ECO5/08-validation.qmd) a conclu « on ne sait pas ». L'exemple montre un piège de lecture, pas un résultat.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+### Une wilaya change seule
+
+Prenons le SAR de l'industrie. Imaginons 5 points d'analphabétisme en moins à **Sétif**, et nulle part ailleurs.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Emploi industriel, SAR : 5 points d’analphabétisme en moins à Sétif. À gauche, la photo. À droite, la fin du film.](../../images/eco6-photofilm.svg){#fig-photofilm fig-alt="Deux cartes. À gauche, seule Sétif est colorée, avec plus 37 %. À droite, Sétif est à plus 40 %, ses voisines entre 3 et 6 %, et les wilayas plus loin sont très pâles."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Emploi industriel, SAR : 5 points d’analphabétisme en moins à Sétif. À gauche, la photo. À droite, la fin du film.](../../images/eco6-photofilm.pdf){#fig-photofilm width=96%}
+:::
+
+**La photo** dit +37 % à Sétif, et rien ailleurs. C'est $e^{0{,}5 \times 0{,}63} - 1$.
+
+**Le film** dit +40 % à Sétif, +6 % à Jijel et à Bordj Bou Arreridj, +5 % à Béjaïa, +4 % à Mila. Si l'on additionne les effets en logarithmes, il y en a **plus** ailleurs (0,38) que chez elle (0,34).
+
+Et si les 48 wilayas baissent ensemble de 5 points ? Le film dit **+94 %** partout. La photo dit toujours +37 %.
+
+Ces nombres décrivent le **modèle**. Ce ne sont pas des promesses : le SAR de l'industrie est fragile, et l'analphabétisme n'est peut-être pas la cause.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez une wilaya, un modèle, un changement. Prenez la photo, puis lancez le film. Dans quels modèles les deux images sont-elles identiques ?
+
+```{=html}
+<section class="atelier" aria-label="La photo et le film : l’effet d’un changement dans une wilaya">
+<div class="at-reg">
+<div><label for="pf-s">Étude</label><select id="pf-s"><option value="industrie">Emploi industriel 2014</option><option value="PME">Densité de PME 2022</option><option value="eau">Crédits d’eau 2006-2017</option></select></div>
+<div><label for="pf-m">Modèle</label><select id="pf-m"><option value="0">régression</option><option value="1">SLX</option><option value="2" selected>SAR</option><option value="3">SEM</option><option value="4">SDM</option></select></div>
+<div><label for="pf-w">Wilaya qui change (ou toucher la carte)</label><select id="pf-w"></select></div>
+<div><label for="pf-d">Analphabétisme : <output id="pf-do"></output></label><input type="range" id="pf-d" min="-10" max="10" step="1" value="-5"></div>
+<div><button type="button" id="pf-p" aria-pressed="false">La photo</button> <button type="button" id="pf-f" aria-pressed="true">Le film</button></div>
+</div>
+<svg id="pf-svg" role="img" aria-label="Carte : variation de chaque wilaya, en pour cent."></svg>
+<ul class="no-leg"><li><i style="background:#0B6170"></i>− 10 % et moins</li><li><i style="background:#5FA3AE"></i>− 10 à − 3</li><li><i style="background:#C3DEE2"></i>− 3 à − 0,5</li><li><i style="background:#F7F9F7"></i>presque rien</li><li><i style="background:#FAD9C4"></i>+ 0,5 à + 3</li><li><i style="background:#F0A070"></i>+ 3 à + 10</li><li><i style="background:#C9500F"></i>+ 10 % et plus</li></ul>
+<svg id="pf-h" viewBox="0 0 560 170" role="img" aria-label="Effet chez soi et ailleurs, sur la photo et à la fin du film."></svg>
+<p class="at-dit" id="pf-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco6-01.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Le piège : « le SAR corrige la régression »
+
+On lit souvent cette phrase : « La régression donnait −0,89. Le SAR donne −0,63. La régression **surestimait** donc l'effet de 40 %. »
+
+Cette phrase compare une photo avec autre chose. Que faudrait-il comparer ? Supposons que le SAR soit vrai, avec les valeurs estimées. La @prp-regression dit alors ce que la régression **doit** trouver.
+
+| Analphabétisme, industrie | Valeur |
+|:-------------------|--:|
+| $\hat\beta$ du SAR : la photo | −0,63 |
+| Effet direct du SAR | −0,68 |
+| Régression, attendue si ce SAR est vrai | **−0,82** |
+| Régression, observée | **−0,89** |
+| Effet total du SAR | −1,32 |
+
+: Un écart entre deux coefficients n'est pas une erreur corrigée {#tbl-piege}
+
+La régression trouve à peu près ce que le SAR lui-même annonce. Et si l'on veut parler d'une politique **nationale**, le bon nombre est −1,32. Pour cette question, la régression **sous-estime**.
+
+### La forme de la variable décide
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Ce que voit la régression quand un SAR est vrai (ρ = 0,5) : pente trouvée, divisée par β, selon la ressemblance entre voisines. 1 500 variables simulées en gris.](../../images/eco6-lecture.svg){#fig-lecture fig-alt="Nuage de points croissant. À gauche, avec un Moran proche de zéro, la pente vaut à peu près l’effet direct, 1,07. À droite, avec un Moran proche de 1, elle approche l’effet total, 2. L’urbanisation est à 1,10 et l’analphabétisme à 1,24."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Ce que voit la régression quand un SAR est vrai (ρ = 0,5) : pente trouvée, divisée par β, selon la ressemblance entre voisines. 1 500 variables simulées en gris.](../../images/eco6-lecture.pdf){#fig-lecture width=84%}
+:::
+
+L'analphabétisme se ressemble un peu entre voisines (Moran de 0,26) : la régression voit $1{,}24\,\beta$. L'urbanisation presque pas (0,05) : elle voit $1{,}10\,\beta$. La variable la plus lisse que cette carte permet donne $1{,}93\,\beta$, tout près du total.
+
+### Et avec du hasard ?
+
+Fabriquons 4 000 cartes où le SAR est **vrai**, avec $\rho = 0{,}5$ et les autres valeurs de l'industrie. L'effet direct est de −0,67, et l'effet total de −1,26.
+
+| Ce que l'on lit | Moyenne | Écart-type |
+|:-------------|--:|--:|
+| $\hat b$ de la régression | −0,80 | 0,18 |
+| $\hat\beta$ du SAR | −0,65 | 0,15 |
+| Effet direct, calculé avec le SAR | −0,68 | 0,15 |
+| Effet total, calculé avec le SAR | −1,18 | **0,36** |
+
+: Quatre lectures, 4 000 cartes simulées {#tbl-simulation}
+
+L'effet total est la bonne réponse à la question nationale, mais il est **deux fois moins précis**. Le [volume ECO3](../ECO3/03-sar.qmd) a déjà montré que ses marges d'erreur habituelles sont trop belles. Un chapitre entier de ce volume leur sera consacré.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+### Trois autres pièges
+
+**Lire l'étoile à côté de $\hat\beta$.** « $\hat\beta$ n'est pas significatif » ne veut pas dire « pas d'effet ». Et une étoile sur $\hat\beta$ ne prouve rien sur l'effet total.
+
+**Comparer les $\beta$ de deux articles.** Un $\beta$ de SAR et un $\beta$ de SLX ne mesurent pas la même chose (@tbl-sens). On compare des effets directs entre eux, et des effets totaux entre eux.
+
+**Croire que le film est toujours le bon nombre.** Si l'on évalue une politique, faut-il compter toute la réaction ? Pas toujours. @small2012 l'étudient pour le prix des logements : si le quartier voisin devient plus cher par simple **contagion des prix**, sans que ses habitants vivent mieux, il ne faut pas compter ce débordement comme un bénéfice.
+
+::: {.callout-important title="Que faire, alors ?"}
+1. Écrivez la question : **une** wilaya change, ou **toutes** ?
+2. Donnez $\hat\beta$ dans un tableau, mais **n'en tirez pas** la conclusion.
+3. Calculez les effets direct, indirect et total. Écrivez la conclusion avec eux.
+4. Comparez les modèles par leurs effets, jamais par leurs $\beta$.
+:::
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait l'exemple, les cinq modèles, la photo et le film, et les simulations.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco6-01-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco6-01-r.qmd >}}
+
+:::
+
+En R, `summary()` affiche les coefficients : c'est la **photo**. La fonction `impacts()` de `spatialreg` calcule les effets moyens : c'est le **film**. Nos calculs en Python donnent les mêmes nombres. Les simulations ne sont faites qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** $\hat\beta$ est un ingrédient. L'effet est une recette, qui utilise aussi $\hat\rho$, $\hat\theta$ et $W$. On teste et l'on commente la recette.
+
+**Sens économique.** Le maire et le ministre ne posent pas la même question. Le maire change **sa** commune : il regarde l'effet direct. Le ministre change **toutes** les communes : il regarde l'effet total. Un seul nombre ne peut pas répondre aux deux.
+
+**Ce que l'on ne peut pas conclure.** « Effet marginal » est un mot de mathématiques : c'est une dérivée **dans le modèle**. Si le modèle est faux, ou si une cause est cachée, cette dérivée n'est pas l'effet d'une politique.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+**Limites.**
+
+- Tous les effets dépendent de $W$. Ici, c'est la contiguïté.
+- Les tableaux donnent les effets sans leurs marges d'erreur. Elles viendront dans un prochain chapitre.
+- La @prp-regression suppose une seule variable. Avec deux variables, la formule devient une matrice ; le programme la calcule.
+- Les simulations utilisent des chocs normaux.
+- Les variables explicatives datent de 2008, et les études de 2014, 2022 et 2006 à 2017.
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet.
+
+## Exercices
+
+{{< include exercices/_01.qmd >}}
+
+## Pour aller plus loin
+
+@anselin2003 part de la forme réduite, comme nous, et y lit les débordements locaux ou globaux. @lesage2009 définissent les trois moyennes. @golgher2016 reprennent ces calculs pour les étudiants, avec de petits exemples. @kim2003 appliquent l'idée au prix des logements et à la qualité de l'air à Séoul. @small2012 discutent leur façon de compter les bénéfices.
+
+Reste une question : que contient exactement la matrice $(I_n - \rho W)^{-1}$ ? C'est le sujet du chapitre 2.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. $\beta$ est la **photo** : les autres sont figés. L'effet marginal est la **fin du film**.
+2. Un effet spatial est un **tableau** de $n^2$ nombres, pas un nombre.
+3. $\beta$ est l'effet entier seulement si $\theta = -\rho\beta$ : la régression et le SEM.
+4. Un écart entre le $\beta$ d'un SAR et celui d'une régression n'est pas une erreur corrigée.
+5. Une commune change : effet **direct**. Tout le pays change : effet **total**.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
