@@ -1,0 +1,19 @@
+// Atelier du chapitre 4 d'ECO6 : pousser jusqu'à cinq wilayas, et compter le gain de trois façons.
+(async function(){
+const base=document.querySelector('script[src$="eco6-04.js"]').src,NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),[C,E]=await Promise.all(['carte.json','eco6-04.json'].map(async f=>(await fetch(new URL(f,base))).json())),L=C.wilayas,n=L.length,M=$('cd-svg'),H=$('cd-h'),[x0,y0,x1,y1]=C.boite,K=['#F7F9F7','#D3E6E9','#9CC8D0','#5FA3AE','#25717F'],B=[.02,.1,.3,1],fr=(v,k=1)=>v.toFixed(k).replace('.',','),NB='\u00a0';
+const poids={u:L.map(()=>1/n),e:E.emplois,h:E.habitants};for(const k in poids){const t=poids[k].reduce((a,b)=>a+b,0);poids[k]=poids[k].map(v=>v/t)}
+M.setAttribute('viewBox',`${x0-8} ${y0-8} ${x1-x0+16} ${y1-y0+16}`);const S=$('cd-w');let P=[L.findIndex(w=>w.n=='El Bayadh')],plein=false;
+const bascule=i=>{plein=false;if(P.includes(i))P=P.filter(j=>j!=i);else if(P.length<5)P.push(i);else plein=true;dire()};
+const Q=L.map((w,i)=>{const e=document.createElementNS(NS,'path');e.setAttribute('d',w.d);e.setAttribute('class','w');e.style.cursor='pointer';e.addEventListener('click',()=>bascule(i));e.appendChild(document.createElementNS(NS,'title'));M.appendChild(e);return e});
+S.addEventListener('change',()=>{if(S.value!=='')bascule(+S.value)});
+const mets=(q,o,t)=>{const g=document.createElementNS(NS,q);for(const a in o)g.setAttribute(a,o[a]);if(t)g.textContent=t;H.appendChild(g)};
+// p'V : ce que rapporte au pays une poussée de 1 en j. Vx : ce que chacune obtient.
+const gauche=(p,r)=>{let t=[...p],o=[...p];for(let k=0;k<600;k++){const u=new Array(n).fill(0);L.forEach((w,i)=>w.v.forEach(j=>u[j]+=r*t[i]/w.v.length));t=u;t.forEach((v,i)=>o[i]+=v);if(Math.max(...t)<1e-9)break}return o},droite=(x,r)=>{let t=[...x],o=[...x];for(let k=0;k<600;k++){t=L.map(w=>r*w.v.reduce((s,j)=>s+t[j],0)/w.v.length);t.forEach((v,i)=>o[i]+=v);if(Math.max(...t)<1e-9)break}return o};
+function dire(){const r=+$('cd-r').value,p=poids[$('cd-p').value],c=gauche(p,r),tot=1/(1-r),y=droite(L.map((_,i)=>+P.includes(i)),r),part=100*P.reduce((s,j)=>s+c[j],0)/tot,k=P.length,ordre=[...c.keys()].sort((a,b)=>c[b]-c[a]),top=100*ordre.slice(0,k).reduce((s,j)=>s+c[j],0)/tot;$('cd-ro').textContent=fr(r,2);
+S.replaceChildren(new Option('Choisir…',''),...L.map((w,i)=>new Option((P.includes(i)?'✓ ':'')+w.n,i)));
+Q.forEach((e,i)=>{e.style.fill=K[B.filter(b=>y[i]>=b).length];const s=P.includes(i);e.style.strokeWidth=s?2.2:'';e.style.stroke=s?'#C9500F':'';e.firstChild.textContent=`${L[i].n} : ${fr(y[i],2)}`});P.forEach(i=>M.appendChild(Q[i]));
+$('cd-leg').innerHTML=K.map((c,i)=>`<li><i style="background:${c}"></i>${i==0?'moins de 0,02':i==4?'1 et plus':fr(B[i-1],i==1?2:1)+' à '+fr(B[i],1).replace(',0','')}</li>`).join('');
+const b=[['votre choix',part,'#C9500F'],['au hasard',100*k/n,'#9CC8D0'],['le meilleur',top,'#25717F']],l=300/Math.max(1,...b.map(v=>v[1]));H.replaceChildren();b.forEach(([t,v,f],i)=>{const h=4+i*34;mets('text',{x:112,y:h+19,'text-anchor':'end',class:'si-t'},t);mets('rect',{x:120,y:h,width:Math.max(v*l,1.5),height:26,fill:f});mets('text',{x:128+v*l,y:h+19,class:'si-t'},fr(v)+NB+'%')});mets('path',{d:'M120 0V102',stroke:'currentColor','stroke-width':1.5});mets('text',{x:120,y:124,class:'si-t'},'part du gain total');
+$('cd-texte').textContent=(plein?'Cinq wilayas au plus : retirez-en une. ':'')+(k?`Vous poussez ${P.map(i=>L[i].n).join(', ')}. Le pays obtient ${fr(part)}${NB}% du gain qu’il aurait si les 48 wilayas étaient poussées. ${k>1?['','','Deux','Trois','Quatre','Cinq'][k]+' wilayas prises':'Une wilaya prise'} au hasard : ${fr(100*k/n)}${NB}% en moyenne. ${c[ordre[0]]-c[ordre[n-1]]<1e-6?'Sans écho, et avec une voix chacune, toutes les wilayas se valent.':`Le meilleur choix : ${ordre.slice(0,k).map(i=>L[i].n).join(', ')}, avec ${fr(top)}${NB}%.`}`:'Touchez une wilaya.')}
+for(const i of['cd-p','cd-r'])$(i).addEventListener('input',()=>{plein=false;dire()});dire();
+})();

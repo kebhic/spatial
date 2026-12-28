@@ -1,0 +1,394 @@
+---
+title: "Résumer n² effets"
+subtitle: "Effets directs, indirects et totaux, chapitre 4"
+description: "Les cadeaux : chacun garde, reçoit et donne. Trois nombres résument 2 304 effets. Que cachent-ils ?"
+author: "Hicham Kebieche"
+date: 2026-12-28
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO6-04-resumer.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez choisir le bon résumé, et dire ce qu'il cache.
+
+**Il faut savoir** lire [la matrice $V$](02-matrice.qmd) et ce qu'est [le retour](03-retour.qmd).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO6-04-resumer.pdf) et [le diaporama](../../telechargements/ECO6-04-diaporama.pdf).
+:::
+:::
+
+## L'intuition : les cadeaux
+
+Un jour de fête, 48 familles s'offrent des cadeaux. Chacune en garde pour elle, et en donne aux autres. On note tout dans un grand cahier : qui a donné quoi, à qui. Il y a $48 \times 48 = 2\,304$ cases.
+
+Personne ne lit 2 304 cases. On veut un **résumé**. On peut demander à chaque famille :
+
+- Combien **gardez**-vous ?
+- Combien **recevez**-vous des autres ?
+- Combien **donnez**-vous aux autres ?
+
+Voici une chose sûre : tout cadeau donné est un cadeau reçu. **En moyenne**, on donne donc autant que l'on reçoit. Mais une famille peut donner beaucoup, et une autre presque rien. La moyenne ne le dit pas.
+
+Une matrice d'effets est ce cahier. Ce chapitre apprend à le résumer, et à savoir **quelle question** chaque résumé pose.
+
+## Les définitions
+
+Soit $S$ la matrice des effets d'une variable, $n \times n$. L'élément $S_{ij}$ est l'effet sur $y_i$ quand $x_j$ monte de 1.
+
+::: {#def-trois}
+## Garder, recevoir, envoyer
+
+Pour la wilaya $i$ :
+
+- elle **garde** $S_{ii}$ ;
+- elle **reçoit** des autres $\sum_{j \neq i} S_{ij}$ : la ligne, sans la diagonale ;
+- elle **envoie** aux autres $\sum_{j \neq i} S_{ji}$ : la colonne, sans la diagonale.
+:::
+
+::: {#def-moyens}
+## Les trois nombres publiés
+
+$$
+\text{direct} = \frac{1}{n}\sum_i S_{ii}, \qquad \text{total} = \frac{1}{n}\sum_i\sum_j S_{ij}, \qquad \text{indirect} = \text{total} - \text{direct}.
+$$
+:::
+
+Ce sont les résumés de @lesage2009. Presque tous les logiciels les donnent.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Trois communes, à la main
+
+On reprend la route A – B – C, avec $\rho = 0{,}5$. On prend $\beta = 6$, pour éviter les fractions. Alors $S = 6V$.
+
+| | A | B | C | Reçoit des autres |
+|:------------|--:|--:|--:|--:|
+| **A** | 7 | 4 | 1 | 5 |
+| **B** | 2 | 8 | 2 | 4 |
+| **C** | 1 | 4 | 7 | 5 |
+| Envoie aux autres | 3 | 8 | 3 | |
+
+: Le cahier des cadeaux de trois communes {#tbl-main}
+
+**Direct.** $(7 + 8 + 7)/3 = 7{,}33$.
+
+**Indirect, par les lignes.** $(5 + 4 + 5)/3 = 4{,}67$. **Par les colonnes.** $(3 + 8 + 3)/3 = 4{,}67$. C'est le même nombre.
+
+**Total.** $7{,}33 + 4{,}67 = 12$. On vérifie : $\beta/(1 - \rho) = 6/0{,}5 = 12$.
+
+Regardons B. Elle reçoit **le moins** (4), et elle envoie **le plus** (8). Le résumé dit 4,67 dans les deux cas. Il ne la décrit pas du tout.
+
+## Ce qui est toujours vrai
+
+::: {#prp-moyennes}
+## Donné égale reçu
+
+La moyenne de l'indirect reçu est égale à la moyenne de l'indirect envoyé.
+:::
+
+::: {.proof}
+Les deux additionnent les mêmes cases : toutes celles qui ne sont pas sur la diagonale. L'une va ligne par ligne, l'autre colonne par colonne. On divise par $n$ dans les deux cas.
+:::
+
+::: {#prp-deux}
+## Deux nombres et une carte
+
+Dans un SDM avec $\rho \neq 0$, posons $k = \beta + \theta/\rho$. Alors
+$$
+S = k\,V - (k - \beta)\,I_n, \qquad\text{donc}\qquad S_{ij} = k\,V_{ij} \ \text{ si } i \neq j .
+$$
+:::
+
+::: {.proof}
+$S = \beta V + \theta VW$. Au [chapitre 3](03-retour.qmd), on a vu que $\rho VW = V - I_n$. Donc $S = \beta V + (\theta/\rho)(V - I_n)$. On regroupe les termes en $V$. Hors de la diagonale, $I_n$ vaut 0.
+:::
+
+Cette formule est très parlante. Les 2 256 effets indirects sont ceux de $V$, multipliés par **un seul nombre**. Trois conséquences :
+
+1. **Même géographie pour toutes les variables.** Urbanisation ou analphabétisme, les effets indirects ont la même carte, à un facteur près. Le modèle l'**impose** : ce n'est pas une découverte.
+2. **Si $\rho > 0$, tous les effets indirects ont le même signe**, celui de $k$. Car aucun $V_{ij}$ n'est négatif ([chapitre 2](02-matrice.qmd)).
+3. **Si $\rho < 0$, les signes peuvent se mélanger**, et la moyenne peut les cacher.
+
+Dans un SAR, $\theta = 0$ et $k = \beta$. Le rapport indirect sur direct est alors **le même pour toutes les variables**. Pour l'industrie, il vaut 0,947, deux fois.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+::: {#prp-poids}
+## Quand les poids comptent
+
+Donnons à chaque wilaya un poids $p_i$, de somme 1. Supposons $W$ normalisée par ligne. L'effet sur le pays est $\sum_i p_i\,\Delta y_i$.
+
+- Si **toutes** changent de 1, il vaut $(\beta + \theta)/(1 - \rho)$, **quels que soient les poids**.
+- Si **seule** $j$ change de 1, il vaut $\sum_i p_iS_{ij}$. Il dépend des poids.
+:::
+
+::: {.proof}
+Chaque ligne de $S$ a la même somme, $(\beta + \theta)/(1 - \rho)$, car $W1 = 1$ et $V1 = 1/(1 - \rho)$. Une moyenne de nombres égaux ne dépend pas des poids. Dans le second cas, on lit la colonne $j$, et ses nombres sont différents.
+:::
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Application : le cahier de l'industrie
+
+On prend l'emploi industriel de 2014 et l'analphabétisme de 2008, avec le SAR. Rappel : $\hat\rho = 0{,}52$ est **fragile** ([ECO5, chapitre 8](../ECO5/08-validation.qmd)), et rien ici ne prouve une cause.
+
+### Les trois nombres, et ce qu'il y a derrière
+
+| 10 points d'analphabétisme en plus | Moyenne | Le plus faible | Le plus fort |
+|:-------------------------|---------:|:---------------------|:---------------------|
+| Garde (direct) | −0,679 | −0,661 (Laghouat) | −0,697 (Guelma) |
+| Reçoit (indirect) | **−0,643** | −0,625 (Guelma) | −0,661 (Laghouat) |
+| Envoie (indirect) | **−0,643** | −0,259 (Illizi) | −1,097 (El Bayadh) |
+
+: Même moyenne, mais pas la même histoire {#tbl-industrie}
+
+Tout le monde garde presque la même chose. Tout le monde reçoit presque la même chose. Mais El Bayadh envoie **quatre fois plus** qu'Illizi. Le résumé décrit bien celui qui reçoit. Il décrit mal celui qui envoie.
+
+### L'indirect est une somme
+
+L'effet indirect, −0,643, additionne les effets de **47 wilayas**. Ce n'est pas l'effet d'**une** voisine.
+
+| | Effet indirect |
+|:----------------------|--:|
+| Toutes les autres changent ensemble | **−0,643** |
+| Une seule voisine change, en moyenne | −0,095 |
+| Une seule wilaya change, n'importe laquelle, en moyenne | −0,014 |
+| Le couple du milieu (médiane) | −0,001 |
+
+: Du total à un seul couple {#tbl-couples}
+
+Les cadeaux sont très concentrés. La moitié de l'indirect tient dans **139 couples sur 2 256**, soit 6 %.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+### Un nombre, deux signes
+
+Prenons maintenant les PME, avec le SDM. Ici, $\hat\rho = -0{,}30$. L'effet indirect moyen vaut −0,477.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![À gauche, ce que chaque wilaya reçoit et envoie, pour l’industrie. À droite, l’effet indirect des PME, selon la distance.](../../images/eco6-signes.svg){#fig-signes fig-alt="À gauche, 48 points orange presque confondus pour le reçu, et 48 points bleus très étalés pour l’envoyé. À droite, une grande barre négative pour les voisines, −0,538, une petite barre positive à deux pas, +0,066, puis presque rien."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![À gauche, ce que chaque wilaya reçoit et envoie, pour l’industrie. À droite, l’effet indirect des PME, selon la distance.](../../images/eco6-signes.pdf){#fig-signes width=96%}
+:::
+
+Ce nombre est la somme de deux forces : −0,543 pour 1 172 couples, et +0,067 pour 1 084 couples. Les voisines tirent vers le bas. Les voisines des voisines poussent un peu vers le haut. **Le résumé n'en dit rien.** Attention : pour les PME, $\hat\rho$ est mal connu, et ce signe positif aussi.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+### Une wilaya, une voix ?
+
+Les trois nombres comptent chaque wilaya **une fois**. Illizi pèse autant qu'Alger. Est-ce la bonne question ?
+
+Supposons que l'analphabétisme baisse d'**un point** dans **une seule** wilaya. Comptons l'effet sur le pays de deux façons.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Une seule wilaya change. À gauche, chaque wilaya compte une fois. À droite, chacune compte selon ses emplois industriels.](../../images/eco6-voix.svg){#fig-voix fig-alt="Deux cartes. À gauche, El Bayadh, Sidi Bel Abbès et Bouira sont les plus foncées, Alger est très claire. À droite, Alger, Blida, Tipaza et Boumerdès sont les plus foncées, le Sud est clair."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Une seule wilaya change. À gauche, chaque wilaya compte une fois. À droite, chacune compte selon ses emplois industriels.](../../images/eco6-voix.pdf){#fig-voix width=96%}
+:::
+
+| Celle qui change | Une wilaya, une voix | Rang | Selon les emplois | Rang |
+|:------|--:|--:|--:|--:|
+| El Bayadh | **+0,37 %** | 1 | +0,11 % | 35 |
+| Bouira | +0,34 % | 3 | +0,53 % | 6 |
+| Alger | +0,23 % | 45 | **+1,32 %** | 1 |
+| Illizi | +0,19 % | 48 | +0,02 % | 47 |
+
+: Le même modèle, deux classements {#tbl-voix}
+
+**Alger est 45^e^, ou première.** Elle a trois voisines, donc elle envoie peu. Mais elle a 16 % de l'emploi industriel, et ses voisines en ont beaucoup. Les deux classements se ressemblent à peine : la corrélation des rangs est de 0,14.
+
+Et si les 48 wilayas changent ensemble ? Les deux façons donnent **le même nombre**, 13,2 %. C'est la @prp-poids. Les poids ne comptent que si l'on **choisit**.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Touchez jusqu'à cinq wilayas pour les pousser. Quelle part du gain total obtenez-vous ? Changez ensuite la façon de compter. Vos cinq wilayas sont-elles encore un bon choix ?
+
+```{=html}
+<section class="atelier" aria-label="Les cadeaux : choisir cinq wilayas à pousser">
+<div class="at-reg">
+<div><label for="cd-w">Ajouter ou retirer</label><select id="cd-w"></select></div>
+<div><label for="cd-p">Façon de compter</label><select id="cd-p"><option value="u">Une wilaya, une voix</option><option value="e">Selon les emplois industriels</option><option value="h">Selon les habitants</option></select></div>
+<div><label for="cd-r">Force ρ : <output id="cd-ro"></output></label><input type="range" id="cd-r" min="0" max="0.95" step="0.001" value="0.524"></div>
+</div>
+<svg id="cd-svg" role="img" aria-label="Carte : ce que chaque wilaya obtient."></svg>
+<ul class="no-leg" id="cd-leg"></ul>
+<svg id="cd-h" viewBox="0 0 560 130" role="img" aria-label="Part du gain total : votre choix, le hasard, le meilleur choix."></svg>
+<p class="at-dit" id="cd-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco6-04.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Quelle question posez-vous ?
+
+Un résumé est une réponse. Il faut donc commencer par la question.
+
+| La question | Le bon nombre |
+|:-----------------------------|:---------------------|
+| Une wilaya change seule. Et chez elle ? | Direct |
+| Toutes changent. Et chez une wilaya ordinaire ? | Total |
+| Les autres changent, pas moi. Et chez moi ? | Indirect reçu (ligne) |
+| Une wilaya change seule. Et chez toutes les autres ? | Indirect envoyé (colonne) |
+| Ma voisine change seule. Et chez moi ? | $S_{ij}$, tout simplement |
+| Une wilaya change seule. Et pour le pays ? | Colonne, avec des poids |
+
+: Six questions, six nombres {#tbl-questions}
+
+Les trois nombres publiés répondent bien aux deux premières questions. Pour les autres, il faut **ouvrir la matrice**.
+
+## Les pièges
+
+### « L'effet d'une voisine est de −0,64 »
+
+Non. C'est l'effet de **toutes les autres à la fois**. Une voisine moyenne donne −0,095, sept fois moins.
+
+### « Les deux variables débordent de la même façon : c'est un résultat »
+
+Non. Dans un SAR, le rapport indirect sur direct ne dépend que de $\rho$ et de $W$. Le modèle ne pouvait rien dire d'autre. Dans un SDM, ce rapport est libre, mais la **carte** des effets indirects reste imposée.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+### « Le total est le même pour tous »
+
+C'est vrai parce que nous avons normalisé $W$ par ligne. Divisons plutôt la carte par sa plus grande valeur propre ([ECO2, chapitre 6](../ECO2/06-normaliser.qmd)).
+
+| Industrie | Direct | Indirect | Total | Total, selon la wilaya |
+|:------------------|---------:|---------:|---------:|:------------------------|
+| Par ligne | −0,679 | −0,643 | −1,322 | −1,322 partout |
+| Par valeur propre | −0,891 | −0,131 | −1,022 | de −0,942 à −1,112 |
+
+: Une autre normalisation, d'autres résumés {#tbl-norme}
+
+L'indirect est **cinq fois plus petit**. Le « même total pour tous » n'était pas un fait. C'était notre choix.
+
+### « Avec trois nombres, je connais le modèle »
+
+Pour l'industrie, l'indirect vaut −0,64 dans le SAR et −0,92 dans le SDM. Le résumé change avec le modèle. Et nous n'avons donné ici **aucune marge d'erreur** : c'est le sujet du chapitre 5.
+
+::: {.callout-important title="Que faire, alors ?"}
+1. Écrivez la question en une phrase. Choisissez le nombre ensuite.
+2. Dites que l'indirect est une **somme** sur toutes les autres.
+3. Donnez l'étendue : le plus faible et le plus fort, au moins pour l'envoyé.
+4. Si $\hat\rho < 0$, séparez les effets positifs et négatifs.
+5. Pour le pays entier, dites quels **poids** vous utilisez.
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait le cahier des trois communes, les résumés, les deux signes, les poids et la grande grille.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco6-04-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco6-04-r.qmd >}}
+
+:::
+
+En R, `impacts()` donne les trois nombres. Pour l'envoyé, les signes et les poids, il faut construire la matrice : `solve()` suffit pour 48 wilayas. Les deux programmes donnent les mêmes nombres. Le reste n'est qu'en Python.
+
+### Et si la carte est immense ?
+
+Avec 40 000 communes, $V$ aurait 1 600 000 000 cases. On ne peut pas l'écrire. Mais on n'en a pas besoin.
+
+- **Total.** On calcule $V1$ : on pousse tout le monde, et on multiplie par $\rho W$ jusqu'à ce que plus rien ne bouge. Ici, 40 tours donnent 2,101, comme la formule exacte.
+- **Direct.** On tire au hasard un vecteur $u$ de $+1$ et de $-1$. En moyenne, $u'Vu/n$ vaut le direct. C'est le sondage de @barry1999, déjà vu dans [ECO4, chapitre 3](../ECO4/03-log-determinant.qmd). Avec 30 tirages : 1,0826, à 0,0009 près.
+- **Indirect.** On soustrait : 1,018.
+
+Tout cela prend moins d'une seconde. Un résumé ne demande donc **jamais** d'écrire la matrice.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Interpréter
+
+**Sens statistique.** Les trois nombres sont des moyennes. Une moyenne est juste, et peut pourtant ne décrire personne. Ici, elle décrit bien le reçu, et mal l'envoyé.
+
+**Sens économique.** Où commencer un programme ? La réponse dépend de ce que l'on compte. Une wilaya, une voix : on choisit un carrefour, comme El Bayadh. Un emploi, une voix : on choisit Alger et ses voisines. Ce choix n'est pas statistique. Il est **politique**, et le chercheur doit le dire.
+
+**Ce que l'on ne peut pas conclure.** Le modèle ne dit pas qu'il **faut** commencer par Alger. Un point d'analphabétisme en moins concerne bien plus de personnes à Alger qu'à Illizi. Et 13,2 % d'emploi pour un point serait énorme : c'est un lien entre wilayas, avec $\hat\rho$ fragile, pas la promesse d'une politique.
+
+**Limites.**
+
+- Passer des logarithmes aux emplois demande de petits changements. C'est pourquoi nous prenons un point, et non dix.
+- La forme de la carte des effets est imposée par $W$ et $\rho$ (@prp-deux).
+- Les variables explicatives datent de 2008. L'emploi industriel date de 2014, et les PME de 2022.
+
+## Exercices
+
+{{< include exercices/_04.qmd >}}
+
+## Pour aller plus loin
+
+@golgher2016 reprennent ces trois moyennes pour les étudiants. @kelejian2006 étudient la contagion entre économies émergentes. Leur approche estime séparément l'effet d'un pays sur les autres, et l'effet moyen des autres sur ce pays : envoyer et recevoir.
+
+Nos trois nombres n'ont encore aucune marge d'erreur. Comment en calculer une, quand l'effet dépend de $\rho$ d'une façon aussi compliquée ? C'est le sujet du chapitre 5.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. **Direct** : ce que l'on garde. **Indirect** : ce que l'on reçoit, ou ce que l'on envoie. **Total** : la somme.
+2. En moyenne, on envoie autant que l'on reçoit. Wilaya par wilaya, **non**.
+3. L'indirect additionne toutes les autres. Ce n'est pas l'effet d'une voisine.
+4. Deux nombres et la carte $V$ suffisent pour tout reconstruire.
+5. Si une seule wilaya change, les **poids** peuvent renverser le classement.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
