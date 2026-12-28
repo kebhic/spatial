@@ -1,0 +1,407 @@
+---
+title: "Lire et présenter des effets sur une carte"
+subtitle: "Effets directs, indirects et totaux, chapitre 8"
+description: "Une carte est une loupe. Elle peut faire d'une fourmi un monstre. Encore faut-il dire combien elle grossit."
+author: "Hicham Kebieche"
+date: 2026-12-28
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO6-08-carte.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez faire une carte d'effets qui ne trompe pas, et repérer celles qui trompent.
+
+**Il faut savoir** lire [les trois effets](04-resumer.qmd) et [leurs marges](05-inference.qmd).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO6-08-carte.pdf) et [le diaporama](../../telechargements/ECO6-08-diaporama.pdf).
+:::
+:::
+
+## L'intuition : la loupe
+
+Regardez une fourmi à la loupe. Elle devient un monstre. La loupe ne **ment** pas : la fourmi est bien là. Mais si personne ne vous dit qu'il y a une loupe, vous allez courir.
+
+Une carte est une loupe. Elle prend des nombres, et elle les transforme en couleurs. Deux nombres presque égaux peuvent recevoir la couleur la plus claire et la couleur la plus foncée. Le lecteur voit alors un pays coupé en deux.
+
+La loupe est utile : elle montre de petites différences. Mais il faut toujours dire **combien elle grossit**. Ce chapitre apprend à le mesurer.
+
+## Les définitions
+
+Une carte **en classes** range les valeurs dans quelques groupes, souvent cinq. Chaque groupe a une couleur.
+
+::: {#def-decoupages}
+## Quatre découpages
+
+- **Quantiles** : le même nombre de wilayas dans chaque couleur.
+- **Intervalles égaux** : on coupe l'écart entre le minimum et le maximum en morceaux égaux.
+- **Seuils naturels** (Jenks) : on cherche les groupes les plus homogènes [@jenks1971].
+- **Depuis zéro** : on coupe l'écart entre 0 et le maximum en morceaux égaux.
+:::
+
+::: {#def-loupe}
+## Le grossissement
+
+Pour des valeurs positives, le **grossissement** d'une carte est
+$$
+G = \frac{\text{part de l'échelle de couleurs utilisée}}{(\max - \min)/\max} .
+$$
+En bas, c'est l'écart réel entre la plus petite et la plus grande valeur, en proportion.
+:::
+
+Si $G = 1$, la carte montre l'écart tel qu'il est. Si $G = 20$, elle le grossit vingt fois. L'idée vient du « facteur de mensonge » (*lie factor*) de @tufte1983, qui compare la taille d'un effet dans un dessin et dans les données. Notre formule est une adaptation aux cartes.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Six communes, à la main
+
+Prenons deux variables sur six communes, et trois couleurs.
+
+| | A | B | C | D | E | F |
+|:-----------------|:--:|:--:|:--:|:--:|:--:|:--:|
+| Variable 1 | 100 | 101 | 102 | 103 | 104 | 105 |
+| Variable 2 | 5 | 20 | 40 | 60 | 80 | 100 |
+| Couleurs en quantiles, 1 | clair | clair | moyen | moyen | foncé | foncé |
+| Couleurs en quantiles, 2 | clair | clair | moyen | moyen | foncé | foncé |
+
+: Deux histoires très différentes, une seule carte {#tbl-main}
+
+**Les deux cartes sont identiques.** Pourtant, la variable 1 ne change presque pas, et la variable 2 est multipliée par vingt.
+
+**On calcule la loupe.** Les quantiles utilisent toute l'échelle : la part est 1.
+
+- Variable 1 : l'écart réel est $(105 - 100)/105 = 4{,}8$ %. Le grossissement est $1/0{,}048 = 21$.
+- Variable 2 : l'écart réel est $(100 - 5)/100 = 95$ %. Le grossissement est $1/0{,}95 = 1{,}05$.
+
+**Et depuis zéro ?** La variable 1 devient d'une seule couleur, foncée partout. La carte est ennuyeuse. **Elle est vraie** : il ne se passe rien.
+
+## Ce qui est toujours vrai
+
+::: {#prp-rang}
+## Les quantiles ne voient que l'ordre
+
+Remplacez chaque valeur $v$ par $f(v)$, où $f$ est une fonction croissante. La carte en quantiles ne change **pas du tout**.
+:::
+
+::: {.proof}
+Les quantiles ne dépendent que du rang de chaque wilaya. Une fonction croissante garde les rangs.
+:::
+
+::: {#prp-meme}
+## Toutes les variables ont la même carte
+
+Dans un SAR, les cartes en quantiles de l'effet direct sont les mêmes pour toutes les variables, à l'ordre des couleurs près.
+:::
+
+::: {.proof}
+L'effet direct chez $i$ est $\beta V_{ii}$. Si $\beta > 0$, multiplier par $\beta$ est une fonction croissante. Si $\beta < 0$, l'ordre est inversé. On utilise la @prp-rang.
+:::
+
+Faites le calcul avec un $\beta$ de 0,001 : la carte est aussi colorée qu'avec un $\beta$ de 1 000. Elle montre $V$, pas la variable.
+
+::: {#prp-ecran}
+## Le grossissement d'une carte en quantiles
+
+Il vaut toujours $\max/(\max - \min)$. Plus les valeurs se ressemblent, plus la loupe est **forte**.
+:::
+
+::: {.proof}
+Les quantiles utilisent toutes les couleurs : la part est 1. On divise par $(\max - \min)/\max$.
+:::
+
+C'est le contraire de ce qu'il faudrait. Moins il y a à voir, plus la carte crie.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Application : les cartes de l'industrie
+
+On garde le SAR de l'emploi industriel, et un point d'analphabétisme en moins.
+
+### La carte qui crie pour rien
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Mêmes nombres, deux loupes. À gauche, l’effet direct ; à droite, l’effet envoyé. Chaque fois en quantiles, puis depuis zéro.](../../images/eco6-loupe.svg){#fig-loupe fig-alt="Quatre cartes. L’effet direct en quantiles montre un pays très contrasté ; depuis zéro, il est d’une seule couleur foncée. L’effet envoyé en quantiles et depuis zéro montre deux cartes proches, avec El Bayadh foncée et Illizi claire."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Mêmes nombres, deux loupes. À gauche, l’effet direct ; à droite, l’effet envoyé. Chaque fois en quantiles, puis depuis zéro.](../../images/eco6-loupe.pdf){#fig-loupe width=98%}
+:::
+
+La première carte montre un pays très divisé. Laghouat est toute claire, Guelma toute foncée. Quel est l'écart ? 6,6 % contre 7,0 %. **Presque rien.** La deuxième carte dit la vérité : la même couleur partout.
+
+| Un point en moins, en % | Du plus faible au plus fort | Écart réel | Grossissement |
+|:-----------------------|:--------------------------|-----------:|---------------:|
+| Garde (direct) | 6,6 à 7,0 | 5 % | **19** |
+| Reçoit (indirect) | 6,3 à 6,6 | 5 % | **18** |
+| Envoie (indirect) | 2,6 à 11,0 | 76 % | 1,3 |
+| Reçoit de Djelfa | 0,0 à 6,7 | 100 % | 1,0 |
+
+: Quatre cartes en quantiles, quatre loupes {#tbl-loupes}
+
+Le grossissement nous dit quelles cartes méritent d'exister. **L'envoyé et l'effet d'une seule wilaya : oui.** Le direct et le reçu, dans un SAR : non. Une phrase suffit : « l'effet direct est d'environ 7 % partout ».
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+### Le découpage change la carte
+
+Prenons l'envoyé, avec cinq classes.
+
+| Découpage | Wilayas par classe, du clair au foncé | Homogénéité |
+|:------------------|:--:|--:|
+| Quantiles | 10, 10, 9, 10, 9 | 92 % |
+| Intervalles égaux | 4, 17, 13, 9, 5 | 93 % |
+| Seuils naturels | 2, 14, 12, 14, 6 | 94 % |
+| Depuis zéro | 0, 8, 18, 16, 6 | 90 % |
+
+: Les mêmes 48 nombres. L'homogénéité est la part des différences qui est **entre** les classes {#tbl-decoupages}
+
+Seules **15 wilayas** gardent la même couleur dans les quatre cartes. Entre les quantiles et « depuis zéro », 54 % changent de couleur. Pourtant, l'homogénéité est presque la même. Aucun critère statistique ne choisit à votre place.
+
+Que choisir ? @brewer2002 ont montré des séries de cartes à 56 personnes. Pour lire une carte en général, les **quantiles** ont donné parmi les meilleures réponses. Et utiliser la **même légende** d'une carte à l'autre aide beaucoup à comparer.
+
+Les deux idées ne se contredisent pas. Les quantiles aident à voir **où**. Le grossissement dit **combien**. Il faut les deux.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+### L'encre trompe aussi
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Si les 48 wilayas changent ensemble. À gauche, l’effet en % : le même partout. À droite, le même effet en emplois : la surface du cercle est proportionnelle.](../../images/eco6-encre.svg){#fig-encre fig-alt="À gauche, une carte d’une seule couleur, 13,2 pour cent partout. À droite, des cercles : un très grand à Alger, de grands cercles à Blida, Tipaza, Constantine et Oran, et presque rien au Sud."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Si les 48 wilayas changent ensemble. À gauche, l’effet en % : le même partout. À droite, le même effet en emplois : la surface du cercle est proportionnelle.](../../images/eco6-encre.pdf){#fig-encre width=96%}
+:::
+
+L'œil compte les **centimètres carrés**, pas les habitants. Sur notre carte, trois wilayas, Tamanrasset, Adrar et Illizi, prennent **57 %** de la surface. Elles ont 1,8 % des habitants et 0,8 % de l'emploi industriel. À l'inverse, Alger occupe 0,03 % de la carte, et 9 % des habitants y vivent.
+
+Un effet « +13,2 % partout » donne une carte sans relief. En emplois, il vaudrait environ 11 400 postes à Alger et 66 à Tindouf. Pour un **nombre** de personnes ou d'emplois, on dessine des **cercles**, pas des surfaces colorées.
+
+Rappel : ces nombres suivent un modèle fragile. Ce ne sont pas des prévisions.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+### Montrer le doute
+
+Une carte d'effets a l'air sûre d'elle. Rien n'y dit que l'on hésite. Voici une solution simple : la carte de la **chance**.
+
+On demande : « l'effet dépasse-t-il 0,5 % ? » On tire 20 000 couples $(\beta, \rho)$, comme au [chapitre 5](05-inference.qmd). Pour chaque wilaya, on compte combien de fois la réponse est oui.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Un point en moins à Djelfa. À gauche, l’effet estimé, en %. À droite, la part des tirages où l’effet dépasse 0,5 %.](../../images/eco6-doute.svg){#fig-doute fig-alt="À gauche, Djelfa et ses voisines sont colorées, puis une large zone pâle. À droite, seules Djelfa et Laghouat sont très foncées ; les autres voisines sont moyennes ; le reste est clair."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Un point en moins à Djelfa. À gauche, l’effet estimé, en %. À droite, la part des tirages où l’effet dépasse 0,5 %.](../../images/eco6-doute.pdf){#fig-doute width=96%}
+:::
+
+| Chance de dépasser 0,5 % | Wilayas |
+|:--------------------|:----------------------------------------|
+| Plus de 95 % | 2 : Djelfa et Laghouat |
+| De 50 à 95 % | 7 : les autres voisines de Djelfa |
+| De 5 à 50 % | 7, dont Illizi, El Bayadh et El Oued |
+| Moins de 5 % | 32 |
+
+: Le même effet, avec ce que l'on sait vraiment {#tbl-chance}
+
+La carte de gauche colore Tiaret comme un gain sûr de 0,7 %. La carte de droite dit : 75 chances sur 100 de dépasser 0,5 %. **La seconde aide à décider.** Elle demande seulement de choisir un seuil, et de le justifier.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Prenez l'effet direct, et changez le découpage. Surveillez le grossissement. Essayez ensuite l'arc-en-ciel : où est le plus grand effet ?
+
+```{=html}
+<section class="atelier" aria-label="La loupe : les mêmes nombres, plusieurs cartes">
+<div class="at-reg">
+<div><label for="lo-v">Effet montré</label><select id="lo-v"><option value="0">Garde (direct)</option><option value="1">Reçoit (indirect)</option><option value="2">Envoie (indirect)</option><option value="3">Reçoit de Djelfa</option></select></div>
+<div><label for="lo-d">Découpage</label><select id="lo-d"><option value="q">Quantiles</option><option value="e">Intervalles égaux</option><option value="n">Seuils naturels</option><option value="z">Depuis zéro</option></select></div>
+<div><label for="lo-k">Classes : <output id="lo-ko"></output></label><input type="range" id="lo-k" min="3" max="7" step="1" value="5"></div>
+<div><label for="lo-c">Couleurs</label><select id="lo-c"><option value="t">Une seule teinte</option><option value="a">Arc-en-ciel</option><option value="g">Arc-en-ciel en gris</option></select></div>
+</div>
+<svg id="lo-svg" role="img" aria-label="Carte de l'effet choisi, avec le découpage choisi."></svg>
+<ul class="no-leg" id="lo-leg"></ul>
+<svg id="lo-h" viewBox="0 0 560 120" role="img" aria-label="Les 48 valeurs sur un axe qui commence à zéro."></svg>
+<p class="at-dit" id="lo-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco6-08.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{22\baselineskip}
+```
+
+## Les pièges
+
+### « Plus il y a de couleurs, mieux c'est »
+
+Imprimez votre carte en noir et blanc. Une bonne échelle va **toujours** du clair au foncé.
+
+| Clarté, de 0 (noir) à 100 (blanc) | 1 | 2 | 3 | 4 | 5 |
+|:----------------------------|--:|--:|--:|--:|--:|
+| Une seule teinte | 98 | 90 | 78 | 63 | 44 |
+| Arc-en-ciel (bleu, cyan, vert, jaune, rouge) | 32 | 91 | 88 | **97** | 53 |
+| Deux teintes, orange et bleu | 50 | 77 | 98 | 76 | 37 |
+
+: L'arc-en-ciel n'a pas d'ordre {#tbl-couleurs}
+
+Dans l'arc-en-ciel, la classe 4 est la plus **claire**, et la classe 1 la plus foncée. En gris, le lecteur se trompe de sens. Une personne qui voit mal les couleurs a le même problème.
+
+L'échelle à deux teintes est faite pour des effets **positifs et négatifs**. Le blanc est alors à zéro, et nulle part ailleurs. @harrower2003 proposent un outil gratuit pour choisir.
+
+### « J'ai fait deux cartes, on peut les comparer »
+
+Seulement si elles ont la **même légende**. Au chapitre 5, la carte de la borne basse et celle de la borne haute avaient les mêmes classes. Avec des quantiles, les deux cartes auraient été presque identiques, et le lecteur n'aurait rien vu.
+
+### « La carte montre une influence »
+
+Une carte d'effets montre un **modèle**. Une belle tache autour de Djelfa n'est pas une découverte : c'est $V$, donc la carte de voisinage que **vous** avez choisie.
+
+::: {.callout-important title="La carte d'identité d'une carte"}
+Écrivez ces huit lignes sous chaque carte d'effets.
+
+1. **La question**, en une phrase.
+2. **L'unité** : % ou nombre, pour quel changement ?
+3. **Le modèle**, la matrice $W$, et $\hat\rho$ avec son intervalle.
+4. **Qui change** : toutes les wilayas, ou une seule ?
+5. **Le découpage**, et le grossissement.
+6. **Le doute** : une chance, un intervalle, ou « non montré ».
+7. **La durée** : première année, équilibre, ou inconnue.
+8. **Les données** : source, date, nombre de territoires.
+:::
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+### Un exemple rempli
+
+| | La carte de droite de la @fig-doute |
+|:-----------|:------------------------------------------------------------|
+| Question | Si l'analphabétisme baisse d'un point à Djelfa, quelles wilayas gagnent plus de 0,5 % d'emploi industriel ? |
+| Unité | Part des tirages, en % |
+| Modèle | SAR, contiguïté, $\hat\rho = 0{,}52$ (0,23 à 0,77) |
+| Qui change | Djelfa seule |
+| Découpage | Seuils choisis : 5, 25, 50 et 95 %. Grossissement 1 |
+| Doute | 20 000 tirages |
+| Durée | Équilibre, durée inconnue |
+| Données | Industrie 2014, analphabétisme 2008, 48 wilayas |
+
+: Huit lignes, et le lecteur peut juger {#tbl-fiche}
+
+## Programmer la même chose
+
+Le programme calcule la loupe, les quatre découpages, l'encre, la chance et la clarté des couleurs.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco6-08-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco6-08-r.qmd >}}
+
+:::
+
+En R, le paquet `classInt` fait les découpages. Les deux programmes donnent les mêmes grossissements et les mêmes effectifs. L'encre, la chance et les couleurs ne sont qu'en Python.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Interpréter
+
+**Sens statistique.** Une carte est un résumé, comme une moyenne. Elle garde certaines choses et en cache d'autres. Le grossissement dit une partie de ce qu'elle cache.
+
+**Sens économique.** Une carte décide parfois d'un budget. Si elle grossit vingt fois une différence de 5 %, on aidera une wilaya et pas sa voisine, sans raison.
+
+**Ce que l'on ne peut pas conclure.** Un grossissement de 1 ne rend pas une carte vraie. Le modèle peut être faux, et la carte très honnête sur ce modèle faux.
+
+**Limites.**
+
+- Le grossissement demande des valeurs positives. Il dépend beaucoup du minimum et du maximum, donc d'une seule wilaya extrême.
+- Nous n'avons pas testé ces cartes sur des lecteurs.
+- Les surfaces sont mesurées sur le fond de carte du site, qui est simplifié.
+- Les frontières comptent aussi. Avec des communes au lieu des wilayas, les cartes changeraient.
+
+## Exercices
+
+{{< include exercices/_08.qmd >}}
+
+## Pour aller plus loin
+
+@monmonier1996 montre, avec beaucoup d'exemples, comment une carte peut tromper. @jenks1971 définissent et mesurent l'erreur d'une carte en classes.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+### Le volume en huit images
+
+Ce chapitre termine le volume. Voici le chemin.
+
+| Chapitre | L'image | Ce qu'il faut garder |
+|:--------------------|:-----------------|:-------------------------------------|
+| [1. β](01-beta.qmd) | La photo et le film | $\beta$ n'est pas l'effet |
+| [2. La matrice](02-matrice.qmd) | Le promeneur | Chaque nombre de $V$ se lit |
+| [3. Rétroaction](03-retour.qmd) | La rumeur | Un peu de l'effet revient |
+| [4. Résumer](04-resumer.qmd) | Les cadeaux | On choisit la question d'abord |
+| [5. Inférence](05-inference.qmd) | L'ombre | La taille est floue, l'ordre l'est moins |
+| [6. Local, global](06-local-global.qmd) | Le parfum et le rhume | Un même total, deux trajets |
+| [7. Le temps](07-temps.qmd) | Le radiateur | Une photo ne dit pas la durée |
+| 8. La carte | La loupe | On dit combien on grossit |
+
+: ECO6, d'un seul coup d'œil {#tbl-volume}
+
+Le volume suivant, ECO7, suivra des territoires dans le temps : les panels spatiaux.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. Une carte est une **loupe**. Dites combien elle grossit.
+2. Les quantiles montrent l'**ordre**, jamais la taille.
+3. Pour des nombres de personnes, des **cercles**. Le Sud prend l'encre, le Nord a les gens.
+4. Montrez le **doute** : la chance de dépasser un seuil utile.
+5. Sous chaque carte, sa carte d'identité en huit lignes.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
