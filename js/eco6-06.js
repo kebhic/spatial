@@ -1,0 +1,16 @@
+// Atelier du chapitre 6 d'ECO6 : même total, deux trajets. Le parfum (local) et le rhume (global), et la table de réunion.
+(async function(){
+const base=document.querySelector('script[src$="eco6-06.js"]').src,NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i),C=await(await fetch(new URL('carte.json',base))).json(),L=C.wilayas,n=L.length,M=$('gl-svg'),H=$('gl-h'),[x0,y0,x1,y1]=C.boite,K=['#F7F9F7','#D3E6E9','#9CC8D0','#5FA3AE','#25717F'],B=[.1,1,4,15],NB='\u00a0',fr=(v,k=1)=>v.toFixed(k).replace('.',',');
+M.setAttribute('viewBox',`${x0-8} ${y0-8} ${x1-x0+16} ${y1-y0+16}`);const S=$('gl-w');L.forEach((w,i)=>S.add(new Option(w.n,i)));S.value=L.findIndex(w=>w.n=='Djelfa');
+const Q=L.map((w,i)=>{const e=document.createElementNS(NS,'path');e.setAttribute('d',w.d);e.setAttribute('class','w');e.style.cursor='pointer';e.addEventListener('click',()=>{S.value=i;dire()});e.appendChild(document.createElementNS(NS,'title'));M.appendChild(e);return e});
+$('gl-leg').innerHTML=['presque rien','0,1 à 1 %','1 à 4','4 à 15','15 % et plus'].map((t,i)=>`<li><i style="background:${K[i]}"></i>${t}</li>`).join('')+'<li><i style="background:none;border:2.5px solid #C9500F"></i>à la table</li>';
+const mets=(q,o,t)=>{const g=document.createElementNS(NS,q);for(const a in o)g.setAttribute(a,o[a]);if(t)g.textContent=t;H.appendChild(g)},moy=(w,z)=>w.v.reduce((s,j)=>s+z[j],0)/w.v.length;
+function dire(){const k=+S.value,r=+$('gl-r').value,p=+$('gl-p').value,loc=$('gl-m').value=='l',e=L.map((_,i)=>+(i==k));$('gl-ro').textContent=fr(r,2);$('gl-po').textContent=p+NB+'%';let y;
+if(loc)y=L.map((w,i)=>e[i]+r/(1-r)*moy(w,e));else{let t=e;y=[...e];for(let q=0;q<700;q++){t=L.map(w=>r*moy(w,t));t.forEach((v,i)=>y[i]+=v);if(Math.max(...t)<1e-10)break}}
+const tot=y.reduce((a,b)=>a+b,0),z=y.map(v=>100*v/tot),o=[...z.keys()].sort((a,b)=>z[b]-z[a]);let c=0,m=0;while(c<p-1e-9&&m<n)c+=z[o[m++]];const T=new Set(o.slice(0,m));
+Q.forEach((q,i)=>{q.style.fill=K[B.filter(b=>z[i]>=b).length];q.style.strokeWidth=T.has(i)?2.2:'';q.style.stroke=T.has(i)?'#C9500F':'';q.firstChild.textContent=`${L[i].n} : ${fr(z[i])} %`});o.slice(0,m).reverse().forEach(i=>M.appendChild(Q[i]));
+const d=Array(n).fill(9);d[k]=0;let f=[k];for(let q=1;f.length;q++){const g=[];f.forEach(i=>L[i].v.forEach(j=>{if(d[j]==9&&j!=k){d[j]=q;g.push(j)}}));f=g}
+const b=[0,1,2,3].map(q=>z.reduce((s,v,i)=>s+(q<3?d[i]==q:d[i]>2)*v,0));H.replaceChildren();b.forEach((v,i)=>{const h=4+i*34;mets('text',{x:112,y:h+19,'text-anchor':'end',class:'si-t'},['chez elle','1 pas','2 pas','plus loin'][i]);mets('rect',{x:120,y:h,width:Math.max(v*3.6,1.5),height:26,fill:i?'#5FA3AE':'#C9500F'});mets('text',{x:128+v*3.6,y:h+19,class:'si-t'},fr(v)+NB+'%')});mets('path',{d:'M120 0V136',stroke:'currentColor','stroke-width':1.5});mets('text',{x:120,y:158,class:'si-t'},'part de l’effet');
+const noms=o.slice(1,m).map(i=>L[i].n);$('gl-texte').textContent=`${L[k].n} change, avec un débordement ${loc?'local':'global'}. ${m==1?'Elle couvre seule':`Il faut ${m} wilayas, elle comprise, pour couvrir`} ${p}${NB}% de l’effet${noms.length?' : '+noms.slice(0,8).join(', ')+(noms.length>8?` et ${noms.length-8} autres`:''):''}. Si toutes changeaient, chacune gagnerait ${fr(1/(1-r),2)} fois la photo, dans les deux cas.`}
+for(const i of['gl-w','gl-m','gl-r','gl-p'])$(i).addEventListener('input',dire);dire();
+})();
