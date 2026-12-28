@@ -1,0 +1,425 @@
+---
+title: "Le biais de paramètres incidents"
+subtitle: "Panels spatiaux, chapitre 4"
+description: "Des archers et une cible effacée. Pourquoi plus de données ne guérit pas toujours une erreur."
+author: "Hicham Kebieche"
+date: 2026-12-28
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO7-04-parametres-incidents.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez pourquoi les effets fixes déforment l'écho $\hat\rho$ et la variance, et comment corriger les deux.
+
+**Il faut savoir** estimer un SAR à effets fixes ([chapitre 2](02-effets-fixes.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO7-04-parametres-incidents.pdf) et [le diaporama](../../telechargements/ECO7-04-diaporama.pdf).
+:::
+:::
+
+## L'intuition : les archers et la cible effacée
+
+Des archers tirent chacun deux flèches. Vous voulez savoir s'ils sont **précis**. Mais on a effacé les cibles. Il ne reste que les flèches dans le mur.
+
+Vous faites alors ce que tout le monde ferait. Vous prenez le **milieu** des deux flèches, et vous dites : « le centre était là ». Puis vous mesurez la distance entre chaque flèche et ce milieu.
+
+Les archers paraissent très précis. Trop. Le milieu est toujours **entre** les deux flèches. Il est plus près d'elles que ne l'était la vraie cible.
+
+Que faire ? Appeler **plus d'archers** ? Cela ne change rien : chacun arrive avec sa propre cible effacée. Il faut **plus de flèches par archer**, ou une correction.
+
+Un effet fixe est une cible effacée. On l'estime avec les données elles-mêmes, puis on mesure les données par rapport à lui. C'est le problème des **paramètres incidents**.
+
+Et dans l'espace, il y a une surprise. Pour l'écho $\rho$, les choses se passent **à l'envers** : ajouter des années n'aide pas. Ce sont les territoires qui manquent.
+
+## Les définitions
+
+::: {#def-incident}
+## Paramètre incident
+
+- Un paramètre **structurel** est commun à toutes les données : $\rho$, $\beta$, $\sigma^2$. Leur nombre ne change pas quand l'échantillon grandit.
+- Un paramètre **incident** n'appartient qu'à un territoire, ou qu'à une date : $\mu_i$, $\alpha_t$. Leur nombre grandit avec l'échantillon.
+:::
+
+Avec 48 wilayas et 11 dates, il y a $47 + 10 = 57$ effets à estimer, en plus de la constante.
+
+::: {#def-direct}
+## Vraisemblance directe
+
+La vraisemblance **directe** remplace chaque effet par sa meilleure valeur, comme si elle était la vraie. C'est la formule du chapitre 2 :
+$$
+\ell_{\text{directe}}(\rho) = T\,\ln\lvert I_N - \rho W\rvert - \frac{NT}{2}\ln S(\rho).
+$$
+:::
+
+$S(\rho)$ est la somme des carrés des restes, **après la tare**. $W$ est normalisée par ligne.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Deux petits calculs, à la main
+
+### Trois archers
+
+Les nombres sont **inventés**. Ce sont des positions sur un mur, en centimètres.
+
+| | Flèche 1 | Flèche 2 | Milieu | Écarts au milieu |
+|:-----------|-----:|-----:|-----:|-----------:|
+| Archer A | 4 | 6 | **5** | −1 ; 1 |
+| Archer B | 10 | 14 | **12** | −2 ; 2 |
+| Archer C | 19 | 21 | **20** | −1 ; 1 |
+
+: Six flèches, trois cibles effacées {#tbl-archers}
+
+La somme des carrés est $1 + 1 + 4 + 4 + 1 + 1 = 12$.
+
+**Calcul direct.** On divise par 6 flèches : la variance est 2.
+
+**Calcul juste.** On a dépensé 3 informations pour trouver les 3 milieux. Il en reste $6 - 3 = 3$. On divise par 3 : la variance est **4**. Le double.
+
+### Quatre communes
+
+Maintenant, l'espace. Quatre communes, toutes voisines entre elles. Leurs nombres sont tirés au hasard : il n'y a **aucun écho**. On retire la moyenne de l'année. Il reste 3, 1, −1 et −3.
+
+| | A | B | C | D |
+|:-------------------------|-----:|-----:|-----:|-----:|
+| Mon reste | 3 | 1 | −1 | −3 |
+| Moyenne des trois autres | −1 | −0,33 | 0,33 | 1 |
+
+: Quand je suis au-dessus, les autres sont en dessous {#tbl-communes}
+
+**Regardez les signes.** Chaque commune a le signe contraire de ses voisines. On dirait qu'elles se repoussent. Mais c'est la tare qui a fait cela : la somme des restes est nulle, donc si l'une est au-dessus, les autres sont en dessous, **par construction**.
+
+La tare des dates fabrique un petit écho **négatif**.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+## Ce qui est toujours vrai
+
+::: {#prp-archers}
+## Plus d'archers n'aide pas
+
+Si l'on estime seulement une moyenne par territoire, la variance directe a pour espérance
+$$
+E(\hat\sigma^2_{\text{directe}}) = \frac{T - 1}{T}\,\sigma^2,
+$$
+quel que soit le nombre $N$ de territoires.
+:::
+
+::: {.proof}
+Pour un territoire, $E\sum_t(\varepsilon_{it} - \bar\varepsilon_{i\cdot})^2 = (T - 1)\sigma^2$. On additionne sur $N$ territoires et l'on divise par $NT$ : $N$ disparaît.
+:::
+
+Avec 2 dates, on trouve la **moitié** de la variance. C'est l'exemple célèbre de @neyman1948.
+
+::: {#prp-territoire}
+## Avec les seuls effets de territoire, l'écho est épargné
+
+Sans effets de date, la vraisemblance corrigée est exactement $\frac{T - 1}{T}$ fois la vraisemblance directe. Elle a donc le **même** sommet : $\hat\rho$ et $\hat\beta$ ne changent pas. Seule la variance est à corriger.
+:::
+
+::: {.proof}
+On remplace les $T$ dates par $T - 1$ différences bien choisies, de longueur 1 et perpendiculaires entre elles. Les effets $\mu_i$ disparaissent. Il reste $T - 1$ « années » neuves, donc $(T - 1)\ln\lvert I_N - \rho W\rvert - \frac{N(T - 1)}{2}\ln S(\rho)$, avec le même $S$. On met $\frac{T - 1}{T}$ en facteur.
+:::
+
+::: {#prp-repousse}
+## La tare des dates repousse les voisines
+
+Sans écho, si les erreurs $\varepsilon$ sont indépendantes et de même variance, et si $\tilde\varepsilon$ est ce qui reste après la tare,
+$$
+\frac{E(\tilde\varepsilon'W\tilde\varepsilon)}{E(\tilde\varepsilon'\tilde\varepsilon)} = -\frac{1}{N - 1} .
+$$
+:::
+
+::: {.proof}
+Pour une date, $\tilde\varepsilon = M\varepsilon$ avec $M = I_N - 11'/N$, à un facteur près dû à la tare des territoires. Le rapport est $\operatorname{tr}(MW)/\operatorname{tr}(M)$. Or $\operatorname{tr}(W) = 0$, car personne n'est son propre voisin, et $1'W1 = N$. Donc $\operatorname{tr}(MW) = -1$ et $\operatorname{tr}(M) = N - 1$.
+:::
+
+C'est la moyenne de l'indice de Moran quand il n'y a rien à voir. Et $T$ n'apparaît pas : **ajouter des années ne change rien**.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+::: {#prp-corrigee}
+## La vraisemblance corrigée
+
+Avec des effets de territoire **et** de date, la vraisemblance corrigée est
+$$
+\ell_{\text{corrigée}}(\rho) = (T - 1)\bigl(\ln\lvert I_N - \rho W\rvert - \ln(1 - \rho)\bigr) - \frac{(N - 1)(T - 1)}{2}\ln S(\rho) .
+$$
+:::
+
+::: {.proof}
+La tare des dates efface une direction de l'espace : celle de $1$, où tout le monde bouge ensemble. On choisit $N - 1$ directions perpendiculaires à $1$, rangées dans une matrice $F$. Comme $W1 = 1$, dans ce repère $W$ a un bloc $1$, un bloc $F'WF$, et un zéro sous le $1$. Donc $\lvert I_N - \rho W\rvert = (1 - \rho)\,\lvert I_{N-1} - \rho F'WF\rvert$. La vraisemblance des $(N - 1)(T - 1)$ données qui restent n'utilise que le second facteur.
+:::
+
+C'est la méthode de @lee2010. Elle dit une chose simple : on a effacé une direction, il faut l'effacer **partout**, aussi dans le déterminant.
+
+::: {#prp-regle}
+## Une règle rapide
+
+Sans écho, l'erreur moyenne de $\hat\rho$ dans la vraisemblance directe est proche de
+$$
+-\frac{1}{\operatorname{tr}(W^2) + \operatorname{tr}(W'W)} .
+$$
+Si chaque territoire a $k$ voisins, c'est $-\dfrac{k}{2N}$.
+:::
+
+::: {.proof}
+Près de $\rho = 0$, un pas de Newton donne $\hat\rho \approx$ pente de $\ell$ divisée par courbure. La pente est $-T\operatorname{tr}(W) + NT\,\tilde y'W\tilde y/\tilde y'\tilde y$, dont la moyenne est proche de $-T$ (@prp-repousse). La courbure est proche de $T(\operatorname{tr}W^2 + \operatorname{tr}W'W)$. $T$ se simplifie. Avec $k$ voisins, chaque trace vaut $N/k$.
+:::
+
+C'est une approximation, à utiliser pour se faire une idée. Plus il y a de voisins, et moins il y a de territoires, plus l'erreur est grande.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![À gauche, les trois archers : les flèches, et le milieu que l’on prend pour la cible. À droite, la part de la vraie variance que l’on trouve, selon le nombre de flèches.](../../images/eco7-cible.svg){#fig-cible fig-alt="À gauche, trois lignes horizontales avec deux flèches chacune et un cercle vide au milieu. À droite, une courbe monte de 50 pour cent avec deux flèches à 80 pour cent avec cinq et 95 pour cent avec vingt."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![À gauche, les trois archers : les flèches, et le milieu que l’on prend pour la cible. À droite, la part de la vraie variance que l’on trouve, selon le nombre de flèches.](../../images/eco7-cible.pdf){#fig-cible width=84%}
+:::
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Des mondes où l'on connaît la réponse
+
+On prend la carte des 48 wilayas. On fabrique des données avec un vrai $\rho = 0{,}3$, des effets de wilaya et de date, et une vraie variance de 1. On recommence 2 000 fois.
+
+| Dates | $\hat\rho$ direct | $\hat\rho$ corrigé | Variance directe | Variance corrigée | L'intervalle direct contient 0,3 | L'intervalle corrigé |
+|----:|-----:|-----:|------:|------:|---------:|--------:|
+| 2 | 0,22 | 0,27 | **0,48** | 0,98 | 80 % | 95 % |
+| 5 | 0,24 | 0,29 | 0,78 | 0,99 | 87 % | 95 % |
+| 11 | 0,24 | 0,30 | 0,89 | 1,00 | 84 % | 95 % |
+| 40 | 0,24 | 0,30 | 0,96 | 1,00 | **57 %** | 93 % |
+
+: Vrai $\rho = 0{,}30$, vraie variance 1. L'intervalle promet 95 % {#tbl-monde}
+
+**La variance guérit avec le temps.** Avec 2 dates, on trouve la moitié. Avec 40, presque tout.
+
+**L'écho ne guérit pas.** Il manque environ 0,06, avec 5 dates comme avec 40.
+
+**Et le pire arrive.** Avec plus de dates, l'intervalle devient étroit… autour d'un nombre faux. Avec 40 dates, il rate la vérité presque une fois sur deux. **Plus de données, et plus d'erreurs.**
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![À gauche, l’écho trouvé en moyenne, quand le vrai est de 0,30. À droite, les fausses étoiles dans un monde sans écho. En orange, la vraisemblance directe ; en bleu, la corrigée.](../../images/eco7-biais.svg){#fig-biais fig-alt="À gauche, la courbe orange reste vers 0,24 de 5 à 40 dates ; la bleue est à 0,30. À droite, la courbe orange va de 18 à 10, puis remonte à 14 et 30 pour cent ; la bleue reste à 5 pour cent."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![À gauche, l’écho trouvé en moyenne, quand le vrai est de 0,30. À droite, les fausses étoiles dans un monde sans écho. En orange, la vraisemblance directe ; en bleu, la corrigée.](../../images/eco7-biais.pdf){#fig-biais width=92%}
+:::
+
+Dans un monde **sans écho**, avec 40 dates, la méthode directe met une étoile à $\hat\rho$ dans 30 % des cas, au lieu de 5 %.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Application : la carte et nos données
+
+### Une petite carte, une grande erreur
+
+Beaucoup d'études portent sur une seule région. Coupons la carte.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Quatre études, avec 5 dates et sans aucun écho. Le nombre est l’écho que la méthode directe trouve en moyenne.](../../images/eco7-zones.svg){#fig-zones fig-alt="Quatre cartes de l’Algérie. Toute la carte colorée : −0,06. Le Nord seul : −0,09. Les Hauts Plateaux seuls : −0,13. Le Sud seul : −0,23."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Quatre études, avec 5 dates et sans aucun écho. Le nombre est l’écho que la méthode directe trouve en moyenne.](../../images/eco7-zones.pdf){#fig-zones width=98%}
+:::
+
+| Zone étudiée | Wilayas | Règle rapide | $\hat\rho$ direct moyen | Corrigé | Fausses étoiles (direct) |
+|:-----------------|-----:|-----:|-------:|-----:|--------:|
+| Algérie | 48 | −0,05 | −0,06 | 0,00 | 11 % |
+| Nord | 25 | −0,07 | −0,09 | −0,01 | 15 % |
+| Hauts Plateaux | 14 | −0,10 | −0,13 | −0,01 | 16 % |
+| Sud | 9 | −0,15 | **−0,23** | −0,02 | **25 %** |
+| Grille de 225 cases | 225 | −0,01 | −0,01 | 0,00 | 9 % |
+
+: Aucun écho dans ces mondes. On en trouve un, négatif {#tbl-zones}
+
+Une étude des 9 wilayas du Sud trouverait des wilayas qui « se repoussent ». Il n'y a rien. C'est la petite carte qui parle. La règle rapide donne le bon ordre de grandeur, mais elle est trop optimiste sur les très petites cartes.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+### Trois études refaites
+
+| Étude, effets de wilaya et de date | $\hat\rho$ direct | $\hat\rho$ corrigé |
+|:-----------------------------|---------------------:|---------------------:|
+| PME, avec les projets ANSEJ, 11 dates | 0,17 (0,05 à 0,29) | **0,22** (0,09 à 0,35) |
+| PME, 20 ans | 0,33 (0,25 à 0,41) | **0,38** (0,30 à 0,46) |
+| Crédits d'eau, 12 ans | −0,17 (−0,29 à −0,04) | **−0,12** (−0,25 à 0,02) |
+
+: Entre parenthèses, l'intervalle à 95 % par la vraisemblance {#tbl-etudes}
+
+**Partout, il manquait environ 0,05.** C'est ce que disait la règle.
+
+**Les PME.** L'écho monte de 0,17 à 0,22. L'effet total d'un changement, $1/(1 - \rho)$, passe de 1,21 à 1,29. La pente des projets ne bouge pas : elle reste de −0,08.
+
+**Les crédits d'eau.** C'est le cas le plus instructif. La méthode directe dit : « quand une wilaya reçoit plus, ses voisines reçoivent moins », **avec une étoile**. On pourrait écrire une belle histoire sur la concurrence entre wilayas. Après correction, l'étoile disparaît. Une partie de l'histoire était dans la tare.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez une carte, un nombre de dates et un vrai écho. La machine fabrique 200 mondes. Où tombent les deux estimations ?
+
+```{=html}
+<section class="atelier" aria-label="Deux cents mondes : l'écho direct et l'écho corrigé, selon la carte et le nombre de dates">
+<div class="at-reg">
+<div><label for="ar-z">Carte</label><select id="ar-z"><option value="t">Toute l'Algérie, 48 wilayas</option><option value="Nord">Nord, 25 wilayas</option><option value="Hauts-Plateaux">Hauts Plateaux, 14 wilayas</option><option value="Sud">Sud, 9 wilayas</option></select></div>
+<div><label for="ar-t">Dates : <output id="ar-to"></output></label><input type="range" id="ar-t" min="2" max="40" step="1" value="5"></div>
+<div><label for="ar-r">Vrai écho ρ : <output id="ar-ro"></output></label><input type="range" id="ar-r" min="-0.3" max="0.7" step="0.1" value="0"></div>
+</div>
+<div class="at-boutons"><button type="button" id="ar-b">Fabriquer 200 autres mondes</button></div>
+<svg id="ar-svg" role="img" aria-label="Carte des wilayas étudiées."></svg>
+<svg id="ar-h" viewBox="0 0 560 270" role="img" aria-label="Répartition des deux cents estimations : directes en haut, corrigées en bas."></svg>
+<p class="at-dit" id="ar-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco7-04.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Les pièges
+
+### « J'ai corrigé, donc mon étoile est bonne »
+
+Non. La correction répare **une** erreur. Il en reste une autre : l'inertie ([chapitre 2](02-effets-fixes.qmd)).
+
+Dans un monde sans écho, où le reste garde 90 % d'une année à l'autre, la méthode corrigée tombe juste **en moyenne**. Mais elle met encore une fausse étoile dans 33 % des cas, contre 39 % pour la méthode directe. Le centre est bon, la marge ne l'est pas.
+
+### « J'ai beaucoup d'années, je n'ai pas besoin de corriger »
+
+C'est vrai pour la variance. C'est faux pour l'écho : avec plus d'années, on est de plus en plus **sûr** d'un nombre faux (@tbl-monde).
+
+### « Mon logiciel s'en occupe »
+
+Vérifiez. Si vous mettez vous-même une indicatrice par territoire et par date dans une commande de SAR, vous faites le calcul **direct**. C'est ce que fait notre programme R avec `lagsarlm`. Lisez la notice du paquet que vous utilisez, et écrivez dans l'article laquelle des deux formules il emploie.
+
+### « L'inertie a le même remède »
+
+Non. Quand le modèle contient $y_{t-1}$, les effets de territoire créent un autre biais, étudié par @nickell1981 : l'inertie paraît trop faible. Celui-là diminue avec le nombre d'**années**. Nous l'avons rencontré au [chapitre 7 d'ECO6](../ECO6/07-temps.qmd). Il reviendra au chapitre 6.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+| Ce que l'on estime | Erreur directe | Ce qui la réduit |
+|:-----------------------------|:---------------------|:---------------------|
+| Variance $\sigma^2$ | Trop petite | Plus de dates |
+| Écho $\rho$, avec effets de date | Trop bas | Plus de territoires |
+| Inertie $\tau$ (chapitre 6) | Trop basse | Plus de dates |
+
+: Trois biais, deux remèdes {#tbl-remedes}
+
+::: {.callout-important title="Que faire, alors ?"}
+1. Comptez vos territoires. En dessous d'une centaine, corrigez.
+2. Calculez la règle rapide : $-k/(2N)$.
+3. Donnez $\hat\rho$ direct **et** corrigé, et dites lequel vous retenez.
+4. Méfiez-vous d'un petit écho négatif sur une petite carte.
+5. La correction ne règle pas l'inertie. Dites-le.
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les archers, les mondes simulés, la règle rapide sur sept cartes et les trois études.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco7-04-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco7-04-r.qmd >}}
+
+:::
+
+Les deux programmes suivent deux chemins. Python retire $\ln(1 - \rho)$ du déterminant. R change vraiment de repère : il construit les $N - 1$ directions et calcule $\lvert I_{N-1} - \rho F'WF\rvert$. Ils trouvent les mêmes nombres : c'est une vérification de la @prp-corrigee. Les simulations ne sont qu'en Python.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Interpréter
+
+**Sens statistique.** Un effet fixe estimé n'est pas un effet fixe connu. Il absorbe un peu de ce que l'on veut mesurer. La variance en souffre si les dates manquent. L'écho en souffre si les territoires manquent.
+
+**Sens économique.** 0,05 de plus ou de moins change le récit. Pour les PME, l'effet total gagne 8 points. Pour l'eau, une « concurrence entre wilayas » perd son étoile.
+
+**Ce que l'on ne peut pas conclure.** Un écho corrigé de 0,22 n'est pas la preuve d'un débordement. L'inertie, les variables oubliées et le choix de $W$ sont toujours là. Et pour l'eau, une étoile qui disparaît ne prouve pas l'absence de lien : l'intervalle va de −0,25 à 0,02.
+
+```{=latex}
+\needspace{10\baselineskip}
+```
+
+**Limites.**
+
+- La règle rapide est une approximation, faite sans écho et sans variable $x$.
+- La correction suppose $W$ normalisée par ligne. Sinon, $W1 \neq 1$, et la preuve ne tient plus.
+- Avec 2 dates ou 9 wilayas, la méthode corrigée garde elle-même un petit défaut, de l'ordre de −0,02.
+- Les limites des données sont celles des chapitres [1](01-panel.qmd) et [2](02-effets-fixes.qmd).
+
+## Exercices
+
+{{< include exercices/_04.qmd >}}
+
+## Pour aller plus loin
+
+@neyman1948 ont posé le problème. @lancaster2000 en raconte l'histoire. @lee2010 donnent la théorie pour les panels spatiaux à effets fixes, et @yu2008 celle des panels qui ont aussi de l'inertie. @elhorst2014 présente la correction dans un cadre appliqué.
+
+Notre écho est maintenant mieux centré. Mais le modèle ne laisse passer entre voisines que $y$. Et si l'aide donnée à une wilaya débordait directement sur les autres ? C'est le modèle de Durbin spatial en panel, au chapitre 5.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. Un effet fixe est une **cible effacée**, que l'on remplace par le milieu des flèches.
+2. La variance est trop petite. Il faut plus de **dates**.
+3. L'écho est trop bas, d'environ $k/(2N)$. Il faut plus de **territoires**.
+4. Plus de dates rend l'erreur sur l'écho plus **sûre d'elle**.
+5. La correction existe, et elle tient en une ligne.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
