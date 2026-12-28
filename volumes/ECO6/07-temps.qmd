@@ -1,0 +1,362 @@
+---
+title: "Court terme et long terme"
+subtitle: "Effets directs, indirects et totaux, chapitre 7"
+description: "On allume un radiateur dans une pièce. Quand la maison est-elle chaude ? Et si on l'éteint ?"
+author: "Hicham Kebieche"
+date: 2026-12-28
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO6-07-temps.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez dire ce qui arrive tout de suite, ce qui arrive à la longue, et en combien de temps.
+
+**Il faut savoir** lire [les trois effets](04-resumer.qmd) et la matrice $V$ ([chapitre 2](02-matrice.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO6-07-temps.pdf) et [le diaporama](../../telechargements/ECO6-07-diaporama.pdf).
+:::
+:::
+
+## L'intuition : la maison et le radiateur
+
+C'est l'hiver. La maison est froide. On allume **un** radiateur, dans une seule pièce.
+
+- La première heure, seule cette pièce se réchauffe un peu.
+- Puis les murs **gardent** la chaleur, et la pièce devient vraiment chaude.
+- La chaleur passe par les portes. Les pièces voisines se réchauffent aussi.
+- Le lendemain, plus rien ne bouge. La maison a trouvé son **équilibre**.
+
+Et si l'on éteint le radiateur ? La maison se refroidit lentement. À la fin, il ne reste rien.
+
+Une wilaya est une pièce. Les murs qui gardent la chaleur, c'est l'**inertie** : les entreprises d'hier sont encore là aujourd'hui. Les portes, c'est l'**écho** entre voisines.
+
+Dans les chapitres 1 à 6, nous avons parlé d'un « film » sans dire combien de temps il dure. Il est temps de regarder la montre.
+
+## Les définitions
+
+::: {#def-modele}
+## Le modèle dynamique
+
+$$
+y_t = \tau\,y_{t-1} + \rho\,Wy_t + \eta\,Wy_{t-1} + X_t\beta + \mu + \alpha_t + \varepsilon_t .
+$$
+
+- $\tau$ : l'**inertie**. Ce que je garde de mon propre passé.
+- $\rho$ : l'écho **de la même année**.
+- $\eta$ : l'écho **de l'année d'avant**.
+- $\mu$ : ce qui est propre à chaque wilaya, pour toujours. $\alpha_t$ : ce qui touche tout le pays l'année $t$.
+:::
+
+::: {#def-durable}
+## Durable ou passager
+
+Un changement **durable** commence une année, et continue : le radiateur reste allumé. Un changement **passager** dure une seule année : on l'éteint aussitôt.
+:::
+
+::: {#def-termes}
+## Court terme, long terme
+
+Le **court terme** est l'effet de la première année. Le **long terme** est l'effet d'un changement durable, quand plus rien ne bouge.
+:::
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Trois communes, à la main
+
+On reprend la route A – B – C. On prend $\tau = 0{,}5$, $\eta = 0{,}25$, $\rho = 0$ et $\beta = 3$. L'année 0, la commune A change de 1.
+
+**Année 0.** A gagne 3. Personne d'autre ne bouge, car $\rho = 0$.
+
+**Année 1, radiateur allumé.** A gagne encore 3, et garde la moitié d'hier : $3 + 0{,}5 \times 3 = 4{,}5$. B reçoit l'écho d'hier : $0{,}25 \times \tfrac12 \times 3 = 0{,}375$.
+
+| Année | A | B | C | | A | B | C |
+|--:|--:|--:|--:|:-:|--:|--:|--:|
+| | *durable* | | | | *passager* | | |
+| 0 | 3,00 | 0 | 0 | | 3,00 | 0 | 0 |
+| 1 | 4,50 | 0,38 | 0 | | 1,50 | 0,38 | 0 |
+| 2 | 5,34 | 0,75 | 0,09 | | 0,84 | 0,38 | 0,09 |
+| 3 | 5,86 | 1,05 | 0,23 | | 0,52 | 0,30 | 0,14 |
+| 10 | 6,87 | 1,87 | 0,88 | | 0,04 | 0,04 | 0,04 |
+| **fin** | **7** | **2** | **1** | | 0 | 0 | 0 |
+
+: Le radiateur reste allumé, ou s'éteint après un an {#tbl-main}
+
+**Reconnaissez-vous 7, 2, 1 ?** C'est la colonne de A dans le SAR des chapitres 2 à 6, avec $\rho = 0{,}5$. Pourtant, ici, il n'y a **aucun** écho dans l'année. Le SAR est la fin d'un film que l'on n'a pas vu.
+
+**Une surprise.** Additionnez toutes les années du changement passager : $3 + 1{,}5 + 0{,}84 + \cdots = 7$. C'est le long terme du changement durable.
+
+## Ce qui est toujours vrai
+
+::: {#prp-termes}
+## Les deux matrices
+
+L'effet de court terme et l'effet de long terme sont
+$$
+S_0 = (I_n - \rho W)^{-1}\beta, \qquad S_\infty = \bigl((1 - \tau)I_n - (\rho + \eta)W\bigr)^{-1}\beta .
+$$
+On suppose $\tau, \rho, \eta \geq 0$ et $\tau + \rho + \eta < 1$, et $W$ normalisée par ligne.
+:::
+
+::: {.proof}
+La première année, le passé n'a pas bougé : $\Delta y = \rho W\Delta y + \beta\Delta x$. À la fin, plus rien ne bouge : $\Delta y_t = \Delta y_{t-1} = \Delta y$, donc $\Delta y = \tau\Delta y + (\rho + \eta)W\Delta y + \beta\Delta x$. On isole $\Delta y$.
+:::
+
+::: {#prp-photo}
+## Une photo ne dit pas la vitesse
+
+Le long terme est celui d'un SAR sans temps, avec
+$$
+\rho^* = \frac{\rho + \eta}{1 - \tau}, \qquad \beta^* = \frac{\beta}{1 - \tau} .
+$$
+Une infinité de triplets $(\tau, \rho, \eta)$ donnent donc la **même** fin.
+:::
+
+::: {.proof}
+On met $1 - \tau$ en facteur :
+$$
+S_\infty = \bigl((1 - \tau)(I_n - \rho^*W)\bigr)^{-1}\beta = (I_n - \rho^*W)^{-1}\beta^* .
+$$
+:::
+
+C'est une façon de justifier le SAR : il décrit l'équilibre d'un monde où chacun regarde ses voisines **avec un an de retard** [@lesage2009]. Mais le prix est lourd. Avec des données d'une seule date, on ne saura **jamais** si l'effet prend deux ans ou cinquante.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+::: {#prp-vitesse}
+## La vitesse
+
+Si toutes les wilayas changent durablement, il reste à parcourir, après $k$ années (la première comprise), la part $g^k$ du chemin, avec
+$$
+g = \frac{\tau + \eta}{1 - \rho} .
+$$
+:::
+
+::: {.proof}
+D'une année à l'autre, l'effet est multiplié par $B = (I_n - \rho W)^{-1}(\tau I_n + \eta W)$. Comme $W1 = 1$, on a $B1 = g1$. Le total après $k$ années est $\frac{\beta}{1 - \rho}(1 + g + \cdots + g^{k-1})$, et $1 + \cdots + g^{k-1} = (1 - g^k)/(1 - g)$. La fin est $\frac{\beta}{1 - \rho}\cdot\frac{1}{1 - g}$. On divise.
+:::
+
+La moitié du chemin est faite après $\ln(0{,}5)/\ln(g)$ années. Si $g = 0{,}5$, c'est un an. Si $g = 0{,}9$, c'est 6,6 ans.
+
+::: {#prp-somme}
+## Le passager paie en plusieurs fois
+
+La somme, sur toutes les années, des effets d'un changement passager d'un an est l'effet de long terme d'un changement durable.
+:::
+
+::: {.proof}
+L'effet durable à l'année $h$ est $S_0 + BS_0 + \cdots + B^hS_0$ : chaque année ajoute l'effet d'un nouveau coup de pouce, plus ou moins vieux. Ce sont exactement les termes du changement passager.
+:::
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Application, première partie : trois films, une photo
+
+Reprenons le SAR de l'industrie, avec $\rho^* = 0{,}52$. Nos données n'ont qu'une date : 2014. **Imaginons** alors trois inerties différentes, avec le même équilibre. Ces valeurs de $\tau$ sont **inventées**.
+
+| Inertie $\tau$ (inventée) | Première année | La moitié du chemin | 95 % du chemin |
+|--:|--:|--:|--:|
+| 0,3 | 33 % | 1,7 an | 7 ans |
+| 0,6 | 19 % | 3,3 ans | 14 ans |
+| 0,9 | 5 % | **14,2 ans** | **61 ans** |
+
+: Le même SAR à la fin, trois vitesses {#tbl-vitesses}
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Un changement durable à Djelfa : 100 est l’effet final chez elle. Équilibre du SAR de l’industrie, avec une inertie inventée de 0,6. Années 0, 2, 5, et la fin.](../../images/eco6-film.svg){#fig-film fig-alt="Quatre cartes. Année 0 : seule Djelfa est colorée. Année 2 : ses voisines se colorent un peu. Année 5 : le Sud commence à se colorer. À la fin : la même carte que le SAR du chapitre 6."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Un changement durable à Djelfa : 100 est l’effet final chez elle. Équilibre du SAR de l’industrie, avec une inertie inventée de 0,6. Années 0, 2, 5, et la fin.](../../images/eco6-film.pdf){#fig-film width=98%}
+:::
+
+La carte de la fin est celle des chapitres précédents. **Les trois premières, aucune donnée de 2014 ne peut nous les donner.** Un ministre qui veut des résultats en trois ans a besoin de savoir où l'on en est la troisième année. Le SAR ne lui répond pas.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Application, deuxième partie : le vrai temps des PME
+
+Pour voir la vitesse, il faut plusieurs dates. Nous en avons pour les PME : 48 wilayas, chaque fin d'année, de 2003 à 2022. On prend le logarithme du nombre de PME pour 1 000 habitants. On retire ce qui est propre à chaque wilaya, et ce qui est commun à chaque année.
+
+| Période | Inertie $\hat\tau$ | Écho $\hat\rho$ | Écho $\hat\eta$ | Court terme | Long terme |
+|:----------------|------------:|----------:|----------:|---------------:|------------------:|
+| 2003 à 2022 | **0,90** | −0,04 | 0,04 | 0,96 | **10** (8 à 15) |
+| 2003 à 2012 | 0,91 | −0,17 | 0,18 | 0,86 | 12 (6 à 80) |
+| 2012 à 2022 | 0,79 | 0,01 | 0,05 | 1,01 | 7 (4 à 13) |
+
+: Densité de PME. $\hat\rho$ : écho de la même année ; $\hat\eta$ : écho de l'année d'avant. Effets d'un changement de 1 dans toutes les wilayas. Entre parenthèses, l'intervalle à 95 % par le recul ([chapitre 5](05-inference.qmd)) {#tbl-pme}
+
+**L'inertie est énorme.** 90 % de ce qui distingue une wilaya cette année reste l'année suivante. Un coup de pouce qui ajoute 1 % de PME chaque année finit par en ajouter environ **10 %**. Mais il faut 6,9 ans pour faire la moitié du chemin, et 30 ans pour en faire 95 %.
+
+**L'écho est presque nul.** Entre voisines, on ne voit rien la même année, et presque rien l'année d'après. Si Sétif reçoit ce coup de pouce, elle gagne 10,4 % à la fin. Ses voisines gagnent… −0,07 %, c'est-à-dire **rien**.
+
+**Et le SAR de 2022 ?** Il donnait $\hat\rho = 0{,}25$, sans certitude ([ECO4, chapitre 2](../ECO4/02-vraisemblance.qmd)). Le film donne $\rho^* = -0{,}03$. La photo et le film ne se contredisent pas forcément : ils ne regardent pas la même chose. La photo compare des wilayas **différentes**. Le film suit **chaque** wilaya dans le temps. Si des voisines se ressemblent depuis toujours, par leur climat ou leur histoire, la photo y voit un écho. Le film, lui, l'a retiré avec $\mu$.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** L'équilibre est toujours celui de l'industrie. Changez l'inertie, puis avancez année par année. Que devient la carte finale ? Éteignez ensuite le radiateur.
+
+```{=html}
+<section class="atelier" aria-label="Le radiateur : l'effet d'un changement, année par année">
+<div class="at-reg">
+<div><label for="ct-w">Wilaya (ou toucher la carte)</label><select id="ct-w"></select></div>
+<div><label for="ct-d">Changement</label><select id="ct-d"><option value="1">Durable (allumé)</option><option value="0">Passager (un an)</option></select></div>
+<div><label for="ct-t">Inertie τ : <output id="ct-to"></output></label><input type="range" id="ct-t" min="0" max="0.95" step="0.01" value="0.6"></div>
+<div><label for="ct-p">Écho dans l'année : <output id="ct-po"></output></label><input type="range" id="ct-p" min="0" max="100" step="5" value="0"></div>
+<div><label for="ct-h">Année : <output id="ct-ho"></output></label><input type="range" id="ct-h" min="0" max="40" step="1" value="2"></div>
+</div>
+<svg id="ct-svg" role="img" aria-label="Carte : effet reçu par chaque wilaya, l'année choisie."></svg>
+<ul class="no-leg" id="ct-leg"></ul>
+<svg id="ct-h2" viewBox="0 0 560 242" role="img" aria-label="Effet chez elle et chez les autres, année par année."></svg>
+<p class="at-dit" id="ct-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco6-07.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Les pièges
+
+### « Le long terme est un nombre comme les autres »
+
+Non. C'est encore une **ombre** ([chapitre 5](05-inference.qmd)). La lampe est en $\tau + \rho + \eta = 1$. Et avec une forte inertie, on est tout près d'elle.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![À gauche, trois films vers la même fin, selon l’inertie. À droite, les PME : un coup de pouce de 1 % par an, avec l’intervalle du long terme.](../../images/eco6-temps.svg){#fig-temps fig-alt="À gauche, trois courbes montent vers 100 pour cent : très vite avec 0,3, moins vite avec 0,6, très lentement avec 0,9. À droite, une courbe monte de 1 à 10 en trente ans ; une barre verticale à droite va de 8 à 15 ; une ligne verticale marque la fin des données, à 19 ans."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![À gauche, trois films vers la même fin, selon l’inertie. À droite, les PME : un coup de pouce de 1 % par an, avec l’intervalle du long terme.](../../images/eco6-temps.pdf){#fig-temps width=96%}
+:::
+
+Pour les PME, la somme vaut 0,90, entre 0,87 et 0,93. La différence paraît petite. Le long terme, lui, va de 8 à **15**.
+
+Et regardez l'axe du temps. Il faut 30 ans pour faire 95 % du chemin. Nos données n'en couvrent que 19. **Le long terme est donc une prolongation, pas une observation.**
+
+### « Avec vingt ans de données, l'inertie est bien mesurée »
+
+Pas tout à fait. Quand on retire la moyenne de chaque wilaya, on fausse un peu $\hat\tau$, vers le bas. C'est le biais de @nickell1981. Il est fort quand il y a peu d'années.
+
+Mesurons-le. On fabrique 400 histoires du même pays, avec nos estimations comme vraies valeurs.
+
+| | Vrai (simulé) | Trouvé, en moyenne |
+|:-----------------|--:|--:|
+| Inertie $\tau$ | 0,904 | **0,867** |
+| Écho de la même année $\rho$ | −0,040 | −0,084 |
+| Écho de l'année d'avant $\eta$ | 0,037 | **0,102** |
+
+: L'estimation se trompe, même quand le modèle est vrai. Données simulées {#tbl-biais}
+
+L'inertie est trop basse. Et l'on **invente un écho** : 0,10 au lieu de 0,04. Si l'on corrige ce biais, on trouve $\tau = 0{,}95$, un écho nul, et un long terme de 12 au lieu de 10. Le petit écho $\hat\eta = 0{,}04$ de la @tbl-pme ne survit pas : il devient −0,03. @yu2008 proposent une correction par le calcul.
+
+### « L'effet indirect est nul la première année, donc il n'existe pas »
+
+Regardez encore les trois communes. L'année 0, B et C ne reçoivent rien. À la fin, elles reçoivent 2 et 1. **Un débordement peut être seulement lent.**
+
+::: {.callout-important title="Que faire, alors ?"}
+1. Avec une seule date, dites : « effet d'équilibre, durée inconnue ».
+2. Avec plusieurs dates, donnez trois nombres : l'effet la première année, l'effet à la fin, et le temps pour faire la moitié du chemin.
+3. Donnez l'intervalle du long terme. S'il est immense, dites-le.
+4. Comparez le temps nécessaire à la longueur de vos données.
+5. Dites si le changement est durable ou passager. Ce n'est pas la même politique.
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les trois communes, les trois films, l'estimation sur les PME, puis la correction du biais.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco6-07-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco6-07-r.qmd >}}
+
+:::
+
+En R, on empile les années et l'on donne à `lagsarlm` une grande matrice, avec une copie de $W$ par année. On ajoute une indicatrice par année. Les deux programmes donnent les mêmes nombres. L'intervalle et la correction du biais ne sont qu'en Python.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Interpréter
+
+**Sens statistique.** Plus l'inertie est forte, plus le long terme est grand, lent et mal connu. Les trois vont ensemble.
+
+**Sens économique.** Pour les PME, le passé pèse lourd. Une aide d'un an laisse une trace pendant des années, mais elle s'efface. Seule une aide **qui dure** change le niveau. Et il faut la juger sur dix ans, pas sur deux.
+
+**Ce que l'on ne peut pas conclure.** « Pas d'écho entre voisines » vaut pour ce modèle, avec la contiguïté et des années entières. Un écho plus rapide qu'un an, ou plus lent, peut nous échapper. Et le coup de pouce de 1 % est une expérience de pensée : nous n'avons pas mesuré une politique.
+
+**Limites.**
+
+- La population est celle de 2008 pour toutes les années. $\mu$ et $\alpha_t$ absorbent les différences fixes, pas les croissances différentes.
+- Le niveau de fin 2015 baisse sans explication à Tamanrasset et à Naâma dans le bulletin. Nous avons gardé ces points.
+- La correction du biais suppose que le modèle est vrai et que les chocs sont normaux.
+- Le volume ECO7 étudiera les panels en détail. Ici, on apprend seulement à lire les effets.
+
+## Exercices
+
+{{< include exercices/_07.qmd >}}
+
+## Pour aller plus loin
+
+@debarsy2012 montrent comment suivre un effet dans l'espace et dans le temps à la fois. @elhorst2012 fait le tour des modèles dynamiques et de leurs effets de court et de long terme.
+
+Nous avons maintenant beaucoup d'effets : par wilaya, par distance, par année, avec des marges. Comment les montrer sur une carte sans tromper le lecteur ? C'est le sujet du chapitre 8.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. **Court terme** : la première année. **Long terme** : quand plus rien ne bouge.
+2. L'inertie $\tau$ garde la chaleur. L'écho la fait passer aux voisines.
+3. Une photo donne la fin du film, jamais sa **durée**.
+4. Avec une forte inertie, le long terme est grand, lent et très incertain.
+5. Pour les PME, l'inertie est forte, et l'écho entre voisines ne se voit pas.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
