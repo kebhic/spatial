@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Hicham Kebieche">
+<meta name="description" content="Mon herbe est plus verte. Est-ce l’arrosage du voisin ? Trois contrôles pour une belle étoile.">
+
+<title>Durbin spatial en panel – SPATIAL</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../images/symbole.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-1545843945699ccc577926c259db3942.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-586b502943f346d5b42b933ce0f3d056.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-1545843945699ccc577926c259db3942.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-1e9647d38535e53c2e09fe2abbedacaa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-9a4209b93660b8e4954c2a6558c02dfa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-1e9647d38535e53c2e09fe2abbedacaa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../theme/site.css">
+</head>
+
+<body class="floating nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../images/symbole.svg" alt="Accueil de SPATIAL" class="navbar-logo light-content">
+    <img src="../../images/symbole.svg" alt="Accueil de SPATIAL" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">SPATIAL</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../catalogue.html"> 
+<span class="menu-text">Bibliothèques</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../econometrie-spatiale.html"> 
+<span class="menu-text">Économétrie spatiale</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../parcours.html"> 
+<span class="menu-text">Parcours</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../donnees.html"> 
+<span class="menu-text">Données</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-atlas" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Atlas</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-atlas">    
+        <li>
+    <a class="dropdown-item" href="../../atlas-pme.html">
+ <span class="dropdown-text">Atlas des PME</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../atlas-eau.html">
+ <span class="dropdown-text">Atlas de l’eau</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../../bibliographie.html"> 
+<span class="menu-text">Bibliographie</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../architecture.html"> 
+<span class="menu-text">Architecture</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Sur cette page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#lintuition-le-jardin-du-voisin" id="toc-lintuition-le-jardin-du-voisin" class="nav-link active" data-scroll-target="#lintuition-le-jardin-du-voisin"><span class="header-section-number">1</span> L’intuition : le jardin du voisin</a></li>
+  <li><a href="#les-définitions" id="toc-les-définitions" class="nav-link" data-scroll-target="#les-définitions"><span class="header-section-number">2</span> Les définitions</a></li>
+  <li><a href="#quatre-jardins-à-la-main" id="toc-quatre-jardins-à-la-main" class="nav-link" data-scroll-target="#quatre-jardins-à-la-main"><span class="header-section-number">3</span> Quatre jardins, à la main</a></li>
+  <li><a href="#ce-qui-est-toujours-vrai" id="toc-ce-qui-est-toujours-vrai" class="nav-link" data-scroll-target="#ce-qui-est-toujours-vrai"><span class="header-section-number">4</span> Ce qui est toujours vrai</a></li>
+  <li><a href="#application-une-très-belle-étoile" id="toc-application-une-très-belle-étoile" class="nav-link" data-scroll-target="#application-une-très-belle-étoile"><span class="header-section-number">5</span> Application : une très belle étoile</a></li>
+  <li><a href="#les-pièges" id="toc-les-pièges" class="nav-link" data-scroll-target="#les-pièges"><span class="header-section-number">6</span> Les pièges</a></li>
+  <li><a href="#programmer-la-même-chose" id="toc-programmer-la-même-chose" class="nav-link" data-scroll-target="#programmer-la-même-chose"><span class="header-section-number">7</span> Programmer la même chose</a></li>
+  <li><a href="#interpréter" id="toc-interpréter" class="nav-link" data-scroll-target="#interpréter"><span class="header-section-number">8</span> Interpréter</a></li>
+  <li><a href="#exercices" id="toc-exercices" class="nav-link" data-scroll-target="#exercices"><span class="header-section-number">9</span> Exercices</a></li>
+  <li><a href="#pour-aller-plus-loin" id="toc-pour-aller-plus-loin" class="nav-link" data-scroll-target="#pour-aller-plus-loin"><span class="header-section-number">10</span> Pour aller plus loin</a></li>
+  <li><a href="#à-retenir" id="toc-à-retenir" class="nav-link" data-scroll-target="#à-retenir"><span class="header-section-number">11</span> À retenir</a></li>
+  <li><a href="#références" id="toc-références" class="nav-link" data-scroll-target="#références">Références</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Autres formats</h2><ul><li><a href="ECO7-05-durbin.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Durbin spatial en panel</h1>
+<p class="subtitle lead">Panels spatiaux, chapitre 5</p>
+</div>
+
+<div>
+  <div class="description">
+    Mon herbe est plus verte. Est-ce l’arrosage du voisin ? Trois contrôles pour une belle étoile.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Auteur</div>
+    <div class="quarto-title-meta-contents">
+             <p>Hicham Kebieche </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Date</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">28 décembre 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled" title="Avant de commencer">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Avant de commencer
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Objectif.</strong> À la fin, vous savez estimer un Durbin spatial en panel, et surtout <strong>mettre à l’épreuve</strong> un débordement avant d’y croire.</p>
+<p><strong>Il faut savoir</strong> ce qu’est un SDM (<a href="../../volumes/ECO3/06-sdm.html">ECO3, chapitre 6</a>), et corriger l’écho d’un panel (<a href="../../volumes/ECO7/04-parametres-incidents.html">chapitre 4</a>).</p>
+<p><strong>État.</strong> Première version, en attente de relecture.</p>
+<p><strong>À télécharger.</strong> <a href="ECO7-05-durbin.pdf">Le chapitre en PDF</a> et <a href="../../telechargements/ECO7-05-diaporama.pdf">le diaporama</a>.</p>
+</div>
+</div>
+<section id="lintuition-le-jardin-du-voisin" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="lintuition-le-jardin-du-voisin"><span class="header-section-number">1</span> L’intuition : le jardin du voisin</h2>
+<p>Votre herbe est plus verte cette année. Pourtant, vous n’avez pas arrosé davantage. D’où cela vient-il ?</p>
+<ul>
+<li><strong>De son arrosage.</strong> Votre voisin a acheté un tuyau. Un peu d’eau passe par-dessus la clôture. C’est <strong>ce qu’il fait</strong> qui vous touche.</li>
+<li><strong>De son herbe.</strong> Son gazon est devenu beau, et ses graines volent chez vous. C’est <strong>ce qu’il obtient</strong> qui vous touche.</li>
+</ul>
+<p>Le premier canal est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">Wx</annotation></semantics></math>. Le second est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">Wy</annotation></semantics></math>. Un modèle de <strong>Durbin spatial</strong> ouvre les deux.</p>
+<p>Mais avant de remercier le voisin, une question simple. <strong>Votre herbe était-elle déjà en train de verdir avant qu’il achète le tuyau ?</strong> Si oui, le tuyau n’y est pour rien. Vous étiez deux à avoir une bonne terre.</p>
+<p>Avec une seule photo, on ne peut pas poser cette question. Avec un panel, on peut. C’est l’intérêt de ce chapitre.</p>
+</section>
+<section id="les-définitions" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="les-définitions"><span class="header-section-number">2</span> Les définitions</h2>
+<div id="def-sdm" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 1 (Le SDM en panel)</strong></span> Pour l’année <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>t</mi></msub><mo>=</mo><mi>ρ</mi><mspace width="0.167em"></mspace><mi>W</mi><msub><mi>y</mi><mi>t</mi></msub><mo>+</mo><mi>β</mi><mspace width="0.167em"></mspace><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><mi>θ</mi><mspace width="0.167em"></mspace><mi>W</mi><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><mi>μ</mi><mo>+</mo><msub><mi>α</mi><mi>t</mi></msub><mn>1</mn><mo>+</mo><msub><mi>ε</mi><mi>t</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y_t = \rho\,Wy_t + \beta\,x_t + \theta\,Wx_t + \mu + \alpha_t 1 + \varepsilon_t .
+</annotation></semantics></math></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> : ce que <strong>je</strong> reçois.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> : ce que reçoivent <strong>mes voisines</strong>, en moyenne.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math> : l’écho de leurs résultats.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>t</mi></msub><annotation encoding="application/x-tex">\alpha_t</annotation></semantics></math> : les effets fixes de territoire et d’année.</li>
+</ul>
+</div>
+<p>On l’estime comme au chapitre 4 : on tare <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">Wy</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">Wx</annotation></semantics></math>, puis on maximise la vraisemblance <strong>corrigée</strong>.</p>
+<div id="def-effets" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 2 (Les effets)</strong></span> La matrice des effets est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>I</mi><mi>N</mi></msub><mo>−</mo><mi>ρ</mi><mi>W</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><mo stretchy="false" form="prefix">(</mo><mi>β</mi><msub><mi>I</mi><mi>N</mi></msub><mo>+</mo><mi>θ</mi><mi>W</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S = (I_N - \rho W)^{-1}(\beta I_N + \theta W)</annotation></semantics></math>. L’effet <strong>direct</strong> est la moyenne de sa diagonale. L’effet <strong>total</strong> est la moyenne des sommes de ses lignes. L’effet <strong>indirect</strong> est la différence.</p>
+</div>
+<div id="def-horloge" class="theorem definition">
+<p><span class="theorem-title"><strong>Définition 3 (Trois contrôles)</strong></span> &nbsp;</p>
+<ul>
+<li><strong>L’horloge.</strong> On remplace <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>t</mi></msub><annotation encoding="application/x-tex">y_t</annotation></semantics></math> par <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mrow><mi>t</mi><mo>−</mo><mi>s</mi></mrow></msub><annotation encoding="application/x-tex">y_{t-s}</annotation></semantics></math>, le résultat d’<strong>avant</strong>. L’aide de cette année ne peut pas changer le passé. Le coefficient doit être nul.</li>
+<li><strong>Le mélange.</strong> On donne à chaque territoire l’histoire d’un autre, au hasard. On regarde combien de fois on trouve un coefficient aussi grand.</li>
+<li><strong>Les pentes.</strong> On laisse chaque territoire avoir sa propre tendance dans le temps.</li>
+</ul>
+</div>
+</section>
+<section id="quatre-jardins-à-la-main" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="quatre-jardins-à-la-main"><span class="header-section-number">3</span> Quatre jardins, à la main</h2>
+<p>Quatre jardins en ligne : A – B – C – D. On note ce qui <strong>change</strong> d’un jour à l’autre : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">\Delta x</annotation></semantics></math> l’eau versée, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">\Delta y</annotation></semantics></math> la hauteur de l’herbe. Les nombres sont <strong>inventés</strong>. L’herbe suit une règle exacte : 1 pour le soleil, 2 par unité d’eau versée chez soi, et 1 par unité d’eau versée en moyenne chez les voisins. Il n’y a pas d’écho.</p>
+<div id="tbl-main" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-main-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Deux jardins arrosés, deux jardins témoins
+</figcaption>
+<div aria-describedby="tbl-main-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">D</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Eau versée, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">\Delta x</annotation></semantics></math></td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Eau des voisins, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi mathvariant="normal">Δ</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">W\Delta x</annotation></semantics></math></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><strong>3</strong></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Herbe, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">\Delta y</annotation></semantics></math></td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Pour B, les voisins sont A et C : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>4</mn><mo>+</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">(4 + 2)/2 = 3</annotation></semantics></math>.</p>
+<p><strong>Retrouvons la règle.</strong> A et C n’ont rien reçu des voisins. A a versé 2 de plus, et son herbe a gagné 4 de plus : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\beta = 2</annotation></semantics></math>. Il reste <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>−</mo><mn>4</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">5 - 4 = 1</annotation></semantics></math> pour le soleil. Chez B, sans eau versée : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>=</mo><mn>1</mn><mo>+</mo><mn>3</mn><mi>θ</mi></mrow><annotation encoding="application/x-tex">4 = 1 + 3\theta</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\theta = 1</annotation></semantics></math>. Chez D : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">1 + 2 = 3</annotation></semantics></math>. C’est juste.</p>
+<p><strong>Et si l’on oublie les voisins ?</strong> La pente de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">\Delta y</annotation></semantics></math> sur <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">\Delta x</annotation></semantics></math> est de <strong>1,32</strong>, au lieu de 2. Pourquoi si peu ? Les jardins témoins, B et D, ont été <strong>mouillés</strong> eux aussi. L’écart entre arrosés et témoins est trop petit.</p>
+<p>Un débordement oublié ne fait donc pas que se perdre. Il <strong>abîme</strong> aussi l’effet direct.</p>
+<div class="figure-carte">
+<div id="fig-jardins" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Quatre barres empilées. A : soleil 1, son eau 8. B : soleil 1, eau des voisins 3. C : soleil 1, son eau 4. D : soleil 1, eau des voisins 2.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-jardins-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../images/eco7-jardins.svg" class="img-fluid figure-img" alt="Quatre barres empilées. A : soleil 1, son eau 8. B : soleil 1, eau des voisins 3. C : soleil 1, son eau 4. D : soleil 1, eau des voisins 2.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-jardins-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Ce qui fait pousser l’herbe dans chaque jardin : le soleil, sa propre eau, l’eau des voisins.
+</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section id="ce-qui-est-toujours-vrai" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="ce-qui-est-toujours-vrai"><span class="header-section-number">4</span> Ce qui est toujours vrai</h2>
+<div id="prp-oubli" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (Le voisin oublié)</strong></span> Si le vrai modèle est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̃</mo></mover><mo>=</mo><mi>β</mi><mover><mi>x</mi><mo accent="true">̃</mo></mover><mo>+</mo><mi>θ</mi><mspace width="0.167em"></mspace><mover><mrow><mi>W</mi><mi>x</mi></mrow><mo accent="true">̃</mo></mover><mo>+</mo><mover><mi>ε</mi><mo accent="true">̃</mo></mover></mrow><annotation encoding="application/x-tex">\tilde y = \beta\tilde x + \theta\,\widetilde{Wx} + \tilde\varepsilon</annotation></semantics></math>, et si l’on oublie <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">Wx</annotation></semantics></math>, la pente trouvée est en moyenne <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>+</mo><mi>θ</mi><mspace width="0.167em"></mspace><mfrac><mrow><mo>∑</mo><mover><mi>x</mi><mo accent="true">̃</mo></mover><mspace width="0.167em"></mspace><mover><mrow><mi>W</mi><mi>x</mi></mrow><mo accent="true">̃</mo></mover></mrow><mrow><mo>∑</mo><msup><mover><mi>x</mi><mo accent="true">̃</mo></mover><mn>2</mn></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\beta + \theta\,\frac{\sum\tilde x\,\widetilde{Wx}}{\sum\tilde x^2} .
+</annotation></semantics></math></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>La pente est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><mover><mi>x</mi><mo accent="true">̃</mo></mover><mover><mi>y</mi><mo accent="true">̃</mo></mover><mi>/</mi><mo>∑</mo><msup><mover><mi>x</mi><mo accent="true">̃</mo></mover><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\sum\tilde x\tilde y/\sum\tilde x^2</annotation></semantics></math>. On remplace <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>y</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde y</annotation></semantics></math> par le vrai modèle. L’erreur a une moyenne nulle.</p>
+</div>
+<p>Pour les jardins, le rapport vaut <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>7</mn><mo>,</mo><mn>5</mn><mi>/</mi><mn>11</mn><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>68</mn></mrow><annotation encoding="application/x-tex">-7{,}5/11 = -0{,}68</annotation></semantics></math>, et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><mn>0</mn><mo>,</mo><mn>68</mn><mo>=</mo><mn>1</mn><mo>,</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">2 - 0{,}68 = 1{,}32</annotation></semantics></math>.</p>
+<div id="prp-moyenne" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (La moyenne des voisines bouge moins)</strong></span> Si les restes de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> sont indépendants d’un territoire à l’autre, avec la même variance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math>, celle de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">Wx</annotation></semantics></math> chez un territoire qui a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> voisins est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mi>/</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">\sigma^2/k</annotation></semantics></math>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>C’est la variance d’une moyenne de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> nombres indépendants.</p>
+</div>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> est donc plus difficile à estimer que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>. Dans nos données, l’écart-type du reste des crédits d’eau est de 0,44 pour une wilaya, et de 0,20 pour la moyenne de ses voisines. Avec 4,9 voisines, la formule donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>44</mn><mi>/</mi><msqrt><mrow><mn>4</mn><mo>,</mo><mn>9</mn></mrow></msqrt><mo>=</mo><mn>0</mn><mo>,</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">0{,}44/\sqrt{4{,}9} = 0{,}20</annotation></semantics></math>.</p>
+<div id="prp-total" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3 (Le total est simple)</strong></span> L’effet total du SDM est <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>β</mi><mo>+</mo><mi>θ</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{\beta + \theta}{1 - \rho} .
+</annotation></semantics></math> Le SDM contient trois modèles plus simples : le SAR si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\theta = 0</annotation></semantics></math>, le SLX si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\rho = 0</annotation></semantics></math>, et les erreurs spatiales si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mi>−</mi><mi>ρ</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">\theta = -\rho\beta</annotation></semantics></math>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mn>1</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">W1 = 1</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mn>1</mn><mo>=</mo><mfrac><mrow><mi>β</mi><mo>+</mo><mi>θ</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>ρ</mi></mrow></mfrac><mn>1</mn></mrow><annotation encoding="application/x-tex">S1 = \frac{\beta + \theta}{1 - \rho}1</annotation></semantics></math>. Pour les erreurs spatiales, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>I</mi><mi>N</mi></msub><mo>−</mo><mi>ρ</mi><mi>W</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>β</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>I</mi><mi>N</mi></msub><mo>−</mo><mi>ρ</mi><mi>W</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>β</mi><msub><mi>I</mi><mi>N</mi></msub></mrow><annotation encoding="application/x-tex">S = (I_N - \rho W)^{-1}\beta(I_N - \rho W) = \beta I_N</annotation></semantics></math> : rien ne déborde.</p>
+</div>
+<div id="prp-tendance" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 4 (Ce que la tare laisse passer)</strong></span> Si chaque territoire a sa propre tendance, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>g</mi><mi>i</mi></msub><mi>t</mi><mo>+</mo><mi>⋯</mi></mrow><annotation encoding="application/x-tex">y_{it} = g_it + \cdots</annotation></semantics></math>, il reste après les deux tares <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>g</mi><mi>i</mi></msub><mo>−</mo><mover><mi>g</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mover><mi>t</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(g_i - \bar g)(t - \bar t).
+</annotation></semantics></math></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Preuve</em>. </span>La moyenne de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>i</mi></msub><mi>t</mi></mrow><annotation encoding="application/x-tex">g_it</annotation></semantics></math> dans le temps est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>i</mi></msub><mover><mi>t</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">g_i\bar t</annotation></semantics></math>, celle de l’année est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>g</mi><mo accent="true">‾</mo></mover><mi>t</mi></mrow><annotation encoding="application/x-tex">\bar g t</annotation></semantics></math>, et la moyenne générale est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>g</mi><mo accent="true">‾</mo></mover><mover><mi>t</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">\bar g\bar t</annotation></semantics></math>. On calcule <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>i</mi></msub><mi>t</mi><mo>−</mo><msub><mi>g</mi><mi>i</mi></msub><mover><mi>t</mi><mo accent="true">‾</mo></mover><mo>−</mo><mover><mi>g</mi><mo accent="true">‾</mo></mover><mi>t</mi><mo>+</mo><mover><mi>g</mi><mo accent="true">‾</mo></mover><mover><mi>t</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">g_it - g_i\bar t - \bar g t + \bar g\bar t</annotation></semantics></math>.</p>
+</div>
+<p>Les effets fixes retirent un <strong>niveau</strong> par territoire. Ils ne retirent pas une <strong>pente</strong>. Deux séries qui montent lentement, chacune pour ses raisons, se ressemblent encore après la tare.</p>
+</section>
+<section id="application-une-très-belle-étoile" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="application-une-très-belle-étoile"><span class="header-section-number">5</span> Application : une très belle étoile</h2>
+<section id="les-trois-modèles" class="level3" data-number="5.1">
+<h3 data-number="5.1" class="anchored" data-anchor-id="les-trois-modèles"><span class="header-section-number">5.1</span> Les trois modèles</h3>
+<p>Deux aides : les crédits d’eau, de 2006 à 2017, et les projets ANSEJ, à 11 dates. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> est toujours le nombre de PME. Tout est en logarithmes, par habitant.</p>
+<div id="tbl-modeles" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-modeles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Entre parenthèses, l’écart-type par wilaya. Vraisemblance corrigée
+</figcaption>
+<div aria-describedby="tbl-modeles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 26%">
+<col style="width: 18%">
+<col style="width: 18%">
+<col style="width: 18%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Effets de wilaya et de date</th>
+<th style="text-align: right;">Eau : SAR</th>
+<th style="text-align: right;">Eau : SDM</th>
+<th style="text-align: right;">ANSEJ : SAR</th>
+<th style="text-align: right;">ANSEJ : SDM</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Ce que je reçois</td>
+<td style="text-align: right;">−0,00 (0,01)</td>
+<td style="text-align: right;">0,00 (0,01)</td>
+<td style="text-align: right;">−0,07 (0,06)</td>
+<td style="text-align: right;">−0,06 (0,06)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ce que reçoivent mes voisines</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"><strong>0,061</strong> (0,024)</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">−0,07 (0,09)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Écho <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>ρ</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat\rho</annotation></semantics></math></td>
+<td style="text-align: right;">0,28</td>
+<td style="text-align: right;">0,25</td>
+<td style="text-align: right;">0,22</td>
+<td style="text-align: right;">0,21</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>L’eau des voisines a une étoile.</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>2</mn><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">t = 2{,}5</annotation></semantics></math>. Et les tests sont d’accord : on ne peut fermer aucun canal.</p>
+<div id="tbl-lr" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Peut-on simplifier le SDM ?
+</figcaption>
+<div aria-describedby="tbl-lr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rapport de vraisemblance (seuil 3,84)</th>
+<th style="text-align: right;">Eau</th>
+<th style="text-align: right;">ANSEJ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Fermer <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> : garder le SAR</td>
+<td style="text-align: right;"><strong>15,3</strong></td>
+<td style="text-align: right;">3,8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fermer <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math> : garder le SLX</td>
+<td style="text-align: right;"><strong>17,2</strong></td>
+<td style="text-align: right;">10,3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Réduire à des erreurs spatiales</td>
+<td style="text-align: right;"><strong>14,8</strong></td>
+<td style="text-align: right;">5,8</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Les effets.</strong> Si toutes les wilayas recevaient 10&nbsp;% de crédits d’eau en plus :</p>
+<div id="tbl-effets" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-effets-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4: Le SAR ne voyait rien. Le SDM voit un grand débordement
+</figcaption>
+<div aria-describedby="tbl-effets-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 28%">
+<col style="width: 28%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">En % de PME</th>
+<th style="text-align: right;">Direct</th>
+<th style="text-align: right;">Indirect</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">SAR</td>
+<td style="text-align: right;">−0,02 (−0,27 à 0,21)</td>
+<td style="text-align: right;">−0,01 (−0,10 à 0,08)</td>
+<td style="text-align: right;">−0,03 (−0,37 à 0,28)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SDM</td>
+<td style="text-align: right;">0,06 (−0,16 à 0,26)</td>
+<td style="text-align: right;"><strong>0,79</strong> (0,21 à 1,40)</td>
+<td style="text-align: right;"><strong>0,85</strong> (0,23 à 1,51)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>L’histoire est belle. Un barrage ou une conduite sert plusieurs wilayas : l’eau de l’une fait vivre les entreprises des autres. Tout y est : la théorie, l’étoile, l’intervalle, les tests. <strong>On pourrait publier.</strong></p>
+</section>
+<section id="premier-contrôle-lhorloge" class="level3" data-number="5.2">
+<h3 data-number="5.2" class="anchored" data-anchor-id="premier-contrôle-lhorloge"><span class="header-section-number">5.2</span> Premier contrôle : l’horloge</h3>
+<p>Les crédits d’aujourd’hui ne peuvent pas créer les entreprises d’hier. Remplaçons donc les PME de l’année par celles d’<strong>avant</strong>. Pour aller vite, on ferme l’écho : c’est un SLX.</p>
+<div id="tbl-horloge" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-horloge-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: L’horloge tourne à l’envers
+</figcaption>
+<div aria-describedby="tbl-horloge-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">PME mesurées…</th>
+<th style="text-align: right;">Eau des voisines</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">3 ans <strong>avant</strong> les crédits</td>
+<td style="text-align: right;"><strong>0,081</strong> (0,024)</td>
+<td style="text-align: right;">3,4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2 ans <strong>avant</strong></td>
+<td style="text-align: right;"><strong>0,084</strong> (0,026)</td>
+<td style="text-align: right;">3,2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1 an <strong>avant</strong></td>
+<td style="text-align: right;"><strong>0,075</strong> (0,025)</td>
+<td style="text-align: right;">3,0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">la même année</td>
+<td style="text-align: right;">0,069 (0,024)</td>
+<td style="text-align: right;">2,8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1 an après</td>
+<td style="text-align: right;">0,072 (0,026)</td>
+<td style="text-align: right;">2,8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2 ans après</td>
+<td style="text-align: right;">0,067 (0,029)</td>
+<td style="text-align: right;">2,3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3 ans après</td>
+<td style="text-align: right;">0,057 (0,029)</td>
+<td style="text-align: right;">1,9</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>L’aide de demain « explique » les entreprises d’hier.</strong> Et mieux que l’aide d’aujourd’hui. C’est impossible, si l’eau est la cause.</p>
+<p>L’herbe était déjà en train de verdir avant le tuyau.</p>
+<div class="figure-carte">
+<div id="fig-horloge" class="quarto-float quarto-figure quarto-figure-center anchored" alt="À gauche, sept points alignés entre 0,06 et 0,08, avec leurs marges ; les trois premiers, avant les crédits, sont les plus hauts. À droite, le coefficient est de 0,069 et 0,070 avec les effets de date ou de zone, puis tombe à 0,016 avec une pente par wilaya et à −0,001 en variations annuelles.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-horloge-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../images/eco7-horloge.svg" class="img-fluid figure-img" alt="À gauche, sept points alignés entre 0,06 et 0,08, avec leurs marges ; les trois premiers, avant les crédits, sont les plus hauts. À droite, le coefficient est de 0,069 et 0,070 avec les effets de date ou de zone, puis tombe à 0,016 avec une pente par wilaya et à −0,001 en variations annuelles.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-horloge-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: À gauche, le coefficient des crédits d’eau des voisines, avec les PME d’avant et d’après. À droite, le même coefficient, avec quatre façons de tenir compte du temps.
+</figcaption>
+</figure>
+</div>
+</div>
+</section>
+<section id="deuxième-contrôle-le-mélange" class="level3" data-number="5.3">
+<h3 data-number="5.3" class="anchored" data-anchor-id="deuxième-contrôle-le-mélange"><span class="header-section-number">5.3</span> Deuxième contrôle : le mélange</h3>
+<p>On garde les PME et la carte. On donne à chaque wilaya l’histoire des crédits d’une autre, au hasard. On recommence 4 000 fois. Il n’y a plus aucun lien.</p>
+<ul>
+<li>On trouve un coefficient aussi grand que le nôtre dans <strong>5,3&nbsp;%</strong> des mélanges. On est juste à la limite.</li>
+<li>On trouve une étoile dans <strong>14&nbsp;%</strong> des mélanges, et non dans 5&nbsp;%. Même calculée par wilaya, la marge est trop petite.</li>
+</ul>
+<p>L’étoile de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>2</mn><mo>,</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">t = 2{,}8</annotation></semantics></math> est donc bien moins rare qu’elle ne le dit.</p>
+</section>
+<section id="troisième-contrôle-une-pente-par-wilaya" class="level3" data-number="5.4">
+<h3 data-number="5.4" class="anchored" data-anchor-id="troisième-contrôle-une-pente-par-wilaya"><span class="header-section-number">5.4</span> Troisième contrôle : une pente par wilaya</h3>
+<div id="tbl-pentes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pentes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6: Le débordement de la même année perd son étoile
+</figcaption>
+<div aria-describedby="tbl-pentes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ce que l’on retire</th>
+<th style="text-align: right;">Eau des voisines</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Wilaya et date</td>
+<td style="text-align: right;">0,069 (0,024)</td>
+<td style="text-align: right;">2,8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Wilaya, et date dans chaque zone</td>
+<td style="text-align: right;">0,070 (0,026)</td>
+<td style="text-align: right;">2,7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Wilaya, date, et <strong>une pente par wilaya</strong></td>
+<td style="text-align: right;">0,016 (0,015)</td>
+<td style="text-align: right;"><strong>1,1</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Variations d’une année à l’autre</td>
+<td style="text-align: right;">−0,001 (0,009)</td>
+<td style="text-align: right;"><strong>−0,1</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Dès que chaque wilaya peut avoir sa propre pente, l’étoile s’éteint. Le lien de la même année venait surtout de montées lentes et parallèles.</p>
+<p><strong>Faisons tourner l’horloge une seconde fois</strong>, avec ces pentes.</p>
+<div id="tbl-horloge2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-horloge2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;7: L’horloge, avec une pente par wilaya
+</figcaption>
+<div aria-describedby="tbl-horloge2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">PME mesurées…</th>
+<th style="text-align: right;">3 ans avant</th>
+<th style="text-align: right;">2 ans avant</th>
+<th style="text-align: right;">1 an avant</th>
+<th style="text-align: right;">même année</th>
+<th style="text-align: right;">1 an après</th>
+<th style="text-align: right;">2 ans après</th>
+<th style="text-align: right;">3 ans après</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Eau des voisines</td>
+<td style="text-align: right;">0,005</td>
+<td style="text-align: right;">0,017</td>
+<td style="text-align: right;">0,015</td>
+<td style="text-align: right;">0,016</td>
+<td style="text-align: right;"><strong>0,030</strong></td>
+<td style="text-align: right;">0,028</td>
+<td style="text-align: right;">0,022</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></td>
+<td style="text-align: right;">0,4</td>
+<td style="text-align: right;">1,2</td>
+<td style="text-align: right;">1,1</td>
+<td style="text-align: right;">1,1</td>
+<td style="text-align: right;"><strong>2,2</strong></td>
+<td style="text-align: right;">1,9</td>
+<td style="text-align: right;">1,3</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Cette fois, elle tourne <strong>dans le bon sens</strong> : un peu plus après qu’avant. C’est ce que donnerait une aide qui agit avec un an de retard. Faut-il y croire ? L’effet est deux fois plus petit que le premier. Il a une seule étoile, sur sept essais. Et le mélange fait aussi bien dans 13&nbsp;% des cas. C’est une <strong>piste</strong> à suivre avec d’autres données. Ce n’est pas une preuve.</p>
+</section>
+<section id="voir-la-confusion-sur-la-carte" class="level3" data-number="5.5">
+<h3 data-number="5.5" class="anchored" data-anchor-id="voir-la-confusion-sur-la-carte"><span class="header-section-number">5.5</span> Voir la confusion sur la carte</h3>
+<div class="figure-carte">
+<div id="fig-eau-pme" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Trois cartes. À gauche, ses propres crédits d’eau : un dessin très contrasté. Au centre, les crédits des voisines : un dessin plus doux. À droite, les PME : des changements plus faibles.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-eau-pme-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../../images/eco7-eau-pme.svg" class="img-fluid figure-img" alt="Trois cartes. À gauche, ses propres crédits d’eau : un dessin très contrasté. Au centre, les crédits des voisines : un dessin plus doux. À droite, les PME : des changements plus faibles.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eau-pme-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: De 2006-2011 à 2012-2017, ce qui a changé par rapport au pays, en logarithme.
+</figcaption>
+</figure>
+</div>
+</div>
+<p>Entre ces deux périodes, le changement des PME a une corrélation de 0,26 avec celui des crédits des voisines, et de −0,04 avec celui de ses propres crédits. Une corrélation de 0,26 avec 48 wilayas, <strong>une seule comparaison</strong> entre deux périodes : voilà toute la matière de notre belle étoile. Les 576 lignes n’y changeaient rien.</p>
+<p><strong>À vous de jouer.</strong> Reculez l’horloge. Ajoutez une pente par wilaya. Puis mélangez les histoires. Le débordement résiste-t-il ?</p>
+<section class="atelier" aria-label="Trois contrôles d'un débordement : l'horloge, la pente par wilaya, le mélange">
+<div class="at-reg">
+<div><label for="ja-v">La carte montre</label><select id="ja-v"><option value="v">Les crédits des voisines</option><option value="x">Ses propres crédits</option><option value="y">Les PME</option></select></div>
+<div><label for="ja-s">PME mesurées : <output id="ja-so"></output></label><input type="range" id="ja-s" min="-3" max="3" step="1" value="0"></div>
+<div><label for="ja-d">Une pente par wilaya</label><select id="ja-d"><option value="0">Non</option><option value="1">Oui</option></select></div>
+<div><label for="ja-w">Wilaya (ou toucher la carte)</label><select id="ja-w"></select></div>
+</div>
+<div class="at-boutons"><button type="button" id="ja-b">Mélanger 200 fois</button></div>
+<svg id="ja-svg" role="img" aria-label="Changement entre 2006-2011 et 2012-2017, par rapport au pays."></svg>
+<ul class="no-leg" id="ja-leg"></ul>
+<svg id="ja-h" viewbox="0 0 560 260" role="img" aria-label="Coefficient des crédits des voisines, selon l'année où l'on mesure les PME."></svg>
+<p class="at-dit" id="ja-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco7-05.js" defer=""></script>
+</section>
+</section>
+<section id="les-pièges" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="les-pièges"><span class="header-section-number">6</span> Les pièges</h2>
+<section id="le-sdm-est-le-modèle-le-plus-prudent" class="level3" data-number="6.1">
+<h3 data-number="6.1" class="anchored" data-anchor-id="le-sdm-est-le-modèle-le-plus-prudent"><span class="header-section-number">6.1</span> « Le SDM est le modèle le plus prudent »</h3>
+<p>Il est prudent sur la <strong>forme</strong> : il ne choisit pas trop tôt entre les canaux. Il ne protège pas contre une <strong>tendance</strong> oubliée. Ici, c’est le SDM qui a fabriqué l’histoire, et le SAR, plus pauvre, n’avait rien dit.</p>
+</section>
+<section id="lhorloge-est-bonne-donc-cest-une-cause" class="level3" data-number="6.2">
+<h3 data-number="6.2" class="anchored" data-anchor-id="lhorloge-est-bonne-donc-cest-une-cause"><span class="header-section-number">6.2</span> « L’horloge est bonne, donc c’est une cause »</h3>
+<p>L’horloge peut <strong>condamner</strong>. Elle ne peut pas <strong>acquitter</strong>. Si elle ne trouve rien, une autre cause peut encore agir la même année. <span class="citation" data-cites="granger1969">Granger (<a href="#ref-granger1969" role="doc-biblioref">1969</a>)</span> a donné sa forme célèbre à l’idée que la cause vient avant l’effet. <span class="citation" data-cites="rothstein2010">Rothstein (<a href="#ref-rothstein2010" role="doc-biblioref">2010</a>)</span> l’a utilisée d’une façon frappante : dans ses données, les professeurs de l’année <strong>suivante</strong> « expliquaient » les progrès de l’année en cours.</p>
+</section>
+<section id="jajoute-une-pente-par-wilaya-par-sécurité" class="level3" data-number="6.3">
+<h3 data-number="6.3" class="anchored" data-anchor-id="jajoute-une-pente-par-wilaya-par-sécurité"><span class="header-section-number">6.3</span> « J’ajoute une pente par wilaya, par sécurité »</h3>
+<p>Elle retire aussi de la matière. Si l’aide agit lentement, son effet <strong>est</strong> une pente, et vous le jetez. Donnez les deux résultats, et l’horloge, qui aide à choisir.</p>
+</section>
+<section id="jai-essayé-plusieurs-modèles-un-seul-a-une-étoile" class="level3" data-number="6.4">
+<h3 data-number="6.4" class="anchored" data-anchor-id="jai-essayé-plusieurs-modèles-un-seul-a-une-étoile"><span class="header-section-number">6.4</span> « J’ai essayé plusieurs modèles, un seul a une étoile »</h3>
+<p>Avec deux aides, deux canaux et trois modèles, une étoile vient facilement par hasard. Écrivez combien vous en avez essayé.</p>
+<div class="callout callout-style-default callout-important callout-titled" title="Que faire, alors ?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Que faire, alors ?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Estimez le SDM. Testez s’il se simplifie.</li>
+<li>Donnez les effets direct, indirect et total, avec leurs marges.</li>
+<li><strong>Faites tourner l’horloge à l’envers.</strong> Toujours.</li>
+<li>Mélangez les histoires, pour savoir ce que vaut votre étoile.</li>
+<li>Ajoutez une pente par territoire, et montrez ce qui reste.</li>
+</ol>
+</div>
+</div>
+</section>
+</section>
+<section id="programmer-la-même-chose" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="programmer-la-même-chose"><span class="header-section-number">7</span> Programmer la même chose</h2>
+<p>Le programme refait les jardins, les trois modèles, les effets, l’horloge, le mélange et les pentes.</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Python</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">R</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""ECO7, chapitre 5 : le jardin du voisin. Durbin spatial en panel. NumPy, quelques secondes.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">   Depuis la racine du dépôt :  python volumes/ECO7/code/05.py"""</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> csv, math</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> <span class="st">"donnees/"</span><span class="op">;</span> h <span class="op">=</span> np.random.default_rng(<span class="dv">705</span>)<span class="op">;</span> np.set_printoptions(precision<span class="op">=</span><span class="dv">3</span>, suppress<span class="op">=</span><span class="va">True</span>)<span class="op">;</span> GR <span class="op">=</span> np.linspace(<span class="op">-</span><span class="fl">.9</span>, <span class="fl">.95</span>, <span class="dv">1851</span>)<span class="op">;</span> inv <span class="op">=</span> np.linalg.inv</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tare(z): <span class="cf">return</span> z <span class="op">-</span> z.mean(<span class="dv">0</span>) <span class="op">-</span> z.mean(<span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>) <span class="op">+</span> z.mean()</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"1. Quatre jardins en ligne A - B - C - D : ce qui change d'un jour à l'autre (exemple inventé)"</span>)<span class="op">;</span> W4 <span class="op">=</span> np.array([[<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>], [<span class="fl">.5</span>, <span class="dv">0</span>, <span class="fl">.5</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="fl">.5</span>, <span class="dv">0</span>, <span class="fl">.5</span>], [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>]])<span class="op">;</span> x4 <span class="op">=</span> np.array([<span class="dv">4</span>, <span class="dv">0</span>, <span class="dv">2</span>, <span class="fl">0.</span>])<span class="op">;</span> v4 <span class="op">=</span> W4 <span class="op">@</span> x4<span class="op">;</span> y4 <span class="op">=</span> <span class="dv">1</span> <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> x4 <span class="op">+</span> v4<span class="op">;</span> c <span class="op">=</span> <span class="kw">lambda</span> z: z <span class="op">-</span> z.mean()</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>N4 <span class="op">=</span> c(x4) <span class="op">@</span> c(y4) <span class="op">/</span> (c(x4) <span class="op">@</span> c(x4))<span class="op">;</span> K4 <span class="op">=</span> c(x4) <span class="op">@</span> c(v4) <span class="op">/</span> (c(x4) <span class="op">@</span> c(x4))<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"   eau versée </span><span class="sc">{</span>x4<span class="sc">}</span><span class="ss">, eau des voisins </span><span class="sc">{</span>v4<span class="sc">}</span><span class="ss">, herbe </span><span class="sc">{</span>y4<span class="sc">}</span><span class="ss"> ; pente si l'on oublie les voisins </span><span class="sc">{</span>N4<span class="sc">:.2f}</span><span class="ss"> = 2 + 1 x (</span><span class="sc">{</span>K4<span class="sc">:.2f}</span><span class="ss">)"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> lire(f): <span class="cf">return</span> <span class="bu">list</span>(csv.DictReader(<span class="bu">open</span>(D <span class="op">+</span> f, encoding<span class="op">=</span><span class="st">"utf8"</span>)))</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>T0 <span class="op">=</span> lire(<span class="st">"algerie/wilayas_2008.csv"</span>)<span class="op">;</span> code, nom, zone <span class="op">=</span> [q[<span class="st">"code"</span>] <span class="cf">for</span> q <span class="kw">in</span> T0], [q[<span class="st">"wilaya"</span>] <span class="cf">for</span> q <span class="kw">in</span> T0], np.array([q[<span class="st">"zone"</span>] <span class="cf">for</span> q <span class="kw">in</span> T0])<span class="op">;</span> N <span class="op">=</span> <span class="dv">48</span><span class="op">;</span> pop <span class="op">=</span> np.array([<span class="bu">float</span>(q[<span class="st">"population"</span>]) <span class="cf">for</span> q <span class="kw">in</span> T0])<span class="op">;</span> C <span class="op">=</span> np.zeros((N, N))</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> q <span class="kw">in</span> lire(<span class="st">"algerie/contiguite_48.csv"</span>): i, j <span class="op">=</span> code.index(q[<span class="st">"code_i"</span>]), code.index(q[<span class="st">"code_j"</span>])<span class="op">;</span> C[i, j] <span class="op">=</span> C[j, i] <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>W <span class="op">=</span> C <span class="op">/</span> C.<span class="bu">sum</span>(<span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)<span class="op">;</span> I <span class="op">=</span> np.eye(N)<span class="op">;</span> LC <span class="op">=</span> np.log(<span class="dv">1</span> <span class="op">-</span> np.outer(GR, np.linalg.eigvals(W).real)).<span class="bu">sum</span>(<span class="dv">1</span>) <span class="op">-</span> np.log(<span class="dv">1</span> <span class="op">-</span> GR)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>PM <span class="op">=</span> {(q[<span class="st">"periode"</span>], q[<span class="st">"code"</span>]): <span class="bu">float</span>(q[<span class="st">"pme"</span>]) <span class="cf">for</span> q <span class="kw">in</span> lire(<span class="st">"pme/pme_48.csv"</span>)}<span class="op">;</span> J <span class="op">=</span> {(q[<span class="st">"periode"</span>], q[<span class="st">"code"</span>]): <span class="bu">float</span>(q[<span class="st">"projets"</span>]) <span class="cf">for</span> q <span class="kw">in</span> lire(<span class="st">"pme/ansej_48.csv"</span>)}<span class="op">;</span> DA <span class="op">=</span> <span class="bu">sorted</span>({k[<span class="dv">0</span>] <span class="cf">for</span> k <span class="kw">in</span> J})<span class="op">;</span> E <span class="op">=</span> np.zeros((<span class="dv">12</span>, N))</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> q <span class="kw">in</span> lire(<span class="st">"eau/credits_48.csv"</span>): E[<span class="bu">int</span>(q[<span class="st">"annee"</span>]) <span class="op">-</span> <span class="dv">2006</span>, code.index(q[<span class="st">"code"</span>])] <span class="op">+=</span> <span class="bu">float</span>(q[<span class="st">"consommation_kda"</span>])</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>par <span class="op">=</span> <span class="kw">lambda</span> d, P: np.log(<span class="dv">1000</span> <span class="op">*</span> np.array([[d[a, k] <span class="cf">for</span> k <span class="kw">in</span> code] <span class="cf">for</span> a <span class="kw">in</span> P]) <span class="op">/</span> pop)<span class="op">;</span> PME <span class="op">=</span> par(PM, [<span class="ss">f"</span><span class="sc">{</span>a<span class="sc">}</span><span class="ss">-12"</span> <span class="cf">for</span> a <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2003</span>, <span class="dv">2023</span>)])<span class="op">;</span> EAU <span class="op">=</span> np.log(<span class="dv">1000</span> <span class="op">*</span> E <span class="op">/</span> pop)<span class="op">;</span> pm <span class="op">=</span> <span class="kw">lambda</span> s: PME[<span class="dv">3</span> <span class="op">+</span> s:<span class="dv">15</span> <span class="op">+</span> s]          <span class="co"># PME des années 2006 à 2017, décalées de s ans</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ajuste(Y, XS, echo<span class="op">=</span><span class="va">True</span>, commun<span class="op">=</span><span class="va">False</span>):</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Effets fixes de wilaya et de date, vraisemblance corrigée (chapitre 4). commun = True impose theta = -rho beta (erreurs spatiales)."""</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    T <span class="op">=</span> <span class="bu">len</span>(Y)<span class="op">;</span> d <span class="op">=</span> (N <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> (T <span class="op">-</span> <span class="dv">1</span>)<span class="op">;</span> y, v <span class="op">=</span> tare(Y).ravel(), tare(Y <span class="op">@</span> W.T).ravel()<span class="op">;</span> Z <span class="op">=</span> np.column_stack([tare(x).ravel() <span class="cf">for</span> x <span class="kw">in</span> XS])</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> commun: V <span class="op">=</span> np.column_stack([tare(x <span class="op">@</span> W.T).ravel() <span class="cf">for</span> x <span class="kw">in</span> XS])<span class="op">;</span> S <span class="op">=</span> np.array([np.linalg.lstsq(Z <span class="op">-</span> r <span class="op">*</span> V, y <span class="op">-</span> r <span class="op">*</span> v, rcond<span class="op">=</span><span class="va">None</span>)[<span class="dv">1</span>][<span class="dv">0</span>] <span class="cf">for</span> r <span class="kw">in</span> GR])<span class="op">;</span> l <span class="op">=</span> (T <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> LC <span class="op">-</span> d <span class="op">/</span> <span class="dv">2</span> <span class="op">*</span> np.log(S)<span class="op">;</span> <span class="cf">return</span> <span class="bu">dict</span>(l<span class="op">=</span><span class="bu">float</span>(l.<span class="bu">max</span>()), r<span class="op">=</span><span class="bu">float</span>(GR[l.argmax()]))</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    G, L <span class="op">=</span> (GR, LC) <span class="cf">if</span> echo <span class="cf">else</span> (np.zeros(<span class="dv">1</span>), np.zeros(<span class="dv">1</span>))<span class="op">;</span> A <span class="op">=</span> np.linalg.pinv(Z)<span class="op">;</span> b0, b1 <span class="op">=</span> A <span class="op">@</span> y, A <span class="op">@</span> v<span class="op">;</span> u, w <span class="op">=</span> y <span class="op">-</span> Z <span class="op">@</span> b0, v <span class="op">-</span> Z <span class="op">@</span> b1<span class="op">;</span> l <span class="op">=</span> (T <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> L <span class="op">-</span> d <span class="op">/</span> <span class="dv">2</span> <span class="op">*</span> np.log(u <span class="op">@</span> u <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> G <span class="op">*</span> (u <span class="op">@</span> w) <span class="op">+</span> G <span class="op">**</span> <span class="dv">2</span> <span class="op">*</span> (w <span class="op">@</span> w))<span class="op">;</span> k <span class="op">=</span> l.argmax()<span class="op">;</span> ok <span class="op">=</span> G[<span class="dv">2</span> <span class="op">*</span> (l[k] <span class="op">-</span> l) <span class="op">&lt;</span> <span class="fl">3.8415</span>]<span class="op">;</span> e <span class="op">=</span> u <span class="op">-</span> G[k] <span class="op">*</span> w<span class="op">;</span> Q <span class="op">=</span> inv(Z.T <span class="op">@</span> Z)<span class="op">;</span> s <span class="op">=</span> (Z <span class="op">*</span> e[:, <span class="va">None</span>]).reshape(T, N, <span class="op">-</span><span class="dv">1</span>).<span class="bu">sum</span>(<span class="dv">0</span>)<span class="op">;</span> V <span class="op">=</span> Q <span class="op">@</span> (s.T <span class="op">@</span> s) <span class="op">@</span> Q <span class="op">*</span> N <span class="op">/</span> (N <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">dict</span>(l<span class="op">=</span><span class="bu">float</span>(l[k]), r<span class="op">=</span><span class="bu">float</span>(G[k]), a<span class="op">=</span><span class="bu">float</span>(ok[<span class="dv">0</span>]), c<span class="op">=</span><span class="bu">float</span>(ok[<span class="op">-</span><span class="dv">1</span>]), b<span class="op">=</span>b0 <span class="op">-</span> G[k] <span class="op">*</span> b1, V<span class="op">=</span>V, se<span class="op">=</span>np.sqrt(np.diag(V)))</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">2. Deux études, trois modèles : effets de wilaya et de date"</span>)<span class="op">;</span> ETU <span class="op">=</span> {<span class="st">"eau"</span>: (pm(<span class="dv">0</span>), EAU), <span class="st">"ansej"</span>: (par(PM, DA), par(J, DA))}<span class="op">;</span> MOD, LR <span class="op">=</span> {}, {}</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n, (y, x) <span class="kw">in</span> ETU.items():</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    wx <span class="op">=</span> x <span class="op">@</span> W.T<span class="op">;</span> m <span class="op">=</span> MOD[n] <span class="op">=</span> <span class="bu">dict</span>(SAR<span class="op">=</span>ajuste(y, [x]), SLX<span class="op">=</span>ajuste(y, [x, wx], <span class="va">False</span>), SDM<span class="op">=</span>ajuste(y, [x, wx]), SEM<span class="op">=</span>ajuste(y, [x], commun<span class="op">=</span><span class="va">True</span>))<span class="op">;</span> LR[n] <span class="op">=</span> {k: <span class="dv">2</span> <span class="op">*</span> (m[<span class="st">"SDM"</span>][<span class="st">"l"</span>] <span class="op">-</span> m[k][<span class="st">"l"</span>]) <span class="cf">for</span> k <span class="kw">in</span> (<span class="st">"SAR"</span>, <span class="st">"SLX"</span>, <span class="st">"SEM"</span>)}</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> (<span class="st">"SAR"</span>, <span class="st">"SLX"</span>, <span class="st">"SDM"</span>): q <span class="op">=</span> m[k]<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"   </span><span class="sc">{</span>n<span class="sc">:&lt;6}{</span>k<span class="sc">}</span><span class="ss"> rho </span><span class="sc">{</span>q[<span class="st">'r'</span>]<span class="sc">:.2f}</span><span class="ss"> (de </span><span class="sc">{</span>q[<span class="st">'a'</span>]<span class="sc">:.2f}</span><span class="ss"> à </span><span class="sc">{</span>q[<span class="st">'c'</span>]<span class="sc">:.2f}</span><span class="ss">) ; moi </span><span class="sc">{</span>q[<span class="st">'b'</span>][<span class="dv">0</span>]<span class="sc">:.3f}</span><span class="ss"> (</span><span class="sc">{</span>q[<span class="st">'se'</span>][<span class="dv">0</span>]<span class="sc">:.3f}</span><span class="ss">)"</span> <span class="op">+</span> (<span class="ss">f" ; voisines </span><span class="sc">{</span>q[<span class="st">'b'</span>][<span class="dv">1</span>]<span class="sc">:.3f}</span><span class="ss"> (</span><span class="sc">{</span>q[<span class="st">'se'</span>][<span class="dv">1</span>]<span class="sc">:.3f}</span><span class="ss">), t = </span><span class="sc">{</span>q[<span class="st">'b'</span>][<span class="dv">1</span>]<span class="op">/</span>q[<span class="st">'se'</span>][<span class="dv">1</span>]<span class="sc">:.1f}</span><span class="ss">"</span> <span class="cf">if</span> <span class="bu">len</span>(q[<span class="st">"b"</span>]) <span class="op">&gt;</span> <span class="dv">1</span> <span class="cf">else</span> <span class="st">""</span>))</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"   </span><span class="sc">{</span>n<span class="sc">:&lt;6}</span><span class="ss">fermer un canal, LR : theta = 0 </span><span class="sc">{</span>LR[n][<span class="st">'SAR'</span>]<span class="sc">:.1f}</span><span class="ss"> ; rho = 0 </span><span class="sc">{</span>LR[n][<span class="st">'SLX'</span>]<span class="sc">:.1f}</span><span class="ss"> ; theta = -rho beta </span><span class="sc">{</span>LR[n][<span class="st">'SEM'</span>]<span class="sc">:.1f}</span><span class="ss">"</span>)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">3. Les effets de l'eau : 10 </span><span class="sc">% d</span><span class="st">e crédits en plus, en </span><span class="sc">% d</span><span class="st">e PME"</span>)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> effets(r, b, t<span class="op">=</span><span class="fl">0.</span>): S <span class="op">=</span> inv(I <span class="op">-</span> r <span class="op">*</span> W) <span class="op">@</span> (b <span class="op">*</span> I <span class="op">+</span> t <span class="op">*</span> W)<span class="op">;</span> d <span class="op">=</span> np.trace(S) <span class="op">/</span> N<span class="op">;</span> <span class="cf">return</span> np.array([d, S.<span class="bu">sum</span>() <span class="op">/</span> N <span class="op">-</span> d, S.<span class="bu">sum</span>() <span class="op">/</span> N])</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>EFF <span class="op">=</span> {}</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> (<span class="st">"SAR"</span>, <span class="st">"SDM"</span>):</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    q <span class="op">=</span> MOD[<span class="st">"eau"</span>][k]<span class="op">;</span> sr <span class="op">=</span> (q[<span class="st">"c"</span>] <span class="op">-</span> q[<span class="st">"a"</span>]) <span class="op">/</span> <span class="fl">3.92</span><span class="op">;</span> tir <span class="op">=</span> np.array([effets(<span class="bu">min</span>(<span class="bu">max</span>(r, <span class="op">-</span><span class="fl">.9</span>), <span class="fl">.95</span>), <span class="op">*</span>b) <span class="cf">for</span> r, b <span class="kw">in</span> <span class="bu">zip</span>(q[<span class="st">"r"</span>] <span class="op">+</span> sr <span class="op">*</span> h.normal(size<span class="op">=</span><span class="dv">2000</span>), h.multivariate_normal(q[<span class="st">"b"</span>], q[<span class="st">"V"</span>], <span class="dv">2000</span>))])<span class="op">;</span> EFF[k] <span class="op">=</span> <span class="dv">10</span> <span class="op">*</span> np.vstack([effets(q[<span class="st">"r"</span>], <span class="op">*</span>q[<span class="st">"b"</span>]), np.quantile(tir, [<span class="fl">.025</span>, <span class="fl">.975</span>], axis<span class="op">=</span><span class="dv">0</span>)])<span class="op">;</span> e <span class="op">=</span> EFF[k]<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"   </span><span class="sc">{</span>k<span class="sc">}</span><span class="ss"> : "</span> <span class="op">+</span> <span class="st">" ; "</span>.join(<span class="ss">f"</span><span class="sc">{</span>n<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>e[<span class="dv">0</span>, i]<span class="sc">:.2f}</span><span class="ss"> (de </span><span class="sc">{</span>e[<span class="dv">1</span>, i]<span class="sc">:.2f}</span><span class="ss"> à </span><span class="sc">{</span>e[<span class="dv">2</span>, i]<span class="sc">:.2f}</span><span class="ss">)"</span> <span class="cf">for</span> i, n <span class="kw">in</span> <span class="bu">enumerate</span>((<span class="st">"direct"</span>, <span class="st">"indirect"</span>, <span class="st">"total"</span>))))</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">4. L'horloge : les crédits d'eau des voisines, et les PME d'avant ou d'après (sans écho)"</span>)</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>HOR <span class="op">=</span> {s: ajuste(pm(s), [EAU, EAU <span class="op">@</span> W.T], <span class="va">False</span>) <span class="cf">for</span> s <span class="kw">in</span> <span class="bu">range</span>(<span class="op">-</span><span class="dv">3</span>, <span class="dv">4</span>)}</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s, q <span class="kw">in</span> HOR.items(): <span class="bu">print</span>(<span class="ss">f"   PME </span><span class="sc">{</span><span class="st">'la même année'</span> <span class="cf">if</span> s <span class="op">==</span> <span class="dv">0</span> <span class="cf">else</span> <span class="ss">f'</span><span class="sc">{</span><span class="bu">abs</span>(s)<span class="sc">}</span><span class="ss"> an(s) '</span> <span class="op">+</span> (<span class="st">'AVANT'</span> <span class="cf">if</span> s <span class="op">&lt;</span> <span class="dv">0</span> <span class="cf">else</span> <span class="st">'après'</span>)<span class="sc">}</span><span class="ss"> : voisines </span><span class="sc">{</span>q[<span class="st">'b'</span>][<span class="dv">1</span>]<span class="sc">:.3f}</span><span class="ss"> (</span><span class="sc">{</span>q[<span class="st">'se'</span>][<span class="dv">1</span>]<span class="sc">:.3f}</span><span class="ss">), t = </span><span class="sc">{</span>q[<span class="st">'b'</span>][<span class="dv">1</span>]<span class="op">/</span>q[<span class="st">'se'</span>][<span class="dv">1</span>]<span class="sc">:.1f}</span><span class="ss">"</span>)</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">5. Le mélange : on donne à chaque wilaya l'histoire des crédits d'une autre"</span>)<span class="op">;</span> K <span class="op">=</span> <span class="dv">4000</span><span class="op">;</span> b0 <span class="op">=</span> HOR[<span class="dv">0</span>][<span class="st">"b"</span>][<span class="dv">1</span>]<span class="op">;</span> ty <span class="op">=</span> tare(pm(<span class="dv">0</span>)).ravel()</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> vite(X):</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Même calcul que ajuste(..., echo=False), en plus rapide."""</span></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>    Z <span class="op">=</span> np.column_stack([tare(X).ravel(), tare(X <span class="op">@</span> W.T).ravel()])<span class="op">;</span> Q <span class="op">=</span> inv(Z.T <span class="op">@</span> Z)<span class="op">;</span> b <span class="op">=</span> Q <span class="op">@</span> (Z.T <span class="op">@</span> ty)<span class="op">;</span> s <span class="op">=</span> (Z <span class="op">*</span> (ty <span class="op">-</span> Z <span class="op">@</span> b)[:, <span class="va">None</span>]).reshape(<span class="dv">12</span>, N, <span class="dv">2</span>).<span class="bu">sum</span>(<span class="dv">0</span>)<span class="op">;</span> <span class="cf">return</span> b[<span class="dv">1</span>], b[<span class="dv">1</span>] <span class="op">/</span> math.sqrt((Q <span class="op">@</span> (s.T <span class="op">@</span> s) <span class="op">@</span> Q)[<span class="dv">1</span>, <span class="dv">1</span>] <span class="op">*</span> N <span class="op">/</span> (N <span class="op">-</span> <span class="dv">1</span>))</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>MEL <span class="op">=</span> np.array([vite(EAU[:, h.permutation(N)]) <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(K)])<span class="op">;</span> PV <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> (np.<span class="bu">abs</span>(MEL[:, <span class="dv">0</span>]) <span class="op">&gt;=</span> <span class="bu">abs</span>(b0)).mean()<span class="op">;</span> FAU <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> (np.<span class="bu">abs</span>(MEL[:, <span class="dv">1</span>]) <span class="op">&gt;</span> <span class="fl">2.01</span>).mean()<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"   </span><span class="sc">{</span>K<span class="sc">}</span><span class="ss"> cartes mélangées : un coefficient aussi grand dans </span><span class="sc">{</span>PV<span class="sc">:.1f}</span><span class="ss"> % ; une étoile (|t| &gt; 2,01) dans </span><span class="sc">{</span>FAU<span class="sc">:.0f}</span><span class="ss"> % ; dispersion </span><span class="sc">{</span>MEL[:, <span class="dv">0</span>]<span class="sc">.</span>std()<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">6. Chaque wilaya a sa pente dans le temps"</span>)<span class="op">;</span> Tm <span class="op">=</span> np.arange(<span class="dv">12</span>) <span class="op">-</span> <span class="fl">5.5</span></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sans(z, k):</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> tare(z)</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> k <span class="op">==</span> <span class="st">"zones"</span>:</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> u <span class="kw">in</span> np.unique(zone): z[:, zone <span class="op">==</span> u] <span class="op">-=</span> z[:, zone <span class="op">==</span> u].mean(<span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> k <span class="op">==</span> <span class="st">"tendances"</span>: z <span class="op">=</span> z <span class="op">-</span> np.outer(Tm, Tm <span class="op">@</span> z <span class="op">/</span> (Tm <span class="op">@</span> Tm))</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> z</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> reg(k, s<span class="op">=</span><span class="dv">0</span>):</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>    y, x, v <span class="op">=</span> (sans(z, k) <span class="cf">for</span> z <span class="kw">in</span> (pm(s), EAU, EAU <span class="op">@</span> W.T))</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> k <span class="op">==</span> <span class="st">"différences"</span>: y, x, v <span class="op">=</span> (c1 <span class="op">-</span> c1.mean(<span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>) <span class="cf">for</span> c1 <span class="kw">in</span> (np.diff(z, axis<span class="op">=</span><span class="dv">0</span>) <span class="cf">for</span> z <span class="kw">in</span> (pm(s), EAU, EAU <span class="op">@</span> W.T)))</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>    Z <span class="op">=</span> np.column_stack([x.ravel(), v.ravel()])<span class="op">;</span> Q <span class="op">=</span> inv(Z.T <span class="op">@</span> Z)<span class="op">;</span> b <span class="op">=</span> Q <span class="op">@</span> Z.T <span class="op">@</span> y.ravel()<span class="op">;</span> g <span class="op">=</span> (Z <span class="op">*</span> (y.ravel() <span class="op">-</span> Z <span class="op">@</span> b)[:, <span class="va">None</span>]).reshape(<span class="bu">len</span>(y), N, <span class="dv">2</span>).<span class="bu">sum</span>(<span class="dv">0</span>)<span class="op">;</span> <span class="cf">return</span> b, np.sqrt(np.diag(Q <span class="op">@</span> g.T <span class="op">@</span> g <span class="op">@</span> Q) <span class="op">*</span> N <span class="op">/</span> (N <span class="op">-</span> <span class="dv">1</span>))</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>ROB <span class="op">=</span> {k: reg(k) <span class="cf">for</span> k <span class="kw">in</span> (<span class="st">"base"</span>, <span class="st">"zones"</span>, <span class="st">"tendances"</span>, <span class="st">"différences"</span>)}</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k, (b, s) <span class="kw">in</span> ROB.items(): <span class="bu">print</span>(<span class="ss">f"   </span><span class="sc">{</span>k<span class="sc">:&lt;12}</span><span class="ss"> moi </span><span class="sc">{</span>b[<span class="dv">0</span>]<span class="sc">:.3f}</span><span class="ss"> (</span><span class="sc">{</span>s[<span class="dv">0</span>]<span class="sc">:.3f}</span><span class="ss">) ; voisines </span><span class="sc">{</span>b[<span class="dv">1</span>]<span class="sc">:.3f}</span><span class="ss"> (</span><span class="sc">{</span>s[<span class="dv">1</span>]<span class="sc">:.3f}</span><span class="ss">), t = </span><span class="sc">{</span>b[<span class="dv">1</span>]<span class="op">/</span>s[<span class="dv">1</span>]<span class="sc">:.1f}</span><span class="ss">"</span>)</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>HP <span class="op">=</span> {s: reg(<span class="st">"tendances"</span>, s) <span class="cf">for</span> s <span class="kw">in</span> <span class="bu">range</span>(<span class="op">-</span><span class="dv">3</span>, <span class="dv">4</span>)}<span class="op">;</span> <span class="bu">print</span>(<span class="st">"   l'horloge, avec une pente par wilaya : "</span> <span class="op">+</span> <span class="st">" ; "</span>.join(<span class="ss">f"</span><span class="sc">{</span>s<span class="sc">:+d}</span><span class="ss"> an(s) </span><span class="sc">{</span>b[<span class="dv">1</span>]<span class="sc">:.3f}</span><span class="ss"> (t = </span><span class="sc">{</span>b[<span class="dv">1</span>]<span class="op">/</span>e[<span class="dv">1</span>]<span class="sc">:.1f}</span><span class="ss">)"</span> <span class="cf">for</span> s, (b, e) <span class="kw">in</span> HP.items()))</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mele(s, R<span class="op">=</span><span class="dv">4000</span>):</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Avec une pente par wilaya : part des cartes mélangées qui donnent un coefficient aussi grand."""</span></span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>    y, n <span class="op">=</span> sans(pm(s), <span class="st">"tendances"</span>).ravel(), <span class="dv">0</span></span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(R): X <span class="op">=</span> EAU[:, h.permutation(N)]<span class="op">;</span> Z <span class="op">=</span> np.column_stack([sans(z, <span class="st">"tendances"</span>).ravel() <span class="cf">for</span> z <span class="kw">in</span> (X, X <span class="op">@</span> W.T)])<span class="op">;</span> n <span class="op">+=</span> <span class="bu">abs</span>(np.linalg.solve(Z.T <span class="op">@</span> Z, Z.T <span class="op">@</span> y)[<span class="dv">1</span>]) <span class="op">&gt;=</span> <span class="bu">abs</span>(HP[s][<span class="dv">0</span>][<span class="dv">1</span>])</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">100</span> <span class="op">*</span> n <span class="op">/</span> R</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>PP <span class="op">=</span> mele(<span class="dv">1</span>)<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"   un an après, avec une pente par wilaya : le mélange fait aussi bien dans </span><span class="sc">{</span>PP<span class="sc">:.0f}</span><span class="ss"> % des cas"</span>)</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>DEM <span class="op">=</span> {n: c(z[<span class="dv">6</span>:].mean(<span class="dv">0</span>) <span class="op">-</span> z[:<span class="dv">6</span>].mean(<span class="dv">0</span>)) <span class="cf">for</span> n, z <span class="kw">in</span> ((<span class="st">"moi"</span>, EAU), (<span class="st">"voisines"</span>, EAU <span class="op">@</span> W.T), (<span class="st">"PME"</span>, pm(<span class="dv">0</span>)))}<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"   de 2006-2011 à 2012-2017 : corrélation des PME avec les crédits des voisines </span><span class="sc">{</span>np<span class="sc">.</span>corrcoef(DEM[<span class="st">'voisines'</span>], DEM[<span class="st">'PME'</span>])[<span class="dv">0</span>, <span class="dv">1</span>]<span class="sc">:.2f}</span><span class="ss">, avec ses propres crédits </span><span class="sc">{</span>np<span class="sc">.</span>corrcoef(DEM[<span class="st">'moi'</span>], DEM[<span class="st">'PME'</span>])[<span class="dv">0</span>, <span class="dv">1</span>]<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>sx, sv <span class="op">=</span> tare(EAU).std(), tare(EAU <span class="op">@</span> W.T).std()<span class="op">;</span> <span class="bu">print</span>(<span class="ss">f"   écart-type du reste : mes crédits </span><span class="sc">{</span>sx<span class="sc">:.2f}</span><span class="ss">, ceux des voisines </span><span class="sc">{</span>sv<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Sortie :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>1. Quatre jardins en ligne A - B - C - D : ce qui change d'un jour à l'autre (exemple inventé)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>   eau versée [4. 0. 2. 0.], eau des voisins [0. 3. 0. 2.], herbe [9. 4. 5. 3.] ; pente si l'on oublie les voisins 1.32 = 2 + 1 x (-0.68)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>2. Deux études, trois modèles : effets de wilaya et de date</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>   eau   SAR rho 0.28 (de 0.16 à 0.39) ; moi -0.002 (0.012)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>   eau   SLX rho 0.00 (de 0.00 à 0.00) ; moi 0.005 (0.011) ; voisines 0.069 (0.024), t = 2.8</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>   eau   SDM rho 0.25 (de 0.13 à 0.37) ; moi 0.002 (0.011) ; voisines 0.061 (0.024), t = 2.5</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>   eau   fermer un canal, LR : theta = 0 15.3 ; rho = 0 17.2 ; theta = -rho beta 14.8</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>   ansej SAR rho 0.22 (de 0.09 à 0.35) ; moi -0.075 (0.058)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>   ansej SLX rho 0.00 (de 0.00 à 0.00) ; moi -0.070 (0.062) ; voisines -0.078 (0.088), t = -0.9</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>   ansej SDM rho 0.21 (de 0.08 à 0.34) ; moi -0.064 (0.061) ; voisines -0.069 (0.088), t = -0.8</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>   ansej fermer un canal, LR : theta = 0 3.8 ; rho = 0 10.3 ; theta = -rho beta 5.8</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>3. Les effets de l'eau : 10 % de crédits en plus, en % de PME</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>   SAR : direct -0.02 (de -0.27 à 0.21) ; indirect -0.01 (de -0.10 à 0.08) ; total -0.03 (de -0.37 à 0.28)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>   SDM : direct 0.06 (de -0.16 à 0.26) ; indirect 0.79 (de 0.21 à 1.40) ; total 0.85 (de 0.23 à 1.51)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>4. L'horloge : les crédits d'eau des voisines, et les PME d'avant ou d'après (sans écho)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>   PME 3 an(s) AVANT : voisines 0.081 (0.024), t = 3.4</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>   PME 2 an(s) AVANT : voisines 0.084 (0.026), t = 3.2</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>   PME 1 an(s) AVANT : voisines 0.075 (0.025), t = 3.0</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>   PME la même année : voisines 0.069 (0.024), t = 2.8</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>   PME 1 an(s) après : voisines 0.072 (0.026), t = 2.8</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>   PME 2 an(s) après : voisines 0.067 (0.029), t = 2.3</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>   PME 3 an(s) après : voisines 0.057 (0.029), t = 1.9</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>5. Le mélange : on donne à chaque wilaya l'histoire des crédits d'une autre</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>   4000 cartes mélangées : un coefficient aussi grand dans 5.3 % ; une étoile (|t| &gt; 2,01) dans 14 % ; dispersion 0.036</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>6. Chaque wilaya a sa pente dans le temps</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>   base         moi 0.005 (0.011) ; voisines 0.069 (0.024), t = 2.8</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>   zones        moi 0.007 (0.011) ; voisines 0.070 (0.026), t = 2.7</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>   tendances    moi 0.007 (0.005) ; voisines 0.016 (0.015), t = 1.1</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>   différences  moi -0.001 (0.002) ; voisines -0.001 (0.009), t = -0.1</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>   l'horloge, avec une pente par wilaya : -3 an(s) 0.005 (t = 0.4) ; -2 an(s) 0.017 (t = 1.2) ; -1 an(s) 0.015 (t = 1.1) ; +0 an(s) 0.016 (t = 1.1) ; +1 an(s) 0.030 (t = 2.2) ; +2 an(s) 0.028 (t = 1.9) ; +3 an(s) 0.022 (t = 1.3)</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>   un an après, avec une pente par wilaya : le mélange fait aussi bien dans 13 % des cas</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>   de 2006-2011 à 2012-2017 : corrélation des PME avec les crédits des voisines 0.26, avec ses propres crédits -0.04</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>   écart-type du reste : mes crédits 0.44, ceux des voisines 0.20</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ECO7, chapitre 5 : Durbin spatial en panel. Vraisemblance corrigee par changement de repere, horloge et tendances avec lm.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Depuis la racine du depot :  Rscript volumes/ECO7/code/05.R</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>lire <span class="ot">&lt;-</span> <span class="cf">function</span>(f) <span class="fu">read.csv</span>(<span class="fu">file.path</span>(<span class="st">"donnees"</span>, f), <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">code =</span> <span class="st">"character"</span>))</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fu">lire</span>(<span class="st">"algerie/wilayas_2008.csv"</span>); n <span class="ot">&lt;-</span> <span class="dv">48</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"donnees/algerie/contiguite_48.csv"</span>, <span class="at">colClasses =</span> <span class="fu">c</span>(<span class="at">code_i =</span> <span class="st">"character"</span>, <span class="at">code_j =</span> <span class="st">"character"</span>))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>C <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, n, n); ij <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">match</span>(f<span class="sc">$</span>code_i, w<span class="sc">$</span>code), <span class="fu">match</span>(f<span class="sc">$</span>code_j, w<span class="sc">$</span>code)); C[ij] <span class="ot">&lt;-</span> <span class="dv">1</span>; C[ij[, <span class="dv">2</span><span class="sc">:</span><span class="dv">1</span>]] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>W <span class="ot">&lt;-</span> C <span class="sc">/</span> <span class="fu">rowSums</span>(C)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="cf">function</span>(q, k, per) { q <span class="ot">&lt;-</span> q[q<span class="sc">$</span>periode <span class="sc">%in%</span> per, ]; m <span class="ot">&lt;-</span> <span class="fu">tapply</span>(q[[k]], <span class="fu">list</span>(q<span class="sc">$</span>periode, <span class="fu">factor</span>(q<span class="sc">$</span>code, <span class="at">levels =</span> w<span class="sc">$</span>code)), sum); <span class="fu">log</span>(<span class="dv">1000</span> <span class="sc">*</span> <span class="fu">sweep</span>(m, <span class="dv">2</span>, w<span class="sc">$</span>population, <span class="st">"/"</span>)) }</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">lire</span>(<span class="st">"pme/pme_48.csv"</span>); a <span class="ot">&lt;-</span> <span class="fu">lire</span>(<span class="st">"pme/ansej_48.csv"</span>); e <span class="ot">&lt;-</span> <span class="fu">lire</span>(<span class="st">"eau/credits_48.csv"</span>); e<span class="sc">$</span>periode <span class="ot">&lt;-</span> e<span class="sc">$</span>annee; D <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(a<span class="sc">$</span>periode))</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>PME <span class="ot">&lt;-</span> <span class="fu">tab</span>(p, <span class="st">"pme"</span>, <span class="fu">paste0</span>(<span class="dv">2003</span><span class="sc">:</span><span class="dv">2022</span>, <span class="st">"-12"</span>)); EAU <span class="ot">&lt;-</span> <span class="fu">tab</span>(e, <span class="st">"consommation_kda"</span>, <span class="dv">2006</span><span class="sc">:</span><span class="dv">2017</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>base <span class="ot">&lt;-</span> <span class="cf">function</span>(m) <span class="fu">qr.Q</span>(<span class="fu">qr</span>(<span class="fu">cbind</span>(<span class="dv">1</span>, <span class="fu">diag</span>(m)[, <span class="sc">-</span><span class="dv">1</span>])))[, <span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>sdm <span class="ot">&lt;-</span> <span class="cf">function</span>(Y, X) {                                                          <span class="co"># dates en lignes, wilayas en colonnes</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  Fn <span class="ot">&lt;-</span> <span class="fu">base</span>(n); Ft <span class="ot">&lt;-</span> <span class="fu">base</span>(<span class="fu">nrow</span>(Y)); Wt <span class="ot">&lt;-</span> <span class="fu">t</span>(Fn) <span class="sc">%*%</span> W <span class="sc">%*%</span> Fn; r <span class="ot">&lt;-</span> <span class="cf">function</span>(z) <span class="fu">t</span>(Ft) <span class="sc">%*%</span> z <span class="sc">%*%</span> Fn; y <span class="ot">&lt;-</span> <span class="fu">r</span>(Y); v <span class="ot">&lt;-</span> y <span class="sc">%*%</span> <span class="fu">t</span>(Wt); Z <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">c</span>(<span class="fu">r</span>(X)), <span class="fu">c</span>(<span class="fu">r</span>(X <span class="sc">%*%</span> <span class="fu">t</span>(W))))</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  l <span class="ot">&lt;-</span> <span class="cf">function</span>(z, rho) <span class="fu">nrow</span>(y) <span class="sc">*</span> <span class="fu">as.numeric</span>(<span class="fu">determinant</span>(<span class="fu">diag</span>(n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">-</span> rho <span class="sc">*</span> Wt)<span class="sc">$</span>modulus) <span class="sc">-</span> <span class="fu">length</span>(y) <span class="sc">/</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">log</span>(<span class="fu">sum</span>(<span class="fu">lm.fit</span>(z, <span class="fu">c</span>(y <span class="sc">-</span> rho <span class="sc">*</span> v))<span class="sc">$</span>residuals<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  o <span class="ot">&lt;-</span> <span class="cf">function</span>(z) <span class="fu">optimize</span>(<span class="cf">function</span>(q) <span class="fu">l</span>(z, q), <span class="fu">c</span>(<span class="sc">-</span>.<span class="dv">9</span>, .<span class="dv">95</span>), <span class="at">maximum =</span> <span class="cn">TRUE</span>, <span class="at">tol =</span> <span class="fl">1e-8</span>); s <span class="ot">&lt;-</span> <span class="fu">o</span>(Z); <span class="fu">c</span>(s<span class="sc">$</span>maximum, <span class="fu">lm.fit</span>(Z, <span class="fu">c</span>(y <span class="sc">-</span> s<span class="sc">$</span>maximum <span class="sc">*</span> v))<span class="sc">$</span>coefficients, <span class="dv">2</span> <span class="sc">*</span> (s<span class="sc">$</span>objective <span class="sc">-</span> <span class="fu">o</span>(Z[, <span class="dv">1</span>, <span class="at">drop =</span> <span class="cn">FALSE</span>])<span class="sc">$</span>objective), <span class="dv">2</span> <span class="sc">*</span> (s<span class="sc">$</span>objective <span class="sc">-</span> <span class="fu">l</span>(Z, <span class="dv">0</span>)))</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"1. SDM a effets fixes : rho, moi, voisines, LR(theta = 0), LR(rho = 0)</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"   eau  "</span>, <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, <span class="fu">sdm</span>(PME[<span class="dv">4</span><span class="sc">:</span><span class="dv">15</span>, ], EAU)), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>); <span class="fu">cat</span>(<span class="st">"   ansej"</span>, <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, <span class="fu">sdm</span>(<span class="fu">tab</span>(p, <span class="st">"pme"</span>, D), <span class="fu">tab</span>(a, <span class="st">"projets"</span>, D))), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"2. L'horloge et les tendances, sans echo : coefficient des voisines et ecart-type par wilaya</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span>n, <span class="dv">12</span>)), <span class="at">an =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>, <span class="at">each =</span> n), <span class="at">x =</span> <span class="fu">c</span>(<span class="fu">t</span>(EAU)), <span class="at">v =</span> <span class="fu">c</span>(<span class="fu">t</span>(EAU <span class="sc">%*%</span> <span class="fu">t</span>(W)))); d<span class="sc">$</span>date <span class="ot">&lt;-</span> <span class="fu">factor</span>(d<span class="sc">$</span>an)</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> <span class="cf">function</span>(m, s) { d<span class="sc">$</span>y <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">t</span>(PME[(<span class="dv">4</span><span class="sc">:</span><span class="dv">15</span>) <span class="sc">+</span> s, ])); r <span class="ot">&lt;-</span> <span class="fu">lm</span>(m, d); z <span class="ot">&lt;-</span> <span class="fu">resid</span>(<span class="fu">lm</span>(<span class="fu">update</span>(m, v <span class="sc">~</span> . <span class="sc">-</span> v), d)); <span class="fu">c</span>(<span class="fu">coef</span>(r)[<span class="st">"v"</span>], <span class="fu">sqrt</span>(n <span class="sc">/</span> (n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">sum</span>(<span class="fu">tapply</span>(z <span class="sc">*</span> <span class="fu">resid</span>(r), d<span class="sc">$</span>id, sum)<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">/</span> <span class="fu">sum</span>(z<span class="sc">^</span><span class="dv">2</span>)) }</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (s <span class="cf">in</span> <span class="sc">-</span><span class="dv">3</span><span class="sc">:</span><span class="dv">3</span>) <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"   PME decalees de %2d an(s) : %.3f (%.3f)</span><span class="sc">\n</span><span class="st">"</span>, s, <span class="fu">est</span>(y <span class="sc">~</span> x <span class="sc">+</span> v <span class="sc">+</span> id <span class="sc">+</span> date, s)[<span class="dv">1</span>], <span class="fu">est</span>(y <span class="sc">~</span> x <span class="sc">+</span> v <span class="sc">+</span> id <span class="sc">+</span> date, s)[<span class="dv">2</span>]))</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (s <span class="cf">in</span> <span class="sc">-</span><span class="dv">3</span><span class="sc">:</span><span class="dv">3</span>) { q <span class="ot">&lt;-</span> <span class="fu">est</span>(y <span class="sc">~</span> x <span class="sc">+</span> v <span class="sc">+</span> id <span class="sc">+</span> date <span class="sc">+</span> id<span class="sc">:</span>an, s); <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"   avec une tendance par wilaya, PME decalees de %2d an(s) : %.3f (%.3f)</span><span class="sc">\n</span><span class="st">"</span>, s, q[<span class="dv">1</span>], q[<span class="dv">2</span>])) }</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Sortie :</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>1. SDM a effets fixes : rho, moi, voisines, LR(theta = 0), LR(rho = 0)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>   eau   0.253 0.002 0.061 15.271 17.206 </span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>   ansej 0.215 -0.064 -0.069 3.820 10.335 </span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>2. L'horloge et les tendances, sans echo : coefficient des voisines et ecart-type par wilaya</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>   PME decalees de -3 an(s) : 0.081 (0.024)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>   PME decalees de -2 an(s) : 0.084 (0.026)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>   PME decalees de -1 an(s) : 0.075 (0.025)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>   PME decalees de  0 an(s) : 0.069 (0.024)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>   PME decalees de  1 an(s) : 0.072 (0.026)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>   PME decalees de  2 an(s) : 0.067 (0.029)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>   PME decalees de  3 an(s) : 0.057 (0.029)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>   avec une tendance par wilaya, PME decalees de -3 an(s) : 0.005 (0.013)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>   avec une tendance par wilaya, PME decalees de -2 an(s) : 0.017 (0.014)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>   avec une tendance par wilaya, PME decalees de -1 an(s) : 0.015 (0.013)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>   avec une tendance par wilaya, PME decalees de  0 an(s) : 0.016 (0.015)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>   avec une tendance par wilaya, PME decalees de  1 an(s) : 0.030 (0.013)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>   avec une tendance par wilaya, PME decalees de  2 an(s) : 0.028 (0.015)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>   avec une tendance par wilaya, PME decalees de  3 an(s) : 0.022 (0.018)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>Les deux programmes donnent les mêmes nombres. R change de repère pour le SDM, comme au chapitre 4, et utilise <code>lm</code> pour l’horloge et les pentes. Les marges des effets et le mélange ne sont qu’en Python.</p>
+</section>
+<section id="interpréter" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="interpréter"><span class="header-section-number">8</span> Interpréter</h2>
+<p><strong>Sens statistique.</strong> Le coefficient <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> utilise la moyenne des voisines, qui bouge peu et lentement. C’est l’endroit idéal pour confondre un débordement et deux tendances parallèles.</p>
+<p><strong>Sens économique.</strong> « Quand mes voisines reçoivent plus d’eau, j’ai plus d’entreprises » est vrai, dans nos données. « <strong>Parce que</strong> mes voisines reçoivent plus d’eau » ne l’est pas : j’avais déjà plus d’entreprises avant.</p>
+<p><strong>Ce que l’on ne peut pas conclure.</strong> Nous n’avons pas montré que l’eau ne déborde pas. Un barrage peut prendre dix ans pour changer une économie, et nous n’avons que douze ans. Il reste même une petite piste, un an après les crédits. Nous avons montré que <strong>ces données ne le prouvent pas</strong>, malgré l’étoile.</p>
+<p><strong>Limites.</strong></p>
+<ul>
+<li>L’horloge et les pentes sont calculées sans écho. Avec l’écho, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> est un peu plus petit la même année (0,061 au lieu de 0,069).</li>
+<li>Les PME de 3 ans avant et les crédits d’aujourd’hui peuvent être liés si les crédits <strong>suivent</strong> les wilayas qui montent. L’horloge dit qu’il y a un problème. Elle ne dit pas lequel.</li>
+<li>Le mélange suppose que toutes les histoires sont échangeables. Celle de Tamanrasset et celle d’Alger le sont peu.</li>
+<li>L’organisme d’origine des crédits d’eau reste à préciser, et 2017 est peut-être incomplète.</li>
+</ul>
+</section>
+<section id="exercices" class="level2" data-number="9">
+<h2 data-number="9" class="anchored" data-anchor-id="exercices"><span class="header-section-number">9</span> Exercices</h2>
+<section id="exercices-fondamentaux" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="exercices-fondamentaux">Exercices fondamentaux</h3>
+<p><strong>Exercice 1.</strong> Dites si chaque phrase parle de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>, de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> ou de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>. (a) Une route construite chez ma voisine m’amène des clients. (b) Les entreprises de ma voisine achètent aux miennes. (c) Un crédit reçu chez moi crée des entreprises chez moi. (d) Ma voisine baisse ses impôts, et mes entreprises partent chez elle.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 1">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> : ce qu’elle <strong>fait</strong>, ou reçoit. Il est positif.</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math> : ce qu’elle <strong>obtient</strong>.</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>.</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>, négatif.</p></li>
+</ol>
+</div>
+</div>
+</div>
+<p><strong>Exercice 2.</strong> Quatre jardins en ligne A – B – C – D. L’eau versée change de 2, 0, 0 et 4. L’herbe change de 6, 2, 4 et 12. Il n’y a ni soleil commun, ni écho. (a) Calculez l’eau moyenne des voisins. (b) Trouvez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>. (c) Trouvez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>, et vérifiez. (d) Que gagne chaque jardin si tous versent 1 de plus ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 2">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><p>A : 0. B : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>+</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">(2 + 0)/2 = 1</annotation></semantics></math>. C : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>+</mo><mn>4</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">(0 + 4)/2 = 2</annotation></semantics></math>. D : 0.</p></li>
+<li><p>A et D ne reçoivent rien : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>=</mo><mn>2</mn><mi>β</mi></mrow><annotation encoding="application/x-tex">6 = 2\beta</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\beta = 3</annotation></semantics></math>. Et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">4 \times 3 = 12</annotation></semantics></math>.</p></li>
+<li><p>B : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>=</mo><mn>1</mn><mo>×</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">2 = 1 \times \theta</annotation></semantics></math>, donc <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\theta = 2</annotation></semantics></math>. C : <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">2 \times 2 = 4</annotation></semantics></math>. C’est juste.</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">3 + 2 = 5</annotation></semantics></math> : l’effet total.</p></li>
+</ol>
+</div>
+</div>
+</div>
+<p><strong>Exercice 3.</strong> Vrai ou faux ? Justifiez.</p>
+<ol type="a">
+<li>Si l’horloge ne trouve rien, le débordement est prouvé.</li>
+<li>Les effets de wilaya et d’année retirent les tendances propres à chaque wilaya.</li>
+<li>Oublier un débordement peut changer l’effet direct.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> est en général moins précis que <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 3">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><p><strong>Faux.</strong> Elle peut condamner, pas acquitter.</p></li>
+<li><p><strong>Faux</strong> (<a href="#prp-tendance" class="quarto-xref">Proposition&nbsp;4</a>). Ils retirent un niveau, pas une pente.</p></li>
+<li><p><strong>Vrai</strong> (<a href="#prp-oubli" class="quarto-xref">Proposition&nbsp;1</a>), sauf si <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">Wx</annotation></semantics></math> n’ont aucun lien après la tare.</p></li>
+<li><p><strong>Vrai</strong>, le plus souvent : la moyenne des voisines bouge moins (<a href="#prp-moyenne" class="quarto-xref">Proposition&nbsp;2</a>).</p></li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="exercices-intermédiaires" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="exercices-intermédiaires">Exercices intermédiaires</h3>
+<p><strong>Exercice 4.</strong> Un SDM donne <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>ρ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>0</mn><mo>,</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">\hat\rho = 0{,}25</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>0</mn><mo>,</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">\hat\beta = 0{,}10</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>θ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>0</mn><mo>,</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">\hat\theta = 0{,}20</annotation></semantics></math>. (a) Calculez l’effet total. (b) Quelle valeur de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> réduirait le modèle à des erreurs spatiales ? (c) Que vaudrait alors l’effet total ? (d) Retrouvez l’effet total de l’eau, 0,85&nbsp;% pour 10&nbsp;% de crédits, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>ρ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>0</mn><mo>,</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">\hat\rho = 0{,}25</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>β</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>0</mn><mo>,</mo><mn>002</mn></mrow><annotation encoding="application/x-tex">\hat\beta = 0{,}002</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>θ</mi><mo accent="true">̂</mo></mover><mo>=</mo><mn>0</mn><mo>,</mo><mn>061</mn></mrow><annotation encoding="application/x-tex">\hat\theta = 0{,}061</annotation></semantics></math>.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 4">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>30</mn><mi>/</mi><mn>0</mn><mo>,</mo><mn>75</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">0{,}30/0{,}75 = 0{,}40</annotation></semantics></math>.</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0</mn><mo>,</mo><mn>25</mn><mo>×</mo><mn>0</mn><mo>,</mo><mn>10</mn><mo>=</mo><mi>−</mi><mn>0</mn><mo>,</mo><mn>025</mn></mrow><annotation encoding="application/x-tex">-0{,}25 \times 0{,}10 = -0{,}025</annotation></semantics></math>.</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>10</mn><mo>−</mo><mn>0</mn><mo>,</mo><mn>025</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>0</mn><mo>,</mo><mn>75</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">(0{,}10 - 0{,}025)/0{,}75 = 0{,}10</annotation></semantics></math> : c’est <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>. Rien ne déborde.</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>063</mn><mi>/</mi><mn>0</mn><mo>,</mo><mn>75</mn><mo>=</mo><mn>0</mn><mo>,</mo><mn>084</mn></mrow><annotation encoding="application/x-tex">0{,}063/0{,}75 = 0{,}084</annotation></semantics></math>. Pour 10&nbsp;%, environ 0,84&nbsp;%. L’écart avec 0,85 vient des arrondis.</p></li>
+</ol>
+</div>
+</div>
+</div>
+<p><strong>Exercice 5.</strong> Lisez la <a href="#tbl-horloge" class="quarto-xref">Table&nbsp;5</a>. (a) Que devrait-on voir si l’eau agissait avec un an de retard, et si rien d’autre ne jouait ? (b) Que voit-on ? (c) Proposez deux explications. (d) Un collègue ne montre que les quatre dernières lignes, et parle d’un « effet durable ». Que lui dites-vous ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 5">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 5
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><p>Presque zéro avant et la même année, puis un coefficient positif après.</p></li>
+<li><p>Un coefficient presque plat, plus fort <strong>avant</strong>.</p></li>
+<li><p>Des tendances lentes et parallèles, chacune pour ses raisons. Ou des crédits donnés aux régions qui montaient déjà : la flèche irait alors des entreprises vers l’eau.</p></li>
+<li><p>Que les trois premières lignes changent tout. Un effet durable ne commence pas trois ans avant sa cause.</p></li>
+</ol>
+</div>
+</div>
+</div>
+<p><strong>Exercice 6.</strong> Le mélange donne une étoile dans 14&nbsp;% des cas. (a) Que devrait-on trouver avec un bon test à 5&nbsp;% ? (b) Notre coefficient est dépassé dans 5,3&nbsp;% des mélanges. Quelle conclusion au seuil de 5&nbsp;% ? (c) Et si l’on avait trouvé 4,9&nbsp;% ? (d) Pourquoi mélanger des histoires entières, et non des années isolées ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 6">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 6
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><p>5&nbsp;%.</p></li>
+<li><p>On ne rejette pas, de justesse.</p></li>
+<li><p>On rejetterait, de justesse. Une vraie conclusion ne doit pas tenir à 0,4 point : regardez les autres contrôles.</p></li>
+<li><p>Une histoire entière garde sa lenteur. Si l’on mélangeait les années, on détruirait les tendances, et le hasard paraîtrait plus sage qu’il ne l’est.</p></li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="exercices-avancés" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="exercices-avancés">Exercices avancés</h3>
+<p><strong>Exercice 7 (démonstration).</strong> Chaque territoire a une tendance dans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>, de pente <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>i</mi></msub><annotation encoding="application/x-tex">g_i</annotation></semantics></math>, et une tendance dans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>W</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">z = Wx</annotation></semantics></math>, de pente <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>i</mi></msub><annotation encoding="application/x-tex">m_i</annotation></semantics></math>. Il n’y a rien d’autre. (a) Écrivez <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>y</mi><mo accent="true">̃</mo></mover><mrow><mi>i</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\tilde y_{it}</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>z</mi><mo accent="true">̃</mo></mover><mrow><mi>i</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">\tilde z_{it}</annotation></semantics></math>. (b) Calculez la pente de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>y</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde y</annotation></semantics></math> sur <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>z</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde z</annotation></semantics></math>. (c) Montrez qu’elle ne dépend ni de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>, ni d’un décalage de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> années dans <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>. (d) Quel contrôle annule cette pente ?</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 7">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 7
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>g</mi><mi>i</mi></msub><mo>−</mo><mover><mi>g</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mover><mi>t</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(g_i - \bar g)(t - \bar t)</annotation></semantics></math> et <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>−</mo><mover><mi>m</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mover><mi>t</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(m_i - \bar m)(t - \bar t)</annotation></semantics></math> (<a href="#prp-tendance" class="quarto-xref">Proposition&nbsp;4</a>).</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mstyle displaystyle="true"><mfrac><mrow><msub><mo>∑</mo><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>g</mi><mi>i</mi></msub><mo>−</mo><mover><mi>g</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>−</mo><mover><mi>m</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mo>∑</mo><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>−</mo><mover><mi>m</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></mfrac></mstyle><annotation encoding="application/x-tex">\dfrac{\sum_i(g_i - \bar g)(m_i - \bar m)}{\sum_i(m_i - \bar m)^2}</annotation></semantics></math> : c’est la pente entre les <strong>tendances</strong>, avec <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> points seulement.</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>−</mo><mover><mi>t</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\sum_t(t - \bar t)^2</annotation></semantics></math> est en haut et en bas : il se simplifie. Décaler <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> années change son niveau, pas sa pente. L’horloge est donc plate, comme dans la <a href="#tbl-horloge" class="quarto-xref">Table&nbsp;5</a>.</p></li>
+<li><p>Une pente par territoire. Les restes deviennent nuls.</p></li>
+</ol>
+</div>
+</div>
+</div>
+<p><strong>Exercice 8 (recherche).</strong> Un article étudie les routes et le revenu de 48 wilayas pendant 15 ans. Son SDM, avec les deux effets fixes, trouve un effet indirect trois fois plus grand que l’effet direct, avec une étoile. Il conclut : « investir chez les voisines rapporte plus que chez soi. » (a) Quel premier contrôle demandez-vous ? (b) Et le deuxième ? (c) Pourquoi un effet indirect très grand doit-il éveiller le doute ? (d) Rédigez votre remarque en trois phrases, poliment.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Corrigé de l'exercice 8">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Astuce</span>Corrigé de l’exercice 8
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><p>L’horloge : les routes futures des voisines expliquent-elles le revenu passé ?</p></li>
+<li><p>Une pente par wilaya, ou des variations annuelles. Puis le mélange, pour connaître la vraie rareté de l’étoile.</p></li>
+<li><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">Wx</annotation></semantics></math> est une moyenne lisse et lente. Elle capte facilement les grandes tendances régionales.</p></li>
+<li><p>« L’effet indirect est très grand, et la moyenne des voisines varie lentement. Pourriez-vous montrer que les routes futures n’expliquent pas le revenu passé, et que le résultat résiste à une tendance propre à chaque wilaya ? Une inférence par permutation des histoires aiderait aussi à juger l’étoile. »</p></li>
+</ol>
+</div>
+</div>
+</div>
+<p><strong>Vérifier les corrigés.</strong> Le fichier <code>volumes/ECO7/code/05-exercices.py</code> refait tous ces calculs.</p>
+</section>
+</section>
+<section id="pour-aller-plus-loin" class="level2" data-number="10">
+<h2 data-number="10" class="anchored" data-anchor-id="pour-aller-plus-loin"><span class="header-section-number">10</span> Pour aller plus loin</h2>
+<p><span class="citation" data-cites="elhorst2014">Elhorst (<a href="#ref-elhorst2014" role="doc-biblioref">2014</a>)</span> présente le SDM en panel et ses tests. <span class="citation" data-cites="lesage2009">LeSage et Pace (<a href="#ref-lesage2009" role="doc-biblioref">2009</a>)</span> défendent le SDM et ses effets. <span class="citation" data-cites="halleckvega2015">Halleck Vega et Elhorst (<a href="#ref-halleckvega2015" role="doc-biblioref">2015</a>)</span> conseillent de partir plutôt du SLX, plus simple à lire. <span class="citation" data-cites="barrios2012">Barrios et al. (<a href="#ref-barrios2012" role="doc-biblioref">2012</a>)</span> étudient ce que devient la marge quand les données se ressemblent dans l’espace, et relient cette question au mélange au hasard.</p>
+<p>Nos tendances parallèles disent une chose : le présent ressemble au passé. Il est temps de mettre ce passé <strong>dans</strong> le modèle. C’est le panel dynamique, au chapitre 6.</p>
+</section>
+<section id="à-retenir" class="level2" data-number="11">
+<h2 data-number="11" class="anchored" data-anchor-id="à-retenir"><span class="header-section-number">11</span> À retenir</h2>
+<ol type="1">
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> : ce que fait la voisine. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math> : ce qu’elle obtient.</li>
+<li>Oublier la voisine abîme aussi l’effet direct.</li>
+<li>Une étoile, un intervalle et trois tests ne suffisent pas.</li>
+<li>L’aide de demain ne peut pas expliquer hier : <strong>faites tourner l’horloge</strong>.</li>
+<li>Les effets fixes retirent un niveau, pas une pente.</li>
+</ol>
+</section>
+<section id="références" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-barrios2012" class="csl-entry" role="listitem">
+Barrios, T., Diamond, R., Imbens, G. W., et Kolesár, M. (2012). <span>Clustering, Spatial Correlations, and Randomization Inference</span>. <em>Journal of the American Statistical Association</em>, <em>107</em>(498), 578‑591. <a href="https://doi.org/10.1080/01621459.2012.682524">https://doi.org/10.1080/01621459.2012.682524</a>
+</div>
+<div id="ref-elhorst2014" class="csl-entry" role="listitem">
+Elhorst, J. P. (2014). <em><span>Spatial Econometrics: From Cross-Sectional Data to Spatial Panels</span></em>. Springer Berlin Heidelberg. <a href="https://doi.org/10.1007/978-3-642-40340-8">https://doi.org/10.1007/978-3-642-40340-8</a>
+</div>
+<div id="ref-granger1969" class="csl-entry" role="listitem">
+Granger, C. W. J. (1969). <span>Investigating Causal Relations by Econometric Models and Cross-spectral Methods</span>. <em>Econometrica</em>, <em>37</em>(3), 424‑438. <a href="https://doi.org/10.2307/1912791">https://doi.org/10.2307/1912791</a>
+</div>
+<div id="ref-halleckvega2015" class="csl-entry" role="listitem">
+Halleck Vega, S., et Elhorst, J. P. (2015). <span>The SLX model</span>. <em>Journal of Regional Science</em>, <em>55</em>(3), 339‑363. <a href="https://doi.org/10.1111/jors.12188">https://doi.org/10.1111/jors.12188</a>
+</div>
+<div id="ref-lesage2009" class="csl-entry" role="listitem">
+LeSage, J. P., et Pace, R. K. (2009). <em><span>Introduction to Spatial Econometrics</span></em>. Chapman; Hall/CRC. <a href="https://doi.org/10.1201/9781420064254">https://doi.org/10.1201/9781420064254</a>
+</div>
+<div id="ref-rothstein2010" class="csl-entry" role="listitem">
+Rothstein, J. (2010). <span>Teacher Quality in Educational Production: Tracking, Decay, and Student Achievement</span>. <em>The Quarterly Journal of Economics</em>, <em>125</em>(1), 175‑214. <a href="https://doi.org/10.1162/qjec.2010.125.1.175">https://doi.org/10.1162/qjec.2010.125.1.175</a>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copié");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copié");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/kebhic\.github\.io\/spatial\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Hicham Kebieche, Université Abderrahmane Mira de Béjaïa</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Textes et figures CC BY-NC-SA 4.0. Programmes MIT. Limites territoriales ODbL.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
