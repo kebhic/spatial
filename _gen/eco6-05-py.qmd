@@ -1,0 +1,134 @@
+```{.python}
+"""ECO6, chapitre 5 : l'ombre. Les marges d'erreur des effets : la droite, les tirages, le recul. NumPy, moins d'une minute.
+   Depuis la racine du dépôt :  python volumes/ECO6/code/05.py"""
+import csv, math
+import numpy as np
+D = "donnees/"; h = np.random.default_rng(605); np.set_printoptions(precision=3, suppress=True); inv = np.linalg.inv; Q95 = 1.959964 ** 2
+
+print("1. À la main : beta = 3 (écart-type 0,6), rho = 0,5 (écart-type 0,1), sans covariance (exemple inventé)")
+def recul(b, r, vb, vr, c=0.): a = (1 - r) ** 2 - Q95 * vr; m = b * (1 - r) + Q95 * c; k = b * b - Q95 * vb; q = m * m - a * k; return ((m - math.sqrt(q)) / a, (m + math.sqrt(q)) / a) if a > 0 and q > 0 else (-math.inf, math.inf)
+se = math.sqrt((.6 / .5) ** 2 + (3 * .1 / .25) ** 2); t = h.normal(3, .6, 10 ** 6) / (1 - h.normal(.5, .1, 10 ** 6)); MAIN = dict(se=se, droite=(6 - 1.96 * se, 6 + 1.96 * se), tirages=tuple(np.quantile(t, [.025, .975])), recul=recul(3, .5, .36, .01))
+print(f"   total 6 ; écart-type par la droite {se:.2f} ; " + " ; ".join(f"{k} de {v[0]:.2f} à {v[1]:.2f}" for k, v in MAIN.items() if k != "se"))
+OMB = {r: ((3 / (1 - r + .1)), 3 / (1 - r), 3 / (1 - r - .1)) for r in (0, .5, .8)}; print("   rho plus ou moins 0,1 : " + " ; ".join(f"rho {r} : total {v[1]:.1f}, de {v[0]:.1f} à {v[2]:.1f}" for r, v in OMB.items()))
+
+def lire(f): return list(csv.DictReader(open(D + f, encoding="utf8")))
+T0 = lire("algerie/wilayas_2008.csv"); code, nom = [q["code"] for q in T0], [q["wilaya"] for q in T0]; N = 48; pop, urb, ana = (np.array([float(q[k]) for q in T0]) for k in ("population", "urbanisation", "analphabetisme")); C = np.zeros((N, N))
+for q in lire("algerie/contiguite_48.csv"): i, j = code.index(q["code_i"]), code.index(q["code_j"]); C[i, j] = C[j, i] = 1
+W = C / C.sum(1, keepdims=True); un = np.ones(N); X = np.column_stack([un, urb / 10, ana / 10]); XL = np.column_stack([X, W @ X[:, 1:]])
+def par_code(l, k): d = {q["code"]: float(q[k]) for q in l}; return np.array([d[c] for c in code])
+eau = np.zeros(N)
+for q in lire("eau/credits_48.csv"): eau[code.index(q["code"])] += float(q["consommation_kda"])
+Y = {"PME": par_code([q for q in lire("pme/pme_48.csv") if q["periode"] == "2022-12"], "pme"), "industrie": par_code(lire("pme/industrie_2014.csv"), "emploi"), "eau": eau}; Y = {k: np.log(1000 * v / pop) for k, v in Y.items()}
+I = np.eye(N); om = np.linalg.eigvals(W).real; GR = np.linspace(-.95, .985, 388); LD = np.log(1 - np.outer(GR, om)).sum(1); inv1 = 1 / (1 - np.outer(GR, om)); VB, QB = inv1.mean(1), (om * inv1).mean(1)     # moyennes des diagonales de V et de VW
+def pentes(r, m, j, e):
+    """Le vecteur a tel que l'effet moyen de la variable j soit a'b, pour r donné. e : direct, indirect ou total."""
+    r = np.asarray(r, float); u = 1 / (1 - np.multiply.outer(r, om)); v, q, t = u.mean(-1), (om * u).mean(-1), 1 / (1 - r); a = np.zeros(r.shape + (3 if m == "SAR" else 5,)); d, k = (v, q) if e == "direct" else (t, t) if e == "total" else (t - v, t - q); a[..., j] = d
+    if m == "SDM": a[..., j + 2] = k
+    return a
+class Modele:
+    def __init__(s, m): s.m = m; s.Z = X if m == "SAR" else np.column_stack([X, W @ X[:, 1:]]); s.A = inv(s.Z.T @ s.Z); s.P = s.A @ s.Z.T
+    def profil(s, Y):
+        """Pour chaque rho de la grille : pentes et somme des carrés. Une colonne de Y par carte."""
+        s.B0, s.B1 = s.P @ Y, s.P @ (W @ Y); u, v = Y - s.Z @ s.B0, W @ Y - s.Z @ s.B1; s.S = (u * u).sum(0) - 2 * np.outer(GR, (u * v).sum(0)) + np.outer(GR ** 2, (v * v).sum(0)); L = LD[:, None] - N / 2 * np.log(s.S); k = np.clip(L.argmax(0), 1, len(GR) - 2); c = np.arange(Y.shape[1]); p, q, z = L[k - 1, c], L[k, c], L[k + 1, c]; d = .5 * (p - z) / (p - 2 * q + z); s.r = GR[k] + d * (GR[1] - GR[0]); s.Lm = q - .25 * (p - z) * d; s.b = s.B0 - s.r * s.B1; s.s2 = ((Y - s.r * (W @ Y) - s.Z @ s.b) ** 2).mean(0); return s
+    def cov(s, k=0):
+        G = W @ inv(I - s.r[k] * W); q = G @ s.Z @ s.b[:, k]; K = s.Z.shape[1]; v = s.s2[k]; J = np.zeros((K + 2, K + 2)); J[:K, :K] = s.Z.T @ s.Z / v; J[:K, K] = J[K, :K] = s.Z.T @ q / v; J[K, K] = np.sum(G * G.T) + np.sum(G * G) + q @ q / v; J[K, K + 1] = J[K + 1, K] = np.trace(G) / v; J[K + 1, K + 1] = N / 2 / v ** 2; return inv(J)[:K + 1, :K + 1]
+    def effet(s, j, e, k=0): return float(pentes(s.r[k], s.m, j, e) @ s.b[:, k])
+    def droite(s, j, e, k=0, C_=None):
+        C_ = s.cov(k) if C_ is None else C_; a = pentes(s.r[k], s.m, j, e); d = 1e-5; g = np.r_[a, (pentes(s.r[k] + d, s.m, j, e) - pentes(s.r[k] - d, s.m, j, e)) @ s.b[:, k] / 2 / d]; return math.sqrt(g @ C_ @ g)
+    def tire(s, k=0, R=100000, C_=None): z = h.multivariate_normal(np.r_[s.b[:, k], s.r[k]], s.cov(k) if C_ is None else C_, R); return z[abs(z[:, -1]) < 1]
+    def LR(s, j, e, c):
+        """Rapport de vraisemblance pour « l'effet vaut c », toutes les cartes à la fois. À rho donné, la contrainte sur les pentes est linéaire.
+           On ajoute les rho où l'effet vaut c sans rien contraindre : utile pour l'indirect, qui s'annule en rho = 0."""
+        a = pentes(GR, s.m, j, e); v = np.einsum("ij,jk,ik->i", a, s.A, a); f = a @ s.B0 - GR[:, None] * (a @ s.B1) - c; L = LD[:, None] - N / 2 * np.log(s.S); p, q = f[:-1], f[1:]; t = p / np.where(p == q, 1, p - q); return 2 * (s.Lm - np.maximum((L - N / 2 * np.log1p(f * f / v[:, None] / s.S)).max(0), np.where(p * q <= 0, L[:-1] + t * (L[1:] - L[:-1]), -np.inf).max(0)))
+    def bornes(s, j, e):
+        c0 = s.effet(j, e); o = []
+        for sg in (-1, 1):
+            p = .02
+            while s.LR(j, e, c0 + sg * p)[0] < Q95 and p < 1e3: p *= 1.5
+            a, b = 0, p
+            for _ in range(40): q = (a + b) / 2; a, b = (q, b) if s.LR(j, e, c0 + sg * q)[0] < Q95 else (a, q)
+            o.append(c0 + sg * b if p < 1e3 else sg * math.inf)
+        return tuple(o)
+MOD = {(q, m): Modele(m).profil(y[:, None]) for q, y in Y.items() for m in ("SAR", "SDM")}; EFFETS = ("direct", "indirect", "total"); TAB = {}
+print("2. L'analphabétisme, 10 points : trois intervalles à 95 %")
+for (q, m), M in MOD.items():
+    K = M.cov(); z = M.tire(C_=K); print(f"   {q}, {m} : rho {M.r[0]:.3f} ({math.sqrt(K[-1, -1]):.2f}), beta {M.b[2, 0]:.3f} ({math.sqrt(K[2, 2]):.2f})")
+    for e in EFFETS: c = M.effet(2, e); s_ = M.droite(2, e, C_=K); t = (pentes(z[:, -1], m, 2, e) * z[:, :-1]).sum(1); TAB[q, m, e] = x = dict(c=c, se=s_, droite=(c - 1.96 * s_, c + 1.96 * s_), tirages=tuple(np.quantile(t, [.025, .975])), recul=M.bornes(2, e), LR0=float(M.LR(2, e, 0)[0])); print(f"      {e:<8} {c:+.2f} | " + " | ".join(f"{k} {x[k][0]:+.2f} à {x[k][1]:+.2f}" for k in ("droite", "tirages", "recul")) + f" | z de la droite {c/s_:+.2f} ; LR pour 0 : {x['LR0']:.2f}")
+
+print("\n3. Le même zéro, trois étoiles : SAR de l'industrie"); M = MOD["industrie", "SAR"]; K = M.cov(); print("   z de beta %.2f ; z du direct %.2f ; de l'indirect %.2f ; du total %.2f ; racine du LR pour chacun : " % (M.b[2, 0] / math.sqrt(K[2, 2]), *(TAB["industrie", "SAR", e]["c"] / TAB["industrie", "SAR", e]["se"] for e in EFFETS)) + ", ".join(f"{math.sqrt(TAB['industrie', 'SAR', e]['LR0']):.2f}" for e in EFFETS) + f" ; z de rho {M.r[0]/math.sqrt(K[-1, -1]):.2f}, racine du LR {math.sqrt(2*(M.Lm[0]-np.interp(0, GR, (LD - N/2*np.log(M.S[:, 0]))))):.2f}")
+
+print("\n4. Les intervalles tiennent-ils parole ? 4 000 cartes par ligne, SAR vrai, pentes de l'industrie"); COUV = {}; R = 4000; s0 = math.sqrt(M.s2[0]); bv = M.b[:, 0].copy()
+def simule(beta, rho, R=R, X_=X): b = bv.copy(); b[2] = beta; return inv(I - rho * W) @ ((X_ @ b)[:, None] + s0 * h.normal(size=(N, R)))
+for rho in (0., .3, .524, .8):
+    S_ = Modele("SAR").profil(simule(bv[2], rho)); ok = {e: np.zeros(3) for e in ("indirect", "total")}; vrai = {e: float(pentes(rho, "SAR", 2, e) @ bv) for e in ok}
+    for k in range(R):
+        K = S_.cov(k); z = S_.tire(k, 2000, K)
+        for e in ok: c = S_.effet(2, e, k); ok[e][0] += abs(c - vrai[e]) < 1.96 * S_.droite(2, e, k, K); u = np.quantile((pentes(z[:, -1], "SAR", 2, e) * z[:, :-1]).sum(1), [.025, .975]); ok[e][1] += u[0] < vrai[e] < u[1]
+    for e in ok: ok[e][2] = (S_.LR(2, e, vrai[e]) < Q95).sum()
+    COUV[rho] = {e: 100 * v / R for e, v in ok.items()}; print(f"   rho {rho:.2f} (moyenne trouvée {S_.r.mean():.2f}) : " + " ; ".join(f"{e} : droite {v[0]:.1f}, tirages {v[1]:.1f}, recul {v[2]:.1f} %" for e, v in COUV[rho].items()))
+
+print("\n5. L'étoile de l'indirect : à quelle fréquence la voit-on ? 4 000 cartes par ligne"); ETO = {}
+for be, rho in ((0, 0), (0, .524), (bv[2], 0), (bv[2], .3), (bv[2], .524)):
+    S_ = Modele("SAR").profil(simule(be, rho)); n_ = np.zeros(4)
+    for k in range(R): K = S_.cov(k); n_[0] += abs(S_.effet(2, "indirect", k)) > 1.96 * S_.droite(2, "indirect", k, K); z = S_.tire(k, 2000, K); u = np.quantile((pentes(z[:, -1], "SAR", 2, "indirect") * z[:, :-1]).sum(1), [.025, .975]); n_[1] += u[0] > 0 or u[1] < 0
+    n_[2] = (S_.LR(2, "indirect", 0) > Q95).sum(); n_[3] = (S_.LR(2, "total", 0) > Q95).sum(); ETO[be != 0, rho] = 100 * n_ / R; print(f"   beta {be:+.2f}, rho {rho:.2f} : droite {100*n_[0]/R:.1f} %, tirages {100*n_[1]/R:.1f} %, recul {100*n_[2]/R:.1f} % ; beta seul {100*n_[3]/R:.1f} %")
+
+print("\n6. La taille est floue. Et le classement ? 20 000 tirages, SAR de l'industrie"); z = M.tire(R=20000); emploi = par_code(lire("pme/industrie_2014.csv"), "emploi"); w = emploi / emploi.sum(); l_, U = np.linalg.eig(W); Ui = inv(U); col = lambda p, r: ((p @ U) / (1 - np.multiply.outer(r, l_)) @ Ui).real; RG = {}
+for n, p in (("une wilaya, une voix", np.ones(N) / N), ("selon les emplois", w)):
+    c = col(p, z[:, -1]); g = -10 * z[:, 2:3] * c; o = np.argsort(-c, axis=1); best = np.argsort(-col(p, M.r)[0]); top = np.array([(o[:, :5] == i).any(1).mean() for i in range(N)]); prem = np.bincount(o[:, 0], minlength=N) / len(o); q = np.quantile(g, [.025, .5, .975], axis=0); RG[n] = dict(best=best, top=top, prem=prem, q=q); print(f"   {n} : première : " + ", ".join(f"{nom[i]} {100*prem[i]:.0f} %" for i in np.argsort(-prem)[:3]) + " ; dans les cinq premières : " + ", ".join(f"{nom[i]} {100*top[i]:.0f} %" for i in np.argsort(-top)[:7]) + f" ; effet de {nom[best[0]]} : de {q[0, best[0]]:.2f} à {q[2, best[0]]:.2f} %")
+print(f"   part des tirages où rho > 0 : {100*(z[:, -1] > 0).mean():.1f} %")
+```
+
+Sortie :
+
+```{.default}
+1. À la main : beta = 3 (écart-type 0,6), rho = 0,5 (écart-type 0,1), sans covariance (exemple inventé)
+   total 6 ; écart-type par la droite 1.70 ; droite de 2.67 à 9.33 ; tirages de 3.31 à 10.85 ; recul de 3.31 à 10.87
+   rho plus ou moins 0,1 : rho 0 : total 3.0, de 2.7 à 3.3 ; rho 0.5 : total 6.0, de 5.0 à 7.5 ; rho 0.8 : total 15.0, de 10.0 à 30.0
+2. L'analphabétisme, 10 points : trois intervalles à 95 %
+   PME, SAR : rho 0.250 (0.17), beta -0.405 (0.10)
+      direct   -0.41 | droite -0.60 à -0.22 | tirages -0.61 à -0.22 | recul -0.63 à -0.20 | z de la droite -4.17 ; LR pour 0 : 12.92
+      indirect -0.13 | droite -0.35 à +0.09 | tirages -0.50 à +0.04 | recul -0.47 à +0.06 | z de la droite -1.16 ; LR pour 0 : 1.67
+      total    -0.54 | droite -0.84 à -0.24 | tirages -0.99 à -0.29 | recul -0.93 à -0.29 | z de la droite -3.51 ; LR pour 0 : 12.92
+   PME, SDM : rho -0.296 (0.22), beta -0.363 (0.10)
+      direct   -0.33 | droite -0.52 à -0.14 | tirages -0.52 à -0.14 | recul -0.52 à -0.14 | z de la droite -3.41 ; LR pour 0 : 10.49
+      indirect -0.48 | droite -0.75 à -0.20 | tirages -0.77 à -0.21 | recul -0.77 à -0.21 | z de la droite -3.43 ; LR pour 0 : 11.16
+      total    -0.81 | droite -1.01 à -0.60 | tirages -1.04 à -0.61 | recul -1.05 à -0.61 | z de la droite -7.84 ; LR pour 0 : 25.55
+   industrie, SAR : rho 0.524 (0.14), beta -0.629 (0.15)
+      direct   -0.68 | droite -0.97 à -0.39 | tirages -0.98 à -0.39 | recul -0.98 à -0.37 | z de la droite -4.54 ; LR pour 0 : 15.70
+      indirect -0.64 | droite -1.28 à -0.01 | tirages -1.95 à -0.22 | recul -1.77 à -0.21 | z de la droite -1.98 ; LR pour 0 : 10.89
+      total    -1.32 | droite -2.10 à -0.54 | tirages -2.77 à -0.73 | recul -2.55 à -0.72 | z de la droite -3.33 ; LR pour 0 : 15.70
+   industrie, SDM : rho 0.344 (0.17), beta -0.596 (0.16)
+      direct   -0.65 | droite -0.94 à -0.36 | tirages -0.94 à -0.36 | recul -0.94 à -0.36 | z de la droite -4.46 ; LR pour 0 : 16.63
+      indirect -0.92 | droite -1.59 à -0.25 | tirages -1.86 à -0.28 | recul -1.86 à -0.27 | z de la droite -2.68 ; LR pour 0 : 7.63
+      total    -1.57 | droite -2.25 à -0.89 | tirages -2.54 à -0.92 | recul -2.54 à -0.92 | z de la droite -4.55 ; LR pour 0 : 14.19
+   eau, SAR : rho 0.410 (0.17), beta 0.042 (0.13)
+      direct   +0.04 | droite -0.22 à +0.31 | tirages -0.22 à +0.31 | recul -0.22 à +0.31 | z de la droite +0.33 ; LR pour 0 : 0.11
+      indirect +0.03 | droite -0.14 à +0.20 | tirages -0.22 à +0.33 | recul -0.22 à +0.35 | z de la droite +0.32 ; LR pour 0 : 0.11
+      total    +0.07 | droite -0.36 à +0.50 | tirages -0.42 à +0.61 | recul -0.41 à +0.61 | z de la droite +0.33 ; LR pour 0 : 0.11
+   eau, SDM : rho 0.393 (0.17), beta 0.154 (0.14)
+      direct   +0.12 | droite -0.15 à +0.40 | tirages -0.16 à +0.40 | recul -0.16 à +0.41 | z de la droite +0.89 ; LR pour 0 : 0.78
+      indirect -0.46 | droite -1.12 à +0.20 | tirages -1.35 à +0.21 | recul -1.40 à +0.20 | z de la droite -1.37 ; LR pour 0 : 1.95
+      total    -0.34 | droite -1.01 à +0.34 | tirages -1.28 à +0.37 | recul -1.36 à +0.36 | z de la droite -0.97 ; LR pour 0 : 0.98
+
+3. Le même zéro, trois étoiles : SAR de l'industrie
+   z de beta -4.32 ; z du direct -4.54 ; de l'indirect -1.98 ; du total -3.33 ; racine du LR pour chacun : 3.96, 3.30, 3.96 ; z de rho 3.88, racine du LR 3.30
+
+4. Les intervalles tiennent-ils parole ? 4 000 cartes par ligne, SAR vrai, pentes de l'industrie
+   rho 0.00 (moyenne trouvée -0.06) : indirect : droite 93.7, tirages 91.2, recul 93.2 % ; total : droite 90.3, tirages 91.5, recul 92.6 %
+   rho 0.30 (moyenne trouvée 0.22) : indirect : droite 86.0, tirages 90.9, recul 92.4 % ; total : droite 88.4, tirages 91.8, recul 92.2 %
+   rho 0.52 (moyenne trouvée 0.45) : indirect : droite 83.0, tirages 91.9, recul 92.8 % ; total : droite 86.5, tirages 92.1, recul 92.7 %
+   rho 0.80 (moyenne trouvée 0.73) : indirect : droite 73.8, tirages 90.5, recul 90.0 % ; total : droite 76.4, tirages 90.6, recul 90.1 %
+
+5. L'étoile de l'indirect : à quelle fréquence la voit-on ? 4 000 cartes par ligne
+   beta +0.00, rho 0.00 : droite 0.2 %, tirages 0.7 %, recul 0.6 % ; beta seul 6.2 %
+   beta +0.00, rho 0.52 : droite 0.0 %, tirages 4.5 %, recul 4.3 % ; beta seul 7.3 %
+   beta -0.63, rho 0.00 : droite 6.6 %, tirages 8.3 %, recul 6.5 % ; beta seul 99.5 %
+   beta -0.63, rho 0.30 : droite 4.5 %, tirages 32.4 %, recul 27.2 % ; beta seul 99.7 %
+   beta -0.63, rho 0.52 : droite 37.5 %, tirages 80.8 %, recul 76.8 % ; beta seul 99.6 %
+
+6. La taille est floue. Et le classement ? 20 000 tirages, SAR de l'industrie
+   une wilaya, une voix : première : El Bayadh 98 %, Sidi Bel Abbes 2 %, Illizi 0 % ; dans les cinq premières : Oum El Bouaghi 100 %, Sidi Bel Abbes 100 %, El Bayadh 100 %, Bouira 100 %, Djelfa 68 %, Guelma 32 %, Tizi Ouzou 0 % ; effet de El Bayadh : de 0.19 à 0.88 %
+   selon les emplois : première : Alger 97 %, Blida 3 %, Bouira 0 % ; dans les cinq premières : Blida 100 %, Boumerdes 100 %, Alger 100 %, Tipaza 100 %, Bejaia 63 %, Bouira 35 %, Constantine 2 % ; effet de Alger : de 0.76 à 1.99 %
+   part des tirages où rho > 0 : 100.0 %
+```

@@ -1,0 +1,391 @@
+---
+title: "Inférence sur les effets"
+subtitle: "Effets directs, indirects et totaux, chapitre 5"
+description: "L'ombre : la main tremble un peu, l'ombre tremble beaucoup. Quelle marge d'erreur donner à un effet ?"
+author: "Hicham Kebieche"
+date: 2026-12-28
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO6-05-inference.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez donner une marge d'erreur honnête à un effet, et lire ses étoiles.
+
+**Il faut savoir** lire [les trois effets](04-resumer.qmd), et ce qu'est un intervalle à 95 %.
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO6-05-inference.pdf) et [le diaporama](../../telechargements/ECO6-05-diaporama.pdf).
+:::
+:::
+
+## L'intuition : l'ombre
+
+Mettez votre main devant une lampe. Sur le mur, on voit son ombre. Votre main tremble un peu. **L'ombre tremble beaucoup.** Et plus la main est près de la lampe, plus l'ombre s'agite.
+
+Un effet est une ombre. La main, c'est ce que l'on estime : $\hat\beta$ et $\hat\rho$. Le mur, c'est ce que l'on publie : l'effet direct, indirect ou total. La lampe est en $\rho = 1$.
+
+Une petite erreur sur $\hat\rho$ devient donc une grande erreur sur l'effet total. Et cette erreur n'est pas symétrique : du côté de la lampe, l'ombre grandit bien plus vite.
+
+Le chapitre 4 a donné trois nombres, sans marge. Ce chapitre pose deux questions. **Entre quoi et quoi est l'effet ? Et mérite-t-il son étoile ?**
+
+## Les définitions
+
+Un effet moyen est une **fonction** de ce que l'on estime. Dans un SAR :
+$$
+\text{total} = \frac{\beta}{1 - \rho}, \qquad \text{direct} = \beta\,\bar v(\rho), \qquad \text{indirect} = \beta\Bigl(\frac{1}{1 - \rho} - \bar v(\rho)\Bigr),
+$$
+où $\bar v(\rho)$ est la moyenne de la diagonale de $V$. Dans un SDM, le total est $(\beta + \theta)/(1 - \rho)$.
+
+::: {#def-trois}
+## Trois façons de faire un intervalle
+
+- **La droite.** Près de l'estimation, on remplace la courbe par sa tangente. C'est la méthode delta, vue dans [ECO3, chapitre 3](../ECO3/03-sar.qmd). L'intervalle est toujours symétrique.
+- **Les tirages.** On tire au hasard des milliers de couples $(\beta, \rho)$ autour de l'estimation. On calcule l'effet à chaque fois. On garde les 95 % du milieu.
+- **Le recul.** On essaie une valeur $c$ de l'effet. On cherche le meilleur modèle où l'effet vaut $c$. S'il explique presque aussi bien les données, on garde $c$. Sinon, on la refuse.
+:::
+
+« La droite » et « le recul » sont des mots de ce cours. En anglais, on dit *delta method* et *test inversion*.
+
+Pour le recul, « presque aussi bien » veut dire : $LR(c) < 3{,}84$, où $LR$ est le rapport de vraisemblance ([ECO5, chapitre 4](../ECO5/04-wald-rapport.qmd)).
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Un exemple, à la main
+
+On a estimé $\hat\beta = 3$ (écart-type 0,6) et $\hat\rho = 0{,}5$ (écart-type 0,1). Pour simplifier, leurs erreurs sont indépendantes. L'effet total est $3/0{,}5 = 6$.
+
+**La droite.** La pente par rapport à $\beta$ est $1/(1 - \rho) = 2$. La pente par rapport à $\rho$ est $\beta/(1 - \rho)^2 = 12$. L'écart-type est donc
+$$
+\sqrt{(2 \times 0{,}6)^2 + (12 \times 0{,}1)^2} = \sqrt{1{,}44 + 1{,}44} = 1{,}70 .
+$$
+L'intervalle est $6 \pm 1{,}96 \times 1{,}70$ : de 2,67 à 9,33.
+
+**Le recul.** « Le total vaut $c$ » veut dire $\beta - c(1 - \rho) = 0$. Cette expression est une simple somme. On l'estime par $3 - 0{,}5c$, avec la variance $0{,}36 + 0{,}01c^2$. On garde $c$ si
+$$
+(3 - 0{,}5c)^2 \leq 3{,}84\,(0{,}36 + 0{,}01c^2) .
+$$
+On développe : $0{,}2116c^2 - 3c + 7{,}617 \leq 0$. Les deux racines sont **3,31 et 10,87**.
+
+| Méthode | De | À |
+|:-----------------|--:|--:|
+| La droite | 2,67 | 9,33 |
+| Un million de tirages | 3,31 | 10,85 |
+| Le recul | **3,31** | **10,87** |
+
+: Trois intervalles à 95 % pour un total de 6 {#tbl-main}
+
+Les tirages et le recul sont d'accord. La droite est trop basse des deux côtés : elle ne voit pas que la courbe **monte de plus en plus vite**.
+
+**Et si la main s'approche de la lampe ?** Déplaçons $\rho$ de 0,1 dans les deux sens.
+
+| $\rho$ | Total | Avec $\rho - 0{,}1$ | Avec $\rho + 0{,}1$ |
+|--:|--:|--:|--:|
+| 0,0 | 3 | 2,7 | 3,3 |
+| 0,5 | 6 | 5,0 | 7,5 |
+| 0,8 | 15 | 10,0 | **30,0** |
+
+: Le même tremblement, trois ombres {#tbl-lampe}
+
+## Ce qui est toujours vrai
+
+::: {#prp-loupe}
+## L'ombre tremble $1/(1 - \rho)$ fois plus
+
+Une petite erreur $\delta$ sur $\rho$ change l'effet total, en proportion, d'environ $\delta/(1 - \rho)$.
+:::
+
+::: {.proof}
+La pente du total $T = \beta/(1 - \rho)$ par rapport à $\rho$ est $\beta/(1 - \rho)^2 = T/(1 - \rho)$. On multiplie par $\delta$, et l'on divise par $T$.
+:::
+
+::: {#prp-zero}
+## Le zéro du total ne dépend pas de $\rho$
+
+Le total est nul si et seulement si $\beta + \theta = 0$. Dans un SAR à voisinage réciproque, « le direct est nul », « le total est nul » et « $\beta$ est nul » sont donc **la même hypothèse**.
+:::
+
+::: {.proof}
+$1/(1 - \rho)$ n'est jamais nul. Dans un SAR, $\bar v(\rho)$ ne l'est pas non plus : $\bar v \geq 1$ quand le voisinage est réciproque ([chapitre 3](03-retour.qmd)).
+:::
+
+Un tableau qui met une étoile au direct, une au total et une à $\beta$ ne donne pas trois preuves. Il en donne **une**, écrite trois fois.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+::: {#prp-double}
+## L'indirect demande deux preuves
+
+Dans un SAR à voisinage réciproque, l'indirect est nul si et seulement si $\beta = 0$ **ou** $\rho = 0$. Et si les deux sont nuls, les deux pentes de la droite sont nulles aussi.
+:::
+
+::: {.proof}
+L'indirect vaut $\beta g(\rho)$, avec $g(\rho) = 1/(1 - \rho) - \bar v(\rho)$. Or $\bar v = 1 + \rho t_1 + \rho^2t_2 + \cdots$, où $t_k = \operatorname{tr}(W^k)/n$ est entre 0 et 1, et $t_1 = 0$. Donc $g(\rho) = \rho + \rho^2(1 - t_2) + \cdots$. Si $\rho > 0$, alors $g(\rho) > 0$. Si $\rho < 0$, alors $1/(1 - \rho) < 1 \leq \bar v$, donc $g(\rho) < 0$. Enfin, les pentes de $\beta g(\rho)$ sont $g(\rho)$ et $\beta g'(\rho)$. Elles sont nulles en $\beta = \rho = 0$.
+:::
+
+Pour affirmer qu'il y a un effet indirect, il faut donc montrer **deux** choses : la variable agit, **et** l'écho existe. Et près du double zéro, la droite est plate. Elle ne sait plus mesurer sa propre erreur.
+
+::: {#prp-recul}
+## Le recul peut n'avoir pas de fin
+
+Pour le total d'un SAR, le recul de l'exemple donne un intervalle **fini** seulement si $\hat\rho$ est à plus de 1,96 écart-type de 1.
+:::
+
+::: {.proof}
+L'inégalité est du second degré en $c$. Le coefficient de $c^2$ est $(1 - \hat\rho)^2 - 3{,}84\operatorname{Var}(\hat\rho)$. S'il est négatif, l'inégalité reste vraie pour de très grands $c$. S'il est positif, on garde ce qui est entre les deux racines.
+:::
+
+C'est honnête. Si les données ne disent pas que $\rho$ est loin de 1, elles ne peuvent pas borner l'effet. **La droite, elle, donne toujours un intervalle fini, même quand elle ne sait rien.** L'idée du recul pour un rapport vient de @fieller1954.
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Application : les marges des trois études
+
+### L'industrie, trois fois
+
+On garde le SAR de l'emploi industriel, et l'effet de 10 points d'analphabétisme en plus. L'écart-type de $\hat\rho = 0{,}52$ est de 0,14.
+
+| Effet | Estimation | La droite | Les tirages | Le recul |
+|:------|--:|:------------|:------------|:------------|
+| Direct | −0,68 | −0,97 à −0,39 | −0,98 à −0,39 | −0,98 à −0,37 |
+| Indirect | −0,64 | **−1,28 à −0,01** | −1,95 à −0,22 | −1,77 à −0,21 |
+| Total | −1,32 | −2,10 à −0,54 | −2,77 à −0,73 | −2,55 à −0,72 |
+
+: SAR, 48 wilayas, intervalles à 95 % {#tbl-industrie}
+
+**Le direct est bien connu.** Il dépend peu de $\rho$, et les trois méthodes sont d'accord.
+
+**L'indirect est très mal connu.** Avec le recul, il va de 0,2 à 1,8, en valeur absolue : un rapport de 8. La droite dit qu'il touche presque zéro. Les deux autres disent que non.
+
+### Les six modèles
+
+| Étude, modèle | Indirect | Son intervalle | Total | Son intervalle |
+|:------------------|--:|:--------------|--:|:--------------|
+| Industrie, SAR | −0,64 | −1,77 à −0,21 | −1,32 | −2,55 à −0,72 |
+| Industrie, SDM | −0,92 | −1,86 à −0,27 | −1,57 | −2,54 à −0,92 |
+| PME, SAR | −0,13 | −0,47 à **+0,06** | −0,54 | −0,93 à −0,29 |
+| PME, SDM | −0,48 | −0,77 à −0,21 | −0,81 | −1,05 à −0,61 |
+| Eau, SAR | +0,03 | −0,22 à +0,35 | +0,07 | −0,41 à +0,61 |
+| Eau, SDM | −0,46 | −1,40 à +0,20 | −0,34 | −1,36 à +0,36 |
+
+: Effets de l'analphabétisme, intervalles par le recul {#tbl-six}
+
+Pour l'eau, on ne peut rien dire : zéro est partout. Pour les PME, le total est net, mais l'indirect dépend du modèle. Le SAR ne le voit pas, le SDM le voit. Pour l'industrie, les deux modèles voient un indirect négatif. Leurs intervalles se recouvrent largement.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+### On connaît mal la taille, et bien l'ordre
+
+Au chapitre 4, nous avons classé les wilayas selon l'effet d'un point d'analphabétisme en moins. Ce classement résiste-t-il au hasard ? On tire 20 000 couples $(\beta, \rho)$, et l'on refait le classement à chaque fois.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![L’effet sur l’emploi industriel du pays, en %, si une seule wilaya change d’un point. À gauche, la borne basse. À droite, la borne haute. Les couleurs sont les mêmes.](../../images/eco6-bornes.svg){#fig-bornes fig-alt="Deux cartes avec la même échelle. À gauche, tout est clair, sauf Alger et ses voisines. À droite, le Nord est bien plus foncé, et Alger atteint 1,99 pour cent."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![L’effet sur l’emploi industriel du pays, en %, si une seule wilaya change d’un point. À gauche, la borne basse. À droite, la borne haute. Les couleurs sont les mêmes.](../../images/eco6-bornes.pdf){#fig-bornes width=96%}
+:::
+
+| | Une wilaya, une voix | Selon les emplois |
+|:-----------------------------|:-------------------|:-------------------|
+| La première | El Bayadh | Alger |
+| Elle est première dans… | **98 %** des tirages | **97 %** des tirages |
+| Son effet, à 95 % | de +0,19 à +0,88 % | de +0,76 à +1,99 % |
+
+: La taille est floue, l'ordre est net {#tbl-ordre}
+
+La borne haute d'El Bayadh vaut plus de **quatre fois** sa borne basse. Mais la wilaya reste première. Pourquoi ? $\beta$ multiplie toutes les wilayas en même temps : il ne change pas l'ordre. Et $\rho$ les fait monter ensemble. **Quand la lampe bouge, toutes les ombres grandissent, mais la plus grande reste la plus grande.**
+
+Attention : cela suppose que $W$ et le modèle sont bons. Avec une autre carte de voisinage, l'ordre pourrait changer.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Choisissez une étude, puis touchez la wilaya qui change. Passez de la borne basse à la borne haute. La forme de la carte change-t-elle ? Et la taille ? Comparez enfin l'eau et l'industrie.
+
+```{=html}
+<section class="atelier" aria-label="L'ombre : la carte des effets, de la borne basse à la borne haute">
+<div class="at-reg">
+<div><label for="om-e">Étude et modèle</label><select id="om-e"><option value="industrie SAR">Industrie, SAR</option><option value="industrie SDM">Industrie, SDM</option><option value="PME SAR">PME, SAR</option><option value="PME SDM">PME, SDM</option><option value="eau SAR">Eau, SAR</option><option value="eau SDM">Eau, SDM</option></select></div>
+<div><label for="om-b">Effet total</label><select id="om-b"><option value="0">Borne basse</option><option value="1" selected>Estimation</option><option value="2">Borne haute</option></select></div>
+<div><label for="om-w">Wilaya qui change</label><select id="om-w"></select></div>
+</div>
+<svg id="om-svg" role="img" aria-label="Carte : effet d'un point d'analphabétisme en moins dans la wilaya choisie."></svg>
+<ul class="no-leg" id="om-leg"></ul>
+<svg id="om-h" viewBox="0 0 560 250" role="img" aria-label="Trois intervalles pour l'indirect et pour le total."></svg>
+<p class="at-dit" id="om-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco6-05.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Les pièges
+
+### « Mon intervalle est à 95 % »
+
+Fabriquons 4 000 cartes de 48 wilayas pour chaque valeur de $\rho$. Le SAR est **vrai**. Combien d'intervalles contiennent la vérité ?
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![À gauche, le total 3/(1 − ρ) : un même tremblement de 0,1 devient bien plus grand près de 1. À droite, la part des intervalles de l’indirect qui contiennent la vérité.](../../images/eco6-ombre.svg){#fig-ombre fig-alt="À gauche, une courbe qui monte de plus en plus vite ; la bande pour ρ entre 0,4 et 0,6 donne un total de 5 à 7,5, et la bande entre 0,7 et 0,9 un total de 10 à 30. À droite, la droite descend de 94 à 74 pour cent quand ρ augmente ; les tirages et le recul restent entre 90 et 93."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![À gauche, le total 3/(1 − ρ) : un même tremblement de 0,1 devient bien plus grand près de 1. À droite, la part des intervalles de l’indirect qui contiennent la vérité.](../../images/eco6-ombre.pdf){#fig-ombre width=96%}
+:::
+
+| Vrai $\rho$ | Indirect : droite | Tirages | Recul | Total : droite | Tirages | Recul |
+|--:|--:|--:|--:|--:|--:|--:|
+| 0,00 | 94 % | 91 % | 93 % | 90 % | 92 % | 93 % |
+| 0,30 | 86 % | 91 % | 92 % | 88 % | 92 % | 92 % |
+| 0,52 | 83 % | 92 % | 93 % | 87 % | 92 % | 93 % |
+| 0,80 | **74 %** | 91 % | 90 % | **76 %** | 91 % | 90 % |
+
+: Part des intervalles « à 95 % » qui contiennent la vérité. Données simulées {#tbl-couverture}
+
+La droite se dégrade quand $\rho$ monte. Les deux autres restent entre 90 et 93 %. **Aucune n'atteint 95 %** : avec 48 wilayas, $\hat\rho$ est en moyenne trop petit de 0,06 à 0,08.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+### « L'indirect n'a pas d'étoile, donc rien ne déborde »
+
+Comptons combien de fois chaque méthode met une étoile à l'indirect.
+
+| Le monde simulé | Indirect vrai | Droite | Tirages | Recul |
+|:----------------------------|:---------------|---------:|---------:|---------:|
+| $\beta = 0$, $\rho = 0$ | nul | 0,2 % | 0,7 % | 0,6 % |
+| $\beta = 0$, $\rho = 0{,}52$ | nul | 0,0 % | 4,5 % | 4,3 % |
+| $\beta = -0{,}63$, $\rho = 0$ | nul | 6,6 % | 8,3 % | 6,5 % |
+| $\beta = -0{,}63$, $\rho = 0{,}30$ | **présent** | **4,5 %** | 32 % | 27 % |
+| $\beta = -0{,}63$, $\rho = 0{,}52$ | **présent** | **37 %** | 81 % | 77 % |
+
+: Part des cartes où l'indirect reçoit une étoile {#tbl-etoile}
+
+Regardez la dernière ligne. L'effet indirect **existe**. La droite ne le voit que 37 fois sur 100. Les autres le voient environ 80 fois. Avec $\rho = 0{,}30$, la droite ne fait pas mieux que le hasard.
+
+Pour l'industrie, c'est notre cas. La droite donne $z = -1{,}98$, juste au bord. Le recul demande les deux preuves, et il les a : $LR = 15{,}70$ pour $\beta = 0$, et $10{,}89$ pour $\rho = 0$. Le seuil est 3,84.
+
+Ce problème est ancien ailleurs. En psychologie, un effet qui passe par un intermédiaire est aussi un **produit** de deux coefficients. @mackinnon2002 ont comparé 14 méthodes. Leur meilleur compromis est justement de tester les deux coefficients séparément.
+
+### « Trois étoiles valent mieux qu'une »
+
+Pour l'industrie, la droite donne $z = -4{,}54$ pour le direct et $-3{,}33$ pour le total. Avec $\hat\beta$, on trouve $-4{,}32$. C'est pourtant la **même hypothèse**, d'après la @prp-zero. La réponse de la droite dépend de la façon d'écrire la question. Ce défaut du test de Wald est connu [@gregory1985]. Le recul donne la même réponse aux trois : $LR = 15{,}70$.
+
+### « La carte des wilayas significatives »
+
+Hors de la diagonale, $S_{ij} = kV_{ij}$ ([chapitre 4](04-resumer.qmd)), avec un seul $k$ et un seul $\rho$ pour tout le pays. Colorier les couples « significatifs » ne fait pas 2 256 tests. C'est **le même**, recopié 2 256 fois.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+::: {.callout-important title="Que faire, alors ?"}
+1. N'utilisez pas la droite pour l'indirect ou le total. Prenez les tirages, ou mieux, le recul.
+2. Donnez l'intervalle, pas seulement l'étoile.
+3. Pour affirmer un débordement dans un SAR, montrez $\beta \neq 0$ **et** $\rho \neq 0$.
+4. Ne comptez pas trois étoiles pour une seule hypothèse.
+5. Avec peu de territoires, dites que « 95 % » veut plutôt dire 90 à 93 %.
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le recul semble long : pour chaque $c$, il faut réestimer le modèle. Il y a un raccourci. **À $\rho$ fixé, « l'effet vaut $c$ » est une contrainte linéaire sur les pentes** : $a(\rho)'b = c$. On connaît alors le prix exact de cette contrainte, sans rien réestimer :
+$$
+SCR_c(\rho) = SCR(\rho) + \frac{\bigl(a'\hat b(\rho) - c\bigr)^2}{a'(Z'Z)^{-1}a} ,
+$$
+où $SCR$ est la somme des carrés des résidus. Il reste à parcourir une grille de $\rho$.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco6-05-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco6-05-r.qmd >}}
+
+:::
+
+En R, `impacts(m, evalues = ev, R = ...)` fait les tirages. La droite et le recul se font en quelques lignes. Les deux programmes donnent les mêmes nombres pour l'industrie. Les tirages sont arrondis, car ils changent un peu à chaque fois. Les autres études et les simulations ne sont qu'en Python.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Interpréter
+
+**Sens statistique.** L'erreur d'un effet vient surtout de $\hat\rho$. Pour un meilleur intervalle, il faut une meilleure mesure de l'écho : plus de territoires, ou plus d'années.
+
+**Sens économique.** Un effet total « entre 0,7 et 2,5 » n'aide pas à prévoir un budget. Mais il peut aider à choisir **où** commencer, car l'ordre est plus stable que la taille.
+
+**Ce que l'on ne peut pas conclure.** Un intervalle ne compte que le hasard des données. Il ne compte ni l'erreur sur $W$, ni l'erreur sur le modèle, ni une cause commune oubliée. La vraie incertitude est **plus grande**.
+
+**Limites.**
+
+- Les trois méthodes supposent des chocs normaux et de même variance.
+- Les simulations n'utilisent qu'une carte, celle des 48 wilayas, et les pentes de l'industrie.
+- L'organisme d'origine des données d'eau reste à préciser, et le classeur de 2017 est peut-être incomplet.
+
+## Exercices
+
+{{< include exercices/_05.qmd >}}
+
+## Pour aller plus loin
+
+@lesage2009 proposent les tirages pour les effets spatiaux. @krinsky1986 avaient déjà utilisé cette idée pour des élasticités. @arbia2020 comparent trois procédures pour tester les effets, dont la droite et les tirages.
+
+Nous savons maintenant donner une marge. Mais un SAR et un SLX ne débordent pas de la même façon : l'un va partout, l'autre s'arrête chez les voisines. C'est le sujet du chapitre 6.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. Une petite erreur sur $\rho$ devient une grande erreur sur l'effet, surtout près de 1.
+2. La **droite** est trop optimiste pour le total et l'indirect. Les tirages et le **recul** sont meilleurs.
+3. Direct, total et $\beta$ : une seule hypothèse dans un SAR, donc une seule preuve.
+4. L'indirect demande **deux** preuves : la variable agit, et l'écho existe.
+5. On connaît mal la taille des effets. On connaît mieux leur ordre.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
