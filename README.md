@@ -3,7 +3,7 @@
 Bibliothèque de sciences spatiales et d'économétrie spatiale, de la licence à la recherche.
 Hicham Kebieche, Université Abderrahmane Mira de Béjaïa.
 
-**État, 28 décembre 2026.** Un atlas des PME par wilaya, de 2003 à 2022, est en ligne avec ses données (`donnees/pme`), ainsi qu'un atlas des crédits publics pour l'eau, de 2006 à 2017 (`donnees/eau`). L'architecture, le registre, le site, les premières données et les huit chapitres de chacun des volumes ECO1 et ECO2 existent, ainsi que leurs manuels (`telechargements/ECO1.pdf` et `ECO2.pdf`). Le volume ECO3 existe aussi, avec ses dix chapitres et son manuel (`telechargements/ECO3.pdf`). Le volume ECO4 existe aussi, avec ses neuf chapitres et son manuel (`telechargements/ECO4.pdf`). Le volume ECO5 existe aussi, avec ses huit chapitres et son manuel (`telechargements/ECO5.pdf`). Le volume ECO6 est écrit, avec ses huit chapitres ; son manuel reste à faire. Tous attendent une relecture.
+**État, 28 décembre 2026.** Un atlas des PME par wilaya, de 2003 à 2022, est en ligne avec ses données (`donnees/pme`), ainsi qu'un atlas des crédits publics pour l'eau, de 2006 à 2017 (`donnees/eau`). L'architecture, le registre, le site, les premières données et les huit chapitres de chacun des volumes ECO1 et ECO2 existent, ainsi que leurs manuels (`telechargements/ECO1.pdf` et `ECO2.pdf`). Le volume ECO3 existe aussi, avec ses dix chapitres et son manuel (`telechargements/ECO3.pdf`). Le volume ECO4 existe aussi, avec ses neuf chapitres et son manuel (`telechargements/ECO4.pdf`). Le volume ECO5 existe aussi, avec ses huit chapitres et son manuel (`telechargements/ECO5.pdf`). Le volume ECO6 existe aussi, avec ses huit chapitres et son manuel (`telechargements/ECO6.pdf`). Tous attendent une relecture.
 
 ## Construire
 
