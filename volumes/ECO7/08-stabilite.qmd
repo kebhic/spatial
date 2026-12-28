@@ -1,0 +1,436 @@
+---
+title: "Stabilité dans l'espace et le temps"
+subtitle: "Panels spatiaux, chapitre 8"
+description: "Un magasin ne vend que la pointure moyenne. Le modèle est-il le même partout, et toujours ?"
+author: "Hicham Kebieche"
+date: 2026-12-28
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO7-08-stabilite.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez reconnaître une vraie et une fausse rupture.
+
+**Il faut savoir** ce qu'est l'élan ([chapitre 6](06-dynamiques.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO7-08-stabilite.pdf) et [le diaporama](../../telechargements/ECO7-08-diaporama.pdf).
+:::
+:::
+
+## L'intuition : la pointure moyenne
+
+Un magasin de chaussures fait une étude. La pointure moyenne de ses clients est 40. Il ne commande que du 40.
+
+La moyenne est juste. Le magasin est vide. Les enfants portent du 34, les adultes du 43, et presque personne ne porte du 40.
+
+Nos modèles font souvent la même chose. Ils donnent **un** écho et **un** élan, pour 48 wilayas et 20 ans. Est-ce la pointure de quelqu'un ?
+
+Il faut donc poser deux questions.
+
+- **Dans l'espace** : le modèle est-il le même au Nord et au Sud ?
+- **Dans le temps** : est-il le même avant et après 2014 ?
+
+Mais attention au vendeur trop malin. S'il essaie toutes les façons de séparer ses clients, il finira toujours par trouver deux groupes différents. Le hasard y suffit.
+
+## Les définitions
+
+::: {#def-stable}
+## Stabilité, rupture
+
+Un modèle est **stable** si ses coefficients sont les mêmes pour tous les territoires et toutes les dates. Une **rupture** est une date où ils changent. Un **régime** est un groupe de territoires, ou une époque, qui a ses propres coefficients.
+:::
+
+::: {#def-chow}
+## Le test de Chow
+
+Soit $S_0$ la somme des carrés des restes avec un seul coefficient, et $S_1$ avec un coefficient par régime. Soit $q$ le nombre de coefficients ajoutés, et $d$ le nombre d'observations moins le nombre de coefficients du second modèle. La statistique est
+$$
+F = \frac{S_0 - S_1}{S_1/d} .
+$$
+On la compare à 3,84 si $q = 1$ et si $d$ est grand.
+:::
+
+C'est l'idée de @chow1960 : si séparer les régimes améliore beaucoup le modèle, ils sont différents.
+
+::: {#def-sup}
+## Chercher la date
+
+Si l'on ne connaît pas la date de la rupture, on calcule $F$ pour chaque date possible, et l'on garde la plus grande. Le seuil n'est **plus** 3,84.
+:::
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Deux zones, à la main
+
+Trois communes au Nord, trois au Sud. $x$ est une aide, $y$ un résultat. Les nombres sont **inventés**.
+
+| $x$ | 1 | 2 | 3 | Moyenne de $y$ | Pente |
+|:---------|-----:|-----:|-----:|---------:|-----:|
+| Nord : $y$ | 7,5 | 9 | 13,5 | **10** | **3** |
+| Sud : $y$ | 5,5 | 6 | 3,5 | **5** | **−1** |
+
+: Deux zones, deux pentes {#tbl-main}
+
+Pour le Nord, les écarts de $x$ sont −1, 0 et 1. Ceux de $y$ sont −2,5, −1 et 3,5. La pente est $(2{,}5 + 0 + 3{,}5)/2 = 3$.
+
+**Un seul modèle**, avec une constante par zone, donne la pente $(3 - 1)/2 = \mathbf{1}$. L'aide « marche un peu ». Elle ne marche un peu **nulle part** : elle marche très bien au Nord, et elle nuit au Sud.
+
+**Le test.** Avec une pente par zone, les restes sont 0,5, −1, 0,5 au Nord, et −0,5, 1, −0,5 au Sud. La somme des carrés est $S_1 = 1{,}5 + 1{,}5 = 3$. Avec une seule pente, on ajoute $(3 - 1)^2 \times 2 + (-1 - 1)^2 \times 2 = 16$, donc $S_0 = 19$.
+
+Il y a 6 observations et 4 coefficients : $d = 2$. Donc
+$$
+F = \frac{19 - 3}{3/2} = 10{,}7 .
+$$
+Avec si peu d'observations, le vrai seuil est de 18,5, et non de 3,84. On ne peut pas conclure. La différence saute aux yeux, mais six points ne suffisent pas.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Deux zones. Les droites pleines ont une pente par zone. Les droites en tirets ont la pente moyenne.](../../images/eco7-pointure.svg){#fig-pointure fig-alt="À gauche, le Nord : une droite pleine qui monte fort et une droite en tirets qui monte peu. À droite, le Sud : une droite pleine qui descend et la même droite en tirets qui monte peu."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Deux zones. Les droites pleines ont une pente par zone. Les droites en tirets ont la pente moyenne.](../../images/eco7-pointure.pdf){#fig-pointure width=84%}
+:::
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+## Ce qui est toujours vrai
+
+::: {#prp-moyenne}
+## La pente commune est une moyenne
+
+Avec une constante par régime, la pente commune est
+$$
+\hat\beta = \frac{\sum_r S_r\,\hat\beta_r}{\sum_r S_r},
+$$
+où $S_r$ est la variation de $x$ dans le régime $r$.
+:::
+
+::: {.proof}
+Dans le régime $r$, $\sum xy = S_r\hat\beta_r$, avec des variables centrées. On additionne le haut et le bas.
+:::
+
+Un modèle stable n'est donc pas « faux » s'il y a deux régimes. Il répond à une question que personne ne pose.
+
+::: {#prp-moities}
+## Couper le temps fabrique une rupture
+
+En régime de croisière, si chaque époque a ses propres effets de territoire, l'élan trouvé dans une époque de $T_r$ années est trop faible d'environ $(1 + \tau)/T_r$. Deux époques de longueurs différentes ont donc deux élans différents, **même si rien n'a changé**.
+:::
+
+::: {.proof}
+C'est l'erreur du [chapitre 6](06-dynamiques.qmd), appliquée à chaque époque. L'écart entre les deux est d'environ $(1 + \tau)\bigl(\frac{1}{T_2} - \frac{1}{T_1}\bigr)$.
+:::
+
+::: {#prp-chercher}
+## Chercher, c'est trouver
+
+Si l'on fait $k$ tests indépendants à 5 %, et si rien n'a changé, la probabilité d'avoir au moins une étoile est
+$$
+1 - 0{,}95^k .
+$$
+:::
+
+::: {.proof}
+Chaque test se tait avec la probabilité 0,95. Tous se taisent avec la probabilité $0{,}95^k$.
+:::
+
+Avec 12 dates indépendantes, c'est 46 %. Nos dates voisines se ressemblent, donc le risque est un peu plus faible. Mais il reste grand. @andrews1993rupture a calculé les bons seuils pour les séries longues. Nous, nous les **simulons**, avec notre carte et nos 19 années.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Application : l'élan a-t-il changé ?
+
+On reprend les PME, de 2004 à 2022, avec le modèle $y_t = \tau y_{t-1} + \mu + \alpha_t1 + \varepsilon_t$. On cherche une rupture de l'élan $\tau$ à chaque date, de 2008 à 2019.
+
+### Une très grande rupture
+
+On coupe en deux. On estime chaque époque **séparément**. La plus forte statistique est en 2015 :
+
+- élan avant 2015 : **0,90** ;
+- élan après : **0,63** ;
+- statistique : **52**, pour un seuil de 3,84.
+
+L'histoire est facile à écrire. En 2014, le prix du pétrole tombe. L'économie change. Les wilayas perdent leur élan. **On pourrait publier.**
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+### Premier contrôle : un monde stable
+
+On fabrique 1 000 histoires des PME où **rien ne change** : l'élan est de 0,95, du début à la fin. On fait le même test.
+
+| Dans un monde stable | Chaque époque a ses effets | Effets communs aux deux époques |
+|:-------------------------------|-----------:|-----------:|
+| Écart d'élan moyen en 2015 | 0,13 | 0,00 |
+| Étoile à tort, date fixée (2014) | **64 %** | 7 % |
+| Étoile à tort, meilleure date | **100 %** | 29 % |
+| Vrai seuil pour la meilleure date | **47** | 7,6 |
+
+: Un test qui voit des ruptures partout {#tbl-stable}
+
+**Le vrai seuil n'est pas 3,84. Il est de 47.** La @prp-moities et la @prp-chercher travaillent ensemble.
+
+Notre 52 dépasse encore 47, de peu : le hasard ne fait aussi bien que dans 2 % des cas. L'histoire tient toujours. Mais elle est devenue fragile.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+### Deuxième contrôle : qui fait la rupture ?
+
+Retirons les wilayas, **une par une**, et refaisons le calcul. De combien la statistique de 2015 baisse-t-elle ?
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![À gauche, ce que perd la statistique de 2015 quand on retire chaque wilaya. À droite, le nombre de PME de trois wilayas, en décembre de chaque année.](../../images/eco7-influence.svg){#fig-influence fig-alt="À gauche, trois wilayas ressortent : Tissemsilt, Naâma et Tamanrasset. À droite, fin 2015, la courbe de Tissemsilt saute vers le haut, celles de Naâma et de Tamanrasset tombent."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![À gauche, ce que perd la statistique de 2015 quand on retire chaque wilaya. À droite, le nombre de PME de trois wilayas, en décembre de chaque année.](../../images/eco7-influence.pdf){#fig-influence width=94%}
+:::
+
+**Trois wilayas font presque tout** : Tissemsilt (−21), Naâma (−14) et Tamanrasset (−9). Regardons leurs chiffres.
+
+| Nombre de PME | Juin 2015 | Décembre 2015 | Changement en six mois |
+|:-------------------|------:|------:|--------:|
+| Tissemsilt | 2 411 | **3 006** | **+25 %** |
+| Naâma | 2 885 | **2 493** | **−14 %** |
+| Tamanrasset | 2 913 | **2 553** | **−12 %** |
+| Les 45 autres | | | entre +1 et +5 % |
+
+: Le bulletin de fin 2015 {#tbl-bulletin}
+
+En six mois, une wilaya gagne un quart de ses entreprises, et deux autres en perdent un huitième. Partout ailleurs, tout est calme. Le bulletin n'explique rien.
+
+**Regardez encore les nombres.** Avec la croissance du pays (3 %), on attendait environ 2 490 à Tissemsilt, 2 980 à Naâma et 3 010 à Tamanrasset. On lit 3 006, 2 493 et 2 553. Les valeurs de Tissemsilt et de Naâma ressemblent à des valeurs **échangées**.
+
+La suite va dans le même sens. Avant 2015, Tissemsilt avait de fortes radiations : 580 en 2011, 388 en 2014. Après, c'est Naâma : 499 en 2019, contre 85 à Tissemsilt. Et si l'on échange les deux wilayas à partir de fin 2015, la statistique de 2015 tombe de 52 à 17. Aucune date ne dépasse plus 47.
+
+Ce n'est qu'une **hypothèse**. Elle n'explique pas Tamanrasset, et un vrai changement local reste possible. Il faudrait demander à la source.
+
+**Sans ces trois wilayas**, la plus forte statistique tombe à **15**, pour un vrai seuil de 46. Le hasard fait aussi bien dans 96 % des cas.
+
+La rupture n'était pas nationale. Elle tenait à **trois lignes du bulletin**.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![La statistique de rupture à chaque date. À gauche, chaque époque a ses propres effets de wilaya. À droite, l’écho par fenêtres de 7 ans, avec l’élan.](../../images/eco7-ruptures.svg){#fig-ruptures fig-alt="À gauche, la courbe orange a un pic à 52 en 2015, juste au-dessus d’une ligne à 47 ; la courbe bleue, sans les trois wilayas, reste sous 16. À droite, l’écho reste dans une bande grise, sauf les deux dernières fenêtres, à 0,21 et 0,24."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![La statistique de rupture à chaque date. À gauche, chaque époque a ses propres effets de wilaya. À droite, l’écho par fenêtres de 7 ans, avec l’élan.](../../images/eco7-ruptures.pdf){#fig-ruptures width=96%}
+:::
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+### Troisième contrôle : la bonne question
+
+Si l'on garde les **mêmes** niveaux visés pour toute la période, et que l'on teste l'élan seul, la plus forte statistique est de **0,7**. L'élan est de 0,91, puis de 0,90. Il n'y a rien.
+
+**Aurions-nous vu un vrai changement ?** Oui. Dans des mondes où l'élan passe de 0,95 à 0,93 en 2014, ce test le voit dans 89 % des cas. S'il passe à 0,90, il le voit toujours. Le silence, ici, veut dire quelque chose.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Application : partout, et pour l'écho ?
+
+### L'élan est-il le même partout ?
+
+On donne une pente à chaque zone : le Nord, les Hauts Plateaux et le Sud.
+
+| Élan | Nord | Hauts Plateaux | Sud | Statistique | Vrai seuil |
+|:---------------------|-----:|-------:|-----:|------:|-----:|
+| Mêmes dates pour tout le pays | 0,909 | 0,897 | 0,887 | **12,3** | 6,9 |
+| Des dates pour chaque zone | 0,901 | 0,905 | 0,890 | **0,2** | 7,7 |
+
+: Deux coefficients de plus, donc un seuil plus grand {#tbl-zones}
+
+Avec les mêmes dates, l'étoile est solide : le hasard ne fait aussi bien que dans 0,4 % des cas. Avec des dates par zone, elle disparaît.
+
+C'est la pluie du [chapitre 7](07-facteurs.qmd). Les zones n'ont pas reçu les mêmes chocs. Le modèle à dates communes prenait ces chocs pour un élan différent.
+
+**Remarquez aussi la taille.** 0,909 contre 0,887 : même avec une étoile, la différence est petite. « Significatif » ne veut pas dire « important ».
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+### L'écho est-il toujours nul ?
+
+Le chapitre 6 trouvait un écho de 0,01 en moyenne sur 19 ans. Est-ce une pointure moyenne ? On l'estime par **fenêtres** de 7 ans.
+
+| Fenêtre | 2004-2010 | 2007-2013 | 2010-2016 | 2013-2019 | 2014-2020 | 2015-2021 | 2016-2022 |
+|:------------------|-----:|-----:|-----:|-----:|-----:|-----:|-----:|
+| 48 wilayas | −0,12 | 0,00 | −0,01 | 0,07 | 0,10 | **0,21** | **0,24** |
+| Sans les trois | −0,05 | −0,01 | 0,05 | 0,13 | 0,23 | **0,25** | **0,24** |
+
+: L'écho, avec élan. Sept fenêtres sur treize {#tbl-fenetres}
+
+**Les dernières fenêtres montent.** La plus forte statistique est de 7,7. Pour une seule fenêtre, le seuil est de 3,84 : ce serait une étoile. Mais nous en avons regardé 13. Le vrai seuil est de 8,4, et le hasard fait aussi bien dans 6 % des cas. Sans les trois wilayas, on trouve 8,9 pour un seuil de 8,3, et 4 %.
+
+Nous sommes **juste sur la ligne**. Un écho est peut-être apparu après 2014. Nous n'avons pas le droit de l'affirmer, ni de le cacher.
+
+**Aurions-nous vu un vrai écho ?** Si l'écho passait de 0 à 0,30 après 2013, nous le verrions dans 91 % des cas. S'il passait à 0,15, dans 33 % seulement. Un petit écho récent peut donc nous échapper.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Touchez une wilaya pour la retirer, ou la remettre. Cherchez celles qui font la rupture. Puis gardez les mêmes effets pour les deux époques.
+
+```{=html}
+<section class="atelier" aria-label="La rupture de l'élan : retirer des wilayas, changer de date, changer de test">
+<div class="at-reg">
+<div><label for="ru-m">Effets de wilaya</label><select id="ru-m"><option value="s">Propres à chaque époque</option><option value="c">Communs aux deux époques</option></select></div>
+<div><label for="ru-d">Date de rupture : <output id="ru-do"></output></label><input type="range" id="ru-d" min="2008" max="2019" step="1" value="2015"></div>
+<div><label for="ru-w">Retirer ou remettre une wilaya</label><select id="ru-w"></select></div>
+</div>
+<div class="at-boutons"><button type="button" id="ru-t">Retirer les trois wilayas</button><button type="button" id="ru-r">Tout remettre</button></div>
+<svg id="ru-svg" role="img" aria-label="Carte : ce que perd la statistique si l'on retire chaque wilaya."></svg>
+<ul class="no-leg" id="ru-leg"></ul>
+<svg id="ru-h" viewBox="0 0 560 250" role="img" aria-label="Statistique de rupture à chaque date."></svg>
+<p class="at-dit" id="ru-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco7-08.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Les pièges
+
+### « Je connais la date : c'est 2014, tout le monde le sait »
+
+Avez-vous choisi 2014 **avant** de regarder les données ? Si vous l'avez choisie parce que le graphique y fait un coude, vous avez cherché. Prenez le seuil de celui qui cherche.
+
+### « Je fais deux régressions, et je compare »
+
+C'est la façon la plus simple, et la plus trompeuse avec de l'élan et des effets fixes. Dans un monde stable, elle donne une étoile dans 64 % des cas.
+
+### « Une étoile, donc un changement économique »
+
+Un changement de définition, de source, ou une ligne échangée font aussi une rupture. @hansen2001 montre combien il est délicat de dater un changement. Avant d'expliquer, faites la carte des influences.
+
+### « Le modèle est stable, donc il est bon »
+
+Un modèle peut être faux partout de la même façon.
+
+### « Je laisse tout changer, par prudence »
+
+Un écho par wilaya, et par année ? @aquaro2021 estiment un écho par territoire, avec beaucoup de dates. Avec 19 années, nous aurions surtout du bruit.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+::: {.callout-important title="Que faire, alors ?"}
+1. Écrivez votre date et vos zones **avant** de regarder.
+2. Sinon, simulez un monde stable, et prenez son seuil.
+3. Gardez les mêmes effets de territoire pour tester l'élan ou l'écho.
+4. Retirez les territoires un par un. Regardez les nombres de ceux qui comptent.
+5. Dites ce que votre test aurait pu voir.
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les deux zones, les ruptures à chaque date, les influences, les zones et les fenêtres, avec 1 000 mondes stables.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco7-08-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco7-08-r.qmd >}}
+
+:::
+
+Les deux programmes donnent les mêmes statistiques, les mêmes élans et les mêmes échos. R utilise des indicatrices et `anova`. Python tare chaque époque. Les seuils simulés et les influences ne sont qu'en Python.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Interpréter
+
+**Sens statistique.** Une rupture est une comparaison entre deux estimations imparfaites. Si leurs défauts sont différents, on voit une rupture. Le bon seuil vient d'un monde stable, avec les mêmes défauts.
+
+**Sens économique.** L'inertie des PME n'a pas changé de façon visible, ni avec la baisse du pétrole, ni d'une zone à l'autre. L'écho entre voisines a peut-être commencé à apparaître après 2014. C'est une question à reprendre quand les bulletins suivants seront disponibles.
+
+**Ce que l'on ne peut pas conclure.** Nous n'avons pas montré que 2014 n'a rien changé en Algérie. Nous avons testé l'élan et l'écho d'**une** série. Le niveau commun, lui, est dans les effets de date.
+
+```{=latex}
+\needspace{10\baselineskip}
+```
+
+**Limites.**
+
+- Les mondes stables utilisent un élan de 0,95, corrigé au chapitre 6, et des chocs normaux et indépendants. Un autre élan donnerait un autre seuil.
+- L'échange de lignes entre Tissemsilt et Naâma est une hypothèse. Nous n'avons **pas** corrigé les données.
+- Les chapitres précédents signalaient Tamanrasset et Naâma, mais pas Tissemsilt. C'est la carte des influences qui l'a trouvée.
+- Les fenêtres se recouvrent : les treize échos ne sont pas treize informations.
+- Une fenêtre de 7 ans est courte. L'élan y est très mal mesuré.
+
+## Exercices
+
+{{< include exercices/_08.qmd >}}
+
+## Pour aller plus loin
+
+@chow1960 a donné le test pour une date connue. @andrews1993rupture a étudié le cas d'une date inconnue, et @hansen2001 en fait un récit clair. @bai2010 étudie les ruptures communes à tout un panel. @aquaro2021 laissent chaque territoire avoir son propre écho. Le volume ECO8 reprendra la question dans l'espace : régimes, seuils et régression géographiquement pondérée.
+
+Nous savons maintenant estimer un modèle dynamique, le nettoyer et vérifier qu'il tient. Il reste à l'utiliser. Que se passe-t-il, cette année et dans dix ans, si une politique change ? C'est le sujet du dernier chapitre.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. Une moyenne peut n'être la pointure de personne.
+2. Couper le temps fabrique une rupture, même quand rien ne change.
+3. Qui cherche une date en trouve une. Le seuil doit le savoir.
+4. Avant d'expliquer une rupture, cherchez **qui** la fait.
+5. Un silence ne vaut que si le test pouvait parler.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
