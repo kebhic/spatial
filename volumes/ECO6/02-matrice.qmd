@@ -1,0 +1,379 @@
+---
+title: "La matrice (I − ρW)^−1^"
+subtitle: "Effets directs, indirects et totaux, chapitre 2"
+description: "Le promeneur : à chaque carrefour, il continue ou il s'arrête. La matrice dit où il s'arrête."
+author: "Hicham Kebieche"
+date: 2026-12-28
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO6-02-matrice.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez lire chaque ligne, chaque colonne et chaque nombre de $(I_n - \rho W)^{-1}$.
+
+**Il faut savoir** distinguer [la photo et le film](01-beta.qmd), et ce qu'est l'inverse d'une matrice.
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO6-02-matrice.pdf) et [le diaporama](../../telechargements/ECO6-02-diaporama.pdf).
+:::
+:::
+
+## L'intuition : le promeneur
+
+Un promeneur part de Djelfa. Il tient une pièce truquée. Avant chaque pas, il la lance.
+
+- **Pile**, avec la chance $\rho$ : il va dans une wilaya voisine, choisie au hasard.
+- **Face**, avec la chance $1 - \rho$ : il **s'arrête**.
+
+Où s'arrête-t-il ? Souvent à Djelfa même, car la pièce tombe vite sur face. Quelquefois chez une voisine. Rarement très loin.
+
+Lâchons cent mille promeneurs, et comptons où ils s'arrêtent. Nous obtenons une ligne de la matrice $(I_n - \rho W)^{-1}$, à un facteur près. **Cette matrice terrible n'est que le carnet du promeneur.**
+
+Le promeneur marche dans un sens, et l'influence dans l'autre. S'il part de Djelfa et finit à Laghouat, c'est que Laghouat **compte** pour Djelfa.
+
+## Les définitions
+
+On note $V = (I_n - \rho W)^{-1}$. Dans ce chapitre, $W$ est normalisée par ligne, sa diagonale est nulle, et $0 < \rho < 1$, sauf quand on dit le contraire.
+
+Dans un SAR, $y = V(X\beta + \varepsilon)$. Tout passe par $V$ : les variables **et** les chocs. L'élément $V_{ij}$ se lit ainsi :
+
+> Si la poussée monte de 1 en $j$, alors $y_i$ monte de $V_{ij}$.
+
+::: {#def-lignes}
+## Lire une ligne, lire une colonne
+
+- La **ligne** $i$ dit de qui $i$ **reçoit**.
+- La **colonne** $j$ dit à qui $j$ **envoie**.
+- La **diagonale** $V_{ii}$ dit ce que $i$ garde pour lui, retours compris.
+:::
+
+::: {#def-tours}
+## Les tours
+
+On a $V = I_n + \rho W + \rho^2W^2 + \cdots$ ([ECO1, chapitre 3](../ECO1/03-trois-canaux.qmd)). Le terme $\rho^kW^k$ est le **tour** $k$ : ce qui arrive après exactement $k$ pas.
+:::
+
+Attention : un tour n'est pas une distance. Au tour 2, on peut être chez la voisine de la voisine, mais aussi être **revenu** chez soi.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## Trois communes, à la main
+
+On reprend la route A – B – C du chapitre 1, avec $\rho = 0{,}5$. Voici $V$.
+
+| | A | B | C | Somme |
+|:--|--:|--:|--:|--:|
+| **A** | 7/6 | 4/6 | 1/6 | 2 |
+| **B** | 2/6 | 8/6 | 2/6 | 2 |
+| **C** | 1/6 | 4/6 | 7/6 | 2 |
+| Somme | 10/6 | 16/6 | 10/6 | |
+
+: La matrice $V$ des trois communes {#tbl-main}
+
+**On vérifie une ligne.** Il faut $(I - \rho W)V = I$. Pour la ligne A et la colonne A : $7/6 - 0{,}5 \times 2/6 = 1$. Pour la colonne B : $4/6 - 0{,}5 \times 8/6 = 0$. C'est juste.
+
+**Le promeneur part de A.** On multiplie la ligne par $1 - \rho = 0{,}5$. Il s'arrête en A avec la chance $7/12$, en B avec $4/12$, en C avec $1/12$. La somme fait 1 : il finit bien par s'arrêter.
+
+**On regarde les sommes.** Les lignes font toutes 2. Les colonnes, non : B envoie 16/6, et A seulement 10/6. **Tout le monde reçoit autant. Tout le monde n'envoie pas autant.**
+
+**On compare les deux sens.** De B vers A : 4/6. De A vers B : 2/6. Le rapport est 2, et B a justement 2 voisines quand A n'en a qu'une.
+
+## Ce qui est toujours vrai
+
+::: {#prp-promeneur}
+## Le carnet du promeneur
+
+Le promeneur part de $i$. La chance qu'il s'arrête en $j$ est $(1 - \rho)V_{ij}$.
+:::
+
+::: {.proof}
+Il fait exactement $k$ pas avec la chance $\rho^k(1 - \rho)$ : $k$ fois pile, puis face. Après $k$ pas, il est en $j$ avec la chance $(W^k)_{ij}$, car la ligne $i$ de $W$ donne les chances du premier pas, et ainsi de suite. On additionne sur tous les $k$ : $(1 - \rho)\sum_k \rho^k(W^k)_{ij} = (1 - \rho)V_{ij}$.
+:::
+
+Trois résultats tombent aussitôt. Tous les $V_{ij}$ sont **positifs ou nuls**. Chaque ligne a pour somme $1/(1 - \rho)$, car les chances font 1. Et si l'on peut aller de partout à partout, **aucun** $V_{ij}$ n'est nul : tout le monde touche tout le monde, même un tout petit peu.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+::: {#prp-diagonale}
+## Personne ne reçoit de $j$ autant que $j$ lui-même
+
+Soit $f_{ij}$ la chance que le promeneur parti de $i$ passe un jour par $j$. Alors $V_{ij} = f_{ij}V_{jj}$. Donc $V_{ij} \leq V_{jj}$ : dans chaque colonne, la diagonale est le maximum.
+:::
+
+::: {.proof}
+La chance d'être encore en marche après $k$ pas, et d'être en $j$, vaut $\rho^k(W^k)_{ij}$. Donc $V_{ij}$ est le **nombre moyen de passages** en $j$, départ compris. Pour passer en $j$, il faut d'abord y arriver, avec la chance $f_{ij}$. Une fois en $j$, tout recommence comme si l'on partait de $j$ : le nombre moyen de passages est $V_{jj}$. On multiplie.
+:::
+
+```{=latex}
+\needspace{16\baselineskip}
+```
+
+::: {#prp-sens}
+## Deux sens, un rapport très simple
+
+Supposons que le voisinage est réciproque, et que $W$ vient d'une carte de 0 et de 1 normalisée par ligne. Notons $s_i$ le nombre de voisins de $i$. Alors
+$$
+s_i\,V_{ij} = s_j\,V_{ji} .
+$$
+:::
+
+::: {.proof}
+Soit $D$ la matrice diagonale des $s_i$. Alors $DW = C$, la carte des voisinages, qui est symétrique. On a $D(I_n - \rho W) = D - \rho C$, symétrique aussi. Son inverse, $VD^{-1}$, est donc symétrique : $V_{ij}/s_j = V_{ji}/s_i$. On multiplie par $s_is_j$.
+:::
+
+Si $j$ a trois fois plus de voisins que $i$, alors $i$ reçoit de $j$ trois fois plus que $j$ ne reçoit de $i$.
+
+::: {#prp-arret}
+## S'arrêter après $m$ tours
+
+Si l'on ne garde que les tours 0 à $m$, il manque à chaque somme de ligne exactement la part $\rho^{m+1}$.
+:::
+
+::: {.proof}
+La somme de la ligne $i$ du tour $k$ est $\rho^k$, car $W^k1 = 1$. Il manque $\rho^{m+1} + \rho^{m+2} + \cdots = \rho^{m+1}/(1 - \rho)$. On divise par le total, $1/(1 - \rho)$.
+:::
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Application : la matrice de l'industrie
+
+On prend le SAR de l'emploi industriel. L'estimation donne $\hat\rho = 0{,}52$. Ce résultat est **fragile** ([ECO5, chapitre 8](../ECO5/08-validation.qmd)) : lisez cette section comme une leçon de lecture.
+
+### De presque rien à tout
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![À gauche, W. À droite, V, pour ρ = 0,52. Les 48 wilayas sont rangées d’ouest en est.](../../images/eco6-tableaux.svg){#fig-tableaux fig-alt="Deux tableaux de 48 lignes et 48 colonnes. Celui de W est presque vide, avec des cases près de la diagonale. Celui de V est foncé sur la diagonale, puis de plus en plus clair. Ses cases blanches valent moins de 0,005, mais pas zéro."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![À gauche, W. À droite, V, pour ρ = 0,52. Les 48 wilayas sont rangées d’ouest en est.](../../images/eco6-tableaux.pdf){#fig-tableaux width=98%}
+:::
+
+$W$ a 90 % de zéros. $V$ n'en a **aucun** sur 2 304. Ses cases blanches sont seulement très petites. Le plus petit nombre, de Aïn Témouchent vers Annaba, vaut 0,0000005. Dire « tout le monde influence tout le monde » est vrai, et presque vide de sens.
+
+### Qui reçoit ? Qui envoie ?
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![À gauche, la somme de chaque colonne de V : ce que chaque wilaya envoie. À droite, où s’arrêtent les promeneurs partis de Djelfa.](../../images/eco6-emetteurs.svg){#fig-emetteurs fig-alt="Deux cartes. À gauche, El Bayadh, Sidi Bel Abbès et Bouira sont les plus foncées, Illizi et Tindouf les plus claires. À droite, Djelfa est très foncée, ses voisines moyennes, le reste très clair."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![À gauche, la somme de chaque colonne de V : ce que chaque wilaya envoie. À droite, où s’arrêtent les promeneurs partis de Djelfa.](../../images/eco6-emetteurs.pdf){#fig-emetteurs width=96%}
+:::
+
+Chaque wilaya **reçoit** la même somme : 2,10. Mais elles n'**envoient** pas la même chose.
+
+| Envoie le plus | Somme | Voisines | Envoie le moins | Somme | Voisines |
+|:-----|--:|--:|:-----|--:|--:|
+| El Bayadh | **2,83** | 8 | Illizi | **1,48** | 2 |
+| Sidi Bel Abbès | 2,76 | 7 | Tindouf | 1,52 | 2 |
+| Bouira | 2,60 | 7 | Tizi Ouzou | 1,68 | 3 |
+
+: Sommes des colonnes de $V$ {#tbl-envoie}
+
+El Bayadh serait donc le cœur industriel de l'Algérie ? **Non !** Ce tableau ne contient **aucune** donnée sur l'industrie, sauf $\hat\rho$. Il compte surtout des voisines : la corrélation avec leur nombre est de 0,94. C'est une propriété de **notre** $W$, pas une découverte sur El Bayadh.
+
+De même, Illizi reçoit d'Ouargla trois fois plus (0,34) qu'Ouargla ne reçoit d'Illizi (0,11). La @prp-sens l'explique : Ouargla a 6 voisines, Illizi en a 2.
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+### Tours et distances
+
+Où va l'effet total ? On peut le ranger de deux façons.
+
+| Part de l'effet total, en % | 0 | 1 | 2 | 3 | 4 |
+|:--------------|--:|--:|--:|--:|--:|
+| $\rho = 0{,}52$, par **tour** | 48 | 25 | 13 | 7 | 4 |
+| $\rho = 0{,}52$, par **distance** | **51** | **35** | 11 | 2 | 0 |
+| $\rho = 0{,}80$, par **tour** | 20 | 16 | 13 | 10 | 8 |
+| $\rho = 0{,}80$, par **distance** | **26** | **36** | 23 | 10 | 4 |
+
+: Distance 0 : chez soi. Distance 1 : chez les voisines {#tbl-tours}
+
+Les tours s'éloignent moins vite que l'on ne croit : beaucoup de pas **reviennent** en arrière. Avec $\hat\rho = 0{,}52$, 97 % de l'effet reste à deux frontières au plus. Pourtant, une wilaya peut être à 9 frontières d'une autre.
+
+### Une petite erreur sur $\rho$, une grande sur $V$
+
+Avec 48 wilayas, $\rho$ est mal connu. Son intervalle à 95 %, par le [rapport de vraisemblance](../ECO5/04-wald-rapport.qmd), va de 0,23 à 0,77.
+
+| $\rho$ | 0,23 | 0,52 | 0,77 |
+|:------------------|--:|--:|--:|
+| Somme d'une ligne, $1/(1 - \rho)$ | 1,30 | 2,10 | **4,44** |
+| Diagonale moyenne | 1,01 | 1,08 | 1,26 |
+
+: Les trois matrices $V$ sont permises par les données {#tbl-incertain}
+
+La diagonale bouge peu. La somme va du simple au triple, et plus. **C'est l'effet total qui est mal connu, pas l'effet chez soi.** Le chapitre 5 en fera une méthode.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Touchez une wilaya. Regardez sa ligne, puis sa colonne. Lâchez mille promeneurs, et comparez. Poussez $\rho$ vers 0,95 : que devient la carte ?
+
+```{=html}
+<section class="atelier" aria-label="Le promeneur : lire une ligne et une colonne de la matrice V">
+<div class="at-reg">
+<div><label for="mp-w">Wilaya (ou toucher la carte)</label><select id="mp-w"></select></div>
+<div><label for="mp-q">Je regarde</label><select id="mp-q"><option value="l">sa ligne : de qui elle reçoit</option><option value="c">sa colonne : à qui elle envoie</option><option value="p">1 000 promeneurs partis de chez elle</option></select></div>
+<div><label for="mp-r">Force ρ : <output id="mp-ro"></output></label><input type="range" id="mp-r" min="0" max="0.95" step="0.001" value="0.524"></div>
+<div><label for="mp-m">Tours gardés : <output id="mp-mo"></output></label><input type="range" id="mp-m" min="0" max="20" step="1" value="20"></div>
+<div><button type="button" id="mp-n">Lâcher 1 000 autres promeneurs</button></div>
+</div>
+<svg id="mp-svg" role="img" aria-label="Carte : une ligne ou une colonne de la matrice V."></svg>
+<ul class="no-leg"><li><i style="background:#F7F9F7"></i>moins de 0,005</li><li><i style="background:#D3E6E9"></i>0,005 à 0,02</li><li><i style="background:#9CC8D0"></i>0,02 à 0,05</li><li><i style="background:#5FA3AE"></i>0,05 à 0,15</li><li><i style="background:#25717F"></i>0,15 à 0,5</li><li><i style="background:#0A3F4A"></i>plus de 0,5</li></ul>
+<svg id="mp-h" viewBox="0 0 560 190" role="img" aria-label="Part de la somme selon la distance."></svg>
+<p class="at-dit" id="mp-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco6-02.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+## La même matrice chez Leontief
+
+Les économistes connaissent cette matrice depuis longtemps. @leontief1936 décrit les échanges entre les branches d'une économie. Pour produire, chaque branche achète aux autres, qui achètent à leur tour. La production $x$ qui satisfait la demande finale $f$ est $x = (I - A)^{-1}f$.
+
+| | Entrées-sorties | Modèle SAR |
+|:-----|:--------|:--------|
+| Les unités | des branches | des territoires |
+| Le lien direct | $A$ : achats par dinar produit | $\rho W$ : poids des voisins |
+| La poussée | $f$, la demande finale | $X\beta + \varepsilon$ |
+| Un tour | les achats des fournisseurs | la réaction des voisins |
+| Somme d'une colonne | multiplicateur de production | ce qu'un territoire envoie |
+| D'où vient le lien ? | **mesuré** dans un tableau | **supposé**, avec un seul nombre estimé |
+
+: Une matrice, deux métiers {#tbl-leontief}
+
+La dernière ligne est la plus importante. Le comptable **observe** les liens de son tableau. L'économètre spatial n'en observe aucun : il **dessine** $W$, et n'estime que $\rho$. L'arithmétique est la même. La solidité ne l'est pas.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Les pièges
+
+### L'inverse existe, mais le film ne finit pas
+
+Deux communes sont voisines, et $\rho = 1{,}5$. Un logiciel calcule sans se plaindre :
+$$
+V = \frac{1}{1 - 2{,}25}\begin{pmatrix} 1 & 1{,}5 \\ 1{,}5 & 1 \end{pmatrix} = \begin{pmatrix} -0{,}8 & -1{,}2 \\ -1{,}2 & -0{,}8 \end{pmatrix} .
+$$
+Je gagne 1, donc je **perds** 0,8 ? C'est absurde. Suivons les tours : après 2, 4, 6 et 8 tours, j'ai 3,25, puis 8,31, 19,70 et 45,33. Le film explose. **L'inverse n'est alors pas la fin du film.** Avant de lire $V$, on vérifie que $\rho$ est dans la zone permise ([ECO2, chapitre 6](../ECO2/06-normaliser.qmd)).
+
+### Avec $\rho$ négatif, il n'y a plus de promeneur
+
+Avec deux communes et $\rho = -0{,}5$, on trouve $V_{11} = 1{,}33$ et $V_{12} = -0{,}67$. Une « chance » négative n'existe pas : la @prp-promeneur ne s'applique plus. La série, elle, reste juste. Les signes alternent, comme les cases d'un damier.
+
+### Inverser quand ce n'est pas utile
+
+Prenons une grille de $200 \times 200$ communes. $W$ tient dans un petit fichier, car elle est presque vide. $V$ est **pleine** : 1,6 milliard de nombres, soit 12,8 Go.
+
+Or on veut souvent une seule colonne. On part de $z = e_j$, et l'on répète $z \leftarrow e_j + \rho Wz$. En 30 tours, la colonne est là, avec dix décimales. On n'a jamais écrit $V$.
+
+::: {.callout-important title="Que faire, alors ?"}
+1. Vérifiez d'abord que $\rho$ est dans la zone permise.
+2. Dites si vous lisez une **ligne** ou une **colonne**.
+3. Avant de parler d'un « territoire central », regardez son nombre de voisins.
+4. Donnez $V$ pour la borne basse et la borne haute de $\rho$.
+5. Pour une grande carte, résolvez ; n'inversez pas.
+:::
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait l'exemple, la matrice de l'industrie, les promeneurs et la grille.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco6-02-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco6-02-r.qmd >}}
+
+:::
+
+En R, `invIrM()` calcule l'inverse, et `powerWeights()` additionne les tours. Les deux programmes donnent les mêmes nombres, à 0,01 près. Les promeneurs et la grille ne sont qu'en Python.
+
+## Interpréter
+
+**Sens statistique.** $V$ n'est pas une donnée. C'est une hypothèse, $W$, et une estimation, $\hat\rho$. Ses 2 304 nombres bougent **tous ensemble** avec un seul paramètre.
+
+**Sens économique.** Une colonne répond à la question « si l'on investit ici, qui en profite ? ». Une ligne répond à « de qui dépend cette wilaya ? ». Ce sont deux politiques différentes : choisir où **semer**, ou choisir qui **protéger**.
+
+**Ce que l'on ne peut pas conclure.** Une grande somme de colonne ne prouve pas qu'une wilaya est un moteur. Avec notre $W$, elle dit surtout qu'elle a beaucoup de voisines. Pour trouver un vrai moteur, il faut mesurer des flux.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+**Limites.**
+
+- Tous les nombres dépendent de $W$. Ici, c'est la contiguïté.
+- Avec cette $W$, la distance se compte en frontières, pas en kilomètres.
+- Les mots « tour » et « promeneur » décrivent un calcul. Personne n'a mesuré ces étapes dans le temps.
+- La @prp-sens est fausse pour les $k$ plus proches voisins, car ce voisinage n'est pas réciproque.
+- Les variables explicatives datent de 2008, et l'emploi industriel de 2014.
+
+## Exercices
+
+{{< include exercices/_02.qmd >}}
+
+## Pour aller plus loin
+
+@lesage2009 étudient cette matrice et la façon de calculer ses résumés sur de très grandes cartes. Des idées sœurs vivent ailleurs. @katz1953 mesure le prestige d'une personne en comptant qui la choisit, puis qui choisit ceux qui la choisissent, avec une **atténuation** à chaque étape. @ballester2006 cherchent dans un réseau le « joueur clé » : celui dont le départ change le plus l'activité de tous.
+
+La diagonale de $V$ dépasse toujours 1. Une partie de l'effet revient donc chez soi. Combien, et pour qui ? C'est le sujet du chapitre 3.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. $(1 - \rho)V_{ij}$ est la chance que le promeneur parti de $i$ s'arrête en $j$.
+2. Une **ligne** : de qui je reçois. Une **colonne** : à qui j'envoie.
+3. Toutes les lignes ont la même somme, $1/(1 - \rho)$. Les colonnes, non.
+4. Celui qui envoie beaucoup est surtout celui qui a beaucoup de voisins.
+5. L'inverse peut exister et ne rien vouloir dire. On vérifie $\rho$ d'abord.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
