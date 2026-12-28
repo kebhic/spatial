@@ -1,0 +1,428 @@
+---
+title: "Durbin spatial en panel"
+subtitle: "Panels spatiaux, chapitre 5"
+description: "Mon herbe est plus verte. Est-ce l'arrosage du voisin ? Trois contrôles pour une belle étoile."
+author: "Hicham Kebieche"
+date: 2026-12-28
+date-format: "D MMMM YYYY"
+number-sections: true
+toc-depth: 2
+format:
+  html: default
+  pdf:
+    pdf-engine: lualatex
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 11pt
+    toc: true
+    toc-depth: 1
+    colorlinks: true
+    linkcolor: MidnightBlue
+    urlcolor: MidnightBlue
+    citecolor: black
+    output-file: ECO7-05-durbin.pdf
+    include-in-header: ../../theme/pdf.tex
+    callout-icon: false
+    fig-pos: H
+---
+
+::: {.callout-note title="Avant de commencer"}
+**Objectif.** À la fin, vous savez estimer un Durbin spatial en panel, et surtout **mettre à l'épreuve** un débordement avant d'y croire.
+
+**Il faut savoir** ce qu'est un SDM ([ECO3, chapitre 6](../ECO3/06-sdm.qmd)), et corriger l'écho d'un panel ([chapitre 4](04-parametres-incidents.qmd)).
+
+**État.** Première version, en attente de relecture.
+
+::: {.content-visible when-format="html"}
+**À télécharger.** [Le chapitre en PDF](ECO7-05-durbin.pdf) et [le diaporama](../../telechargements/ECO7-05-diaporama.pdf).
+:::
+:::
+
+## L'intuition : le jardin du voisin
+
+Votre herbe est plus verte cette année. Pourtant, vous n'avez pas arrosé davantage. D'où cela vient-il ?
+
+- **De son arrosage.** Votre voisin a acheté un tuyau. Un peu d'eau passe par-dessus la clôture. C'est **ce qu'il fait** qui vous touche.
+- **De son herbe.** Son gazon est devenu beau, et ses graines volent chez vous. C'est **ce qu'il obtient** qui vous touche.
+
+Le premier canal est $Wx$. Le second est $Wy$. Un modèle de **Durbin spatial** ouvre les deux.
+
+Mais avant de remercier le voisin, une question simple. **Votre herbe était-elle déjà en train de verdir avant qu'il achète le tuyau ?** Si oui, le tuyau n'y est pour rien. Vous étiez deux à avoir une bonne terre.
+
+Avec une seule photo, on ne peut pas poser cette question. Avec un panel, on peut. C'est l'intérêt de ce chapitre.
+
+## Les définitions
+
+::: {#def-sdm}
+## Le SDM en panel
+
+Pour l'année $t$,
+$$
+y_t = \rho\,Wy_t + \beta\,x_t + \theta\,Wx_t + \mu + \alpha_t 1 + \varepsilon_t .
+$$
+
+- $\beta$ : ce que **je** reçois.
+- $\theta$ : ce que reçoivent **mes voisines**, en moyenne.
+- $\rho$ : l'écho de leurs résultats.
+- $\mu$ et $\alpha_t$ : les effets fixes de territoire et d'année.
+:::
+
+On l'estime comme au chapitre 4 : on tare $y$, $Wy$, $x$ et $Wx$, puis on maximise la vraisemblance **corrigée**.
+
+::: {#def-effets}
+## Les effets
+
+La matrice des effets est $S = (I_N - \rho W)^{-1}(\beta I_N + \theta W)$. L'effet **direct** est la moyenne de sa diagonale. L'effet **total** est la moyenne des sommes de ses lignes. L'effet **indirect** est la différence.
+:::
+
+::: {#def-horloge}
+## Trois contrôles
+
+- **L'horloge.** On remplace $y_t$ par $y_{t-s}$, le résultat d'**avant**. L'aide de cette année ne peut pas changer le passé. Le coefficient doit être nul.
+- **Le mélange.** On donne à chaque territoire l'histoire d'un autre, au hasard. On regarde combien de fois on trouve un coefficient aussi grand.
+- **Les pentes.** On laisse chaque territoire avoir sa propre tendance dans le temps.
+:::
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+## Quatre jardins, à la main
+
+Quatre jardins en ligne : A – B – C – D. On note ce qui **change** d'un jour à l'autre : $\Delta x$ l'eau versée, $\Delta y$ la hauteur de l'herbe. Les nombres sont **inventés**. L'herbe suit une règle exacte : 1 pour le soleil, 2 par unité d'eau versée chez soi, et 1 par unité d'eau versée en moyenne chez les voisins. Il n'y a pas d'écho.
+
+| | A | B | C | D |
+|:------------------------------|-----:|-----:|-----:|-----:|
+| Eau versée, $\Delta x$ | 4 | 0 | 2 | 0 |
+| Eau des voisins, $W\Delta x$ | 0 | **3** | 0 | 2 |
+| Herbe, $\Delta y$ | 9 | 4 | 5 | 3 |
+
+: Deux jardins arrosés, deux jardins témoins {#tbl-main}
+
+Pour B, les voisins sont A et C : $(4 + 2)/2 = 3$.
+
+**Retrouvons la règle.** A et C n'ont rien reçu des voisins. A a versé 2 de plus, et son herbe a gagné 4 de plus : $\beta = 2$. Il reste $5 - 4 = 1$ pour le soleil. Chez B, sans eau versée : $4 = 1 + 3\theta$, donc $\theta = 1$. Chez D : $1 + 2 = 3$. C'est juste.
+
+**Et si l'on oublie les voisins ?** La pente de $\Delta y$ sur $\Delta x$ est de **1,32**, au lieu de 2. Pourquoi si peu ? Les jardins témoins, B et D, ont été **mouillés** eux aussi. L'écart entre arrosés et témoins est trop petit.
+
+Un débordement oublié ne fait donc pas que se perdre. Il **abîme** aussi l'effet direct.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![Ce qui fait pousser l’herbe dans chaque jardin : le soleil, sa propre eau, l’eau des voisins.](../../images/eco7-jardins.svg){#fig-jardins fig-alt="Quatre barres empilées. A : soleil 1, son eau 8. B : soleil 1, eau des voisins 3. C : soleil 1, son eau 4. D : soleil 1, eau des voisins 2."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![Ce qui fait pousser l’herbe dans chaque jardin : le soleil, sa propre eau, l’eau des voisins.](../../images/eco7-jardins.pdf){#fig-jardins width=70%}
+:::
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+## Ce qui est toujours vrai
+
+::: {#prp-oubli}
+## Le voisin oublié
+
+Si le vrai modèle est $\tilde y = \beta\tilde x + \theta\,\widetilde{Wx} + \tilde\varepsilon$, et si l'on oublie $Wx$, la pente trouvée est en moyenne
+$$
+\beta + \theta\,\frac{\sum\tilde x\,\widetilde{Wx}}{\sum\tilde x^2} .
+$$
+:::
+
+::: {.proof}
+La pente est $\sum\tilde x\tilde y/\sum\tilde x^2$. On remplace $\tilde y$ par le vrai modèle. L'erreur a une moyenne nulle.
+:::
+
+Pour les jardins, le rapport vaut $-7{,}5/11 = -0{,}68$, et $2 - 0{,}68 = 1{,}32$.
+
+::: {#prp-moyenne}
+## La moyenne des voisines bouge moins
+
+Si les restes de $x$ sont indépendants d'un territoire à l'autre, avec la même variance $\sigma^2$, celle de $Wx$ chez un territoire qui a $k$ voisins est $\sigma^2/k$.
+:::
+
+::: {.proof}
+C'est la variance d'une moyenne de $k$ nombres indépendants.
+:::
+
+$\theta$ est donc plus difficile à estimer que $\beta$. Dans nos données, l'écart-type du reste des crédits d'eau est de 0,44 pour une wilaya, et de 0,20 pour la moyenne de ses voisines. Avec 4,9 voisines, la formule donne $0{,}44/\sqrt{4{,}9} = 0{,}20$.
+
+::: {#prp-total}
+## Le total est simple
+
+L'effet total du SDM est
+$$
+\frac{\beta + \theta}{1 - \rho} .
+$$
+Le SDM contient trois modèles plus simples : le SAR si $\theta = 0$, le SLX si $\rho = 0$, et les erreurs spatiales si $\theta = -\rho\beta$.
+:::
+
+::: {.proof}
+$W1 = 1$, donc $S1 = \frac{\beta + \theta}{1 - \rho}1$. Pour les erreurs spatiales, $S = (I_N - \rho W)^{-1}\beta(I_N - \rho W) = \beta I_N$ : rien ne déborde.
+:::
+
+::: {#prp-tendance}
+## Ce que la tare laisse passer
+
+Si chaque territoire a sa propre tendance, $y_{it} = g_it + \cdots$, il reste après les deux tares
+$$
+(g_i - \bar g)(t - \bar t).
+$$
+:::
+
+::: {.proof}
+La moyenne de $g_it$ dans le temps est $g_i\bar t$, celle de l'année est $\bar g t$, et la moyenne générale est $\bar g\bar t$. On calcule $g_it - g_i\bar t - \bar g t + \bar g\bar t$.
+:::
+
+Les effets fixes retirent un **niveau** par territoire. Ils ne retirent pas une **pente**. Deux séries qui montent lentement, chacune pour ses raisons, se ressemblent encore après la tare.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+## Application : une très belle étoile
+
+### Les trois modèles
+
+Deux aides : les crédits d'eau, de 2006 à 2017, et les projets ANSEJ, à 11 dates. $y$ est toujours le nombre de PME. Tout est en logarithmes, par habitant.
+
+| Effets de wilaya et de date | Eau : SAR | Eau : SDM | ANSEJ : SAR | ANSEJ : SDM |
+|:------------------|------------:|------------:|------------:|------------:|
+| Ce que je reçois | −0,00 (0,01) | 0,00 (0,01) | −0,07 (0,06) | −0,06 (0,06) |
+| Ce que reçoivent mes voisines | | **0,061** (0,024) | | −0,07 (0,09) |
+| Écho $\hat\rho$ | 0,28 | 0,25 | 0,22 | 0,21 |
+
+: Entre parenthèses, l'écart-type par wilaya. Vraisemblance corrigée {#tbl-modeles}
+
+**L'eau des voisines a une étoile.** $t = 2{,}5$. Et les tests sont d'accord : on ne peut fermer aucun canal.
+
+| Rapport de vraisemblance (seuil 3,84) | Eau | ANSEJ |
+|:------------------------------|-----:|-----:|
+| Fermer $\theta$ : garder le SAR | **15,3** | 3,8 |
+| Fermer $\rho$ : garder le SLX | **17,2** | 10,3 |
+| Réduire à des erreurs spatiales | **14,8** | 5,8 |
+
+: Peut-on simplifier le SDM ? {#tbl-lr}
+
+**Les effets.** Si toutes les wilayas recevaient 10 % de crédits d'eau en plus :
+
+| En % de PME | Direct | Indirect | Total |
+|:---------|-------------------:|-------------------:|-------------------:|
+| SAR | −0,02 (−0,27 à 0,21) | −0,01 (−0,10 à 0,08) | −0,03 (−0,37 à 0,28) |
+| SDM | 0,06 (−0,16 à 0,26) | **0,79** (0,21 à 1,40) | **0,85** (0,23 à 1,51) |
+
+: Le SAR ne voyait rien. Le SDM voit un grand débordement {#tbl-effets}
+
+L'histoire est belle. Un barrage ou une conduite sert plusieurs wilayas : l'eau de l'une fait vivre les entreprises des autres. Tout y est : la théorie, l'étoile, l'intervalle, les tests. **On pourrait publier.**
+
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+### Premier contrôle : l'horloge
+
+Les crédits d'aujourd'hui ne peuvent pas créer les entreprises d'hier. Remplaçons donc les PME de l'année par celles d'**avant**. Pour aller vite, on ferme l'écho : c'est un SLX.
+
+| PME mesurées… | Eau des voisines | $t$ |
+|:----------------------|------------:|-----:|
+| 3 ans **avant** les crédits | **0,081** (0,024) | 3,4 |
+| 2 ans **avant** | **0,084** (0,026) | 3,2 |
+| 1 an **avant** | **0,075** (0,025) | 3,0 |
+| la même année | 0,069 (0,024) | 2,8 |
+| 1 an après | 0,072 (0,026) | 2,8 |
+| 2 ans après | 0,067 (0,029) | 2,3 |
+| 3 ans après | 0,057 (0,029) | 1,9 |
+
+: L'horloge tourne à l'envers {#tbl-horloge}
+
+**L'aide de demain « explique » les entreprises d'hier.** Et mieux que l'aide d'aujourd'hui. C'est impossible, si l'eau est la cause.
+
+L'herbe était déjà en train de verdir avant le tuyau.
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![À gauche, le coefficient des crédits d’eau des voisines, avec les PME d’avant et d’après. À droite, le même coefficient, avec quatre façons de tenir compte du temps.](../../images/eco7-horloge.svg){#fig-horloge fig-alt="À gauche, sept points alignés entre 0,06 et 0,08, avec leurs marges ; les trois premiers, avant les crédits, sont les plus hauts. À droite, le coefficient est de 0,069 et 0,070 avec les effets de date ou de zone, puis tombe à 0,016 avec une pente par wilaya et à −0,001 en variations annuelles."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![À gauche, le coefficient des crédits d’eau des voisines, avec les PME d’avant et d’après. À droite, le même coefficient, avec quatre façons de tenir compte du temps.](../../images/eco7-horloge.pdf){#fig-horloge width=92%}
+:::
+
+```{=latex}
+\needspace{18\baselineskip}
+```
+
+### Deuxième contrôle : le mélange
+
+On garde les PME et la carte. On donne à chaque wilaya l'histoire des crédits d'une autre, au hasard. On recommence 4 000 fois. Il n'y a plus aucun lien.
+
+- On trouve un coefficient aussi grand que le nôtre dans **5,3 %** des mélanges. On est juste à la limite.
+- On trouve une étoile dans **14 %** des mélanges, et non dans 5 %. Même calculée par wilaya, la marge est trop petite.
+
+L'étoile de $t = 2{,}8$ est donc bien moins rare qu'elle ne le dit.
+
+### Troisième contrôle : une pente par wilaya
+
+| Ce que l'on retire | Eau des voisines | $t$ |
+|:-----------------------------------|------------:|-----:|
+| Wilaya et date | 0,069 (0,024) | 2,8 |
+| Wilaya, et date dans chaque zone | 0,070 (0,026) | 2,7 |
+| Wilaya, date, et **une pente par wilaya** | 0,016 (0,015) | **1,1** |
+| Variations d'une année à l'autre | −0,001 (0,009) | **−0,1** |
+
+: Le débordement de la même année perd son étoile {#tbl-pentes}
+
+Dès que chaque wilaya peut avoir sa propre pente, l'étoile s'éteint. Le lien de la même année venait surtout de montées lentes et parallèles.
+
+**Faisons tourner l'horloge une seconde fois**, avec ces pentes.
+
+| PME mesurées… | 3 ans avant | 2 ans avant | 1 an avant | même année | 1 an après | 2 ans après | 3 ans après |
+|:-----------------|-----:|-----:|-----:|-----:|-----:|-----:|-----:|
+| Eau des voisines | 0,005 | 0,017 | 0,015 | 0,016 | **0,030** | 0,028 | 0,022 |
+| $t$ | 0,4 | 1,2 | 1,1 | 1,1 | **2,2** | 1,9 | 1,3 |
+
+: L'horloge, avec une pente par wilaya {#tbl-horloge2}
+
+Cette fois, elle tourne **dans le bon sens** : un peu plus après qu'avant. C'est ce que donnerait une aide qui agit avec un an de retard. Faut-il y croire ? L'effet est deux fois plus petit que le premier. Il a une seule étoile, sur sept essais. Et le mélange fait aussi bien dans 13 % des cas. C'est une **piste** à suivre avec d'autres données. Ce n'est pas une preuve.
+
+```{=latex}
+\needspace{28\baselineskip}
+```
+
+### Voir la confusion sur la carte
+
+::: {.content-visible when-format="html"}
+::: {.figure-carte}
+![De 2006-2011 à 2012-2017, ce qui a changé par rapport au pays, en logarithme.](../../images/eco7-eau-pme.svg){#fig-eau-pme fig-alt="Trois cartes. À gauche, ses propres crédits d’eau : un dessin très contrasté. Au centre, les crédits des voisines : un dessin plus doux. À droite, les PME : des changements plus faibles."}
+:::
+:::
+::: {.content-visible when-format="pdf"}
+![De 2006-2011 à 2012-2017, ce qui a changé par rapport au pays, en logarithme.](../../images/eco7-eau-pme.pdf){#fig-eau-pme width=98%}
+:::
+
+Entre ces deux périodes, le changement des PME a une corrélation de 0,26 avec celui des crédits des voisines, et de −0,04 avec celui de ses propres crédits. Une corrélation de 0,26 avec 48 wilayas, **une seule comparaison** entre deux périodes : voilà toute la matière de notre belle étoile. Les 576 lignes n'y changeaient rien.
+
+::: {.content-visible when-format="html"}
+**À vous de jouer.** Reculez l'horloge. Ajoutez une pente par wilaya. Puis mélangez les histoires. Le débordement résiste-t-il ?
+
+```{=html}
+<section class="atelier" aria-label="Trois contrôles d'un débordement : l'horloge, la pente par wilaya, le mélange">
+<div class="at-reg">
+<div><label for="ja-v">La carte montre</label><select id="ja-v"><option value="v">Les crédits des voisines</option><option value="x">Ses propres crédits</option><option value="y">Les PME</option></select></div>
+<div><label for="ja-s">PME mesurées : <output id="ja-so"></output></label><input type="range" id="ja-s" min="-3" max="3" step="1" value="0"></div>
+<div><label for="ja-d">Une pente par wilaya</label><select id="ja-d"><option value="0">Non</option><option value="1">Oui</option></select></div>
+<div><label for="ja-w">Wilaya (ou toucher la carte)</label><select id="ja-w"></select></div>
+</div>
+<div class="at-boutons"><button type="button" id="ja-b">Mélanger 200 fois</button></div>
+<svg id="ja-svg" role="img" aria-label="Changement entre 2006-2011 et 2012-2017, par rapport au pays."></svg>
+<ul class="no-leg" id="ja-leg"></ul>
+<svg id="ja-h" viewBox="0 0 560 260" role="img" aria-label="Coefficient des crédits des voisines, selon l'année où l'on mesure les PME."></svg>
+<p class="at-dit" id="ja-texte" aria-live="polite"></p>
+</section>
+<script src="../../js/eco7-05.js" defer></script>
+```
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Les pièges
+
+### « Le SDM est le modèle le plus prudent »
+
+Il est prudent sur la **forme** : il ne choisit pas trop tôt entre les canaux. Il ne protège pas contre une **tendance** oubliée. Ici, c'est le SDM qui a fabriqué l'histoire, et le SAR, plus pauvre, n'avait rien dit.
+
+### « L'horloge est bonne, donc c'est une cause »
+
+L'horloge peut **condamner**. Elle ne peut pas **acquitter**. Si elle ne trouve rien, une autre cause peut encore agir la même année. @granger1969 a donné sa forme célèbre à l'idée que la cause vient avant l'effet. @rothstein2010 l'a utilisée d'une façon frappante : dans ses données, les professeurs de l'année **suivante** « expliquaient » les progrès de l'année en cours.
+
+### « J'ajoute une pente par wilaya, par sécurité »
+
+Elle retire aussi de la matière. Si l'aide agit lentement, son effet **est** une pente, et vous le jetez. Donnez les deux résultats, et l'horloge, qui aide à choisir.
+
+### « J'ai essayé plusieurs modèles, un seul a une étoile »
+
+Avec deux aides, deux canaux et trois modèles, une étoile vient facilement par hasard. Écrivez combien vous en avez essayé.
+
+::: {.callout-important title="Que faire, alors ?"}
+1. Estimez le SDM. Testez s'il se simplifie.
+2. Donnez les effets direct, indirect et total, avec leurs marges.
+3. **Faites tourner l'horloge à l'envers.** Toujours.
+4. Mélangez les histoires, pour savoir ce que vaut votre étoile.
+5. Ajoutez une pente par territoire, et montrez ce qui reste.
+:::
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+## Programmer la même chose
+
+Le programme refait les jardins, les trois modèles, les effets, l'horloge, le mélange et les pentes.
+
+::: {.panel-tabset}
+
+### Python
+
+{{< include ../../_gen/eco7-05-py.qmd >}}
+
+### R
+
+{{< include ../../_gen/eco7-05-r.qmd >}}
+
+:::
+
+Les deux programmes donnent les mêmes nombres. R change de repère pour le SDM, comme au chapitre 4, et utilise `lm` pour l'horloge et les pentes. Les marges des effets et le mélange ne sont qu'en Python.
+
+```{=latex}
+\needspace{14\baselineskip}
+```
+
+## Interpréter
+
+**Sens statistique.** Le coefficient $\theta$ utilise la moyenne des voisines, qui bouge peu et lentement. C'est l'endroit idéal pour confondre un débordement et deux tendances parallèles.
+
+**Sens économique.** « Quand mes voisines reçoivent plus d'eau, j'ai plus d'entreprises » est vrai, dans nos données. « **Parce que** mes voisines reçoivent plus d'eau » ne l'est pas : j'avais déjà plus d'entreprises avant.
+
+**Ce que l'on ne peut pas conclure.** Nous n'avons pas montré que l'eau ne déborde pas. Un barrage peut prendre dix ans pour changer une économie, et nous n'avons que douze ans. Il reste même une petite piste, un an après les crédits. Nous avons montré que **ces données ne le prouvent pas**, malgré l'étoile.
+
+```{=latex}
+\needspace{10\baselineskip}
+```
+
+**Limites.**
+
+- L'horloge et les pentes sont calculées sans écho. Avec l'écho, $\theta$ est un peu plus petit la même année (0,061 au lieu de 0,069).
+- Les PME de 3 ans avant et les crédits d'aujourd'hui peuvent être liés si les crédits **suivent** les wilayas qui montent. L'horloge dit qu'il y a un problème. Elle ne dit pas lequel.
+- Le mélange suppose que toutes les histoires sont échangeables. Celle de Tamanrasset et celle d'Alger le sont peu.
+- L'organisme d'origine des crédits d'eau reste à préciser, et 2017 est peut-être incomplète.
+
+## Exercices
+
+{{< include exercices/_05.qmd >}}
+
+## Pour aller plus loin
+
+@elhorst2014 présente le SDM en panel et ses tests. @lesage2009 défendent le SDM et ses effets. @halleckvega2015 conseillent de partir plutôt du SLX, plus simple à lire. @barrios2012 étudient ce que devient la marge quand les données se ressemblent dans l'espace, et relient cette question au mélange au hasard.
+
+Nos tendances parallèles disent une chose : le présent ressemble au passé. Il est temps de mettre ce passé **dans** le modèle. C'est le panel dynamique, au chapitre 6.
+
+```{=latex}
+\needspace{12\baselineskip}
+```
+
+## À retenir
+
+1. $\theta$ : ce que fait la voisine. $\rho$ : ce qu'elle obtient.
+2. Oublier la voisine abîme aussi l'effet direct.
+3. Une étoile, un intervalle et trois tests ne suffisent pas.
+4. L'aide de demain ne peut pas expliquer hier : **faites tourner l'horloge**.
+5. Les effets fixes retirent un niveau, pas une pente.
+
+## Références {.unnumbered}
+
+::: {#refs}
+:::
